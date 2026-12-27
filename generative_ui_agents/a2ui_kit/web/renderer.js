@@ -4,7 +4,10 @@
 //   createSurface / updateComponents / updateDataModel / deleteSurface
 //   basic catalog components, @path bindings (absolute and relative),
 //   two-way input binding, @checks, the basic catalog functions,
-//   List templates, and outbound `action` messages.
+//   List templates, outbound `action` messages, and A2UI 1.0 agent functions
+//   (a function the renderer can't run locally is routed to the agent with
+//   `callAgentFunction`; the binding shows its last value until the
+//   `agentFunctionResponse` arrives).
 // Extra catalogs: the official VegaChart catalog (rendered with vega-embed
 // when it is loaded) and this repo's insights catalog (KpiTile, DataTable,
 // StatusBadge).
@@ -92,10 +95,15 @@ export class A2uiRenderer {
    * @param {object} opts
    * @param {(surfaceId: string) => HTMLElement} opts.mount  where to put a new surface
    * @param {(actionMessage: object, dataModel: object) => void} opts.onAction
+   * @param {(callAgentFunctionMessage: object) => void} [opts.onFunctionCall]  send it to the agent;
+   *        feed the agentFunctionResponse back through process()
    */
-  constructor({ mount, onAction, document: doc }) {
+  constructor({ mount, onAction, onFunctionCall, document: doc }) {
     this.mount = mount;
     this.onAction = onAction;
+    this.onFunctionCall = onFunctionCall;
+    this.pendingCalls = new Map(); // functionCallId -> { s, key, slot }
+    this.callSeq = 0;
     this.doc = doc || globalThis.document;
     this.surfaces = new Map();
   }
@@ -112,7 +120,8 @@ export class A2uiRenderer {
       const el = this.mount(b.surfaceId);
       el.classList.add("a2ui-surface");
       el.dataset.surfaceId = b.surfaceId;
-      const s = { id: b.surfaceId, el, catalogId: b.catalogId, sendDataModel: !!b.sendDataModel, components: new Map(), data: structuredClone(b.dataModel || {}), refreshers: [] };
+      const s = { id: b.surfaceId, el, catalogId: b.catalogId, sendDataModel: !!b.sendDataModel, components: new Map(), data: structuredClone(b.dataModel || {}), refreshers: [],
+        fnCache: new Map(), fnLast: new Map(), fnBusy: new Set(), fnQueued: new Map() };
       this.surfaces.set(b.surfaceId, s);
       (b.components || []).forEach((c) => s.components.set(c.id, c));
       this.render(s);
@@ -127,6 +136,20 @@ export class A2uiRenderer {
       if (p === "/") s.data = structuredClone(b.value ?? {});
       else setPath(s.data, p, structuredClone(b.value));
       this.render(s);
+    } else if (msg.agentFunctionResponse) {
+      const r = msg.agentFunctionResponse;
+      const p = this.pendingCalls.get(r.functionCallId);
+      if (!p) return;
+      this.pendingCalls.delete(r.functionCallId);
+      const { s, key, slot } = p;
+      const ok = !("error" in r);
+      s.fnCache.set(key, { ok, value: ok ? r.value : null });
+      if (ok) s.fnLast.set(slot, r.value);
+      s.fnBusy.delete(slot);
+      const next = s.fnQueued.get(slot);
+      s.fnQueued.delete(slot);
+      if (next && !s.fnCache.has(next.key)) this.dispatchAgentCall(s, next);
+      if (this.surfaces.has(s.id)) this.refresh(s);
     } else if (msg.deleteSurface) {
       const s = this.surfaces.get(msg.deleteSurface.surfaceId);
       if (s) { s.el.remove(); this.surfaces.delete(s.id); }
@@ -144,11 +167,11 @@ export class A2uiRenderer {
     if (Array.isArray(value)) return value.map((v) => this.resolve(s, v, base));
     if (!isObj(value)) return value;
     if ("@path" in value) return getPath(s.data, joinPath(base, value["@path"]));
-    if ("@call" in value) return this.call(s, value["@call"], value.args || {}, base);
+    if ("@call" in value) return this.call(s, value["@call"], value.args || {}, base, value.catalogId);
     return value; // literal object (e.g. a Vega spec)
   }
 
-  call(s, name, args, base) {
+  call(s, name, args, base, catalogId) {
     const resolved = {};
     for (const [k, v] of Object.entries(args)) resolved[k] = name === "formatString" && k === "value" ? v : this.resolve(s, v, base);
     if (name === "formatString") {
@@ -158,13 +181,39 @@ export class A2uiRenderer {
       });
     }
     const fn = FUNCTIONS[name];
-    if (!fn) { console.warn("unknown A2UI function", name); return undefined; }
-    return fn(resolved);
+    if (fn && (!catalogId || catalogId === s.catalogId || catalogId.includes("/catalogs/basic/"))) return fn(resolved);
+    return this.agentCall(s, name, catalogId || s.catalogId, resolved);
+  }
+
+  // A2UI 1.0: no local implementation -> route to the agent. At most one call
+  // per function and surface is in flight; newer arguments wait in a queue of
+  // one, so dragging a slider sends a handful of calls, not hundreds.
+  agentCall(s, name, catalogId, args) {
+    const key = JSON.stringify([catalogId, name, args]);
+    const slot = `${catalogId}#${name}`;
+    const hit = s.fnCache.get(key);
+    if (hit) return hit.value;
+    if (!this.onFunctionCall) return undefined;
+    const call = { key, slot, name, catalogId, args };
+    if (s.fnBusy.has(slot)) s.fnQueued.set(slot, call);
+    else this.dispatchAgentCall(s, call);
+    return s.fnLast.get(slot); // keep showing the previous answer while waiting
+  }
+
+  dispatchAgentCall(s, { key, slot, name, catalogId, args }) {
+    const functionCallId = `fc-${++this.callSeq}`;
+    s.fnBusy.add(slot);
+    this.pendingCalls.set(functionCallId, { s, key, slot });
+    this.onFunctionCall({
+      version: VERSION,
+      callAgentFunction: { surfaceId: s.id, functionCallId, callFunction: { "@call": name, catalogId, args } },
+    });
   }
 
   runChecks(s, comp, base) {
     for (const rule of comp["@checks"] || []) {
       const r = this.resolve(s, rule.condition, base);
+      if (r === undefined && isObj(rule.condition) && "@call" in rule.condition) return "Checking…";
       const ok = isObj(r) ? r.valid !== false : !!r;
       if (!ok) return rule.message || (isObj(r) && r.message) || "Invalid value";
     }

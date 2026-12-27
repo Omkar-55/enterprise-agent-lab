@@ -52,12 +52,22 @@ class Agent(Protocol):
     def handle(self, session: Session, llm: LLM, message: str | None,
                action: dict | None, data_model: dict | None) -> Turn: ...
 
+    # Optional, for A2UI 1.0 agent functions (callAgentFunction):
+    # def call_function(self, session, name, catalog_id, args) -> Any  (raise FunctionError on failure)
+
+
+class FunctionError(Exception):
+    def __init__(self, code: str, message: str):
+        self.code = code
+        super().__init__(message)
+
 
 class TurnRequest(BaseModel):
     sessionId: str | None = None
     message: str | None = None
     action: dict | None = None
     dataModel: dict | None = None
+    rpc: dict | None = None  # an A2UI renderer-to-agent callAgentFunction message
 
 
 def create_app(agent: Agent, static_dir: Path) -> FastAPI:
@@ -77,8 +87,10 @@ def create_app(agent: Agent, static_dir: Path) -> FastAPI:
 
     @app.post("/api/turn")
     def turn(req: TurnRequest) -> dict:
+        if req.rpc is not None:
+            return _function_call(req)
         if not req.message and not req.action:
-            raise HTTPException(400, "Send a message or an action.")
+            raise HTTPException(400, "Send a message, an action or an rpc.")
         if req.action is not None and "action" not in req.action:
             raise HTTPException(400, "action must be an A2UI renderer-to-agent message with an 'action' key.")
         sid = req.sessionId or str(uuid.uuid4())
@@ -103,5 +115,23 @@ def create_app(agent: Agent, static_dir: Path) -> FastAPI:
                 "llmCalls": [c.__dict__ for c in llm.calls[-3:]],
             },
         }
+
+    def _function_call(req: TurnRequest) -> dict:
+        body = req.rpc.get("callAgentFunction") if isinstance(req.rpc, dict) else None
+        if not isinstance(body, dict) or "functionCallId" not in body:
+            raise HTTPException(400, "rpc must be an A2UI callAgentFunction message.")
+        sid = req.sessionId or str(uuid.uuid4())
+        session = sessions.setdefault(sid, Session(id=sid))
+        call = body.get("callFunction") or {}
+        handler = getattr(agent, "call_function", None)
+        try:
+            if handler is None:
+                raise FunctionError("UNKNOWN_FUNCTION", "This agent has no functions.")
+            value = handler(session, call.get("@call"), call.get("catalogId"), call.get("args") or {})
+            payload: dict[str, Any] = {"functionCallId": body["functionCallId"], "value": value}
+        except FunctionError as exc:
+            payload = {"functionCallId": body["functionCallId"], "error": {"code": exc.code, "message": str(exc)}}
+        return {"sessionId": sid, "reply": "", "messages": [{"version": "1.0", "agentFunctionResponse": payload}],
+                "trace": {"provider": llm.provider, "model": llm.model, "uiMode": "function", "notes": []}}
 
     return app

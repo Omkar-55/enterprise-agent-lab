@@ -1,32 +1,34 @@
 # Generative UI agents
 
-Agents that answer with **interface, not just text**: a claim form built from a customer's story, a filterable sales dashboard built from a question, a refund approval card for a support lead. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
+Agents that answer with **interface, not just text**: a claim form built from a customer's story, a filterable sales dashboard built from a question, a refund approval card for a support lead, a loan you shape with sliders. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
 
 | Demo | Enterprise use case | What the agent renders | Port |
 |---|---|---|---|
 | [Claims intake agent](./claims_intake_agent) | Insurance first notice of loss | Pre-filled claim form with validation → review card with triage → confirmation | 8101 |
 | [Sales insights agent](./sales_insights_agent) | Sales and ops analytics (consumer goods, India) | KPI tiles, narrative, chart, table and filters that update in place | 8102 |
 | [Refund approval agent](./refund_approval_agent) | E-commerce customer support, human in the loop | Ticket queue → approval card with policy checks → audit receipt | 8103 |
+| [Loan offer agent](./loan_offer_agent) | Retail banking, personal loans | Eligible offers, sliders with a live EMI from A2UI 1.0 agent functions, Key Fact Statement | 8104 |
 
 Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire.
 
 ## Quick start
 
 ```bash
-cd generative_ui_agents/claims_intake_agent      # or sales_insights_agent, refund_approval_agent
+cd generative_ui_agents/claims_intake_agent      # or sales_insights_agent, refund_approval_agent, loan_offer_agent
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app:app --port 8101                      # 8102 sales, 8103 refunds
+uvicorn app:app --port 8101                      # 8102 sales, 8103 refunds, 8104 loans
 ```
 
 Mock mode needs no key. To use a model, copy `.env.example` to `.env` and set `OPENROUTER_API_KEY` (default model `deepseek/deepseek-v4.1-flash`) or `DEEPSEEK_API_KEY`. Anthropic, Gemini and OpenAI also work through `LLM_PROVIDER`.
 
-## Four design choices worth stealing
+## Five design choices worth stealing
 
 1. **The model plans, code decides.** The LLM returns a small, schema-checked plan (which form fields, which query). Python turns it into UI and computes every number and every business rule. That keeps hallucinated figures and invented questions out of the product.
 2. **Validate generated UI like you validate generated SQL.** Every message goes through the official `a2ui-core` validator in strict mode: unknown components, wrong enum values, dangling or orphan ids are rejected before the browser sees them. In the claims demo's `freeform` mode, where the model writes A2UI directly, a rejection triggers one repair round with the error text, then a fallback to the compiled form.
 3. **The agent prepares, a person decides.** The refund demo shows the approval pattern: policy checks and a recommendation on the card, `@checks` that disable Approve above the approver's limit, a server that re-checks everything, and an audit trail that records every override.
-4. **Catalogs are your design system.** One surface mixes the A2UI basic catalog, the official VegaChart catalog and a custom insights catalog (KPI tile, data table, status badge). New components are added by publishing a catalog, not by forking the protocol.
+4. **Keep the rules on the server, keep the UI live.** The loan demo binds its EMI tile and its affordability check to A2UI 1.0 *agent functions*. The renderer can't run them, so it sends `callAgentFunction` and the agent answers. Pricing and credit rules never leave the server, yet the sliders feel instant.
+5. **Catalogs are your design system.** One surface mixes the A2UI basic catalog, the official VegaChart catalog and a custom insights catalog (KPI tile, data table, status badge); a lending catalog declares the agent functions. New components are added by publishing a catalog, not by forking the protocol.
 
 ## Generative UI protocols in one table
 
@@ -46,7 +48,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 26 Python tests across the three demos (mock mode plus scripted fake models for the LLM paths), 9 renderer tests in jsdom (`cd a2ui_kit/web && npm install && npm test`), and all three servers started and answered real HTTP requests.
+- **Tested in a sandbox:** 32 Python tests across the four demos (mock mode plus scripted fake models for the LLM paths), 10 renderer tests in jsdom (`cd a2ui_kit/web && npm install && npm test`), and all four servers started and answered real HTTP requests.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers (no keys in the build sandbox), and a real browser screenshot. Run the apps locally to see them.
 
 ## Sources

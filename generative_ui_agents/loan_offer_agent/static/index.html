@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loan offer agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body class="show-inspector">
+  <header>
+    <div>
+      <h1>Loan offer agent</h1>
+      <div class="sub">Tell it what you need; shape the loan with sliders. Live EMI comes from A2UI 1.0 agent functions.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="I need a personal loan of 5 lakh for my sister's wedding. I earn 1.2L a month and pay a 15k EMI on my car. 3 years.">Wedding loan, salaried</button>
+          <button data-example="Looking for 8 lakh for home renovation. Salary 95,000 per month credited to my salary account with you, and I have a home loan with you.">Existing customer, renovation</button>
+          <button data-example="I want a loan for travel">No income given</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="How much do you need, and what do you earn?" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>

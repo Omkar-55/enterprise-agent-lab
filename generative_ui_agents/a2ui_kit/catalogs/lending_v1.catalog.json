@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enterprise-agent-lab/catalogs/lending/v1/catalog.json",
+  "protocolVersion": "1.0",
+  "title": "Lending functions catalog",
+  "description": "Agent-side functions for loan quotes. Declared here without a renderer implementation, so renderers route them to the agent with callAgentFunction (A2UI 1.0).",
+  "catalogId": "https://github.com/enterprise-agent-lab/catalogs/lending/v1/catalog.json",
+  "instructions": "Bind quoteEmi and quoteSummary to Text values to show a live quote. Use checkAffordability as a @checks condition on the apply button.",
+  "components": {},
+  "functions": {
+    "quoteEmi": {
+      "type": "object",
+      "description": "Monthly instalment for the product, amount and tenure, formatted in rupees.",
+      "returnType": "string",
+      "allowedCallers": "rendererOnly",
+      "properties": {
+        "@call": {
+          "const": "quoteEmi"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "product": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Loan product id."
+            },
+            "amount": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Principal in rupees."
+            },
+            "tenureMonths": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Tenure in months."
+            }
+          },
+          "required": [
+            "product",
+            "amount",
+            "tenureMonths"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ]
+    },
+    "quoteSummary": {
+      "type": "object",
+      "description": "One-line key facts: rate, APR, processing fee, total interest and total repayable.",
+      "returnType": "string",
+      "allowedCallers": "rendererOnly",
+      "properties": {
+        "@call": {
+          "const": "quoteSummary"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "product": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Loan product id."
+            },
+            "amount": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Principal in rupees."
+            },
+            "tenureMonths": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Tenure in months."
+            }
+          },
+          "required": [
+            "product",
+            "amount",
+            "tenureMonths"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ]
+    },
+    "checkAffordability": {
+      "type": "object",
+      "description": "Whether the EMI fits the applicant's repayment capacity. Returns a validation result.",
+      "returnType": "validationResult",
+      "allowedCallers": "rendererOnly",
+      "properties": {
+        "@call": {
+          "const": "checkAffordability"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "product": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Loan product id."
+            },
+            "amount": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Principal in rupees."
+            },
+            "tenureMonths": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Tenure in months."
+            }
+          },
+          "required": [
+            "product",
+            "amount",
+            "tenureMonths"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ]
+    }
+  },
+  "$defs": {
+    "anyComponent": {
+      "not": {}
+    },
+    "anyFunction": {
+      "oneOf": [
+        {
+          "$ref": "#/functions/quoteEmi"
+        },
+        {
+          "$ref": "#/functions/quoteSummary"
+        },
+        {
+          "$ref": "#/functions/checkAffordability"
+        }
+      ]
+    }
+  }
+}

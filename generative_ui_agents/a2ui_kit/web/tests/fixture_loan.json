@@ -1,0 +1,326 @@
+[
+ {
+  "version": "1.0",
+  "createSurface": {
+   "surfaceId": "loan-1",
+   "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+   "components": [
+    {
+     "id": "root",
+     "component": "Card",
+     "child": "body"
+    },
+    {
+     "id": "body",
+     "component": "Column",
+     "children": [
+      "hdr",
+      "profile",
+      "offers",
+      "cfg"
+     ]
+    },
+    {
+     "id": "hdr",
+     "component": "Row",
+     "children": [
+      "title",
+      "badge"
+     ],
+     "align": "center",
+     "justify": "spaceBetween"
+    },
+    {
+     "id": "title",
+     "component": "Text",
+     "text": "## Your loan options"
+    },
+    {
+     "id": "badge",
+     "component": "StatusBadge",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "EMI up to \u20b945,000 fits your income",
+     "tone": "positive"
+    },
+    {
+     "id": "profile",
+     "component": "Text",
+     "text": "Based on take-home \u20b91,20,000/month and current EMIs \u20b915,000. Total EMIs are kept under 50% of income. Tell me if anything has changed.",
+     "variant": "caption"
+    },
+    {
+     "id": "offers",
+     "component": "DataTable",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "columns": [
+      {
+       "key": "product",
+       "label": "Product"
+      },
+      {
+       "key": "rate",
+       "label": "Rate"
+      },
+      {
+       "key": "fee",
+       "label": "Processing fee"
+      },
+      {
+       "key": "tenure",
+       "label": "Tenure"
+      },
+      {
+       "key": "max",
+       "label": "Max for you at 36 months",
+       "format": "currency"
+      }
+     ],
+     "rows": {
+      "@path": "/offers"
+     }
+    },
+    {
+     "id": "cfg",
+     "component": "Card",
+     "child": "cfg_body"
+    },
+    {
+     "id": "cfg_body",
+     "component": "Column",
+     "children": [
+      "cfg_title",
+      "product",
+      "amount_row",
+      "amount",
+      "tenure",
+      "quote_row",
+      "summary",
+      "actions"
+     ]
+    },
+    {
+     "id": "cfg_title",
+     "component": "Text",
+     "text": "### Shape your loan"
+    },
+    {
+     "id": "product",
+     "component": "ChoicePicker",
+     "label": "Product",
+     "value": {
+      "@path": "/loan/product"
+     },
+     "options": [
+      {
+       "label": "Personal loan",
+       "value": "pl_standard"
+      }
+     ],
+     "variant": "mutuallyExclusive",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/loan/product"
+         }
+        }
+       },
+       "message": "Pick a product."
+      }
+     ]
+    },
+    {
+     "id": "amount_row",
+     "component": "Row",
+     "children": [
+      "amount_value",
+      "tenure_value"
+     ],
+     "justify": "spaceBetween"
+    },
+    {
+     "id": "amount_value",
+     "component": "Text",
+     "text": {
+      "@call": "formatCurrency",
+      "args": {
+       "value": {
+        "@path": "/loan/amount"
+       },
+       "currency": "INR"
+      }
+     }
+    },
+    {
+     "id": "tenure_value",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/loan/tenure} months"
+      }
+     }
+    },
+    {
+     "id": "amount",
+     "component": "Slider",
+     "label": "Amount",
+     "min": 50000,
+     "max": 1600000,
+     "steps": 155,
+     "value": {
+      "@path": "/loan/amount"
+     }
+    },
+    {
+     "id": "tenure",
+     "component": "Slider",
+     "label": "Tenure (months)",
+     "min": 12,
+     "max": 120,
+     "steps": 18,
+     "value": {
+      "@path": "/loan/tenure"
+     }
+    },
+    {
+     "id": "quote_row",
+     "component": "Row",
+     "children": [
+      "emi_tile",
+      "cap_tile"
+     ]
+    },
+    {
+     "id": "emi_tile",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "Your EMI",
+     "value": {
+      "@call": "quoteEmi",
+      "catalogId": "https://github.com/enterprise-agent-lab/catalogs/lending/v1/catalog.json",
+      "args": {
+       "product": {
+        "@path": "/loan/product/0"
+       },
+       "amount": {
+        "@path": "/loan/amount"
+       },
+       "tenureMonths": {
+        "@path": "/loan/tenure"
+       }
+      }
+     }
+    },
+    {
+     "id": "cap_tile",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "EMI that fits your income",
+     "value": "\u20b945,000"
+    },
+    {
+     "id": "summary",
+     "component": "Text",
+     "text": {
+      "@call": "quoteSummary",
+      "catalogId": "https://github.com/enterprise-agent-lab/catalogs/lending/v1/catalog.json",
+      "args": {
+       "product": {
+        "@path": "/loan/product/0"
+       },
+       "amount": {
+        "@path": "/loan/amount"
+       },
+       "tenureMonths": {
+        "@path": "/loan/tenure"
+       }
+      }
+     },
+     "variant": "caption"
+    },
+    {
+     "id": "actions",
+     "component": "Row",
+     "children": [
+      "review"
+     ],
+     "justify": "end"
+    },
+    {
+     "id": "review",
+     "component": "Button",
+     "child": "review__label",
+     "action": {
+      "event": {
+       "name": "review",
+       "userMessage": "Chose a loan to review",
+       "context": {
+        "loan": {
+         "@path": "/loan"
+        }
+       }
+      }
+     },
+     "variant": "primary",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/loan/product"
+         }
+        }
+       },
+       "message": "Pick a product."
+      },
+      {
+       "condition": {
+        "@call": "checkAffordability",
+        "catalogId": "https://github.com/enterprise-agent-lab/catalogs/lending/v1/catalog.json",
+        "args": {
+         "product": {
+          "@path": "/loan/product/0"
+         },
+         "amount": {
+          "@path": "/loan/amount"
+         },
+         "tenureMonths": {
+          "@path": "/loan/tenure"
+         }
+        }
+       },
+       "message": "This loan doesn't fit your income yet."
+      }
+     ]
+    },
+    {
+     "id": "review__label",
+     "component": "Text",
+     "text": "Review key facts"
+    }
+   ],
+   "dataModel": {
+    "offers": [
+     {
+      "product": "Personal loan",
+      "rate": "11.25%",
+      "fee": "1% (min \u20b91,999)",
+      "tenure": "12\u201360 months",
+      "max": 1369561
+     }
+    ],
+    "loan": {
+     "product": [
+      "pl_standard"
+     ],
+     "amount": 500000,
+     "tenure": 36
+    }
+   }
+  }
+ }
+]

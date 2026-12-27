@@ -157,3 +157,47 @@ test("refund card: Approve disables above the approver limit", () => {
   assert.equal(actions.at(-1).a.action.name, "escalate");
   assert.equal(Number(actions.at(-1).a.action.context.decision.amount), 18999);
 });
+
+const loan = JSON.parse(readFileSync(new URL("./fixture_loan.json", import.meta.url)));
+
+test("loan: agent functions route via callAgentFunction, one in flight per function", () => {
+  const calls = [];
+  const r = new A2uiRenderer({
+    mount: () => { const el = document.createElement("div"); document.body.append(el); return el; },
+    onAction: () => {},
+    onFunctionCall: (m) => calls.push(m),
+  });
+  r.process(loan);
+  const s = document.querySelector('[data-surface-id="loan-1"]');
+  const names = calls.map((c) => c.callAgentFunction.callFunction["@call"]).sort();
+  assert.deepEqual(names, ["checkAffordability", "quoteEmi", "quoteSummary"]);
+  const emiCall = calls.find((c) => c.callAgentFunction.callFunction["@call"] === "quoteEmi").callAgentFunction;
+  assert.deepEqual(emiCall.callFunction.args, { product: "pl_standard", amount: 500000, tenureMonths: 36 });
+  assert.match(emiCall.callFunction.catalogId, /lending/);
+  const review = s.querySelector('[data-component-id="review"] button');
+  assert.equal(review.disabled, true); // affordability still pending
+  assert.match(s.querySelector('[data-component-id="review"] .a2ui-hint').textContent, /Checking/);
+
+  const respond = (name, value) => {
+    const c = calls.find((x) => x.callAgentFunction.callFunction["@call"] === name && !x.done);
+    c.done = true;
+    r.process([{ version: "1.0", agentFunctionResponse: { functionCallId: c.callAgentFunction.functionCallId, value } }]);
+  };
+  respond("quoteEmi", "₹16,429 / month");
+  respond("checkAffordability", { valid: true });
+  assert.equal(s.querySelector('[data-component-id="emi_tile"] .kpi-value').textContent, "₹16,429 / month");
+  assert.equal(review.disabled, false);
+
+  // Drag the amount slider twice quickly: one new call goes out, the second waits.
+  const before = calls.length;
+  const slider = s.querySelector('[data-component-id="amount"] input');
+  typeInto(slider, "600000");
+  typeInto(slider, "700000");
+  const emiCalls = calls.slice(before).filter((c) => c.callAgentFunction.callFunction["@call"] === "quoteEmi");
+  assert.equal(emiCalls.length, 1);
+  assert.equal(s.querySelector('[data-component-id="emi_tile"] .kpi-value').textContent, "₹16,429 / month"); // last value kept
+  respond("quoteEmi", "₹19,715 / month");
+  const queued = calls.slice(before).filter((c) => c.callAgentFunction.callFunction["@call"] === "quoteEmi");
+  assert.equal(queued.length, 2);
+  assert.equal(queued[1].callAgentFunction.callFunction.args.amount, 700000);
+});

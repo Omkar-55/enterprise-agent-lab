@@ -41,6 +41,24 @@ const renderer = new A2uiRenderer({
     if (note) bubble("user", escapeHtml(note));
     send({ action, dataModel });
   },
+  // A2UI 1.0 agent functions: quick request/response, no chat bubbles.
+  onFunctionCall: async (call) => {
+    inspect("out", call);
+    try {
+      const res = await fetch("/api/turn", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionId, rpc: call }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail?.error || data.detail || res.statusText);
+      inspect("in", data.messages, "function result");
+      renderer.process(data.messages);
+    } catch (err) {
+      renderer.process([{ version: "1.0", agentFunctionResponse: {
+        functionCallId: call.callAgentFunction.functionCallId, error: { code: "TRANSPORT_ERROR", message: err.message } } }]);
+    }
+  },
 });
 
 async function send(body) {

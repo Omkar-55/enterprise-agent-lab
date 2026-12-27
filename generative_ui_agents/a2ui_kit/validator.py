@@ -35,7 +35,7 @@ class A2uiValidationFailed(Exception):
 def _extra_catalog_docs() -> tuple[dict, ...]:
     return tuple(
         json.loads((CATALOG_DIR / name).read_text(encoding="utf-8"))
-        for name in ("vegachart_v1.catalog.json", "insights_v1.catalog.json")
+        for name in ("vegachart_v1.catalog.json", "insights_v1.catalog.json", "lending_v1.catalog.json")
     )
 
 
