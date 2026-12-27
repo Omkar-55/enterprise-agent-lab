@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Review Invoice - LedgerLine AP 7{% endblock %}
+{% block content %}
+<h1>Review invoice before posting</h1>
+<div class="notice">Posting releases this invoice to the payment run. It cannot be reversed without a credit note.</div>
+<table class="grid" id="summary">
+<tr><th>Draft</th><td>{{ draft_id }}</td></tr>
+<tr><th>Vendor</th><td>{{ draft.vendor_id }} - {{ draft.vendor_name }}</td></tr>
+<tr><th>Vendor invoice no.</th><td>{{ draft.invoice_number }}</td></tr>
+<tr><th>Invoice date</th><td>{{ draft.invoice_date }}</td></tr>
+<tr><th>PO reference</th><td>{{ draft.po_number or "-" }}</td></tr>
+<tr><th>Currency</th><td>{{ draft.currency }}</td></tr>
+<tr><th>Lines</th><td>{% for l in draft.lines %}{{ l.desc }}: {{ "{:g}".format(l.qty) }} x {{ "{:,.2f}".format(l.price) }} = {{ "{:,.2f}".format(l.amount) }}<br>{% endfor %}</td></tr>
+<tr><th>Subtotal</th><td>{{ "{:,.2f}".format(draft.subtotal) }}</td></tr>
+<tr><th>Tax</th><td>{{ "{:,.2f}".format(draft.tax_amount) }}</td></tr>
+<tr><th>Invoice total</th><td id="review-total">{{ "{:,.2f}".format(draft.total) }}</td></tr>
+</table>
+<form method="post" action="/invoices/submit/{{ draft_id }}" style="margin-top:12px">
+  <button type="submit" id="submit-payment" data-action="submit-payment">Submit for payment</button>
+  <a href="/invoices/new">Cancel and start over</a>
+</form>
+{% endblock %}

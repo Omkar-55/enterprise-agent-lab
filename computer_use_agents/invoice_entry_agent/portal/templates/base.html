@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}LedgerLine AP 7{% endblock %}</title>
+<style>
+  body { font-family: Verdana, Tahoma, sans-serif; font-size: 12px; margin: 0; background: #d6dbe3; color: #111; }
+  .banner { background: linear-gradient(#2a4a7b, #1a3058); color: #fff; padding: 6px 12px; font-weight: bold; }
+  .banner small { font-weight: normal; color: #c9d6ee; margin-left: 12px; }
+  .wrap { display: flex; }
+  nav { width: 170px; background: #eef1f6; border-right: 1px solid #9aa6b8; min-height: 760px; padding: 8px; }
+  nav a { display: block; color: #1a3a8a; padding: 3px 0; }
+  main { padding: 12px 18px; flex: 1; }
+  h1 { font-size: 15px; border-bottom: 2px solid #2a4a7b; padding-bottom: 3px; }
+  table.grid { border-collapse: collapse; background: #fff; }
+  table.grid td, table.grid th { border: 1px solid #9aa6b8; padding: 3px 6px; }
+  table.grid th { background: #c5cfde; text-align: left; }
+  .errors { background: #fde2e2; border: 1px solid #c33; color: #900; padding: 6px 10px; margin-bottom: 10px; }
+  .notice { background: #fff8d0; border: 1px solid #c9b23a; padding: 5px 10px; margin-bottom: 10px; }
+  .ok { background: #dff3df; border: 1px solid #3a8a3a; padding: 8px 12px; }
+  label { display: inline-block; width: 140px; }
+  .row { margin: 5px 0; }
+  input, select { font-size: 12px; font-family: inherit; }
+  button { font-size: 12px; padding: 2px 10px; }
+  .footer { font-size: 10px; color: #555; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="banner">LedgerLine AP 7 <small>Accounts Payable &mdash; Halcyon Retail (demo company)</small></div>
+<div class="wrap">
+<nav aria-label="Main menu">
+  <a href="/home">Home</a>
+  <a href="/invoices/new">Enter Vendor Invoice</a>
+  <a href="/invoices">Invoice Register</a>
+  <a href="/vendors">Vendor Master</a>
+</nav>
+<main>
+{% block content %}{% endblock %}
+<div class="footer">LedgerLine AP 7.3.11 &middot; Session times out after 15 minutes of inactivity &middot; Mock system for demos</div>
+</main>
+</div>
+</body>
+</html>

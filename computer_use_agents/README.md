@@ -1,0 +1,35 @@
+# Computer use agents
+
+Agents that operate web applications through a real browser, for the back-office systems that
+enterprises still run without usable APIs. Each demo ships its own mock application, so it runs end
+to end on a laptop, with an offline mode that needs no API key.
+
+| Demo | Job it does | Human in the loop | Status |
+|---|---|---|---|
+| [invoice_entry_agent](invoice_entry_agent) | Reads vendor invoice PDFs, checks them, keys clean ones into a legacy AP portal with no API | Approves every "Submit for payment" after a PDF-vs-portal diff | Working, 17 tests |
+| qa_regression_agent | Runs a plain-English regression checklist on a web app and drafts bug reports with screenshots | Approves before bugs are filed | In progress |
+
+## Shared harness: `cua_kit/`
+
+All demos drive the browser through one small harness built on Anthropic's browser use toolset
+(`browser_toolset_20260801`) and Playwright:
+
+| Module | Purpose |
+|---|---|
+| `driver.py` | Playwright driver: reads pages as an outline with element refs, clicks, fills forms, screenshots, request interception |
+| `approval.py` | Approval gate that recognises consequential clicks by what the element is, shows the approver a review packet |
+| `policies.py` | URL allow-list checked before every navigation |
+| `audit.py` | Append-only JSONL log of every action, approval and blocked request |
+| `llm_agent.py` | Runs DeepSeek or any OpenRouter model (OpenAI-compatible tool calling) on the same driver and guardrails |
+| `claude_agent.py` | Runs Claude on the native toolset with the Anthropic SDK tool runner |
+| `scripted.py` | Offline planner that sends the same tool calls, for keyless runs, tests and a baseline |
+
+Models: DeepSeek Flash by default (`DEEPSEEK_API_KEY`, or `deepseek/deepseek-v4.1-flash` via
+`OPENROUTER_API_KEY`). Any OpenRouter model with tool calling works through `OPENROUTER_MODEL`.
+
+```bash
+cd computer_use_agents
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+python -m pytest            # all demos, real Chromium, no API key
+```

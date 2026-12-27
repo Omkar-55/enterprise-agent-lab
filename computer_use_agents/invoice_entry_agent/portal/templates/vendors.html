@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Vendor Master</h1>
+<table class="grid">
+<tr><th>Vendor ID</th><th>Vendor name</th><th>GSTIN</th><th>Terms</th></tr>
+{% for v in vendors %}<tr><td>{{ v.id }}</td><td>{{ v.name }}</td><td>{{ v.tax_id }}</td><td>{{ v.terms }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

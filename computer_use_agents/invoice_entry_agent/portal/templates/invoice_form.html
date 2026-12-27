@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Enter Vendor Invoice - LedgerLine AP 7{% endblock %}
+{% block content %}
+<h1>Enter Vendor Invoice (Transaction AP-01)</h1>
+{% if errors %}<div class="errors" role="alert"><b>Please correct the following:</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" action="/invoices/new" id="invoice-form">
+  <div class="row"><label for="vendor_id">Vendor</label>
+    <select id="vendor_id" name="vendor_id">
+      <option value="">-- select --</option>
+      {% for v in vendors %}<option value="{{ v.id }}" {% if form.vendor_id == v.id %}selected{% endif %}>{{ v.id }} - {{ v.name }}</option>{% endfor %}
+    </select></div>
+  <div class="row"><label for="invoice_number">Vendor invoice no.</label><input id="invoice_number" name="invoice_number" value="{{ form.invoice_number or '' }}"></div>
+  <div class="row"><label for="invoice_date">Invoice date (DD/MM/YYYY)</label><input id="invoice_date" name="invoice_date" size="10" value="{{ form.invoice_date or '' }}"></div>
+  <div class="row"><label for="po_number">PO reference</label><input id="po_number" name="po_number" value="{{ form.po_number or '' }}"></div>
+  <div class="row"><label for="currency">Currency</label>
+    <select id="currency" name="currency">{% for c in ["INR", "USD", "EUR"] %}<option {% if (form.currency or "INR") == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <h2 style="font-size:13px">Line items</h2>
+  <table class="grid" id="lines">
+    <tr><th>#</th><th>Description</th><th>Quantity</th><th>Unit price</th></tr>
+    {% for l in lines %}{% set i = loop.index %}
+    <tr>
+      <td>{{ i }}</td>
+      <td><input name="line_{{ i }}_desc" aria-label="Line {{ i }} description" size="38" value="{{ l.desc or form['line_%d_desc' % i] or '' }}"></td>
+      <td><input name="line_{{ i }}_qty" aria-label="Line {{ i }} quantity" size="6" value="{{ l.qty if l.qty is not none else '' }}"></td>
+      <td><input name="line_{{ i }}_price" aria-label="Line {{ i }} unit price" size="10" value="{{ l.price if l.price is not none else '' }}"></td>
+    </tr>{% endfor %}
+  </table>
+  <button type="button" id="add-line" onclick="addLine()">Add line</button>
+  <div class="row" style="margin-top:10px"><label for="tax_amount">Tax amount (GST)</label><input id="tax_amount" name="tax_amount" value="{{ form.tax_amount or '' }}"></div>
+  <div class="row"><label for="invoice_total">Invoice total</label><input id="invoice_total" name="invoice_total" value="{{ form.invoice_total or '' }}"></div>
+  <div class="row" style="margin-top:10px">
+    <button type="submit" data-action="review">Validate and review</button>
+  </div>
+</form>
+<script>
+function addLine() {
+  const table = document.getElementById("lines");
+  const i = table.rows.length;
+  if (i > 20) { alert("A maximum of 20 lines is allowed."); return; }
+  const row = table.insertRow();
+  row.innerHTML = `<td>${i}</td><td><input name="line_${i}_desc" aria-label="Line ${i} description" size="38"></td>` +
+    `<td><input name="line_${i}_qty" aria-label="Line ${i} quantity" size="6"></td>` +
+    `<td><input name="line_${i}_price" aria-label="Line ${i} unit price" size="10"></td>`;
+}
+</script>
+{% endblock %}

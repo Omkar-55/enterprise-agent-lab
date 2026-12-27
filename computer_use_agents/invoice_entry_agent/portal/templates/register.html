@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Invoice Register</h1>
+<table class="grid" id="register">
+<tr><th>Document no.</th><th>Vendor ID</th><th>Invoice no.</th><th>Invoice date</th><th>Currency</th><th>Total</th></tr>
+{% for p in posted %}<tr><td>{{ p.doc_no }}</td><td>{{ p.vendor_id }}</td><td>{{ p.invoice_number }}</td><td>{{ p.invoice_date }}</td><td>{{ p.currency }}</td><td>{{ "{:,.2f}".format(p.total) }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

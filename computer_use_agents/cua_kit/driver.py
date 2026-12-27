@@ -1,0 +1,402 @@
+"""A Playwright driver for Claude's browser use toolset (`browser_toolset_20260801`).
+
+The Anthropic Python SDK ships the toolset contract (`BetaAbstractBrowserToolset20260801`): it builds the
+`tools[]` entry, runs the URL policy and the approval callback before every call, and turns what a member
+returns into the `tool_result` Claude reads. This module supplies the part the SDK leaves to you: a real
+browser. It implements the members an enterprise back-office flow needs (navigate, read, click, type,
+form fill, screenshots) and leaves everything else switched off, so Claude is never offered a capability
+the harness cannot serve or audit.
+
+Design choices worth noting for reviewers:
+- Page reads come from what the page renders, never raw HTML, so hidden text can't steer the model.
+- Every request the page makes is checked against the same allow-list as `navigate` (request interception).
+- Every member call is written to an audit log with its input, outcome and timing.
+"""
+
+from __future__ import annotations
+
+import base64
+import time
+from pathlib import Path
+from typing import Any, Callable
+from urllib.parse import urlsplit
+
+from anthropic.tools import ToolError
+from anthropic.tools.browser import (
+    BetaAbstractBrowserToolset20260801,
+    BetaBrowserNavigateResult,
+    BetaBrowserState,
+    BetaDialogDismissed,
+    BetaNavigationRefused,
+    BetaScreenshotResult,
+    BetaToolsetCallContext,
+)
+from anthropic.types.beta import BetaBrowserStateTabEntryParam
+
+from .audit import AuditLog
+
+_SNAPSHOT_JS = (Path(__file__).parent / "dom_snapshot.js").read_text()
+
+# Members this driver serves. Anything not listed is sent to the API as disabled.
+VIEWPORT = {"width": 1280, "height": 800}
+
+_KEY_ALIASES = {
+    "ctrl": "Control",
+    "control": "Control",
+    "cmd": "Meta",
+    "meta": "Meta",
+    "alt": "Alt",
+    "shift": "Shift",
+    "enter": "Enter",
+    "return": "Enter",
+    "esc": "Escape",
+    "escape": "Escape",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "space": " ",
+    "up": "ArrowUp",
+    "down": "ArrowDown",
+    "left": "ArrowLeft",
+    "right": "ArrowRight",
+    "pageup": "PageUp",
+    "pagedown": "PageDown",
+    "home": "Home",
+    "end": "End",
+}
+
+
+def _playwright_key(chord: str) -> str:
+    parts = [p for p in chord.split("+") if p]
+    mapped = []
+    for p in parts:
+        alias = _KEY_ALIASES.get(p.lower())
+        mapped.append(alias if alias else (p if len(p) > 1 else p))
+    return "+".join(mapped)
+
+
+class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
+    """One Chromium page driven by Playwright, exposed to Claude as the browser use toolset.
+
+    Args:
+        allowed_origins: scheme://host:port values the page may load anything from. Everything else is
+            aborted at the network layer, in addition to the SDK-level `url_policy` on `navigate`.
+        audit: where every member call is recorded.
+        headless: run without a window (CI) or with one (demos).
+        cookies: cookies to preload, so the harness (not the model) holds the session. The model never
+            sees or types a credential.
+        executable_path: optional Chromium binary; defaults to Playwright's own download.
+        **options: passed to the SDK base class (`url_policy`, `confirm`, `configs`).
+    """
+
+    def __init__(
+        self,
+        *,
+        allowed_origins: list[str],
+        audit: AuditLog | None = None,
+        headless: bool = True,
+        cookies: list[dict[str, Any]] | None = None,
+        executable_path: str | None = None,
+        slow_mo_ms: int = 0,
+        **options: Any,
+    ) -> None:
+        super().__init__(**options)
+        from playwright.sync_api import sync_playwright  # imported lazily so unit tests can stub it
+
+        self.audit = audit or AuditLog(None)
+        self.allowed_origins = {o.rstrip("/") for o in allowed_origins}
+        self._changes: list[Any] = []
+        self._pw = sync_playwright().start()
+        launch_args = ["--no-sandbox"] if executable_path else []
+        self._browser = self._pw.chromium.launch(
+            headless=headless, executable_path=executable_path, args=launch_args, slow_mo=slow_mo_ms
+        )
+        self._context = self._browser.new_context(viewport=VIEWPORT, accept_downloads=False)
+        if cookies:
+            self._context.add_cookies(cookies)
+        self._context.route("**/*", self._guard_request)
+        self._page = self._context.new_page()
+        self._page.on("dialog", self._dismiss_dialog)
+        self.closed = False
+
+    # ------------------------------------------------------------------ plumbing
+
+    @property
+    def page(self):
+        return self._page
+
+    def _origin_allowed(self, url: str) -> bool:
+        if url.startswith(("about:", "data:image")):
+            return True
+        parts = urlsplit(url)
+        if parts.scheme not in ("http", "https"):
+            return False
+        origin = f"{parts.scheme}://{parts.netloc}"
+        return origin in self.allowed_origins
+
+    def _guard_request(self, route, request) -> None:
+        if self._origin_allowed(request.url):
+            route.continue_()
+        else:
+            if request.is_navigation_request():
+                self._changes.append(BetaNavigationRefused())
+            self.audit.event("request_blocked", url=request.url)
+            route.abort()
+
+    def _dismiss_dialog(self, dialog) -> None:
+        self._changes.append(BetaDialogDismissed(kind=dialog.type, message=dialog.message[:200]))
+        dialog.dismiss()
+
+    def _locate(self, target: Any):
+        """Turn a toolset `target` (ref or coordinate) into a Playwright locator, or None for coordinates."""
+        t = target if isinstance(target, dict) else target.model_dump() if hasattr(target, "model_dump") else dict(target)
+        if t.get("type") == "ref":
+            ref = t["ref"]
+            loc = self._page.locator(f'[data-cua-ref="{ref}"]')
+            if loc.count() == 0:
+                raise ToolError(f"Error: {ref} is stale or not found on the current page. Re-read the page to get fresh references.")
+            return loc.first
+        return None
+
+    def _coord(self, target: Any) -> tuple[int, int]:
+        t = target if isinstance(target, dict) else target.model_dump()
+        x, y = int(t["x"]), int(t["y"])
+        if not (0 <= x < VIEWPORT["width"] and 0 <= y < VIEWPORT["height"]):
+            raise ToolError(f"Coordinate ({x}, {y}) is outside the {VIEWPORT['width']}x{VIEWPORT['height']} viewport.")
+        return x, y
+
+    def element_summary(self, target: Any) -> dict[str, str]:
+        """What a target points at (tag, text, name, id). Used by the approval gate to recognise
+        consequential buttons such as 'Submit for payment'."""
+        try:
+            loc = self._locate(target)
+        except ToolError:
+            return {}
+        if loc is None:
+            x, y = self._coord(target)
+            handle = self._page.evaluate_handle(f"document.elementFromPoint({x}, {y})")
+            el = handle.as_element()
+            if el is None:
+                return {}
+            return el.evaluate(
+                "e => { const b = e.closest('button,a,input,[role=button]') || e;"
+                " return {tag: b.tagName.toLowerCase(), text: (b.innerText || b.value || '').trim(),"
+                " id: b.id || '', action: b.getAttribute('data-action') || ''}; }"
+            )
+        return loc.evaluate(
+            "e => ({tag: e.tagName.toLowerCase(), text: (e.innerText || e.value || '').trim(),"
+            " id: e.id || '', action: e.getAttribute('data-action') || ''})"
+        )
+
+    def form_values(self) -> dict[str, str]:
+        """Current values of every visible named field (for the human approver's review screen)."""
+        return self._page.evaluate(
+            "() => Object.fromEntries(Array.from(document.querySelectorAll('input,select,textarea'))"
+            ".filter(e => e.name && e.type !== 'hidden')"
+            ".map(e => [e.name, e.tagName === 'SELECT' ? (e.options[e.selectedIndex]||{}).text || '' : e.value]))"
+        )
+
+    def save_screenshot(self, path: Path) -> Path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self._page.screenshot(path=str(path))
+        return path
+
+    # ------------------------------------------------------------------ SDK hooks
+
+    def execute(self, context: BetaToolsetCallContext, name: str, input: Any):  # type: ignore[override]
+        started = time.monotonic()
+        call_id = context.tool_use.id if context.tool_use else None
+        try:
+            result = super().execute(context, name, input)
+        except Exception as exc:
+            self.audit.call(call_id, name, _jsonable(input), ok=False, ms=_ms(started), error=str(exc)[:300], url=self._page.url)
+            raise
+        self.audit.call(call_id, name, _jsonable(input), ok=True, ms=_ms(started), url=self._page.url)
+        return result
+
+    def _browser_state(self, context: BetaToolsetCallContext) -> BetaBrowserState:
+        changes, self._changes = self._changes, []
+        try:
+            title = self._page.title()
+        except Exception:
+            title = ""
+        return BetaBrowserState(
+            tabs=[BetaBrowserStateTabEntryParam(tab_id="tab_1", title=title, url=self._page.url, active=True)],
+            state_changes=changes,
+        )
+
+    # ------------------------------------------------------------------ members
+
+    def navigate(self, context, input) -> BetaBrowserNavigateResult:
+        url = input.url
+        if url in ("back", "forward", "reload"):
+            resp = {"back": self._page.go_back, "forward": self._page.go_forward, "reload": self._page.reload}[url]()
+        else:
+            if "://" not in url:
+                url = "https://" + url
+            if not self._origin_allowed(url):
+                raise ToolError(f"blocked: {url} is outside the allowed origins for this task")
+            resp = self._page.goto(url, wait_until="domcontentloaded")
+        return BetaBrowserNavigateResult(url=self._page.url, status=resp.status if resp else None, title=self._page.title())
+
+    def screenshot(self, context, input) -> BetaScreenshotResult:
+        png = self._page.screenshot(type="png")
+        return BetaScreenshotResult(data=base64.b64encode(png).decode(), media_type="image/png")
+
+    def zoom(self, context, input) -> BetaScreenshotResult:
+        x0, y0, x1, y1 = [int(v) for v in input.region]
+        if x1 <= x0 or y1 <= y0:
+            raise ToolError("zoom region must have x1 > x0 and y1 > y0")
+        png = self._page.screenshot(type="png", clip={"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0})
+        return BetaScreenshotResult(data=base64.b64encode(png).decode(), media_type="image/png")
+
+    def left_click(self, context, input) -> str | None:
+        loc = self._locate(input.target)
+        modifiers = [_playwright_key(m) for m in (input.modifiers or "").split("+") if m] or None
+        if loc is not None:
+            loc.click(modifiers=modifiers, timeout=5000)
+        else:
+            x, y = self._coord(input.target)
+            self._page.mouse.click(x, y)
+        self._settle()
+        return None
+
+    def double_click(self, context, input) -> str | None:
+        loc = self._locate(input.target)
+        if loc is not None:
+            loc.dblclick(timeout=5000)
+        else:
+            x, y = self._coord(input.target)
+            self._page.mouse.dblclick(x, y)
+        return None
+
+    def hover(self, context, input) -> str | None:
+        loc = self._locate(input.target)
+        if loc is not None:
+            loc.hover(timeout=5000)
+        else:
+            x, y = self._coord(input.target)
+            self._page.mouse.move(x, y)
+        return None
+
+    def scroll(self, context, input) -> str | None:
+        x, y = self._coord(input.target)
+        amount = (input.scroll_amount or 3) * 100
+        dx, dy = {"up": (0, -amount), "down": (0, amount), "left": (-amount, 0), "right": (amount, 0)}[input.scroll_direction]
+        self._page.mouse.move(x, y)
+        self._page.mouse.wheel(dx, dy)
+        return None
+
+    def scroll_to(self, context, input) -> str | None:
+        self._locate(input.target).scroll_into_view_if_needed(timeout=5000)
+        return None
+
+    def type(self, context, input) -> str | None:  # noqa: A003 - member name is fixed by the toolset
+        self._page.keyboard.type(input.text)
+        return None
+
+    def key(self, context, input) -> str | None:
+        for _ in range(input.repeat or 1):
+            for chord in input.text.split(" "):
+                if chord:
+                    self._page.keyboard.press(_playwright_key(chord))
+        self._settle()
+        return None
+
+    def wait(self, context, input) -> str | None:
+        self._page.wait_for_timeout(min(float(input.duration), 30.0) * 1000)
+        return None
+
+    def form_input(self, context, input) -> str | None:
+        loc = self._locate(input.target)
+        tag = loc.evaluate("e => e.tagName.toLowerCase()")
+        kind = loc.evaluate("e => (e.type || '').toLowerCase()")
+        value = input.value
+        if tag == "select":
+            options = loc.evaluate("e => Array.from(e.options).map(o => ({value: o.value, text: o.text.trim()}))")
+            wanted = str(value).strip().lower()
+            match = (
+                next((o for o in options if o["text"].lower() == wanted or o["value"].lower() == wanted), None)
+                or next((o for o in options if wanted and wanted in o["text"].lower()), None)
+            )
+            if match is None:
+                choices = ", ".join(repr(o["text"]) for o in options[:25])
+                raise ToolError(f"No option matching {value!r}. Options are: {choices}")
+            loc.select_option(value=match["value"], timeout=3000)
+            value = match["text"]
+        elif kind in ("checkbox", "radio"):
+            loc.set_checked(bool(value), timeout=3000)
+        else:
+            loc.fill(str(value), timeout=3000)
+        return f"Set {input.target.ref} to {value!r}."
+
+    def read_page(self, context, input) -> str:
+        out = self._page.evaluate(_SNAPSHOT_JS, {"filter": input.filter, "depth": input.depth, "rootRef": input.ref})
+        if "error" in out:
+            raise ToolError(out["error"])
+        text = "\n".join(out["lines"]) or "(no visible elements)"
+        if len(text) > 50_000:
+            text = text[:50_000] + "\n[truncated at 50,000 characters: narrow with a smaller depth or a ref]"
+        return text
+
+    def find(self, context, input) -> str:
+        out = self._page.evaluate(_SNAPSHOT_JS, {"filter": "all", "depth": 30, "rootRef": None})
+        words = [w for w in input.query.lower().replace('"', " ").split() if len(w) > 1]
+        scored = []
+        for line in out.get("lines", []):
+            if "[ref_" not in line:
+                continue
+            low = line.lower()
+            score = sum(1 for w in words if w in low)
+            if score:
+                scored.append((score, line.strip()))
+        scored.sort(key=lambda s: -s[0])
+        return "\n".join(line for _, line in scored[:20]) or f"No elements matched {input.query!r}."
+
+    def get_page_text(self, context, input) -> str:
+        main = self._page.locator("main")
+        text = main.first.inner_text() if main.count() else self._page.inner_text("body")
+        return text[:50_000]
+
+    # ------------------------------------------------------------------ lifecycle
+
+    def _settle(self) -> None:
+        """After a click or key press, wait until any navigation or request it started has finished,
+        so the next read sees the new page rather than the old one."""
+        try:
+            self._page.wait_for_load_state("networkidle", timeout=5000)
+        except Exception:
+            pass
+
+    def close(self) -> None:
+        super().close()
+        if not self.closed:
+            self.closed = True
+            try:
+                self._context.close()
+                self._browser.close()
+            finally:
+                self._pw.stop()
+
+
+def _ms(started: float) -> int:
+    return int((time.monotonic() - started) * 1000)
+
+
+def _jsonable(value: Any) -> Any:
+    if hasattr(value, "model_dump"):
+        return value.model_dump(exclude_none=True)
+    if isinstance(value, dict):
+        return {k: _jsonable(v) for k, v in value.items()}
+    return value
+
+
+def default_executable() -> str | None:
+    """Honour CHROMIUM_EXECUTABLE for machines where Playwright's own download isn't available."""
+    import os
+
+    path = os.environ.get("CHROMIUM_EXECUTABLE")
+    return path or None
+
+
+ConfirmFn = Callable[..., bool]

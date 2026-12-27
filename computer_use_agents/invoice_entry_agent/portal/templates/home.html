@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Home</h1>
+<div class="notice">Month-end close: invoices dated December must be posted by 31/12/2026.</div>
+<p>Select a function from the menu. Posted invoices this period: {{ posted|length }}.</p>
+{% endblock %}

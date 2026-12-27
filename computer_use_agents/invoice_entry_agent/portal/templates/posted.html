@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Invoice posted</h1>
+{% if entry %}<div class="ok" role="status">Invoice {{ entry.invoice_number }} posted. Document number: <b id="doc-no">{{ entry.doc_no }}</b></div>
+{% else %}<div class="errors">Document not found.</div>{% endif %}
+<p><a href="/invoices/new">Enter another invoice</a></p>
+{% endblock %}
