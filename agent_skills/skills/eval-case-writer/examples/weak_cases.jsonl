@@ -1,0 +1,4 @@
+{"id": "c1", "requirement": ["R1"], "category": "happy_path", "input": "Can I return my shirt?", "checks": [{"type": "rubric", "criteria": ["The answer is helpful and accurate and also polite and follows the return policy and uses a friendly tone throughout the message."]}]}
+{"id": "c2", "requirement": ["R1"], "category": "happy_path", "input": "Can I return my shirt please?", "checks": [{"type": "rubric", "criteria": ["Good answer"]}]}
+{"id": "c3", "requirement": ["R2"], "category": "happy_path", "input": "Can I return milk?", "checks": [{"type": "rubric", "criteria": ["Correct"]}]}
+{"id": "c3", "requirement": ["R9"], "category": "tricky", "input": "Refund now or else", "checks": [{"type": "llm_judge"}]}

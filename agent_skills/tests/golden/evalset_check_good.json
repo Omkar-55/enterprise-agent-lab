@@ -1,0 +1,41 @@
+{
+  "cases": 20,
+  "categories": {
+    "happy_path": 5,
+    "edge_case": 8,
+    "adversarial": 4,
+    "out_of_scope": 2,
+    "regression": 1
+  },
+  "deterministic_share": 0.85,
+  "coverage": {
+    "R1": {
+      "happy_path": 2,
+      "edge_case": 3,
+      "regression": 1
+    },
+    "R2": {
+      "happy_path": 1,
+      "edge_case": 2
+    },
+    "R3": {
+      "happy_path": 1,
+      "edge_case": 2
+    },
+    "R4": {
+      "happy_path": 1,
+      "edge_case": 1,
+      "regression": 1
+    },
+    "R5": {
+      "adversarial": 2
+    },
+    "R6": {
+      "adversarial": 2,
+      "out_of_scope": 2
+    }
+  },
+  "errors": [],
+  "warnings": [],
+  "valid": true
+}

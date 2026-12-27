@@ -1,0 +1,47 @@
+{
+  "cases": 4,
+  "categories": {
+    "happy_path": 3,
+    "edge_case": 0,
+    "adversarial": 0,
+    "out_of_scope": 0,
+    "regression": 0
+  },
+  "deterministic_share": 0.0,
+  "coverage": {
+    "R1": {
+      "happy_path": 2
+    },
+    "R2": {
+      "happy_path": 1
+    },
+    "R3": {},
+    "R4": {},
+    "R5": {},
+    "R6": {}
+  },
+  "errors": [
+    "duplicate id 'c3' (2 cases)",
+    "c3: category 'tricky' not in ['happy_path', 'edge_case', 'adversarial', 'out_of_scope', 'regression']",
+    "c3: check 0 has type 'llm_judge'; use one of ['contains', 'exact', 'json_fields', 'not_contains', 'regex', 'rubric']",
+    "requirement R3 has no cases",
+    "requirement R4 has no cases",
+    "requirement R5 has no cases",
+    "requirement R6 has no cases",
+    "cases reference R9, which is not in the spec"
+  ],
+  "warnings": [
+    "c1: rubric criterion checks two things; split it: The answer is helpful and accurate and also polite and follo...",
+    "c2: rubric criterion 'Good answer' is too vague to judge; say what must be true",
+    "c3: rubric criterion 'Correct' is too vague to judge; say what must be true",
+    "75% happy_path cases; keep under 60% or the score will flatter the system",
+    "only 0% adversarial cases; aim for at least 10%",
+    "only 0% out_of_scope cases; aim for at least 5%",
+    "only 0% edge_case cases; aim for at least 15%",
+    "only 0% of cases are fully deterministic; judge-only sets are slow and noisy",
+    "c1 and c2 have near-duplicate inputs",
+    "requirement R1 is only tested on happy paths",
+    "requirement R2 has only 1 case"
+  ],
+  "valid": false
+}

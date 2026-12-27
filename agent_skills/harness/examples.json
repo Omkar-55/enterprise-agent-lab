@@ -65,5 +65,39 @@
       "2026-12-28"
     ],
     "exit": 0
+  },
+  {
+    "id": "evalset_check_good",
+    "skill": "eval-case-writer",
+    "args": [
+      "scripts/check_eval_set.py",
+      "examples/refund_cases.jsonl",
+      "--requirements",
+      "examples/refund_assistant_spec.md"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "evalset_check_weak",
+    "skill": "eval-case-writer",
+    "args": [
+      "scripts/check_eval_set.py",
+      "examples/weak_cases.jsonl",
+      "--requirements",
+      "examples/refund_assistant_spec.md"
+    ],
+    "exit": 1
+  },
+  {
+    "id": "evalset_score",
+    "skill": "eval-case-writer",
+    "args": [
+      "scripts/score_outputs.py",
+      "examples/refund_cases.jsonl",
+      "examples/sample_outputs.jsonl",
+      "--judgements",
+      "examples/sample_judgements.jsonl"
+    ],
+    "exit": 1
   }
 ]

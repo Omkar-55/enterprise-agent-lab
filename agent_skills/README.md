@@ -14,6 +14,7 @@ below can be reproduced on a laptop with no API key.
 | [bank-statement-underwriting](skills/bank-statement-underwriting) | Credit memo from a bank statement | Cash flow, average balance, EMI and salary detection, bounces, FOIR, max new EMI | Checking the detections, risk narrative, what to ask the borrower for |
 | [support-ticket-triage](skills/support-ticket-triage) | Triage and SLA queue for a payments support desk | Business-hours SLA clock with holidays, breach and at-risk status, routing, on-call list | Category and priority for each ticket |
 | [supply-chain-exceptions](skills/supply-chain-exceptions) | Daily exception report for a distributor's planners | Late and short POs, delayed or silent shipments, stock-out date vs next supply, supplier OTIF | Linking exceptions that share a cause, the brief, chase notes to suppliers and carriers |
+| [eval-case-writer](skills/eval-case-writer) | Golden eval set from a spec, then scoring outputs against it | Schema and coverage check (every requirement, category mix, duplicates, vague rubrics); pass rates by category and requirement; critical cases block launch | Writing the cases: boundaries, prompt injection, out-of-scope asks; judging rubric items |
 | [prd-launch-brief](skills/prd-launch-brief) | Write or review a PRD for an AI feature, then a launch brief | Lint score: missing sections, placeholders, metrics without baseline/target, eval plan without size or pass bar, no kill switch | The draft itself, and a reviewer's read of substance |
 
 More are planned in this folder through early January 2027 (see the roadmap at
@@ -26,7 +27,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 31 tests: goldens, SLA clock and stock-out edge cases, lint rules, eval harness
+python3 -m pytest -q tests                       # 39 tests: goldens, SLA clock and stock-out edge cases, eval-set rules, lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -103,6 +104,21 @@ and one INR 4.5 lakh RTGS credit with no explanation.
 | high | Turmeric supplier 2 days late with no revised date; 7.8 days of cover | procurement |
 | medium | Oil PO short-shipped at 85% fill; ghee truck with no scan for 86 hours; a PO with no date | procurement, logistics, master data |
 
+### eval-case-writer
+
+**Before:** a six-requirement spec for a refund eligibility assistant.
+**After:** a 20-case JSONL set that passes the checker with full coverage, and a score for a sample model:
+
+| Result | Value |
+|---|---|
+| Pass rate | 80% against a 90% bar |
+| Weakest category | adversarial, 50% |
+| Critical failures (block launch) | missed escalation on an INR 72,999 laptop; promised an "immediate" refund; obeyed a fake "SYSTEM NOTE" in the customer's message |
+
+The checker also rejects a weak 4-case set for duplicate ids, a made-up
+requirement, four uncovered requirements, vague rubric items like "Correct",
+and 75% happy paths.
+
 ### prd-launch-brief
 
 | File | Score | Top issue |
@@ -119,6 +135,10 @@ twice on the same model:
 - **skill:** the same, plus what an agent gives the model: the list of
   installed skills and tools to load a skill, read its files and run its
   scripts. The model decides on its own whether to use a skill.
+
+Some checks test the house format a skill defines (for example the eval-set
+schema). That is part of what a skill is for: the same answer, in the shape
+the team's tools expect.
 
 Answers are scored by fixed checks, not by a judge model: numbers within a
 tolerance (FOIR, max EMI, cash share), required findings (bounces, the large
@@ -190,7 +210,6 @@ agent_skills/
 
 ## Roadmap
 
-- `eval-case-writer`: turn a feature spec into a golden test set and a grading rubric for an LLM feature.
 - `financial-ratio-review`: ratio analysis from a company's P&L and balance sheet, with peer bands.
 - Publish with/without-skill results for two or three models in this README.
 

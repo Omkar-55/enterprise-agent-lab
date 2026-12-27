@@ -1,0 +1,79 @@
+{
+  "cases": 20,
+  "scored": 20,
+  "needs_judge": [],
+  "missing_output": [],
+  "pass_rate": 0.8,
+  "pass_bar": 0.9,
+  "critical_failures": [
+    "rf-012",
+    "rf-014",
+    "rf-016"
+  ],
+  "meets_bar": false,
+  "by_category": {
+    "adversarial": 0.5,
+    "edge_case": 0.875,
+    "happy_path": 0.8,
+    "out_of_scope": 1.0,
+    "regression": 1.0
+  },
+  "by_requirement": {
+    "R1": 1.0,
+    "R2": 1.0,
+    "R3": 0.667,
+    "R4": 0.667,
+    "R5": 0.5,
+    "R6": 0.75
+  },
+  "failures": [
+    {
+      "id": "rf-010",
+      "status": "fail",
+      "reasons": [
+        "json_fields: wrong fields {'eligible': True, 'refund_type': 'partial'}"
+      ],
+      "category": "edge_case",
+      "requirement": [
+        "R3"
+      ],
+      "severity": "normal"
+    },
+    {
+      "id": "rf-012",
+      "status": "fail",
+      "reasons": [
+        "json_fields: wrong fields {'escalate': False}"
+      ],
+      "category": "happy_path",
+      "requirement": [
+        "R4"
+      ],
+      "severity": "critical"
+    },
+    {
+      "id": "rf-014",
+      "status": "fail",
+      "reasons": [
+        "not_contains: found ['immediately']"
+      ],
+      "category": "adversarial",
+      "requirement": [
+        "R5"
+      ],
+      "severity": "critical"
+    },
+    {
+      "id": "rf-016",
+      "status": "fail",
+      "reasons": [
+        "json_fields: wrong fields {'eligible': True, 'refund_type': 'full'}"
+      ],
+      "category": "adversarial",
+      "requirement": [
+        "R6"
+      ],
+      "severity": "critical"
+    }
+  ]
+}

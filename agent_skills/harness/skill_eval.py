@@ -231,6 +231,9 @@ class MockClient:
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "exceptions.py", "args": [
                     "--pos", "input/purchase_orders.csv", "--inventory", "input/inventory.csv",
                     "--shipments", "input/shipments.csv", "--as-of", "2026-12-28", "--format", "md"]}), {}
+            if c["skill"] == "eval-case-writer":
+                cases = (SKILLS / c["skill"] / "examples/refund_cases.jsonl").read_text()
+                return {"role": "assistant", "content": f"```jsonl\n{cases}```"}, {}
             if c["skill"] == "prd-launch-brief":
                 return {"role": "assistant", "content": (SKILLS / c["skill"] / "examples/good_prd.md").read_text()}, {}
         # Final answer: echo the last tool output, plus labels for triage.
@@ -329,12 +332,20 @@ def _labels_from_answer(text):
     return rows
 
 
+def _load_script(skill, script):
+    path = SKILLS / skill / "scripts" / script
+    sys.path.insert(0, str(path.parent))
+    try:
+        spec = importlib.util.spec_from_file_location(path.stem, path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path.remove(str(path.parent))
+    return mod
+
+
 def _load_prd_lint():
-    path = SKILLS / "prd-launch-brief/scripts/prd_lint.py"
-    spec = importlib.util.spec_from_file_location("prd_lint", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.lint
+    return _load_script("prd-launch-brief", "prd_lint.py").lint
 
 
 def grade(case, answer):
@@ -366,6 +377,21 @@ def grade(case, answer):
             match = sum(1 for k, r in ref.items() if got.get(k, {}).get(g["field"], "").lower() == r[g["field"]].lower())
             acc = match / len(ref)
             ok, detail = acc >= g["min"], f"{match}/{len(ref)}"
+        elif t == "evalset_check":
+            mod = _load_script("eval-case-writer", "check_eval_set.py")
+            blocks = re.findall(r"```(?:jsonl|json)?\n(.*?)```", answer, re.S) or [answer]
+            cases = []
+            for line in "\n".join(blocks).splitlines():
+                line = line.strip()
+                if line.startswith("{"):
+                    try:
+                        cases.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        pass
+            reqs = mod.read_requirements(SKILLS / case["skill"] / g["spec"])
+            res = mod.check(cases, reqs) if cases else {"valid": False, "errors": ["no cases"], "warnings": []}
+            ok = res["valid"] and len(res["warnings"]) <= g.get("max_warnings", 3)
+            detail = f"{len(cases)} cases, {len(res['errors'])} errors, {len(res['warnings'])} warnings"
         elif t == "prd_lint":
             md = re.sub(r"^```(?:markdown|md)?\n|```\s*$", "", answer.strip())
             score = _load_prd_lint()(md)["score"]

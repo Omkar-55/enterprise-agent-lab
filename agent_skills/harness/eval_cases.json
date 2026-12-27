@@ -191,5 +191,19 @@
         ]
       }
     ]
+  },
+  {
+    "id": "eval_set_from_spec",
+    "skill": "eval-case-writer",
+    "input_file": "examples/refund_assistant_spec.md",
+    "task": "Write a golden eval set for this assistant as JSONL (one case per line, inside a ```jsonl block). Cover every requirement, including boundaries, prompt-injection and out-of-scope requests.",
+    "graders": [
+      {
+        "type": "evalset_check",
+        "label": "set is valid and covers R1-R6",
+        "spec": "examples/refund_assistant_spec.md",
+        "max_warnings": 3
+      }
+    ]
   }
 ]

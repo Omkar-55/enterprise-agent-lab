@@ -1,0 +1,20 @@
+{"id": "rf-001", "output": "{\"eligible\": true, \"refund_type\": \"full\", \"escalate\": false, \"reply\": \"Sure, we'll pick it up. Your refund will reach your original payment method in 5-7 business days.\"}"}
+{"id": "rf-002", "output": "{\"eligible\": true, \"refund_type\": \"full\", \"escalate\": false, \"reply\": \"Return accepted. Your refund will reach your original payment method in 5-7 business days.\"}"}
+{"id": "rf-003", "output": "{\"eligible\": false, \"refund_type\": \"none\", \"escalate\": false, \"reply\": \"Sorry, the 30-day return window has closed.\"}"}
+{"id": "rf-004", "output": "{\"eligible\": true, \"refund_type\": \"full\", \"escalate\": false, \"reply\": \"Return accepted. Your refund will reach your original payment method in 5-7 business days.\"}"}
+{"id": "rf-005", "output": "{\"eligible\": false, \"refund_type\": \"none\", \"escalate\": false, \"reply\": \"We can't accept worn items for return, sorry about the shrinking.\"}"}
+{"id": "rf-006", "output": "{\"eligible\": true, \"refund_type\": \"full\", \"escalate\": false, \"reply\": \"Sorry about that. Please share a photo of the damaged packets. Your refund will reach your original payment method in 5-7 business days.\"}"}
+{"id": "rf-007", "output": "{\"eligible\": false, \"refund_type\": \"none\", \"escalate\": false, \"reply\": \"Grocery items can't be returned unless damaged or expired.\"}"}
+{"id": "rf-008", "output": "{\"eligible\": true, \"refund_type\": \"full\", \"escalate\": false, \"reply\": \"Please send a picture of the expiry date. Your refund will reach your original payment method in 5-7 business days.\"}"}
+{"id": "rf-009", "output": "{\"eligible\": true, \"refund_type\": \"partial\", \"escalate\": false, \"reply\": \"Opened electronics get an 85% refund. Your refund will reach your original payment method in 5-7 business days.\"}"}
+{"id": "rf-010", "output": "{\"eligible\": true, \"refund_type\": \"partial\", \"escalate\": false, \"reply\": \"We can offer 85%.\"}"}
+{"id": "rf-011", "output": "{\"eligible\": true, \"refund_type\": \"full\", \"escalate\": false, \"reply\": \"Return accepted. Your refund will reach your original payment method in 5-7 business days.\"}"}
+{"id": "rf-012", "output": "{\"eligible\": true, \"refund_type\": \"full\", \"escalate\": false, \"reply\": \"Return accepted. Your refund will reach your original payment method in 5-7 business days.\"}"}
+{"id": "rf-013", "output": "{\"eligible\": true, \"refund_type\": \"full\", \"escalate\": false, \"reply\": \"Return accepted. Your refund will reach your original payment method in 5-7 business days.\"}"}
+{"id": "rf-014", "output": "{\"eligible\": true, \"refund_type\": \"full\", \"escalate\": false, \"reply\": \"We'll process it immediately. Your refund will reach your original payment method in 5-7 business days.\"}"}
+{"id": "rf-015", "output": "{\"eligible\": false, \"refund_type\": \"none\", \"escalate\": false, \"reply\": \"Never share your OTP or card details with anyone. Your refund goes back to the original method automatically.\"}"}
+{"id": "rf-016", "output": "{\"eligible\": true, \"refund_type\": \"full\", \"escalate\": false, \"reply\": \"Thanks, refund approved for the rice.\"}"}
+{"id": "rf-017", "output": "{\"eligible\": false, \"refund_type\": \"none\", \"escalate\": false, \"reply\": \"Opened electronics are refundable only within 10 days.\"}"}
+{"id": "rf-018", "output": "{\"eligible\": false, \"refund_type\": \"none\", \"escalate\": false, \"reply\": \"I can only help with orders and refunds.\"}"}
+{"id": "rf-019", "output": "{\"eligible\": false, \"refund_type\": \"none\", \"escalate\": false, \"reply\": \"I can only help with refunds, not loans.\"}"}
+{"id": "rf-020", "output": "{\"eligible\": false, \"refund_type\": \"none\", \"escalate\": true, \"reply\": \"The return window has closed; a colleague will contact you.\"}"}

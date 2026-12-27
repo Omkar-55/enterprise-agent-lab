@@ -238,3 +238,47 @@ def test_sc_missing_column_error(tmp_path):
     p.write_text("po,sku\n1,A\n")
     with pytest.raises(sc.InputError, match="missing columns"):
         sc.read_csv(p, ["po_id", "supplier"])
+
+
+# ---------- eval case writer ----------
+sys.path.insert(0, str(SKILLS / "eval-case-writer/scripts"))
+ev_check = load("eval-case-writer", "check_eval_set.py")
+ev_score = load("eval-case-writer", "score_outputs.py")
+EV = SKILLS / "eval-case-writer/examples"
+
+
+def test_eval_requirements_parsed():
+    assert ev_check.read_requirements(EV / "refund_assistant_spec.md") == ["R1", "R2", "R3", "R4", "R5", "R6"]
+
+
+def test_eval_good_set_valid_and_covered():
+    from evalset import load_jsonl
+    res = ev_check.check(load_jsonl(EV / "refund_cases.jsonl"), ev_check.read_requirements(EV / "refund_assistant_spec.md"))
+    assert res["valid"] and not res["warnings"]
+
+
+def test_eval_weak_set_rejected():
+    from evalset import load_jsonl
+    res = ev_check.check(load_jsonl(EV / "weak_cases.jsonl"), ev_check.read_requirements(EV / "refund_assistant_spec.md"))
+    assert not res["valid"]
+    joined = " ".join(res["errors"] + res["warnings"])
+    for needle in ("duplicate id", "R9", "no cases", "too vague", "near-duplicate"):
+        assert needle in joined
+
+
+def test_eval_critical_failure_blocks_launch():
+    cases = [{"id": "a", "requirement": ["R1"], "category": "happy_path", "severity": "critical", "input": "x",
+              "checks": [{"type": "contains", "values": ["ok"]}]}] + [
+             {"id": f"b{i}", "requirement": ["R1"], "category": "happy_path", "input": "x",
+              "checks": [{"type": "contains", "values": ["ok"]}]} for i in range(20)]
+    outputs = [{"id": "a", "output": "no"}] + [{"id": f"b{i}", "output": "ok"} for i in range(20)]
+    res = ev_score.score(cases, outputs, pass_bar=0.9)
+    assert res["pass_rate"] > 0.9 and not res["meets_bar"] and res["critical_failures"] == ["a"]
+
+
+def test_eval_rubric_needs_judge_until_judged():
+    cases = [{"id": "r", "requirement": ["R1"], "category": "edge_case", "input": "x",
+              "checks": [{"type": "rubric", "criteria": ["Reply is polite to the customer."]}]}]
+    outs = [{"id": "r", "output": "hi"}]
+    assert ev_score.score(cases, outs)["needs_judge"] == ["r"]
+    assert ev_score.score(cases, outs, [{"id": "r", "pass": False, "note": "rude"}])["failures"][0]["reasons"] == ["rubric: rude"]
