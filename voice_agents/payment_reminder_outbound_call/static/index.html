@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Payment Reminder Outbound Call</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+    --text: #e8eaf0; --muted: #9aa3b2; --accent: #6ea8fe; --good: #4cc38a; --warn: #f5b84a; --bad: #ef6461;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .spacer { flex: 1; }
+  .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .pill.good { color: var(--good); border-color: #2b5a45; }
+  .pill.warn { color: var(--warn); border-color: #5c4a22; }
+  main { display: grid; grid-template-columns: minmax(340px, 1.1fr) minmax(320px, 1fr); gap: 16px; padding: 16px 22px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-height: 0; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  button, select, input[type=text] { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); color: #0b1220; border: none; font-weight: 600; }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .45; cursor: default; }
+  .orb-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0 14px; }
+  #mic { width: 92px; height: 92px; border-radius: 50%; font-size: 30px; border: 2px solid var(--line); background: radial-gradient(circle at 35% 30%, #2a3245, #161a22); transition: all .2s; }
+  #mic.listening { border-color: var(--good); box-shadow: 0 0 0 8px rgba(76,195,138,.15), 0 0 30px rgba(76,195,138,.35); }
+  #mic.speaking { border-color: var(--accent); box-shadow: 0 0 0 8px rgba(110,168,254,.12); }
+  #mic.thinking { border-color: var(--warn); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(245,184,74,.12); } }
+  #state { color: var(--muted); font-size: 13px; min-height: 18px; }
+  #interim { color: var(--muted); font-style: italic; min-height: 20px; text-align: center; }
+  #transcript { height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+  .msg { max-width: 85%; padding: 8px 12px; border-radius: 12px; }
+  .msg.agent { background: var(--panel2); align-self: flex-start; border-top-left-radius: 4px; }
+  .msg.user { background: #24324d; align-self: flex-end; border-top-right-radius: 4px; }
+  .msg .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .typebar { display: flex; gap: 8px; margin-top: 10px; }
+  .typebar input { flex: 1; }
+  #trace { height: 34vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .tool { background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--good); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  .tool.err { border-left-color: var(--bad); }
+  .tool summary { cursor: pointer; }
+  .tool code, pre { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; color: #c9d1e0; }
+  .muted { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  .grid2 { display: grid; gap: 16px; }
+  #summary { max-height: 30vh; overflow-y: auto; }
+  .notice { background: #2b2414; border: 1px solid #5c4a22; color: var(--warn); padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; display: none; }
+  .queue td button { padding: 3px 10px; font-size: 12px; }
+  .ok { color: var(--good); } .blocked { color: var(--bad); }
+  input[type=datetime-local] { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color-scheme: dark; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📞 Payment Reminder Outbound Call</h1>
+  <span class="sub">Compliant reminder calls for a fictional card issuer: consent and calling-hour gate, right-party check, link, promise, hardship, opt-out</span>
+  <span class="spacer"></span>
+  <span class="pill" id="brainPill">brain: …</span>
+  <span class="pill" id="verifiedPill">identity not confirmed</span>
+  <span class="pill" id="latPill">last turn: –</span>
+</header>
+<main>
+  <section>
+    <h2>Call <span class="muted" style="text-transform:none;letter-spacing:0">(you are the customer who picks up)</span></h2>
+    <div class="notice" id="noSpeech">This browser has no speech recognition. Use Chrome or Edge for voice, or type below. The agent's lines are still spoken.</div>
+    <div class="controls">
+      <button class="danger" id="endBtn" disabled>Hang up</button>
+      <select id="modeSel" title="Which brain answers">
+        <option value="">Server default</option>
+        <option value="llm">LLM (OpenRouter / DeepSeek)</option>
+        <option value="mock">Offline (no key)</option>
+      </select>
+      <select id="langSel" title="Speech language">
+        <option value="en-IN">English (India)</option>
+        <option value="en-US">English (US)</option>
+      </select>
+      <label class="muted"><input type="checkbox" id="handsFree" checked /> hands-free</label>
+    </div>
+    <div class="orb-wrap">
+      <button id="mic" disabled title="Tap to talk; tap while the agent speaks to interrupt">🎙️</button>
+      <div id="state">Pick a customer in the campaign queue and press Call.</div>
+      <div id="interim"></div>
+    </div>
+    <div id="transcript"></div>
+    <div class="typebar">
+      <input type="text" id="typed" placeholder="…or type what the customer says and press Enter" disabled />
+      <button id="sendBtn" disabled>Send</button>
+    </div>
+  </section>
+  <div class="grid2">
+    <section>
+      <h2>Campaign queue</h2>
+      <div class="controls">
+        <label class="muted">Clock (IST) <input type="datetime-local" id="clock" /></label>
+        <button id="planBtn">Refresh</button>
+      </div>
+      <table class="queue" id="queue"></table>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">The server checks consent, opt-outs, the 8 am–7 pm window in the customer's own time zone and daily attempts before it dials. Try 19:30 or 07:30.</p>
+    </section>
+    <section>
+      <h2>Agent trace</h2>
+      <div id="trace"><div class="muted">Tool calls will appear here.</div></div>
+    </section>
+    <section>
+      <h2>Call record</h2>
+      <div id="summary" class="muted">Appears when the call ends: outcome, whether the debt was disclosed, promises, links, cases.</div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let callId = null, recog = null, listening = false, busy = false, ended = true, accounts = {};
+
+function setState(kind, text) { $('mic').className = kind || ''; $('state').textContent = text; }
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function addMsg(who, text, meta) {
+  const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text;
+  if (meta) { const m = document.createElement('div'); m.className = 'meta'; m.textContent = meta; d.appendChild(m); }
+  $('transcript').appendChild(d); $('transcript').scrollTop = 1e9;
+}
+function addTool(tc) {
+  if ($('trace').firstElementChild?.classList.contains('muted')) $('trace').innerHTML = '';
+  const d = document.createElement('details'); d.className = 'tool' + (tc.is_error ? ' err' : '');
+  d.innerHTML = `<summary><code>${esc(tc.name)}</code> <span class="muted">${tc.is_error ? 'refused' : 'ok'} · ${tc.ms} ms</span></summary>` +
+    `<pre>args: ${esc(JSON.stringify(tc.args, null, 1))}\nresult: ${esc(JSON.stringify(tc.result, null, 1))}</pre>`;
+  $('trace').appendChild(d); $('trace').scrollTop = 1e9;
+}
+function speak(text) {
+  return new Promise((resolve) => {
+    if (!('speechSynthesis' in window)) return resolve();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = $('langSel').value;
+    const v = speechSynthesis.getVoices().find(v => v.lang === u.lang) || speechSynthesis.getVoices().find(v => v.lang.startsWith('en'));
+    if (v) u.voice = v; u.rate = 1.03; u.onend = u.onerror = () => resolve();
+    setState('speaking', 'Agent speaking… tap the mic to interrupt'); speechSynthesis.speak(u);
+  });
+}
+function listen() {
+  if (!SR || ended || busy) return;
+  if (!recog) {
+    recog = new SR(); recog.interimResults = true; recog.continuous = false;
+    recog.onresult = (e) => {
+      let interim = '', final = '';
+      for (const r of e.results) (r.isFinal ? (final += r[0].transcript) : (interim += r[0].transcript));
+      $('interim').textContent = interim;
+      if (final.trim()) { $('interim').textContent = ''; send(final.trim()); }
+    };
+    recog.onend = () => { listening = false; if (!busy && !ended) setState('', 'Tap the mic to talk.'); };
+    recog.onerror = (e) => { listening = false; if (e.error !== 'no-speech' && e.error !== 'aborted') setState('', 'Mic error: ' + e.error); };
+  }
+  recog.lang = $('langSel').value;
+  try { recog.start(); listening = true; setState('listening', 'Listening…'); } catch (_) {}
+}
+function clockIso() {
+  const v = $('clock').value; return v ? v + ':00+05:30' : null;
+}
+async function loadPlan() {
+  const q = clockIso() ? '?now=' + encodeURIComponent(clockIso()) : '';
+  const data = await (await fetch('/api/plan' + q)).json();
+  $('queue').innerHTML = '<tr><th>Customer</th><th>Born</th><th>Local time</th><th>Gate</th><th></th></tr>';
+  for (const r of data.rows) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${esc(r.name)}<br><span class="muted">${r.account_id}</span></td><td>${accounts[r.account_id]?.birth_year ?? ''}</td>` +
+      `<td>${r.local_time}<br><span class="muted">${esc(r.tz)}</span></td><td class="${r.eligible ? 'ok' : 'blocked'}">${esc(r.reason)}</td>` +
+      `<td>${r.eligible ? `<button data-acc="${r.account_id}">Call</button>` : ''}</td>`;
+    $('queue').appendChild(tr);
+  }
+  $('queue').querySelectorAll('button[data-acc]').forEach(b => b.onclick = () => dial(b.dataset.acc));
+}
+async function dial(acc) {
+  if (!ended) await endCall();
+  $('transcript').innerHTML = ''; $('trace').innerHTML = '<div class="muted">Tool calls will appear here.</div>';
+  $('summary').className = 'muted'; $('summary').textContent = 'Appears when the call ends.';
+  $('verifiedPill').textContent = 'identity not confirmed'; $('verifiedPill').className = 'pill';
+  const r = await fetch('/api/calls', { method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ account_id: acc, now: clockIso(), mode: $('modeSel').value || null }) });
+  const data = await r.json();
+  if (!r.ok) { addMsg('agent', '⛔ ' + (data.detail || 'Could not dial')); return; }
+  callId = data.call_id; ended = false;
+  $('brainPill').textContent = 'brain: ' + data.mode;
+  ['endBtn', 'mic', 'typed', 'sendBtn'].forEach(id => $(id).disabled = false);
+  addMsg('agent', data.opening, 'outbound call to ' + acc);
+  await speak(data.opening);
+  if ($('handsFree').checked) listen(); else setState('', 'Tap the mic to talk.');
+}
+async function send(text) {
+  if (!callId || busy) return;
+  busy = true; if (recog && listening) recog.abort();
+  addMsg('user', text); setState('thinking', 'Thinking…');
+  try {
+    const r = await fetch(`/api/calls/${callId}/say`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ text }) });
+    const data = await r.json(); if (!r.ok) throw new Error(data.detail || r.statusText);
+    data.tool_calls.forEach(addTool);
+    addMsg('agent', data.reply, `${data.latency_ms} ms · ${data.tool_calls.length} tool call(s)`);
+    $('latPill').textContent = `last turn: ${Math.round(data.latency_ms)} ms`;
+    if (data.verified) { $('verifiedPill').textContent = 'right person confirmed'; $('verifiedPill').className = 'pill good'; }
+    busy = false;
+    await speak(data.reply);
+    if (data.ended) return endCall();
+    if ($('handsFree').checked) listen(); else setState('', 'Tap the mic to talk.');
+  } catch (e) { busy = false; addMsg('agent', '⚠️ ' + e.message); setState('', 'Something went wrong.'); }
+}
+async function endCall() {
+  if (!callId) return;
+  ended = true; if (recog && listening) recog.abort(); speechSynthesis.cancel();
+  const data = await (await fetch(`/api/calls/${callId}/end`, { method: 'POST' })).json();
+  $('summary').className = ''; $('summary').innerHTML = '<pre>' + esc(JSON.stringify(data, null, 2)) + '</pre>';
+  callId = null; ['endBtn', 'mic', 'typed', 'sendBtn'].forEach(id => $(id).disabled = true);
+  setState('', 'Call ended.');
+}
+$('endBtn').onclick = endCall;
+$('planBtn').onclick = loadPlan;
+$('clock').onchange = loadPlan;
+$('mic').onclick = () => { if (speechSynthesis.speaking) speechSynthesis.cancel(); if (listening) { recog.stop(); return; } listen(); };
+$('sendBtn').onclick = () => { const t = $('typed').value.trim(); if (t) { $('typed').value = ''; speechSynthesis.cancel(); send(t); } };
+$('typed').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('sendBtn').click(); });
+if (!SR) $('noSpeech').style.display = 'block';
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+fetch('/api/config').then(r => r.json()).then(cfg => {
+  accounts = cfg.accounts; $('brainPill').textContent = 'brain: ' + cfg.default_mode;
+  $('clock').value = cfg.demo_now.slice(0, 16);
+  loadPlan();
+});
+</script>
+</body>
+</html>

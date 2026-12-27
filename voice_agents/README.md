@@ -1,15 +1,16 @@
 # 🎙️ Voice Agents
 
-Voice agents for jobs where people can't or won't type: callers on a support line, staff with their hands full on a warehouse floor. Each demo runs offline with no API key, swaps in any tool-calling LLM through OpenRouter or DeepSeek, and ships with an eval suite that checks what the agent *did*, not just what it said.
+Voice agents for jobs where people can't or won't type: callers on a support line, staff with their hands full on a warehouse floor, customers getting a reminder call. Each demo runs offline with no API key, swaps in any tool-calling LLM through OpenRouter or DeepSeek, and ships with an eval suite that checks what the agent *did*, not just what it said.
 
 | Demo | Who talks to it | What it does | Industry |
 |---|---|---|---|
 | [Order Support Voice Desk](order_support_voice_desk) | Customers calling support | Verifies the caller, tracks orders, books returns within policy, raises tickets, hands off to a human | Retail / e-commerce |
 | [Warehouse Floor Voice Assistant](warehouse_floor_voice_assistant) | Pickers and floor staff | Next pick, check-digit confirmation, stock lookup, cycle counts with approval, safety incidents | Supply chain / logistics |
+| [Payment Reminder Outbound Call](payment_reminder_outbound_call) | Card customers with a payment past due | Consent and local-hours gate, right-party check, secure pay link, promise to pay, hardship and dispute routing, opt-out | Banking / fintech |
 
 ## Shared design choices
 
-- **Rules live in the tools, not the prompt.** Verification, consent before a refund, check digits, count approval and safety escalation are enforced in code, so a persuasive caller or a confused model can't skip them.
+- **Rules live in the tools, not the prompt.** Verification, consent before a refund, check digits, count approval, safety escalation, calling hours and no disclosure to third parties are enforced in code, so a persuasive caller or a confused model can't skip them.
 - **Two brains, one interface.** An LLM tool-calling loop for real conversations, and a deterministic offline brain so the UI, tests and evals run anywhere.
 - **Speech clean-up before tools.** Spoken digits, order numbers and bin codes are normalised once, which removes a whole class of "not found" errors.
 - **Cascade voice in the browser.** Web Speech API for speech-to-text and text-to-speech keeps setup to `pip install` and one command. Each README covers the path to a streaming telephony stack.
