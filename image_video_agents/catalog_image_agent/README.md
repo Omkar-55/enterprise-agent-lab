@@ -1,0 +1,143 @@
+# 🛍️ Catalog image agent
+
+Point it at a SKU sheet and a folder of product images. It checks every main image against the sales channel's rules, **fixes what it can for free**, catches the wrong image linked to the wrong SKU, and writes alt text, a clean title and bullets. A merchandiser only sees the items that truly need a person.
+
+![Before and after for the six sample SKUs](example_output/contact_sheet.png)
+
+## The problem
+
+Retail and CPG catalog teams push thousands of SKUs to marketplaces and their own site. Listings get suppressed for a grey background or a "50% OFF" badge; the wrong colour photo gets linked to a SKU and drives returns; and alt text is either missing or "image1.jpg", which is an accessibility and SEO gap. Today a merchandiser opens every image.
+
+| Who | What they get |
+|---|---|
+| E-commerce / marketplace ops | A review queue with only the SKUs that need a person, and the reason |
+| Catalog / PIM owners | Image-to-SKU mismatches caught before they go live (colour, product type) |
+| Brand and content teams | Alt text, titles and bullets that follow channel rules and banned-claim lists |
+| Studio / creative ops | Free auto-fixes for framing and backdrops; reshoot requests only where needed |
+
+## How it works
+
+```mermaid
+flowchart LR
+    S[SKU sheet CSV<br/>+ image folder] --> D[Deterministic checks · Pillow<br/>size, square, white border,<br/>product fill, sharpness, pixel colour]
+    S --> V[Vision model via OpenRouter<br/>product type, colour, overlays,<br/>watermark, alt text, title, bullets]
+    D --> X[Cross-checks<br/>sheet colour vs model vs pixels<br/>channel rules · banned claims]
+    V --> X
+    X -->|only fixable issues| F[Auto-fix · free<br/>whiten backdrop, crop, pad to square,<br/>resize to 2000px] --> R[Re-check]
+    X -->|anything else| H[Review queue<br/>with next action]
+    R --> O[PASS / AUTO_FIXED / NEEDS_HUMAN<br/>review_queue.csv · copy_feed.csv · report.html]
+    H --> O
+```
+
+Design choices worth calling out:
+
+- **Rules in code, judgment in the model.** Size, aspect, background, framing and sharpness are measured with Pillow, which is free, deterministic and explainable to a marketplace ops lead. The model is only asked what pixels can't answer: what is this product, is there a promo badge, does it match the row.
+- **Two signals before calling a mismatch.** A colour mismatch is raised only when both the model and the measured pixel colour disagree with the sheet. If only the model disagrees, it becomes a softer "quick human look". This keeps false alarms down, which is what decides whether a merchandiser trusts the queue.
+- **Fix, then prove the fix.** Auto-fixed images are re-checked against the same rules; if the fix fails, the SKU goes to a person.
+- **Never fix what needs a person.** A 600px photo is not upscaled to pass a size check; it gets a reshoot request. A badge is not painted over; it gets "use the clean master or an image-edit model".
+- **Channel rules as config.** `rules/channels.json` holds per-channel limits (marketplace vs own site). Add a channel without touching code.
+
+## Run it
+
+```bash
+cd image_video_agents/catalog_image_agent
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 1) No key needed: replays saved model responses on the synthetic sample
+python -m catalog_agent samples/skus.csv --images samples/images --mock
+
+# 2) Live via OpenRouter (default) or Gemini direct
+cp .env.example .env                      # add OPENROUTER_API_KEY
+python -m catalog_agent samples/skus.csv --images samples/images
+python -m catalog_agent your_skus.csv --images your_images/ --model google/gemini-3.5-flash
+
+# UI
+streamlit run app.py
+
+# Tests (offline)
+pytest -q
+```
+
+Output in `outputs/catalog_run/`: `review_queue.csv` (status, issues, next action per SKU), `copy_feed.csv` (title, alt text, bullets, ready-to-publish flag), `fixed/` (auto-fixed images), `report.html` (gallery with before/after). A full sample run is in [`example_output/`](example_output/).
+
+SKU sheet columns: `sku, title, brand, category, color, material, channel, image_file`. `channel` is a key in `rules/channels.json`.
+
+### Sample run (mock mode)
+
+```
+MUG-1001  PASS         -
+TEE-2014  AUTO_FIXED   NOT_SQUARE, PRODUCT_TOO_SMALL
+BTL-0207  NEEDS_HUMAN  COLOR_MISMATCH          (sheet says black, image is green: wrong asset linked)
+SNK-3300  AUTO_FIXED   BACKGROUND_NOT_WHITE
+HPH-0909  NEEDS_HUMAN  TEXT_OVERLAY, SOURCE_TITLE_CLAIM   ("50% OFF" badge, "Best Ever" in the sheet title)
+LMP-0005  NEEDS_HUMAN  LOW_RESOLUTION, BLURRY, LOW_MODEL_CONFIDENCE, TITLE_NO_BRAND
+
+6 SKUs: 1 pass, 2 auto-fixed, 3 need a human
+```
+
+The sample catalog is **synthetic**: fictional brands, products drawn with Pillow (`scripts/make_sample_catalog.py`), each with a deliberate, realistic problem.
+
+## PM notes
+
+### Success metrics
+
+| Metric | Why it matters | Pilot target |
+|---|---|---|
+| Share of SKUs a person never opens (PASS + AUTO_FIXED) | The headline efficiency number | ≥ 60% |
+| Precision of NEEDS_HUMAN | If the queue is noisy, merchandisers stop trusting it | ≥ 85% |
+| Recall on known rejection reasons | Measured against last quarter's marketplace suppressions | ≥ 90% |
+| Image-to-SKU mismatch catch rate | Wrong-colour listings drive returns | ≥ 95% on a seeded test set |
+| Alt text acceptance without edits | Accessibility coverage at scale | ≥ 80% |
+| Listing suppressions per 1,000 SKUs | The business outcome | −50% vs baseline |
+
+### Cost per run
+
+One vision call per SKU (image + catalog row in, ~250 tokens of JSON out). Deterministic checks and fixes cost nothing.
+
+| Model (via OpenRouter) | Price per 1M in / out | ≈ per SKU | 10,000 SKUs |
+|---|---|---|---|
+| `google/gemini-3.5-flash-lite` (default) | $0.30 / $2.50 | ~$0.001 | ~$10 |
+| `google/gemini-3.5-flash` | $1.50 / $9.00 | ~$0.004 | ~$40 |
+
+Prices from [OpenRouter](https://openrouter.ai/compare/google/gemini-3.5-flash/google/gemini-3.5-flash-lite) in Dec 2026. Live runs report the real cost OpenRouter returns. A cost-saving option for big backlogs: skip the model for SKUs that already fail a hard deterministic check (e.g. low resolution) since they go to a person anyway.
+
+### Risks and mitigations
+
+| Risk | Mitigation here | Next step |
+|---|---|---|
+| False "mismatch" floods the queue | Two-signal rule (model + pixels) | Track precision per category; tune colour families |
+| Model invents product specs in bullets | Prompt bans unseen specs; bullets marked for review on low confidence | Ground bullets on PIM attributes only, model just phrases them |
+| Flood-fill backdrop removal fails on real photos | Re-check after fix; failure goes to a person | Swap in a segmentation model (e.g. rembg) behind the same interface |
+| Channel rules drift | Rules are config, not code | Nightly check against each marketplace's style guide |
+| Brand-unsafe generated copy | Banned-claims list per channel, enforced in code | Brand voice examples in the prompt; legal-approved claims list |
+
+### Eval ideas
+
+- Seed a 200-SKU test set from real suppressions plus synthetic defects (swapped images, added badges, grey backdrops). Report precision and recall per issue code, per model.
+- A/B the default model against a stronger one only on SKUs where the cheap model's confidence < 0.7 (cascade): cost vs recall curve.
+- Alt text: blind rating by 3 reviewers using a short rubric (accurate, useful to a screen-reader user, under the limit).
+
+## Roadmap
+
+- Generative fixes for overlays and backdrops with an image-edit model (e.g. Gemini image models via OpenRouter), always followed by the same re-check.
+- Secondary images: lifestyle shot rules, image order, minimum image count per category.
+- PIM connectors (Akeneo, Salsify, Shopify) instead of CSV.
+
+## Files
+
+```
+catalog_agent/
+  image_checks.py  Pillow checks: size, aspect, white border, product fill, sharpness, pixel colour
+  vision.py        OpenRouter (default), Gemini direct, and mock backends; prompt
+  openrouter.py    minimal OpenAI-compatible client with strict JSON schema output
+  copy_checks.py   length limits, banned claims, brand in title
+  remediate.py     whiten backdrop, crop, pad to square, resize
+  pipeline.py      per-SKU orchestration and verdicts
+  report.py        review queue, copy feed, HTML gallery
+rules/channels.json   per-channel rules
+app.py                Streamlit UI
+scripts/              synthetic catalog and contact sheet generators
+samples/              SKU sheet, images, saved model responses
+tests/                offline tests, including the live request shape over a mocked HTTP layer
+```

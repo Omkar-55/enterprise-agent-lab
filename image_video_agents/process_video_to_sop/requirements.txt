@@ -1,0 +1,7 @@
+openai>=1.50        # OpenRouter (default live backend)
+google-genai>=3.12  # optional: Gemini direct backend
+pydantic>=2.7
+Pillow>=10.0
+python-dotenv>=1.0
+streamlit>=1.40   # optional, only for app.py
+pytest>=8.0       # tests

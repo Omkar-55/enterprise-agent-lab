@@ -1,0 +1,100 @@
+{
+  "title": "Approve a vendor invoice after 3-way match",
+  "process_summary": "An accounts payable lead opens a pending vendor invoice, runs the PO match, records why the invoice is valid, and approves it so it joins the next payment run.",
+  "application": "FinOps Portal, Accounts Payable module",
+  "roles": [
+    "AP Lead",
+    "Accounts payable approver"
+  ],
+  "prerequisites": [
+    "Approver access to the Approval queue",
+    "The invoice has a purchase order and goods receipt note in the system"
+  ],
+  "steps": [
+    {
+      "step_number": 1,
+      "timestamp": "00:02",
+      "action": "Open invoice INV-1042 from the approval queue",
+      "ui_element": "INV-1042 row in Invoices awaiting your approval",
+      "input_value": "",
+      "expected_result": "The invoice detail page shows vendor, amount, GSTIN and remit-to details",
+      "sensitive_data": false,
+      "sensitive_box": [],
+      "confidence": 0.93
+    },
+    {
+      "step_number": 2,
+      "timestamp": "00:06",
+      "action": "Click Match PO",
+      "ui_element": "Match PO button",
+      "input_value": "",
+      "expected_result": "A green '3-way match passed' panel appears and PO number shows PO-7781",
+      "sensitive_data": true,
+      "sensitive_box": [
+        415,
+        590,
+        470,
+        925
+      ],
+      "confidence": 0.9
+    },
+    {
+      "step_number": 3,
+      "timestamp": "00:08",
+      "action": "Review the 3-way match result before approving",
+      "ui_element": "3-way match panel",
+      "input_value": "",
+      "expected_result": "PO, GRN-3310 and Invoice all show a tick",
+      "sensitive_data": true,
+      "sensitive_box": [
+        415,
+        590,
+        470,
+        925
+      ],
+      "confidence": 0.62
+    },
+    {
+      "step_number": 4,
+      "timestamp": "00:11",
+      "action": "Enter an approval comment that cites the PO and GRN",
+      "ui_element": "Approval comment box",
+      "input_value": "Matched PO-7781 and GRN-3310. Qty and price within tolerance.",
+      "expected_result": "The comment appears in the box",
+      "sensitive_data": false,
+      "sensitive_box": [],
+      "confidence": 0.88
+    },
+    {
+      "step_number": 5,
+      "timestamp": "00:17",
+      "action": "Click Approve",
+      "ui_element": "Approve button",
+      "input_value": "",
+      "expected_result": "A confirmation dialog asks to approve INV-1042",
+      "sensitive_data": false,
+      "sensitive_box": [],
+      "confidence": 0.95
+    },
+    {
+      "step_number": 6,
+      "timestamp": "00:20",
+      "action": "Click Confirm on the approval dialog",
+      "ui_element": "Confirm button",
+      "input_value": "",
+      "expected_result": "The queue shows INV-1042 as Approved and a toast confirms the payment run date",
+      "sensitive_data": true,
+      "sensitive_box": [
+        415,
+        590,
+        470,
+        925
+      ],
+      "confidence": 0.91
+    }
+  ],
+  "open_questions": [
+    "Is there an amount limit above which a second approver is required?",
+    "What should the approver do when the 3-way match fails (who gets the exception)?"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "_note": "Main-image rules per sales channel. Values are typical marketplace guidance, simplified for the demo; check each marketplace's current style guide before relying on them.",
+  "marketplace": {
+    "min_side_px": 1000,
+    "square_tolerance": 0.05,
+    "min_white_border_ratio": 0.95,
+    "min_product_fill": 0.70,
+    "max_file_kb": 10000,
+    "allow_text_overlay": false,
+    "allow_watermark": false,
+    "allow_multiple_products": false,
+    "title_max_chars": 150,
+    "alt_text_max_chars": 125,
+    "bullets": 3,
+    "banned_claims": ["best", "#1", "number one", "guaranteed", "100% safe", "cure", "cheapest", "free shipping", "sale", "% off"]
+  },
+  "own_site": {
+    "min_side_px": 800,
+    "square_tolerance": 0.25,
+    "min_white_border_ratio": 0.0,
+    "min_product_fill": 0.40,
+    "max_file_kb": 2000,
+    "allow_text_overlay": true,
+    "allow_watermark": false,
+    "allow_multiple_products": true,
+    "title_max_chars": 80,
+    "alt_text_max_chars": 125,
+    "bullets": 3,
+    "banned_claims": ["guaranteed", "100% safe", "cure"]
+  }
+}

@@ -1,0 +1,7 @@
+sku,channel,status,issues,next_actions,detected_color,model_color,fixed_image
+MUG-1001,marketplace,PASS,,,red,red,
+TEE-2014,marketplace,AUTO_FIXED,"NOT_SQUARE: Aspect ratio 1.50, needs ~1:1 | PRODUCT_TOO_SMALL: Product fills 48% of the frame, needs 70%",,navy,navy,fixed/TEE-2014.jpg
+BTL-0207,marketplace,NEEDS_HUMAN,"COLOR_MISMATCH: Sheet says 'black'; model sees 'green', pixels look 'green'",Fix the image-to-SKU mapping in the PIM (wrong asset linked),green,green,
+SNK-3300,marketplace,AUTO_FIXED,BACKGROUND_NOT_WHITE: Only 0% of the border is pure white,,silver,white,fixed/SNK-3300.jpg
+HPH-0909,marketplace,NEEDS_HUMAN,TEXT_OVERLAY: Text added over the photo: ['50% OFF'] | SOURCE_TITLE_CLAIM: Sheet title uses ['best']; generated title drops them,"Use the clean master image, or remove the overlay with an image-edit model and re-check",maroon,black,
+LMP-0005,own_site,NEEDS_HUMAN,LOW_RESOLUTION: Shortest side 600px < 800px | BLURRY: Sharpness 0.029 < 0.08 | LOW_MODEL_CONFIDENCE: Model confidence 0.55 | TITLE_NO_BRAND: Generated title does not include the brand,Request a reshoot or the original high-res asset from the brand | Quick human look: model unsure | Edit the generated copy before publishing,beige,beige,

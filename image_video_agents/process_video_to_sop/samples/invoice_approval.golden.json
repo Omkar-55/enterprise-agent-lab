@@ -1,0 +1,11 @@
+{
+  "source": "Written by hand from samples/invoice_approval.mp4 (synthetic). Used by --golden to score the agent.",
+  "steps": [
+    {"timestamp": "00:02", "action": "Open invoice INV-1042 from the approval queue", "ui_element": "INV-1042 row", "sensitive_data": false},
+    {"timestamp": "00:06", "action": "Click Match PO", "ui_element": "Match PO button", "sensitive_data": true},
+    {"timestamp": "00:10", "action": "Click the approval comment box", "ui_element": "Approval comment", "sensitive_data": true},
+    {"timestamp": "00:11", "action": "Type the approval comment citing the PO and GRN", "ui_element": "Approval comment", "sensitive_data": true},
+    {"timestamp": "00:17", "action": "Click Approve", "ui_element": "Approve button", "sensitive_data": true},
+    {"timestamp": "00:20", "action": "Click Confirm on the approval dialog", "ui_element": "Confirm button", "sensitive_data": true}
+  ]
+}

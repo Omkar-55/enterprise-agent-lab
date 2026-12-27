@@ -1,0 +1,54 @@
+{
+  "video": "invoice_approval.mp4",
+  "duration_s": 24.0,
+  "model": "mock",
+  "analyzer": "mock",
+  "input_tokens": 3000,
+  "output_tokens": 648,
+  "latency_s": 0.0,
+  "cost_usd": 0.010332000000000001,
+  "notes": [
+    "mock response, token counts estimated"
+  ],
+  "quality_score": 93,
+  "needs_review": true,
+  "findings": [
+    {
+      "severity": "info",
+      "code": "OPEN_QUESTIONS",
+      "message": "2 open question(s) for the process owner",
+      "step": null
+    },
+    {
+      "severity": "info",
+      "code": "PII_PROPAGATED",
+      "message": "Screen looks like the previous redacted one; applied the same blur",
+      "step": 4
+    },
+    {
+      "severity": "info",
+      "code": "PII_PROPAGATED",
+      "message": "Screen looks like the previous redacted one; applied the same blur",
+      "step": 5
+    },
+    {
+      "severity": "warn",
+      "code": "SAME_SCREEN",
+      "message": "Steps 3 and 4 have near-identical screenshots (diff 0.83); check timestamps",
+      "step": 4
+    }
+  ],
+  "eval": {
+    "golden_steps": 6,
+    "agent_steps": 6,
+    "matched": 5,
+    "step_recall": 0.833,
+    "step_precision": 0.833,
+    "timestamp_mae_s": 0.2,
+    "pii_recall": 0.4,
+    "pii_redaction_recall": 0.8,
+    "missed_golden_steps": [
+      "Type the approval comment citing the PO and GRN"
+    ]
+  }
+}

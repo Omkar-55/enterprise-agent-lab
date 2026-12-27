@@ -1,0 +1,104 @@
+"""End-to-end: probe -> understand -> ground (frames) -> redact -> check -> render -> (eval)."""
+from __future__ import annotations
+
+import json
+import shutil
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .analyzers import Analyzer, AnalysisResult
+from .checks import Finding, QualityReport, check_draft, check_screenshots
+from .evaluate import evaluate
+from .pricing import cost_usd
+from .render import render_html, render_markdown
+from .video import blur_box, frame_difference, grab_frame, probe
+
+MAX_MINUTES = 20  # guardrail: longer recordings should be split by process
+
+
+@dataclass
+class RunResult:
+    out_dir: Path
+    sop_md: Path
+    sop_html: Path
+    report: QualityReport
+    analysis: AnalysisResult
+    run_info: dict
+    eval: dict | None = None
+    screenshots: dict[int, Path] = field(default_factory=dict)
+
+
+def run(video: str | Path, out_dir: str | Path, analyzer: Analyzer,
+        golden: str | Path | None = None, frame_offset_s: float = 0.6,
+        save_raw: bool = False, propagate_diff: float = 12.0) -> RunResult:
+    meta = probe(video)
+    if meta.duration_s > MAX_MINUTES * 60:
+        raise ValueError(f"Video is {meta.duration_s/60:.1f} min; split recordings over {MAX_MINUTES} min by process.")
+    out = Path(out_dir)
+    (out / "screenshots").mkdir(parents=True, exist_ok=True)
+
+    analysis = analyzer.analyze(meta)
+    draft = analysis.draft
+    if save_raw:
+        Path(meta.path.with_suffix(".mock.json")).write_text(analysis.raw_text)
+
+    # Ground every step in a real frame. Offset slightly past the action so the
+    # screenshot shows its result, but never past the end of the video.
+    report = check_draft(draft, meta.duration_s)
+    shots: dict[int, Path] = {}
+    last_box: list[int] | None = None
+    last_raw: Path | None = None
+    redacted: set[int] = set()
+    raw_dir = out / ".raw_frames"  # unredacted frames, kept out of the SOP and deleted below
+    raw_dir.mkdir(exist_ok=True)
+    for n, step in enumerate(draft.steps, 1):
+        if step.sensitive_data and not step.sensitive_box:
+            continue  # unsafe to publish: no box to blur, so no screenshot
+        at = min(step.seconds + frame_offset_s, meta.duration_s - 0.1)
+        raw = grab_frame(meta.path, at, raw_dir / f"step_{n:02d}.png")
+        png = out / "screenshots" / f"step_{n:02d}.png"
+        png.write_bytes(raw.read_bytes())
+        if step.sensitive_data:
+            blur_box(png, step.sensitive_box)
+            last_box = step.sensitive_box
+            redacted.add(n)
+        elif last_box and last_raw and frame_difference(last_raw, raw) < propagate_diff:
+            # Sticky redaction: the model often flags PII on the first screen it
+            # appears and forgets it on the next steps of the same screen.
+            blur_box(png, last_box)
+            redacted.add(n)
+            report.findings.append(Finding(
+                "info", "PII_PROPAGATED", "Screen looks like the previous redacted one; applied the same blur", n))
+        else:
+            last_box = None
+        last_raw = raw
+        shots[n] = png
+    shutil.rmtree(raw_dir, ignore_errors=True)
+
+    check_screenshots(shots, report)
+
+    run_info = {
+        "video": meta.path.name,
+        "duration_s": round(meta.duration_s, 1),
+        "model": analysis.model,
+        "analyzer": analyzer.name,
+        "input_tokens": analysis.input_tokens,
+        "output_tokens": analysis.output_tokens,
+        "latency_s": analysis.latency_s,
+        "cost_usd": analysis.cost_usd if analysis.cost_usd is not None
+        else cost_usd(analysis.model, analysis.input_tokens, analysis.output_tokens),
+        "notes": analysis.notes,
+    }
+    md = render_markdown(draft, shots, report, run_info, out)
+    html = render_html(draft, shots, report, run_info, out)
+
+    ev = evaluate(draft, golden, redacted_steps=redacted) if golden else None
+    (out / "sop.json").write_text(draft.model_dump_json(indent=2))
+    (out / "run_report.json").write_text(json.dumps({
+        **run_info,
+        "quality_score": report.score,
+        "needs_review": report.needs_review,
+        "findings": [f.__dict__ for f in report.findings],
+        "eval": ev,
+    }, indent=2))
+    return RunResult(out, md, html, report, analysis, run_info, ev, shots)
