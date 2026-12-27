@@ -1,0 +1,4 @@
+photo,osa,planogram_compliance,price_accuracy,out_of_stock,price_mismatches,open_tasks,model,cost_usd
+store_A_bay07.jpg,1.0,1.0,1.0,0,0,0,mock,0.00123
+store_B_bay07.jpg,0.889,0.812,1.0,1,0,4,mock,0.00123
+store_C_bay07.jpg,1.0,0.938,0.889,0,1,3,mock,0.00123

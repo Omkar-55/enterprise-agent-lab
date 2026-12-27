@@ -1,0 +1,15 @@
+{
+  "_note": "What the generator actually changed in each synthetic photo. Used by --truth to score the agent.",
+  "store_A_bay07.jpg": [],
+  "store_B_bay07.jpg": [
+    {"type": "OUT_OF_STOCK", "sku": "SF-JUA-1L"},
+    {"type": "LOW_FACINGS", "sku": "SF-MUE-750"},
+    {"type": "LOW_FACINGS", "sku": "SF-JAM-500"},
+    {"type": "EXTRA_FACINGS", "sku": "HB-HON-500"}
+  ],
+  "store_C_bay07.jpg": [
+    {"type": "PRICE_MISMATCH", "sku": "SF-PB-340"},
+    {"type": "LOW_FACINGS", "sku": "SF-OAT-500"},
+    {"type": "FOREIGN_PRODUCT", "sku": "ValueMart"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "_note": "Synthetic planogram for a breakfast and beverages bay. All brands are fictional. Our brands: Sunrise Foods.",
+  "bay_id": "BAY-07 Breakfast & Juices",
+  "own_brands": ["Sunrise Foods"],
+  "shelf_width_cm": 120,
+  "shelves": [
+    {"shelf": 1, "slots": [
+      {"sku": "SF-OAT-500", "name": "Crunchy Oats 500g", "brand": "Sunrise Foods", "facings": 3, "width_cm": 12, "price": 189, "color": [214, 120, 40]},
+      {"sku": "SF-MUE-750", "name": "Fruit Muesli 750g", "brand": "Sunrise Foods", "facings": 3, "width_cm": 14, "price": 349, "color": [150, 60, 120]},
+      {"sku": "HB-FLK-475", "name": "Honey Flakes 475g", "brand": "Hilltop Brands", "facings": 2, "width_cm": 21, "price": 215, "color": [230, 190, 40]}
+    ]},
+    {"shelf": 2, "slots": [
+      {"sku": "SF-JUI-1L", "name": "Mango Juice 1L", "brand": "Sunrise Foods", "facings": 4, "width_cm": 9, "price": 110, "color": [245, 160, 20]},
+      {"sku": "SF-JUA-1L", "name": "Apple Juice 1L", "brand": "Sunrise Foods", "facings": 4, "width_cm": 9, "price": 120, "color": [120, 170, 50]},
+      {"sku": "HB-COC-1L", "name": "Coconut Water 1L", "brand": "Hilltop Brands", "facings": 4, "width_cm": 12, "price": 95, "color": [90, 160, 190]}
+    ]},
+    {"shelf": 3, "slots": [
+      {"sku": "SF-PB-340", "name": "Peanut Butter 340g", "brand": "Sunrise Foods", "facings": 4, "width_cm": 10, "price": 199, "color": [140, 90, 50]},
+      {"sku": "SF-JAM-500", "name": "Mixed Fruit Jam 500g", "brand": "Sunrise Foods", "facings": 4, "width_cm": 10, "price": 165, "color": [190, 30, 50]},
+      {"sku": "HB-HON-500", "name": "Forest Honey 500g", "brand": "Hilltop Brands", "facings": 4, "width_cm": 10, "price": 289, "color": [205, 150, 30]}
+    ]}
+  ]
+}

@@ -1,0 +1,365 @@
+{
+ "store_A_bay07.jpg": {
+  "usable": true,
+  "quality_issue": "",
+  "shelves": [
+   {
+    "shelf": 1,
+    "products": [
+     {
+      "sku": "SF-OAT-500",
+      "name": "Crunchy Oats 500g",
+      "brand": "Sunrise Foods",
+      "facings": 3
+     },
+     {
+      "sku": "SF-MUE-750",
+      "name": "Fruit Muesli 750g",
+      "brand": "Sunrise Foods",
+      "facings": 3
+     },
+     {
+      "sku": "HB-FLK-475",
+      "name": "Honey Flakes 475g",
+      "brand": "Hilltop Brands",
+      "facings": 2
+     }
+    ],
+    "price_tags": [
+     {
+      "sku": "SF-OAT-500",
+      "price": 189
+     },
+     {
+      "sku": "SF-MUE-750",
+      "price": 349
+     },
+     {
+      "sku": "HB-FLK-475",
+      "price": 215
+     }
+    ],
+    "empty_spaces": 0
+   },
+   {
+    "shelf": 2,
+    "products": [
+     {
+      "sku": "SF-JUI-1L",
+      "name": "Mango Juice 1L",
+      "brand": "Sunrise Foods",
+      "facings": 4
+     },
+     {
+      "sku": "SF-JUA-1L",
+      "name": "Apple Juice 1L",
+      "brand": "Sunrise Foods",
+      "facings": 4
+     },
+     {
+      "sku": "HB-COC-1L",
+      "name": "Coconut Water 1L",
+      "brand": "Hilltop Brands",
+      "facings": 4
+     }
+    ],
+    "price_tags": [
+     {
+      "sku": "SF-JUI-1L",
+      "price": 110
+     },
+     {
+      "sku": "SF-JUA-1L",
+      "price": 120
+     },
+     {
+      "sku": "HB-COC-1L",
+      "price": 95
+     }
+    ],
+    "empty_spaces": 0
+   },
+   {
+    "shelf": 3,
+    "products": [
+     {
+      "sku": "SF-PB-340",
+      "name": "Peanut Butter 340g",
+      "brand": "Sunrise Foods",
+      "facings": 4
+     },
+     {
+      "sku": "SF-JAM-500",
+      "name": "Mixed Fruit Jam 500g",
+      "brand": "Sunrise Foods",
+      "facings": 4
+     },
+     {
+      "sku": "HB-HON-500",
+      "name": "Forest Honey 500g",
+      "brand": "Hilltop Brands",
+      "facings": 4
+     }
+    ],
+    "price_tags": [
+     {
+      "sku": "SF-PB-340",
+      "price": 199
+     },
+     {
+      "sku": "SF-JAM-500",
+      "price": 165
+     },
+     {
+      "sku": "HB-HON-500",
+      "price": 289
+     }
+    ],
+    "empty_spaces": 0
+   }
+  ],
+  "confidence": 0.9
+ },
+ "store_B_bay07.jpg": {
+  "usable": true,
+  "quality_issue": "",
+  "shelves": [
+   {
+    "shelf": 1,
+    "products": [
+     {
+      "sku": "SF-OAT-500",
+      "name": "Crunchy Oats 500g",
+      "brand": "Sunrise Foods",
+      "facings": 3
+     },
+     {
+      "sku": "SF-MUE-750",
+      "name": "Fruit Muesli 750g",
+      "brand": "Sunrise Foods",
+      "facings": 2
+     },
+     {
+      "sku": "HB-FLK-475",
+      "name": "Honey Flakes 475g",
+      "brand": "Hilltop Brands",
+      "facings": 2
+     }
+    ],
+    "price_tags": [
+     {
+      "sku": "SF-OAT-500",
+      "price": 189
+     },
+     {
+      "sku": "SF-MUE-750",
+      "price": 349
+     },
+     {
+      "sku": "HB-FLK-475",
+      "price": 215
+     }
+    ],
+    "empty_spaces": 1
+   },
+   {
+    "shelf": 2,
+    "products": [
+     {
+      "sku": "SF-JUI-1L",
+      "name": "Mango Juice 1L",
+      "brand": "Sunrise Foods",
+      "facings": 4
+     },
+     {
+      "sku": "HB-COC-1L",
+      "name": "Coconut Water 1L",
+      "brand": "Hilltop Brands",
+      "facings": 4
+     }
+    ],
+    "price_tags": [
+     {
+      "sku": "SF-JUI-1L",
+      "price": 110
+     },
+     {
+      "sku": "SF-JUA-1L",
+      "price": 120
+     },
+     {
+      "sku": "HB-COC-1L",
+      "price": 95
+     }
+    ],
+    "empty_spaces": 1
+   },
+   {
+    "shelf": 3,
+    "products": [
+     {
+      "sku": "SF-PB-340",
+      "name": "Peanut Butter 340g",
+      "brand": "Sunrise Foods",
+      "facings": 4
+     },
+     {
+      "sku": "SF-JAM-500",
+      "name": "Mixed Fruit Jam 500g",
+      "brand": "Sunrise Foods",
+      "facings": 3
+     },
+     {
+      "sku": "HB-HON-500",
+      "name": "Forest Honey 500g",
+      "brand": "Hilltop Brands",
+      "facings": 5
+     }
+    ],
+    "price_tags": [
+     {
+      "sku": "SF-PB-340",
+      "price": 199
+     },
+     {
+      "sku": "SF-JAM-500",
+      "price": 165
+     },
+     {
+      "sku": "HB-HON-500",
+      "price": 289
+     }
+    ],
+    "empty_spaces": 0
+   }
+  ],
+  "confidence": 0.8
+ },
+ "store_C_bay07.jpg": {
+  "usable": true,
+  "quality_issue": "",
+  "shelves": [
+   {
+    "shelf": 1,
+    "products": [
+     {
+      "sku": "SF-OAT-500",
+      "name": "Crunchy Oats 500g",
+      "brand": "Sunrise Foods",
+      "facings": 1
+     },
+     {
+      "sku": "",
+      "name": "Value Oats 1kg",
+      "brand": "ValueMart",
+      "facings": 2
+     },
+     {
+      "sku": "SF-MUE-750",
+      "name": "Fruit Muesli 750g",
+      "brand": "Sunrise Foods",
+      "facings": 3
+     },
+     {
+      "sku": "HB-FLK-475",
+      "name": "Honey Flakes 475g",
+      "brand": "Hilltop Brands",
+      "facings": 2
+     }
+    ],
+    "price_tags": [
+     {
+      "sku": "SF-OAT-500",
+      "price": 189
+     },
+     {
+      "sku": "SF-MUE-750",
+      "price": 349
+     },
+     {
+      "sku": "HB-FLK-475",
+      "price": 215
+     }
+    ],
+    "empty_spaces": 0
+   },
+   {
+    "shelf": 2,
+    "products": [
+     {
+      "sku": "SF-JUI-1L",
+      "name": "Mango Juice 1L",
+      "brand": "Sunrise Foods",
+      "facings": 4
+     },
+     {
+      "sku": "SF-JUA-1L",
+      "name": "Apple Juice 1L",
+      "brand": "Sunrise Foods",
+      "facings": 4
+     },
+     {
+      "sku": "HB-COC-1L",
+      "name": "Coconut Water 1L",
+      "brand": "Hilltop Brands",
+      "facings": 4
+     }
+    ],
+    "price_tags": [
+     {
+      "sku": "SF-JUI-1L",
+      "price": 110
+     },
+     {
+      "sku": "SF-JUA-1L",
+      "price": 120
+     },
+     {
+      "sku": "HB-COC-1L",
+      "price": 95
+     }
+    ],
+    "empty_spaces": 0
+   },
+   {
+    "shelf": 3,
+    "products": [
+     {
+      "sku": "SF-PB-340",
+      "name": "Peanut Butter 340g",
+      "brand": "Sunrise Foods",
+      "facings": 4
+     },
+     {
+      "sku": "SF-JAM-500",
+      "name": "Mixed Fruit Jam 500g",
+      "brand": "Sunrise Foods",
+      "facings": 4
+     },
+     {
+      "sku": "HB-HON-500",
+      "name": "Forest Honey 500g",
+      "brand": "Hilltop Brands",
+      "facings": 4
+     }
+    ],
+    "price_tags": [
+     {
+      "sku": "SF-PB-340",
+      "price": 219
+     },
+     {
+      "sku": "SF-JAM-500",
+      "price": 165
+     },
+     {
+      "sku": "HB-HON-500",
+      "price": 289
+     }
+    ],
+    "empty_spaces": 0
+   }
+  ],
+  "confidence": 0.78
+ }
+}
