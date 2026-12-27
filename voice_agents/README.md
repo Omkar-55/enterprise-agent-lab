@@ -1,0 +1,27 @@
+# 🎙️ Voice Agents
+
+Voice agents for jobs where people can't or won't type: callers on a support line, staff with their hands full on a warehouse floor. Each demo runs offline with no API key, swaps in any tool-calling LLM through OpenRouter or DeepSeek, and ships with an eval suite that checks what the agent *did*, not just what it said.
+
+| Demo | Who talks to it | What it does | Industry |
+|---|---|---|---|
+| [Order Support Voice Desk](order_support_voice_desk) | Customers calling support | Verifies the caller, tracks orders, books returns within policy, raises tickets, hands off to a human | Retail / e-commerce |
+| [Warehouse Floor Voice Assistant](warehouse_floor_voice_assistant) | Pickers and floor staff | Next pick, check-digit confirmation, stock lookup, cycle counts with approval, safety incidents | Supply chain / logistics |
+
+## Shared design choices
+
+- **Rules live in the tools, not the prompt.** Verification, consent before a refund, check digits, count approval and safety escalation are enforced in code, so a persuasive caller or a confused model can't skip them.
+- **Two brains, one interface.** An LLM tool-calling loop for real conversations, and a deterministic offline brain so the UI, tests and evals run anywhere.
+- **Speech clean-up before tools.** Spoken digits, order numbers and bin codes are normalised once, which removes a whole class of "not found" errors.
+- **Cascade voice in the browser.** Web Speech API for speech-to-text and text-to-speech keeps setup to `pip install` and one command. Each README covers the path to a streaming telephony stack.
+- **Evals as product spec.** Each `evals/scenarios.yaml` reads like acceptance criteria and doubles as a model bake-off when you change `LLM_MODEL`.
+
+## Run any demo
+
+```bash
+cd voice_agents/<demo>
+pip install -r requirements.txt
+AGENT_MODE=mock uvicorn server:app --port 8000    # no key needed; open in Chrome or Edge
+python evals/run_evals.py --mode mock             # scorecard
+```
+
+Add `OPENROUTER_API_KEY` or `DEEPSEEK_API_KEY` to `.env` to use an LLM.
