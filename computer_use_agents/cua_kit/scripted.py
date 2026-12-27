@@ -21,12 +21,13 @@ class StepFailed(RuntimeError):
 
 
 class ScriptedPlanner:
-    def __init__(self, browser: Any) -> None:
+    def __init__(self, browser: Any, toolset_name: str = "browser") -> None:
         self.browser = browser
+        self.toolset_name = toolset_name
         self.calls = 0
 
     def call(self, name: str, **input: Any) -> dict[str, Any]:
-        block = BetaToolUseBlock(id=f"toolu_scripted_{next(_ids):04d}", name=name, input=input, type="tool_use", toolset_name="browser")
+        block = BetaToolUseBlock(id=f"toolu_scripted_{next(_ids):04d}", name=name, input=input, type="tool_use", toolset_name=self.toolset_name)
         self.calls += 1
         return self.browser.tool_result(block)
 

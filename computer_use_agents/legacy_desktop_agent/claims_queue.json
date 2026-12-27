@@ -1,0 +1,38 @@
+[
+  {
+    "ref": "FNOL-1001",
+    "received": "2026-12-22T19:05:00+05:30",
+    "channel": "web form",
+    "policy_number": "MTR-4418820",
+    "policyholder": "Anand Rao",
+    "date_of_loss": "2026-12-22",
+    "time_of_loss": "18:30",
+    "what_happened": "Rear-ended by a truck while stopped at the signal. Rear bumper and boot lid damaged, car is drivable.",
+    "where": "Silk Board junction, Bengaluru",
+    "estimated_loss": "₹85,000"
+  },
+  {
+    "ref": "FNOL-1002",
+    "received": "2026-12-24T10:12:00+05:30",
+    "channel": "web form",
+    "policy_number": "MTR-4419054",
+    "policyholder": "Farida Shaikh",
+    "date_of_loss": "2026-12-24",
+    "time_of_loss": "06:45",
+    "what_happened": "Car stolen from the residential parking overnight. Police complaint filed at Banjara Hills station.",
+    "where": "Road No. 12, Banjara Hills, Hyderabad",
+    "estimated_loss": "₹4,20,000"
+  },
+  {
+    "ref": "FNOL-1003",
+    "received": "2026-12-11T08:30:00+05:30",
+    "channel": "web form",
+    "policy_number": "HOM-2290147",
+    "policyholder": "Vikram Nair",
+    "date_of_loss": "2026-12-10",
+    "time_of_loss": "23:00",
+    "what_happened": "Water leak from the flat upstairs soaked the sofa and wooden wardrobe.",
+    "where": "Panampilly Nagar, Kochi",
+    "estimated_loss": "₹62,500"
+  }
+]

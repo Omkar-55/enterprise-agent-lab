@@ -1,0 +1,4 @@
+anthropic>=2.25.0        # computer use toolset classes (also used without an Anthropic key)
+openai>=1.50             # OpenAI-compatible client for DeepSeek and OpenRouter
+pillow>=10.1             # renders the terminal screen
+pytest>=8.0

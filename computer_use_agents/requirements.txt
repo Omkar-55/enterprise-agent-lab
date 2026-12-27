@@ -11,3 +11,4 @@ pypdf>=4.0
 reportlab>=4.0           # only to regenerate the sample invoices
 pytest>=8.0
 pyyaml>=6.0
+pillow>=10.1

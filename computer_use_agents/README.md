@@ -9,14 +9,16 @@ to end on a laptop, with an offline mode that needs no API key.
 | [invoice_entry_agent](invoice_entry_agent) | Reads vendor invoice PDFs, checks them, keys clean ones into a legacy AP portal with no API | Approves every "Submit for payment" after a PDF-vs-portal diff | Working |
 | [qa_regression_agent](qa_regression_agent) | Runs a plain-English regression checklist on a release candidate, files bugs with repro steps and screenshots | Approves each new bug; transactions on the app under test are always refused | Working |
 | [settlement_recon_agent](settlement_recon_agent) | Collects payouts from a payment gateway dashboard and credits from a bank portal, reconciles them in code, lists breaks with next steps | Reads only; a person sends the drafted query to the gateway | Working |
+| [legacy_desktop_agent](legacy_desktop_agent) | Keys web-form insurance claims into a green-screen terminal from screenshots alone (no DOM, no API) | Approves every F10 register after a claim-vs-terminal diff | Working |
 
-Common pattern across the three: the model does the browser work, plain code does anything that must be
+Common pattern across all of them: the model does the browser work, plain code does anything that must be
 exact (maths, matching, totals), and a person approves anything that leaves the building.
 
 ## Shared harness: `cua_kit/`
 
-All demos drive the browser through one small harness built on Anthropic's browser use toolset
-(`browser_toolset_20260801`) and Playwright:
+The web demos drive a real browser through one small harness built on Anthropic's browser use toolset
+(`browser_toolset_20260801`) and Playwright. The desktop demo uses the computer use toolset
+(`computer_toolset_20260801`) on the same approval, audit and model-loop pieces.
 
 | Module | Purpose |
 |---|---|

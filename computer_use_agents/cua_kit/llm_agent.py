@@ -76,6 +76,22 @@ BROWSER_FUNCTIONS: list[dict[str, Any]] = [
 SCREENSHOT_FUNCTION = {"name": "screenshot", "description": "Take a screenshot of the viewport.",
                        "parameters": {"type": "object", "properties": {}}}
 
+_XY = {"x": {"type": "integer", "description": "pixels from the left edge of the screenshot"},
+       "y": {"type": "integer", "description": "pixels from the top edge of the screenshot"}}
+COMPUTER_FUNCTIONS: list[dict[str, Any]] = [
+    {"name": "screenshot", "description": "Take a screenshot of the screen.", "parameters": {"type": "object", "properties": {}}},
+    {"name": "left_click", "description": "Click at a pixel position on the screen.",
+     "parameters": {"type": "object", "properties": _XY, "required": ["x", "y"]}},
+    {"name": "type", "description": "Type text at the cursor.",
+     "parameters": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}},
+    {"name": "key", "description": "Press a key or chord: Return, Tab, shift+Tab, BackSpace, Delete, F3, F4, F10, F12 ...",
+     "parameters": {"type": "object", "properties": {"text": {"type": "string"}, "repeat": {"type": "integer"}}, "required": ["text"]}},
+    {"name": "zoom", "description": "Get an enlarged view of a region [x0, y0, x1, y1] to read small text.",
+     "parameters": {"type": "object", "properties": {"region": {"type": "array", "items": {"type": "integer"}}}, "required": ["region"]}},
+    {"name": "wait", "description": "Wait a number of seconds (max 10).",
+     "parameters": {"type": "object", "properties": {"duration": {"type": "number"}}, "required": ["duration"]}},
+]
+
 
 @dataclass
 class FunctionTool:
@@ -87,7 +103,13 @@ class FunctionTool:
     fn: Callable[..., str]
 
 
-def _member_input(name: str, args: dict[str, Any]) -> dict[str, Any]:
+def _member_input(name: str, args: dict[str, Any], toolset: str = "browser") -> dict[str, Any]:
+    if toolset == "computer":
+        if name == "left_click":
+            return {"coordinate": [int(args["x"]), int(args["y"])]}
+        if name == "wait":
+            return {"duration": min(float(args.get("duration", 1)), 10.0)}
+        return args
     if name in ("left_click", "scroll_to"):
         return {"target": {"type": "ref", "ref": args["ref"]}}
     if name == "form_input":
@@ -114,7 +136,12 @@ def run_llm_agent(
     vision: bool | None = None,
     client: Any = None,
     verbose: bool = True,
+    toolset: str = "browser",
 ) -> AgentRun:
+    """Drive `browser` (a browser or computer toolset instance) with an OpenAI-compatible model.
+
+    With toolset="computer" the model works from screenshots only, and a fresh screenshot is attached
+    after every turn that changed the screen, the way computer use agents are usually run."""
     cfg = PROVIDERS[provider]
     model = model or os.environ.get(cfg["model_env"]) or cfg["default_model"]
     if vision is None:
@@ -129,7 +156,12 @@ def run_llm_agent(
         client = OpenAI(base_url=cfg["base_url"], api_key=key)
 
     extras = {t.name: t for t in (extra_tools or [])}
-    functions = BROWSER_FUNCTIONS + ([SCREENSHOT_FUNCTION] if vision else [])
+    if toolset == "computer":
+        if not vision:
+            raise SystemExit("Computer use works from screenshots: pick a model that accepts images (LLM_VISION=1).")
+        functions = COMPUTER_FUNCTIONS
+    else:
+        functions = BROWSER_FUNCTIONS + ([SCREENSHOT_FUNCTION] if vision else [])
     tools = [{"type": "function", "function": f} for f in functions]
     tools += [{"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}} for t in extras.values()]
 
@@ -182,14 +214,20 @@ def run_llm_agent(
                 failed = True
                 messages.append({"role": "tool", "tool_call_id": c.id, "content": f"Error: unknown tool {name}."})
                 continue
-            block = BetaToolUseBlock(id=f"toolu_llm_{next(_ids):05d}", name=name, input=_member_input(name, args), type="tool_use", toolset_name="browser")
+            block = BetaToolUseBlock(id=f"toolu_llm_{next(_ids):05d}", name=name, input=_member_input(name, args, toolset),
+                                     type="tool_use", toolset_name=toolset)
             result = browser.tool_result(block)
             text, imgs = _flatten(result)
             images += imgs
             failed = bool(result.get("is_error"))
             messages.append({"role": "tool", "tool_call_id": c.id, "content": ("Error: " if failed and not text.startswith("Error") else "") + text})
+        acted = any(c.function.name not in ("screenshot", "zoom", *extras) for c in calls)
+        if toolset == "computer" and acted and not failed and not images:
+            shot = browser.tool_result(BetaToolUseBlock(id=f"toolu_llm_{next(_ids):05d}", name="screenshot", input={},
+                                                        type="tool_use", toolset_name="computer"))
+            images += _flatten(shot)[1]
         if images and vision:
-            messages.append({"role": "user", "content": [{"type": "text", "text": "Screenshot returned by the last tool call:"}]
+            messages.append({"role": "user", "content": [{"type": "text", "text": "Screenshot after your last actions:"}]
                              + [{"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b}"}} for b in images[-1:]]})
     run.seconds = round(time.monotonic() - started, 1)
     run.stop_reason = "end_turn" if run.turns < max_steps else "max_steps"
