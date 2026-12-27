@@ -1,0 +1,18 @@
+{
+  "score": 100,
+  "grade": "ready for review",
+  "sections_found": {
+    "problem": "Problem",
+    "users": "Users",
+    "goals": "Goals",
+    "non_goals": "Non-goals",
+    "metrics": "Success metrics",
+    "requirements": "Requirements",
+    "eval": "Evaluation plan",
+    "guardrails": "Guardrails and failure modes",
+    "rollout": "Rollout plan",
+    "risks": "Risks and dependencies",
+    "open_questions": "Open questions"
+  },
+  "issues": []
+}

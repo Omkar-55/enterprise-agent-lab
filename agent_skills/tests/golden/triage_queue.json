@@ -1,0 +1,204 @@
+{
+  "valid": true,
+  "now": "2026-12-28T10:00:00+05:30",
+  "counts": {
+    "breached": 1,
+    "at_risk": 1,
+    "ok": 6,
+    "met": 2,
+    "missed": 0,
+    "open": 8
+  },
+  "page_oncall": [
+    "T-1001"
+  ],
+  "by_team": {
+    "billing": {
+      "open": 1,
+      "breached": 0,
+      "at_risk": 0
+    },
+    "developer-support": {
+      "open": 2,
+      "breached": 0,
+      "at_risk": 0
+    },
+    "identity": {
+      "open": 1,
+      "breached": 0,
+      "at_risk": 1
+    },
+    "payments-ops": {
+      "open": 2,
+      "breached": 1,
+      "at_risk": 0
+    },
+    "product": {
+      "open": 0,
+      "breached": 0,
+      "at_risk": 0
+    },
+    "risk-compliance": {
+      "open": 1,
+      "breached": 0,
+      "at_risk": 0
+    },
+    "tier1": {
+      "open": 1,
+      "breached": 0,
+      "at_risk": 0
+    }
+  },
+  "queue": [
+    {
+      "ticket_id": "T-1001",
+      "subject": "All UPI payments failing since 8:30",
+      "customer_tier": "enterprise",
+      "category": "payments_failure",
+      "priority": "P1",
+      "team": "payments-ops",
+      "created_at": "2026-12-28T08:40:00+05:30",
+      "first_response_due": "2026-12-28T09:10:00+05:30",
+      "calendar": "24x7",
+      "target_minutes": 30,
+      "minutes_left": -50.0,
+      "status": "breached",
+      "page_oncall": true
+    },
+    {
+      "ticket_id": "T-1007",
+      "subject": "Locked out after 2FA phone change",
+      "customer_tier": "business",
+      "category": "account_access",
+      "priority": "P2",
+      "team": "identity",
+      "created_at": "2026-12-24T15:30:00+05:30",
+      "first_response_due": "2026-12-28T10:30:00+05:30",
+      "calendar": "business",
+      "target_minutes": 240,
+      "minutes_left": 30.0,
+      "status": "at_risk",
+      "page_oncall": false
+    },
+    {
+      "ticket_id": "T-1003",
+      "subject": "Refund not received by customer",
+      "customer_tier": "business",
+      "category": "refund_request",
+      "priority": "P2",
+      "team": "payments-ops",
+      "created_at": "2026-12-28T09:05:00+05:30",
+      "first_response_due": "2026-12-28T13:05:00+05:30",
+      "calendar": "business",
+      "target_minutes": 240,
+      "minutes_left": 185.0,
+      "status": "ok",
+      "page_oncall": false
+    },
+    {
+      "ticket_id": "T-1006",
+      "subject": "Webhook signature verification failing",
+      "customer_tier": "business",
+      "category": "integration_api",
+      "priority": "P2",
+      "team": "developer-support",
+      "created_at": "2026-12-28T09:30:00+05:30",
+      "first_response_due": "2026-12-28T13:30:00+05:30",
+      "calendar": "business",
+      "target_minutes": 240,
+      "minutes_left": 210.0,
+      "status": "ok",
+      "page_oncall": false
+    },
+    {
+      "ticket_id": "T-1010",
+      "subject": "Sandbox API returning 500",
+      "customer_tier": "enterprise",
+      "category": "integration_api",
+      "priority": "P3",
+      "team": "developer-support",
+      "created_at": "2026-12-28T06:30:00+05:30",
+      "first_response_due": "2026-12-28T14:30:00+05:30",
+      "calendar": "24x7",
+      "target_minutes": 480,
+      "minutes_left": 270.0,
+      "status": "ok",
+      "page_oncall": false
+    },
+    {
+      "ticket_id": "T-1009",
+      "subject": "Invoice amount looks wrong",
+      "customer_tier": "standard",
+      "category": "billing_invoice",
+      "priority": "P3",
+      "team": "billing",
+      "created_at": "2026-12-24T15:00:00+05:30",
+      "first_response_due": "2026-12-30T12:00:00+05:30",
+      "calendar": "business",
+      "target_minutes": 1440,
+      "minutes_left": 1200.0,
+      "status": "ok",
+      "page_oncall": false
+    },
+    {
+      "ticket_id": "T-1008",
+      "subject": "KYC documents rejected twice",
+      "customer_tier": "standard",
+      "category": "kyc_compliance",
+      "priority": "P3",
+      "team": "risk-compliance",
+      "created_at": "2026-12-28T09:50:00+05:30",
+      "first_response_due": "2026-12-30T15:50:00+05:30",
+      "calendar": "business",
+      "target_minutes": 1440,
+      "minutes_left": 1430.0,
+      "status": "ok",
+      "page_oncall": false
+    },
+    {
+      "ticket_id": "T-1002",
+      "subject": "How do I download GST invoices?",
+      "customer_tier": "standard",
+      "category": "how_to",
+      "priority": "P4",
+      "team": "tier1",
+      "created_at": "2026-12-27T17:20:00+05:30",
+      "first_response_due": "2027-01-07T18:00:00+05:30",
+      "calendar": "business",
+      "target_minutes": 4320,
+      "minutes_left": 4260.0,
+      "status": "ok",
+      "page_oncall": false
+    },
+    {
+      "ticket_id": "T-1005",
+      "subject": "Suspicious transactions on our account",
+      "customer_tier": "enterprise",
+      "category": "fraud_report",
+      "priority": "P1",
+      "team": "risk-compliance",
+      "created_at": "2026-12-28T07:55:00+05:30",
+      "first_response_due": "2026-12-28T08:25:00+05:30",
+      "calendar": "24x7",
+      "target_minutes": 30,
+      "minutes_left": null,
+      "status": "met",
+      "page_oncall": false
+    },
+    {
+      "ticket_id": "T-1004",
+      "subject": "Feature: export settlements to Tally",
+      "customer_tier": "standard",
+      "category": "feature_request",
+      "priority": "P4",
+      "team": "product",
+      "created_at": "2026-12-26T11:00:00+05:30",
+      "first_response_due": "2027-01-07T18:00:00+05:30",
+      "calendar": "business",
+      "target_minutes": 4320,
+      "minutes_left": null,
+      "status": "met",
+      "page_oncall": false
+    }
+  ]
+}

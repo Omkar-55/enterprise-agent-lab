@@ -1,0 +1,110 @@
+{
+  "score": 30,
+  "grade": "not ready",
+  "sections_found": {
+    "problem": "Background",
+    "users": null,
+    "goals": "Goals",
+    "non_goals": null,
+    "metrics": "Success metrics",
+    "requirements": "Requirements",
+    "eval": null,
+    "guardrails": null,
+    "rollout": "Launch",
+    "risks": null,
+    "open_questions": null
+  },
+  "issues": [
+    {
+      "section": "eval",
+      "severity": "high",
+      "message": "Missing section: eval",
+      "fix": "Describe the test set (size, source), the pass bar and who reviews failures.",
+      "points": 12
+    },
+    {
+      "section": "guardrails",
+      "severity": "high",
+      "message": "Missing section: guardrails",
+      "fix": "List how the AI can fail and what the product does when it does.",
+      "points": 8
+    },
+    {
+      "section": "metrics",
+      "severity": "high",
+      "message": "Success metrics are not in a table",
+      "fix": "Add a table with metric, baseline, target and how it is measured.",
+      "points": 8
+    },
+    {
+      "section": "non_goals",
+      "severity": "high",
+      "message": "Missing section: non goals",
+      "fix": "Say what this release will not do, so scope does not creep.",
+      "points": 6
+    },
+    {
+      "section": "open_questions",
+      "severity": "high",
+      "message": "Missing section: open questions",
+      "fix": "List what is still undecided and who decides by when.",
+      "points": 4
+    },
+    {
+      "section": "risks",
+      "severity": "high",
+      "message": "Missing section: risks",
+      "fix": "List risks with an owner and a mitigation.",
+      "points": 4
+    },
+    {
+      "section": "rollout",
+      "severity": "high",
+      "message": "No kill switch or rollback",
+      "fix": "Name the flag or switch that turns the AI path off, and who can use it.",
+      "points": 4
+    },
+    {
+      "section": "users",
+      "severity": "high",
+      "message": "Missing section: users",
+      "fix": "Name the primary user and the job they are trying to do.",
+      "points": 8
+    },
+    {
+      "section": "document",
+      "severity": "medium",
+      "message": "Placeholder left in: 'TBD'",
+      "fix": "Replace it with a decision, or move it to Open questions with an owner.",
+      "points": 3
+    },
+    {
+      "section": "document",
+      "severity": "medium",
+      "message": "Placeholder left in: '<confirm languages>'",
+      "fix": "Replace it with a decision, or move it to Open questions with an owner.",
+      "points": 3
+    },
+    {
+      "section": "requirements",
+      "severity": "medium",
+      "message": "Requirements have no priority",
+      "fix": "Tag each requirement P0/P1/P2 or Must/Should/Could.",
+      "points": 3
+    },
+    {
+      "section": "rollout",
+      "severity": "medium",
+      "message": "Section 'Launch' is nearly empty",
+      "fix": "Stage the rollout and name the kill switch.",
+      "points": 4
+    },
+    {
+      "section": "rollout",
+      "severity": "medium",
+      "message": "Rollout is not staged",
+      "fix": "Add stages (internal, pilot, % of traffic) with exit criteria.",
+      "points": 3
+    }
+  ]
+}

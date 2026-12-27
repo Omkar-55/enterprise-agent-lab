@@ -1,0 +1,193 @@
+"""Tests for the agent skills pack. Run from agent_skills/: python3 -m pytest -q"""
+import csv
+import importlib.util
+import json
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILLS = ROOT / "skills"
+
+
+def load(skill, script):
+    path = SKILLS / skill / "scripts" / script
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+bank = load("bank-statement-underwriting", "analyze_statement.py")
+sla = load("support-ticket-triage", "sla_queue.py")
+prd = load("prd-launch-brief", "prd_lint.py")
+validator_path = ROOT / "harness" / "validate_skills.py"
+POLICY = json.loads((SKILLS / "bank-statement-underwriting/assets/policy.json").read_text())
+SLA_POLICY = json.loads((SKILLS / "support-ticket-triage/assets/sla_policy.json").read_text())
+
+
+# ---------- golden examples ----------
+CASES = json.loads((ROOT / "harness/examples.json").read_text())
+
+
+@pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
+def test_examples_match_golden(case):
+    r = subprocess.run([sys.executable, *case["args"]], cwd=SKILLS / case["skill"], capture_output=True, text=True)
+    assert r.returncode == case["exit"], r.stderr
+    golden = json.loads((ROOT / "tests/golden" / f"{case['id']}.json").read_text())
+    assert json.loads(r.stdout) == golden
+
+
+def test_all_skills_valid():
+    r = subprocess.run([sys.executable, str(validator_path)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout
+
+
+# ---------- bank statement ----------
+def write_csv(tmp_path, header, rows):
+    p = tmp_path / "s.csv"
+    with open(p, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
+    return p
+
+
+def test_bank_header_aliases_and_balance_fill(tmp_path):
+    p = write_csv(tmp_path, ["Transaction Date", "Particulars", "Dr", "Cr"], [
+        ["01-Jan-2026", "NEFT-ACME LTD-SALARY JAN", "", "50,000.00"],
+        ["05-Jan-2026", "ACH D-SOME BANK-EMI", "10000", ""],
+    ])
+    rows = bank.load_statement(p)
+    assert [r["balance"] for r in rows] == [50000.0, 40000.0]
+
+
+def test_bank_missing_column_is_clear_error(tmp_path):
+    p = write_csv(tmp_path, ["when", "what", "amount"], [["2026-01-01", "x", "1"]])
+    with pytest.raises(bank.StatementError, match="Could not find column"):
+        bank.load_statement(p)
+
+
+def test_bank_salaried_story():
+    res = bank.analyze(bank.load_statement(SKILLS / "bank-statement-underwriting/examples/salaried_statement.csv"), POLICY, 25000)
+    assert res["monthly_income_estimate"] == 142500
+    assert res["foir"] <= POLICY["max_foir"]                  # existing obligations pass
+    assert {f["code"] for f in res["flags"]} == {"HIGH_FOIR_WITH_PROPOSED"}
+    assert 0 < res["max_eligible_new_emi"] < 25000
+    types = {o["counterparty"]: o["type"] for o in res["fixed_obligations"]}
+    assert "rent" in types.values() and "emi" in types.values()
+    assert not any("SIP" in o["counterparty"] for o in res["fixed_obligations"])
+
+
+def test_bank_stressed_story():
+    res = bank.analyze(bank.load_statement(SKILLS / "bank-statement-underwriting/examples/stressed_msme_statement.csv"), POLICY, 15000)
+    codes = {f["code"] for f in res["flags"]}
+    assert {"HIGH_FOIR", "BOUNCES", "HIGH_CASH_DEPOSITS", "LARGE_UNEXPLAINED_CREDITS"} <= codes
+    assert len(res["bounces"]) == 2 and res["bounce_charges"] == 2
+    assert not any("CASH" in i["counterparty"] for i in res["recurring_income"])
+    assert res["recommendation"] == "refer_to_credit_officer"
+
+
+# ---------- SLA clock ----------
+TZ = sla._tz("+05:30")
+CAL = sla.Calendar(SLA_POLICY, TZ)
+
+
+def ts(s):
+    return datetime.fromisoformat(s)
+
+
+@pytest.mark.parametrize("start,minutes,expected", [
+    ("2026-12-28T10:00:00+05:30", 60, "2026-12-28T11:00:00+05:30"),   # same day
+    ("2026-12-28T17:30:00+05:30", 60, "2026-12-29T09:30:00+05:30"),   # rolls overnight
+    ("2026-12-26T12:00:00+05:30", 30, "2026-12-28T09:30:00+05:30"),   # Saturday -> Monday
+    ("2026-12-24T17:00:00+05:30", 120, "2026-12-28T10:00:00+05:30"),  # skips Christmas + weekend
+    ("2026-12-31T08:00:00+05:30", 600, "2027-01-04T10:00:00+05:30"),  # skips New Year holiday
+])
+def test_add_business_minutes(start, minutes, expected):
+    assert CAL.add_business_minutes(ts(start), minutes) == ts(expected)
+
+
+def test_business_minutes_between_roundtrip():
+    a = ts("2026-12-24T15:30:00+05:30")
+    b = CAL.add_business_minutes(a, 240)
+    assert CAL.business_minutes_between(a, b) == 240
+
+
+def test_sla_rejects_unknown_labels():
+    rows = [{"ticket_id": "X", "created_at": "2026-12-28T10:00:00+05:30", "customer_tier": "gold",
+             "category": "payments_failure", "priority": "P0"}]
+    errs = sla.validate(rows, SLA_POLICY)
+    assert any("customer_tier" in e for e in errs) and any("priority" in e for e in errs)
+
+
+def test_sla_enterprise_runs_24x7():
+    rows = [{"ticket_id": "E", "created_at": "2026-12-27T02:00:00+05:30", "customer_tier": "enterprise",
+             "category": "payments_failure", "priority": "P1"}]
+    q = sla.build_queue(rows, SLA_POLICY, ts("2026-12-27T02:25:00+05:30"))  # 5 of 30 min left
+    assert q[0]["first_response_due"] == "2026-12-27T02:30:00+05:30"
+    assert q[0]["status"] == "at_risk" and q[0]["page_oncall"]
+
+
+# ---------- PRD lint ----------
+def test_prd_placeholders_flagged():
+    res = prd.lint("# X\n\n## Problem\nSomething TBD here with enough words to count as a body.\n")
+    assert any("TBD" in i["message"] for i in res["issues"])
+
+
+def test_prd_kill_switch_required():
+    md = (SKILLS / "prd-launch-brief/examples/good_prd.md").read_text().replace("Kill switch", "Note").replace("falls back", "goes")
+    md = md.replace("feature flag", "setting").replace("turning it off", "changing it")
+    res = prd.lint(md)
+    assert any("kill switch" in i["message"].lower() for i in res["issues"])
+
+
+def test_prd_template_is_not_ready():
+    res = prd.lint((SKILLS / "prd-launch-brief/assets/prd_template.md").read_text())
+    assert res["grade"] == "not ready"
+
+
+# ---------- validator catches bad skills ----------
+def test_validator_rejects_bad_name(tmp_path):
+    bad = tmp_path / "Bad_Skill"
+    bad.mkdir()
+    (bad / "SKILL.md").write_text("---\nname: Bad_Skill\ndescription: x\n---\nSee scripts/missing.py\n")
+    r = subprocess.run([sys.executable, str(validator_path), str(tmp_path)], capture_output=True, text=True)
+    assert r.returncode == 1
+    assert "invalid name" in r.stdout and "missing.py" in r.stdout
+
+
+# ---------- skill eval harness (offline) ----------
+spec = importlib.util.spec_from_file_location("skill_eval", ROOT / "harness/skill_eval.py")
+skill_eval = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(skill_eval)
+
+
+def test_sandbox_blocks_escape(tmp_path):
+    sb = skill_eval.Sandbox(tmp_path)
+    assert "escapes" in sb.dispatch("read_skill_file", {"skill": "prd-launch-brief", "path": "../../harness/skill_eval.py"})
+    assert "escapes" in sb.dispatch("write_file", {"path": "../evil.txt", "content": "x"})
+    assert "error" in sb.dispatch("run_skill_script", {"skill": "prd-launch-brief", "script": "../../../harness/run_examples.py"})
+    assert "bad tool call" in sb.dispatch("dispatch", {})
+
+
+def test_graders():
+    case = {"skill": "support-ticket-triage", "graders": [
+        {"type": "number_near", "label": "n", "target": 142500, "tol": 0.01},
+        {"type": "number_near", "label": "p", "target": 49.9, "tol": 0.02, "percent": True},
+        {"type": "near", "label": "r", "a": "T-1007", "b": "at risk", "window": 50},
+        {"type": "labels", "label": "l", "expected_file": "examples/tickets_labelled.csv", "field": "priority", "min": 0.1}]}
+    ans = "Income INR 1,42,500. FOIR 49.9 %. T-1007 is at risk.\n```csv\nticket_id,priority\nT-1001,P1\n```"
+    assert [g["pass"] for g in skill_eval.grade(case, ans)] == [True, True, True, True]
+
+
+def test_mock_eval_end_to_end(tmp_path):
+    r = subprocess.run([sys.executable, str(ROOT / "harness/skill_eval.py"), "--provider", "mock", "--out", str(tmp_path)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    data = json.loads(next(tmp_path.glob("*.json")).read_text())
+    skill_runs = [x for x in data["runs"] if x["mode"] == "skill"]
+    assert all(all(g["pass"] for g in x["grades"]) for x in skill_runs)

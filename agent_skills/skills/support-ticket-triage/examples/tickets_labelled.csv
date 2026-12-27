@@ -1,0 +1,11 @@
+ticket_id,created_at,customer_tier,subject,category,priority,first_response_at,rationale
+T-1001,2026-12-28T08:40:00+05:30,enterprise,All UPI payments failing since 8:30,payments_failure,P1,,"Production checkout down for all UPI; large revenue impact"
+T-1002,2026-12-27T17:20:00+05:30,standard,How do I download GST invoices?,how_to,P4,,"Navigation question, no business impact"
+T-1003,2026-12-28T09:05:00+05:30,business,Refund not received by customer,refund_request,P2,,"Single refund but chargeback risk raises urgency"
+T-1004,2026-12-26T11:00:00+05:30,standard,Feature: export settlements to Tally,feature_request,P4,2026-12-26T15:30:00+05:30,"Enhancement request"
+T-1005,2026-12-28T07:55:00+05:30,enterprise,Suspicious transactions on our account,fraud_report,P1,2026-12-28T08:10:00+05:30,"Unauthorised payouts in progress; possible account takeover"
+T-1006,2026-12-28T09:30:00+05:30,business,Webhook signature verification failing,integration_api,P2,,"Integration broken after key rotation; money flow unaffected"
+T-1007,2026-12-24T15:30:00+05:30,business,Locked out after 2FA phone change,account_access,P2,,"Admin blocked from payouts; needs identity verification first"
+T-1008,2026-12-28T09:50:00+05:30,standard,KYC documents rejected twice,kyc_compliance,P3,,"Onboarding blocked but no live money impact"
+T-1009,2026-12-24T15:00:00+05:30,standard,Invoice amount looks wrong,billing_invoice,P3,,"Possible overbilling vs contract"
+T-1010,2026-12-28T06:30:00+05:30,enterprise,Sandbox API returning 500,integration_api,P3,,"Non-production; release next week"

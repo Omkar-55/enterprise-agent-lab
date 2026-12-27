@@ -1,0 +1,11 @@
+ticket_id,created_at,customer_tier,channel,subject,body
+T-1001,2026-12-28T08:40:00+05:30,enterprise,email,All UPI payments failing since 8:30,"Our checkout is returning error U30 for every UPI payment since 8:30 IST. Around 2,000 orders/hour affected. Please treat as urgent."
+T-1002,2026-12-27T17:20:00+05:30,standard,chat,How do I download GST invoices?,"Where can I find monthly GST invoices in the dashboard?"
+T-1003,2026-12-28T09:05:00+05:30,business,email,Refund not received by customer,"Refund for order 88123 was initiated 9 days ago but the customer says money is not back. Customer is threatening a chargeback."
+T-1004,2026-12-26T11:00:00+05:30,standard,email,Feature: export settlements to Tally,"It would help if settlements could be exported in Tally format."
+T-1005,2026-12-28T07:55:00+05:30,enterprise,phone,Suspicious transactions on our account,"We see 14 payouts we did not create, to beneficiaries we don't know, in the last hour."
+T-1006,2026-12-28T09:30:00+05:30,business,email,Webhook signature verification failing,"Since yesterday's key rotation our webhook signature check fails for payment.captured events. Payments are fine, only reconciliation is delayed."
+T-1007,2026-12-24T15:30:00+05:30,business,chat,Locked out after 2FA phone change,"Our finance admin changed phone and can't log in. We need to run payouts before the holidays."
+T-1008,2026-12-28T09:50:00+05:30,standard,email,KYC documents rejected twice,"Our KYC was rejected again saying the address proof is unclear. We uploaded the same rent agreement. What do you need?"
+T-1009,2026-12-24T15:00:00+05:30,standard,email,Invoice amount looks wrong,"December invoice shows platform fee of 2.4% but our contract says 1.9%."
+T-1010,2026-12-28T06:30:00+05:30,enterprise,email,Sandbox API returning 500,"Our test environment gets HTTP 500 on /v1/orders. Production is fine. Blocking our release scheduled next week."

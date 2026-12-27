@@ -1,0 +1,186 @@
+# Agent skills for enterprise work
+
+Small, working [Agent Skills](https://agentskills.io/specification) for jobs
+that show up in banks, fintechs and B2B software companies. Each skill is a
+folder an agent loads on demand: a `SKILL.md` with the procedure, plus scripts
+for the parts that must be exact, reference notes, and synthetic examples.
+
+They run in Claude Code (and other agents that read the same format). The
+scripts are plain Python with no dependencies, so every number in the README
+below can be reproduced on a laptop with no API key.
+
+| Skill | Job it does | Deterministic part | Judgement part |
+|---|---|---|---|
+| [bank-statement-underwriting](skills/bank-statement-underwriting) | Credit memo from a bank statement | Cash flow, average balance, EMI and salary detection, bounces, FOIR, max new EMI | Checking the detections, risk narrative, what to ask the borrower for |
+| [support-ticket-triage](skills/support-ticket-triage) | Triage and SLA queue for a payments support desk | Business-hours SLA clock with holidays, breach and at-risk status, routing, on-call list | Category and priority for each ticket |
+| [prd-launch-brief](skills/prd-launch-brief) | Write or review a PRD for an AI feature, then a launch brief | Lint score: missing sections, placeholders, metrics without baseline/target, eval plan without size or pass bar, no kill switch | The draft itself, and a reviewer's read of substance |
+
+More are planned in this folder through early January 2027 (see the roadmap at
+the end).
+
+## Try it in two minutes (no API key)
+
+```bash
+cd agent_skills
+python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
+python3 harness/validate_skills.py               # checks every SKILL.md against the format
+python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
+python3 -m pytest -q tests                       # 25 tests: goldens, SLA clock edge cases, lint rules, eval harness
+```
+
+Run one skill by hand:
+
+```bash
+cd skills/bank-statement-underwriting
+python3 scripts/analyze_statement.py examples/salaried_statement.csv --proposed-emi 25000 --format md
+```
+
+## Use the skills in Claude Code
+
+```bash
+./install.sh                    # copies the skills to ~/.claude/skills (all your projects)
+./install.sh --project ~/myrepo # or only one project: ~/myrepo/.claude/skills
+```
+
+Start a new Claude Code session and ask in plain words. The agent reads each
+skill's short description, loads the full `SKILL.md` only when the request
+matches, and runs the scripts itself. Prompts to try:
+
+- "Here's a bank statement (`statement.csv`). The applicant wants a 25k EMI. Write me a credit memo."
+- "Triage these tickets and tell me what's about to breach at 10am tomorrow." (attach a CSV)
+- "Draft a PRD for an AI assistant that helps merchants answer chargeback disputes."
+- "Review this PRD like a skeptical head of product." (attach a .md)
+
+## Before and after
+
+### bank-statement-underwriting
+
+**Before:** a 97-row CSV export.
+
+```
+Txn Date,Narration,Withdrawal Amt.,Deposit Amt.,Closing Balance
+01/06/2026,NEFT-NORTHWIND ANALYTICS PVT LTD-SALARY JUN,,142500.00,327500.00
+03/06/2026,UPI-RENT-LANDLORD PRAKASH,28000.00,,299500.00
+...
+```
+
+**After** (script output the agent builds the memo around):
+
+| Metric | Value |
+|---|---|
+| Monthly income (recurring) | INR 142,500 |
+| Monthly fixed obligations | INR 71,050 (home loan, car loan, rent; SIP excluded) |
+| FOIR (existing) | 49.9% |
+| FOIR with proposed 25k EMI | 67.4% (policy cap 55%) |
+| Max new EMI within policy | INR 7,325 |
+
+The second example, a shop owner with two business loans, comes back as
+"refer to credit officer": FOIR 90%, two NACH returns, 32% of credits in cash,
+and one INR 4.5 lakh RTGS credit with no explanation.
+
+### support-ticket-triage
+
+**Before:** ten raw tickets with a tier and a timestamp.
+**After** the agent labels them and runs the clock at 10:00 IST on Monday 28 Dec 2026:
+
+| Ticket | Pri | Tier | Team | Due | Status |
+|---|---|---|---|---|---|
+| T-1001 UPI payments failing | P1 | enterprise | payments-ops | 28 Dec 09:10 | breached, page on-call |
+| T-1007 admin locked out (raised 24 Dec) | P2 | business | identity | 28 Dec 10:30 | at risk |
+| T-1003 refund not received | P2 | business | payments-ops | 28 Dec 13:05 | ok |
+| T-1002 where are GST invoices | P4 | standard | tier1 | 7 Jan 18:00 | ok (skips 1 Jan holiday) |
+
+### prd-launch-brief
+
+| File | Score | Top issue |
+|---|---|---|
+| `weak_prd.md` ("we need a chatbot") | 30 / 100 | No eval plan, no guardrails, targets TBD, launch to everyone at once |
+| `good_prd.md` (AI dispute copilot) | 100 / 100 | None: 400-case eval with a pass bar, guardrail metric, staged rollout, kill switch |
+
+## Measure the lift: with skill vs without
+
+`harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
+twice on the same model:
+
+- **baseline:** the task and the data in the prompt, no tools;
+- **skill:** the same, plus what an agent gives the model: the list of
+  installed skills and tools to load a skill, read its files and run its
+  scripts. The model decides on its own whether to use a skill.
+
+Answers are scored by fixed checks, not by a judge model: numbers within a
+tolerance (FOIR, max EMI, cash share), required findings (bounces, the large
+credit, who to page), label accuracy against a reference, and the PRD lint
+score of the draft.
+
+```bash
+cp .env.example .env        # add OPENROUTER_API_KEY (or DEEPSEEK_API_KEY)
+python3 harness/skill_eval.py                                  # model from .env
+python3 harness/skill_eval.py --model anthropic/claude-sonnet-4.5 --repeats 3
+python3 harness/skill_eval.py --provider mock                  # no key: tests the plumbing
+```
+
+It works with any OpenAI-compatible API that supports tool calls (OpenRouter,
+DeepSeek). Results are saved to `eval_results/` as JSON and a Markdown table.
+Model IDs follow OpenRouter's naming; check their model list if one is refused.
+
+## PM notes: when is a skill the right tool?
+
+| Use | When | Example here |
+|---|---|---|
+| A prompt | One-off task, judgement only, nothing to reuse | "Summarise this ticket" |
+| A tool (API / MCP) | The agent needs live data or to change something in another system | Pulling the statement from a bank API |
+| A skill | A repeatable procedure with house rules, and some steps that must be exact every time | All three skills here |
+
+Design choices that matter for enterprise use:
+
+- **Split judgement from arithmetic.** The model labels tickets; a script runs
+  the SLA clock. The model writes the credit memo; a script computes FOIR. That
+  keeps numbers auditable and makes the model's part small enough to evaluate.
+- **Policy lives in a file, not in the prompt.** `policy.json` and
+  `sla_policy.json` are what a risk or support lead would change. The agent is
+  told not to edit them to make something pass.
+- **Progressive disclosure.** Only the name and description sit in context all
+  the time (about 100 tokens per skill). Templates and rule books load only
+  when the task needs them.
+- **The agent never makes the final call.** The underwriting skill outputs
+  "refer to credit officer", never "approve". The PRD lint says its score is
+  completeness, not approval.
+- **Every skill ships with tests.** Golden outputs catch any change in
+  behaviour; edge cases (holidays, weekends, 24x7 tiers, bounce reversals) have
+  their own tests.
+
+## What is and is not tested
+
+- **Tested here:** every script on every example, the SLA clock on weekend,
+  holiday and overnight cases, header variations in bank exports, the lint rules,
+  and the format validator (including that it rejects a bad skill).
+- **Not tested in CI:** the model's own part (ticket labels, memo wording, PRD
+  drafting). That needs a live model; run `harness/skill_eval.py` with a key.
+  The harness itself is tested offline with a mock model.
+- All data in `examples/` is synthetic. Names, companies and amounts are made up.
+
+## Layout
+
+```
+agent_skills/
+├── skills/
+│   ├── bank-statement-underwriting/  SKILL.md, scripts/, references/, assets/policy.json, examples/
+│   ├── support-ticket-triage/        SKILL.md, scripts/, references/taxonomy.md, assets/sla_policy.json, examples/
+│   └── prd-launch-brief/             SKILL.md, scripts/prd_lint.py, assets/ templates, references/, examples/
+├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
+├── tests/     test_skills.py, golden/
+├── install.sh
+├── .env.example
+└── requirements-dev.txt
+```
+
+## Roadmap
+
+- `supply-chain-exceptions`: daily exception report from shipment and inventory data (late POs, stock-outs, carrier delays) with root-cause buckets.
+- `eval-case-writer`: turn a feature spec into a golden test set and a grading rubric for an LLM feature.
+- `financial-ratio-review`: ratio analysis from a company's P&L and balance sheet, with peer bands.
+- Publish with/without-skill results for two or three models in this README.
+
+## License
+
+MIT

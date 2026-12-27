@@ -1,0 +1,166 @@
+{
+  "period": {
+    "from": "2026-06-02",
+    "to": "2026-11-25",
+    "months": 6
+  },
+  "transactions": 83,
+  "monthly": [
+    {
+      "month": "2026-06",
+      "credits": 149478.18,
+      "debits": 115924.67,
+      "net": 33553.51,
+      "closing_balance": 75553.51,
+      "avg_daily_balance": 25060.31,
+      "min_balance": -22700.0
+    },
+    {
+      "month": "2026-07",
+      "credits": 126514.79,
+      "debits": 100819.58,
+      "net": 25695.21,
+      "closing_balance": 101248.72,
+      "avg_daily_balance": 90747.05,
+      "min_balance": 50913.46
+    },
+    {
+      "month": "2026-08",
+      "credits": 149287.08,
+      "debits": 96896.84,
+      "net": 52390.24,
+      "closing_balance": 153638.96,
+      "avg_daily_balance": 146791.97,
+      "min_balance": 117001.06
+    },
+    {
+      "month": "2026-09",
+      "credits": 147958.93,
+      "debits": 103923.07,
+      "net": 44035.86,
+      "closing_balance": 197674.82,
+      "avg_daily_balance": 150735.13,
+      "min_balance": 96333.27
+    },
+    {
+      "month": "2026-10",
+      "credits": 180763.63,
+      "debits": 103785.74,
+      "net": 76977.89,
+      "closing_balance": 274652.71,
+      "avg_daily_balance": 266467.74,
+      "min_balance": 232500.92
+    },
+    {
+      "month": "2026-11",
+      "credits": 602851.7,
+      "debits": 115388.91,
+      "net": 487462.79,
+      "closing_balance": 762115.5,
+      "avg_daily_balance": 535161.6,
+      "min_balance": 237492.44
+    }
+  ],
+  "average_daily_balance": 202493.97,
+  "recurring_income": [
+    {
+      "counterparty": "CUSTOMER",
+      "months_seen": 6,
+      "monthly_amount": 71742.9,
+      "amount_cv": 0.071,
+      "detected_by": "recurring",
+      "sample_narration": "UPI-CUSTOMER 986-PAYMENT"
+    }
+  ],
+  "fixed_obligations": [
+    {
+      "counterparty": "QUICKCAP NBFC BUSINESS LOAN",
+      "months_seen": 6,
+      "monthly_amount": 24500.0,
+      "amount_cv": 0.0,
+      "detected_by": "keyword+recurring",
+      "sample_narration": "ACH D-QUICKCAP NBFC-BUSINESS LOAN EMI",
+      "type": "emi"
+    },
+    {
+      "counterparty": "SHOP RENT SRI LAKSHMI ESTATES",
+      "months_seen": 6,
+      "monthly_amount": 22000.0,
+      "amount_cv": 0.0,
+      "detected_by": "keyword+recurring",
+      "sample_narration": "NEFT-SHOP RENT-SRI LAKSHMI ESTATES",
+      "type": "rent"
+    },
+    {
+      "counterparty": "SWIFTPAY FINANCE",
+      "months_seen": 6,
+      "monthly_amount": 18200.0,
+      "amount_cv": 0.0,
+      "detected_by": "keyword+recurring",
+      "sample_narration": "NACH-SWIFTPAY FINANCE-EMI",
+      "type": "emi"
+    }
+  ],
+  "monthly_income_estimate": 71742.9,
+  "monthly_obligations": 64700.0,
+  "proposed_emi": 15000.0,
+  "foir": 0.902,
+  "foir_with_proposed_emi": 1.111,
+  "max_eligible_new_emi": 0.0,
+  "bounces": [
+    {
+      "date": "2026-08-09",
+      "narration": "NACH RTN-SWIFTPAY FINANCE-INSUFFICIENT FUNDS",
+      "amount": 18200.0
+    },
+    {
+      "date": "2026-10-02",
+      "narration": "ACH D RETURN-QUICKCAP NBFC-INSUFF BAL",
+      "amount": 24500.0
+    }
+  ],
+  "bounce_charges": 2,
+  "cash_deposit_share": 0.318,
+  "large_unexplained_credits": [
+    {
+      "date": "2026-11-14",
+      "amount": 450000.0,
+      "narration": "RTGS-PRIYA ENTERPRISES"
+    }
+  ],
+  "negative_balance_days": 11,
+  "flags": [
+    {
+      "code": "HIGH_FOIR",
+      "severity": "high",
+      "detail": "Existing FOIR 90.2% is above the 50% limit."
+    },
+    {
+      "code": "HIGH_FOIR_WITH_PROPOSED",
+      "severity": "high",
+      "detail": "FOIR with the proposed EMI is 111.1%, above 55%."
+    },
+    {
+      "code": "BOUNCES",
+      "severity": "high",
+      "detail": "2 returned cheque/mandate entries."
+    },
+    {
+      "code": "HIGH_CASH_DEPOSITS",
+      "severity": "medium",
+      "detail": "Cash deposits are 32% of all credits."
+    },
+    {
+      "code": "LARGE_UNEXPLAINED_CREDITS",
+      "severity": "medium",
+      "detail": "1 credit(s) over 3.0x the median credit; ask for the source."
+    },
+    {
+      "code": "NEGATIVE_BALANCE",
+      "severity": "medium",
+      "detail": "Balance was below zero on 11 day(s)."
+    }
+  ],
+  "recommendation": "refer_to_credit_officer",
+  "note": "Screening aid only. A credit officer makes the decision; check flagged items against documents."
+}

@@ -1,0 +1,124 @@
+{
+  "period": {
+    "from": "2026-06-01",
+    "to": "2026-11-20",
+    "months": 6
+  },
+  "transactions": 97,
+  "monthly": [
+    {
+      "month": "2026-06",
+      "credits": 142500.0,
+      "debits": 107294.22,
+      "net": 35205.78,
+      "closing_balance": 220205.78,
+      "avg_daily_balance": 243042.65,
+      "min_balance": 220205.78
+    },
+    {
+      "month": "2026-07",
+      "credits": 142500.0,
+      "debits": 105490.28,
+      "net": 37009.72,
+      "closing_balance": 257215.5,
+      "avg_daily_balance": 280098.78,
+      "min_balance": 257215.5
+    },
+    {
+      "month": "2026-08",
+      "credits": 142500.0,
+      "debits": 107316.68,
+      "net": 35183.32,
+      "closing_balance": 292398.82,
+      "avg_daily_balance": 316713.71,
+      "min_balance": 292398.82
+    },
+    {
+      "month": "2026-09",
+      "credits": 144849.0,
+      "debits": 96916.38,
+      "net": 47932.62,
+      "closing_balance": 340331.44,
+      "avg_daily_balance": 359560.51,
+      "min_balance": 340331.44
+    },
+    {
+      "month": "2026-10",
+      "credits": 142500.0,
+      "debits": 112025.15,
+      "net": 30474.85,
+      "closing_balance": 370806.29,
+      "avg_daily_balance": 396029.19,
+      "min_balance": 370806.29
+    },
+    {
+      "month": "2026-11",
+      "credits": 142500.0,
+      "debits": 99581.75,
+      "net": 42918.25,
+      "closing_balance": 413724.54,
+      "avg_daily_balance": 443461.48,
+      "min_balance": 413724.54
+    }
+  ],
+  "average_daily_balance": 339817.72,
+  "recurring_income": [
+    {
+      "counterparty": "NORTHWIND ANALYTICS PVT LTD",
+      "months_seen": 6,
+      "monthly_amount": 142500.0,
+      "amount_cv": 0.0,
+      "detected_by": "keyword+recurring",
+      "sample_narration": "NEFT-NORTHWIND ANALYTICS PVT LTD-SALARY JUN"
+    }
+  ],
+  "fixed_obligations": [
+    {
+      "counterparty": "HOMEFIRST HOUSING FIN",
+      "months_seen": 6,
+      "monthly_amount": 31200.0,
+      "amount_cv": 0.0,
+      "detected_by": "keyword+recurring",
+      "sample_narration": "ACH D-HOMEFIRST HOUSING FIN-EMI 88213",
+      "type": "emi"
+    },
+    {
+      "counterparty": "RENT LANDLORD PRAKASH",
+      "months_seen": 6,
+      "monthly_amount": 28000.0,
+      "amount_cv": 0.0,
+      "detected_by": "keyword+recurring",
+      "sample_narration": "UPI-RENT-LANDLORD PRAKASH",
+      "type": "rent"
+    },
+    {
+      "counterparty": "CARLOAN BANKCO",
+      "months_seen": 6,
+      "monthly_amount": 11850.0,
+      "amount_cv": 0.0,
+      "detected_by": "keyword+recurring",
+      "sample_narration": "NACH-CARLOAN BANKCO-EMI",
+      "type": "emi"
+    }
+  ],
+  "monthly_income_estimate": 142500.0,
+  "monthly_obligations": 71050.0,
+  "proposed_emi": 25000.0,
+  "foir": 0.499,
+  "foir_with_proposed_emi": 0.674,
+  "max_eligible_new_emi": 7325.0,
+  "bounces": [],
+  "bounce_charges": 0,
+  "cash_deposit_share": 0.0,
+  "large_unexplained_credits": [],
+  "negative_balance_days": 0,
+  "flags": [
+    {
+      "code": "HIGH_FOIR_WITH_PROPOSED",
+      "severity": "high",
+      "detail": "FOIR with the proposed EMI is 67.4%, above 55%."
+    }
+  ],
+  "recommendation": "refer_to_credit_officer",
+  "note": "Screening aid only. A credit officer makes the decision; check flagged items against documents."
+}

@@ -1,0 +1,18 @@
+{
+  "currency": "INR",
+  "max_foir": 0.5,
+  "max_foir_with_proposed": 0.55,
+  "min_abb_to_emi_cover": 1.5,
+  "max_bounces_6m": 1,
+  "max_cash_deposit_share": 0.3,
+  "large_credit_multiple_of_median": 3.0,
+  "min_months_for_decision": 3,
+  "income_recurrence_min_months": 3,
+  "income_amount_cv_max": 0.15,
+  "obligation_recurrence_min_months": 2,
+  "obligation_amount_cv_max": 0.1,
+  "foir_includes": [
+    "emi",
+    "rent"
+  ]
+}
