@@ -201,3 +201,16 @@ test("loan: agent functions route via callAgentFunction, one in flight per funct
   assert.equal(queued.length, 2);
   assert.equal(queued[1].callAgentFunction.callFunction.args.amount, 700000);
 });
+
+const workspace = JSON.parse(readFileSync(new URL("./fixture_workspace.json", import.meta.url)));
+
+test("model-written workspace: templated cards with formatString over relative paths", () => {
+  const { r, actions } = setup();
+  r.process(workspace);
+  const s = document.querySelector('[data-surface-id="ws-1"]');
+  const heads = [...s.querySelectorAll('[data-component-id="esc_head"]')].map((e) => e.textContent);
+  assert.equal(heads.length, 5);
+  assert.match(heads[0], /ESC-3391 · Missing items/);
+  s.querySelectorAll('[data-component-id="assign"] button')[2].click();
+  assert.deepEqual(actions.at(-1).a.action.context, { id: "ESC-3387" });
+});

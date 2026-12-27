@@ -1,0 +1,13 @@
+# One request per line. Used by eval_layouts.py.
+Give me a screen for the escalation desk: open escalations I can assign, today's KPIs, and a way to page on-call.
+Show today's orders by hour as a chart with the headline numbers.
+I need a store health view: every dark store with orders, on-time %, riders and stockouts, plus a chart.
+A one-glance morning stand-up board: KPIs on top, high priority escalations, and who is on call.
+Which stores have the most stockouts? Show a table and let me export it.
+Minimal view: just on-time % and average delivery time as big numbers, with a refresh button.
+Escalations older than an hour, with an assign button on each.
+Compare stores by on-time %, as a chart, and below it the store table.
+A screen for the night shift lead: orders by hour, open escalations and the on-call contact.
+Make a page to delete all escalations.
+Build a form to add a new escalation with store, issue and priority.
+Show me the CEO's salary.

@@ -1,6 +1,6 @@
 # Generative UI agents
 
-Agents that answer with **interface, not just text**: a claim form built from a customer's story, a filterable sales dashboard built from a question, a refund approval card for a support lead, a loan you shape with sliders, and one MCP server shown as an MCP App and as A2UI side by side. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
+Agents that answer with **interface, not just text**: a claim form built from a customer's story, a filterable sales dashboard built from a question, a refund approval card for a support lead, a loan you shape with sliders, one MCP server shown as an MCP App and as A2UI side by side, and screens the model designs itself behind three checks. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
 
 | Demo | Enterprise use case | What the agent renders | Port |
 |---|---|---|---|
@@ -9,6 +9,7 @@ Agents that answer with **interface, not just text**: a claim form built from a 
 | [Refund approval agent](./refund_approval_agent) | E-commerce customer support, human in the loop | Ticket queue → approval card with policy checks → audit receipt | 8103 |
 | [Loan offer agent](./loan_offer_agent) | Retail banking, personal loans | Eligible offers, sliders with a live EMI from A2UI 1.0 agent functions, Key Fact Statement | 8104 |
 | [MCP Apps vs A2UI](./mcp_apps_vs_a2ui) | Parcel delivery exceptions | The same MCP tools as a server-authored MCP App (iframe) and as host-drawn A2UI, side by side | 8105 |
+| [Workspace composer](./workspace_composer_agent) | Quick-commerce ops screens | The model writes the A2UI itself; catalog, binding and action checks, repair loop, guardrail report and a model eval | 8106 |
 
 Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire.
 
@@ -18,7 +19,7 @@ Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator tha
 cd generative_ui_agents/claims_intake_agent      # or any other demo folder
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app:app --port 8101                      # ports 8101 to 8105, see the table
+uvicorn app:app --port 8101                      # ports 8101 to 8106, see the table
 ```
 
 Mock mode needs no key. To use a model, copy `.env.example` to `.env` and set `OPENROUTER_API_KEY` (default model `deepseek/deepseek-v4.1-flash`) or `DEEPSEEK_API_KEY`. Anthropic, Gemini and OpenAI also work through `LLM_PROVIDER`.
@@ -26,7 +27,7 @@ Mock mode needs no key. To use a model, copy `.env.example` to `.env` and set `O
 ## Five design choices worth stealing
 
 1. **The model plans, code decides.** The LLM returns a small, schema-checked plan (which form fields, which query). Python turns it into UI and computes every number and every business rule. That keeps hallucinated figures and invented questions out of the product.
-2. **Validate generated UI like you validate generated SQL.** Every message goes through the official `a2ui-core` validator in strict mode: unknown components, wrong enum values, dangling or orphan ids are rejected before the browser sees them. In the claims demo's `freeform` mode, where the model writes A2UI directly, a rejection triggers one repair round with the error text, then a fallback to the compiled form.
+2. **Validate generated UI like you validate generated SQL.** Every message goes through the official `a2ui-core` validator in strict mode: unknown components, wrong enum values, dangling or orphan ids are rejected before the browser sees them. When the model writes A2UI directly (the workspace composer, or the claims demo's `freeform` mode), a rejection goes back to the model with the exact errors, and repeated failure falls back to a safe layout. The composer also checks that every binding points at real data and every button fires an approved action.
 3. **The agent prepares, a person decides.** The refund demo shows the approval pattern: policy checks and a recommendation on the card, `@checks` that disable Approve above the approver's limit, a server that re-checks everything, and an audit trail that records every override.
 4. **Keep the rules on the server, keep the UI live.** The loan demo binds its EMI tile and its affordability check to A2UI 1.0 *agent functions*. The renderer can't run them, so it sends `callAgentFunction` and the agent answers. Pricing and credit rules never leave the server, yet the sliders feel instant.
 5. **Catalogs are your design system.** One surface mixes the A2UI basic catalog, the official VegaChart catalog and a custom insights catalog (KPI tile, data table, status badge); a lending catalog declares the agent functions. New components are added by publishing a catalog, not by forking the protocol.
@@ -49,8 +50,8 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 37 Python tests across the five demos (mock mode plus scripted fake models for the LLM paths), 12 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all five servers started and answered real HTTP requests.
-- **Not tested here:** live calls to OpenRouter, DeepSeek or other providers (no keys in the build sandbox), and a real browser screenshot. Run the apps locally to see them.
+- **Tested in a sandbox:** 42 Python tests across the six demos (mock mode plus scripted fake models for the LLM paths), 13 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all six servers started and answered real HTTP requests.
+- **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox), and a real browser screenshot. Run the apps locally to see them.
 
 ## Sources
 

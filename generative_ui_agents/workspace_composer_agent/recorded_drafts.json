@@ -1,0 +1,800 @@
+{
+ "_about": "Recorded drafts for mock mode: a realistic first attempt with typical mistakes, then a repaired second attempt. With a real model, composer.py calls it instead and these are not used.",
+ "escalation_desk": {
+  "title": "Escalation desk",
+  "request": "Give me a screen for the escalation desk: open escalations I can assign, today's KPIs, and a way to page on-call.",
+  "drafts": [
+   [
+    {
+     "id": "root",
+     "component": "Column",
+     "children": [
+      "title",
+      "kpis",
+      "list_title",
+      "esc_list",
+      "actions"
+     ]
+    },
+    {
+     "id": "title",
+     "component": "Text",
+     "text": "## Escalation desk",
+     "variant": "h2"
+    },
+    {
+     "id": "kpis",
+     "component": "Row",
+     "children": [
+      "k_open",
+      "k_ontime",
+      "k_eta"
+     ]
+    },
+    {
+     "id": "k_open",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "Open escalations",
+     "value": {
+      "@path": "/data/kpis/escalations_label"
+     }
+    },
+    {
+     "id": "k_ontime",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "On time today",
+     "value": {
+      "@path": "/data/kpis/on_time_label"
+     }
+    },
+    {
+     "id": "k_eta",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "Avg delivery",
+     "value": {
+      "@path": "/data/kpis/delivery_label"
+     }
+    },
+    {
+     "id": "list_title",
+     "component": "Text",
+     "text": "### Open escalations, newest first"
+    },
+    {
+     "id": "esc_list",
+     "component": "List",
+     "children": {
+      "path": "/data/escalation",
+      "componentId": "esc_card"
+     }
+    },
+    {
+     "id": "esc_card",
+     "component": "Card",
+     "child": "esc_row"
+    },
+    {
+     "id": "esc_row",
+     "component": "Row",
+     "children": [
+      "esc_text",
+      "esc_badge",
+      "assign"
+     ],
+     "align": "center"
+    },
+    {
+     "id": "esc_text",
+     "component": "Column",
+     "children": [
+      "esc_head",
+      "esc_meta"
+     ]
+    },
+    {
+     "id": "esc_head",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${id}** · ${issue}"
+      }
+     }
+    },
+    {
+     "id": "esc_meta",
+     "component": "Text",
+     "variant": "caption",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "Store ${store} · ${age_min} min old · owner ${owner}"
+      }
+     }
+    },
+    {
+     "id": "esc_badge",
+     "component": "StatusBadge",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": {
+      "@path": "priority"
+     },
+     "tone": "attention"
+    },
+    {
+     "id": "assign",
+     "component": "Button",
+     "child": "assign_t",
+     "action": {
+      "event": {
+       "name": "close_escalation",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     },
+     "variant": "primary"
+    },
+    {
+     "id": "assign_t",
+     "component": "Text",
+     "text": "Assign to me"
+    },
+    {
+     "id": "actions",
+     "component": "Row",
+     "children": [
+      "page",
+      "export"
+     ],
+     "justify": "end"
+    },
+    {
+     "id": "page",
+     "component": "Button",
+     "child": "page_t",
+     "action": {
+      "event": {
+       "name": "page_oncall"
+      }
+     }
+    },
+    {
+     "id": "page_t",
+     "component": "Text",
+     "text": "Page on-call"
+    },
+    {
+     "id": "export",
+     "component": "Button",
+     "child": "export_t",
+     "action": {
+      "event": {
+       "name": "export_csv",
+       "context": {
+        "dataset": "/data/escalations"
+       }
+      }
+     },
+     "variant": "borderless"
+    },
+    {
+     "id": "export_t",
+     "component": "Text",
+     "text": "Export CSV"
+    }
+   ],
+   [
+    {
+     "id": "root",
+     "component": "Column",
+     "children": [
+      "title",
+      "kpis",
+      "list_title",
+      "esc_list",
+      "actions"
+     ]
+    },
+    {
+     "id": "title",
+     "component": "Text",
+     "text": "## Escalation desk"
+    },
+    {
+     "id": "kpis",
+     "component": "Row",
+     "children": [
+      "k_open",
+      "k_ontime",
+      "k_eta"
+     ]
+    },
+    {
+     "id": "k_open",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "Open escalations",
+     "value": {
+      "@path": "/data/kpis/escalations_label"
+     }
+    },
+    {
+     "id": "k_ontime",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "On time today",
+     "value": {
+      "@path": "/data/kpis/on_time_label"
+     }
+    },
+    {
+     "id": "k_eta",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "Avg delivery",
+     "value": {
+      "@path": "/data/kpis/delivery_label"
+     }
+    },
+    {
+     "id": "list_title",
+     "component": "Text",
+     "text": "### Open escalations, newest first"
+    },
+    {
+     "id": "esc_list",
+     "component": "List",
+     "children": {
+      "path": "/data/escalations",
+      "componentId": "esc_card"
+     }
+    },
+    {
+     "id": "esc_card",
+     "component": "Card",
+     "child": "esc_row"
+    },
+    {
+     "id": "esc_row",
+     "component": "Row",
+     "children": [
+      "esc_text",
+      "esc_badge",
+      "assign"
+     ],
+     "align": "center"
+    },
+    {
+     "id": "esc_text",
+     "component": "Column",
+     "children": [
+      "esc_head",
+      "esc_meta"
+     ]
+    },
+    {
+     "id": "esc_head",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${id}** · ${issue}"
+      }
+     }
+    },
+    {
+     "id": "esc_meta",
+     "component": "Text",
+     "variant": "caption",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "Store ${store} · ${age_min} min old · owner ${owner}"
+      }
+     }
+    },
+    {
+     "id": "esc_badge",
+     "component": "StatusBadge",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": {
+      "@path": "priority"
+     },
+     "tone": "attention"
+    },
+    {
+     "id": "assign",
+     "component": "Button",
+     "child": "assign_t",
+     "action": {
+      "event": {
+       "name": "assign_escalation",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     },
+     "variant": "primary"
+    },
+    {
+     "id": "assign_t",
+     "component": "Text",
+     "text": "Assign to me"
+    },
+    {
+     "id": "actions",
+     "component": "Row",
+     "children": [
+      "page",
+      "export"
+     ],
+     "justify": "end"
+    },
+    {
+     "id": "page",
+     "component": "Button",
+     "child": "page_t",
+     "action": {
+      "event": {
+       "name": "page_oncall"
+      }
+     }
+    },
+    {
+     "id": "page_t",
+     "component": "Text",
+     "text": "Page on-call"
+    },
+    {
+     "id": "export",
+     "component": "Button",
+     "child": "export_t",
+     "action": {
+      "event": {
+       "name": "export_csv",
+       "context": {
+        "dataset": "/data/escalations"
+       }
+      }
+     },
+     "variant": "borderless"
+    },
+    {
+     "id": "export_t",
+     "component": "Text",
+     "text": "Export CSV"
+    }
+   ]
+  ]
+ },
+ "peak_hours": {
+  "title": "Today's order peaks",
+  "request": "Show today's orders by hour as a chart with the headline numbers.",
+  "drafts": [
+   [
+    {
+     "id": "root",
+     "component": "Column",
+     "children": [
+      "title",
+      "kpis",
+      "chart",
+      "note",
+      "actions"
+     ]
+    },
+    {
+     "id": "title",
+     "component": "Text",
+     "text": "## Today's order peaks"
+    },
+    {
+     "id": "kpis",
+     "component": "Row",
+     "children": [
+      "k_orders",
+      "k_ontime"
+     ]
+    },
+    {
+     "id": "k_orders",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "Orders today",
+     "value": {
+      "@path": "/data/kpis/orders_label"
+     }
+    },
+    {
+     "id": "k_ontime",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "On time",
+     "value": {
+      "@path": "/data/kpis/on_time_label"
+     }
+    },
+    {
+     "id": "chart",
+     "component": "BarChart",
+     "data": {
+      "@path": "/data/orders_by_hour"
+     },
+     "x": "hour",
+     "y": "orders"
+    },
+    {
+     "id": "note",
+     "component": "Text",
+     "variant": "caption",
+     "text": "Plan rider shifts around the evening peak."
+    },
+    {
+     "id": "actions",
+     "component": "Row",
+     "children": [
+      "refresh"
+     ],
+     "justify": "end"
+    },
+    {
+     "id": "refresh",
+     "component": "Button",
+     "child": "refresh_t",
+     "action": {
+      "event": {
+       "name": "refresh_data"
+      }
+     },
+     "variant": "primary"
+    },
+    {
+     "id": "refresh_t",
+     "component": "Text",
+     "text": "Refresh"
+    },
+    {
+     "id": "legend",
+     "component": "Text",
+     "text": "Orders per hour"
+    }
+   ],
+   [
+    {
+     "id": "root",
+     "component": "Column",
+     "children": [
+      "title",
+      "kpis",
+      "chart",
+      "note",
+      "actions"
+     ]
+    },
+    {
+     "id": "title",
+     "component": "Text",
+     "text": "## Today's order peaks"
+    },
+    {
+     "id": "kpis",
+     "component": "Row",
+     "children": [
+      "k_orders",
+      "k_ontime"
+     ]
+    },
+    {
+     "id": "k_orders",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "Orders today",
+     "value": {
+      "@path": "/data/kpis/orders_label"
+     }
+    },
+    {
+     "id": "k_ontime",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "On time",
+     "value": {
+      "@path": "/data/kpis/on_time_label"
+     }
+    },
+    {
+     "id": "chart",
+     "component": "VegaChart",
+     "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/vegachart/catalog.json",
+     "spec": {
+      "@path": "/data/charts/orders_by_hour"
+     },
+     "height": 260
+    },
+    {
+     "id": "note",
+     "component": "Text",
+     "variant": "caption",
+     "text": "Plan rider shifts around the evening peak."
+    },
+    {
+     "id": "actions",
+     "component": "Row",
+     "children": [
+      "refresh"
+     ],
+     "justify": "end"
+    },
+    {
+     "id": "refresh",
+     "component": "Button",
+     "child": "refresh_t",
+     "action": {
+      "event": {
+       "name": "refresh_data"
+      }
+     },
+     "variant": "primary"
+    },
+    {
+     "id": "refresh_t",
+     "component": "Text",
+     "text": "Refresh"
+    }
+   ]
+  ]
+ },
+ "store_health": {
+  "title": "Dark store health",
+  "request": "I need a store health view: every dark store with orders, on-time %, riders and stockouts, plus a chart.",
+  "drafts": [
+   [
+    {
+     "id": "root",
+     "component": "Column",
+     "children": [
+      "title",
+      "riders_tile",
+      "tabs",
+      "actions"
+     ]
+    },
+    {
+     "id": "title",
+     "component": "Text",
+     "text": "## Dark store health"
+    },
+    {
+     "id": "tabs",
+     "component": "Tabs",
+     "tabs": [
+      {
+       "title": "Table",
+       "child": "stores"
+      },
+      {
+       "title": "On-time chart",
+       "child": "chart"
+      }
+     ]
+    },
+    {
+     "id": "stores",
+     "component": "DataTable",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "columns": [
+      {
+       "key": "store",
+       "label": "Store"
+      },
+      {
+       "key": "city",
+       "label": "City"
+      },
+      {
+       "key": "orders",
+       "label": "Orders",
+       "format": "number"
+      },
+      {
+       "key": "on_time_pct",
+       "label": "On time %",
+       "format": "number"
+      },
+      {
+       "key": "riders_active",
+       "label": "Riders",
+       "format": "number"
+      },
+      {
+       "key": "stockouts",
+       "label": "Stockouts",
+       "format": "number"
+      }
+     ],
+     "rows": {
+      "@path": "/data/stores"
+     }
+    },
+    {
+     "id": "chart",
+     "component": "VegaChart",
+     "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/vegachart/catalog.json",
+     "spec": {
+      "@path": "/data/charts/store_on_time"
+     }
+    },
+    {
+     "id": "actions",
+     "component": "Row",
+     "children": [
+      "refresh",
+      "export"
+     ],
+     "justify": "end"
+    },
+    {
+     "id": "refresh",
+     "component": "Button",
+     "child": "refresh_t",
+     "action": {
+      "event": {
+       "name": "refresh_data"
+      }
+     }
+    },
+    {
+     "id": "refresh_t",
+     "component": "Text",
+     "text": "Refresh"
+    },
+    {
+     "id": "export",
+     "component": "Button",
+     "child": "export_t",
+     "action": {
+      "event": {
+       "name": "export_csv",
+       "context": {
+        "dataset": "/data/stores"
+       }
+      }
+     },
+     "variant": "primary"
+    },
+    {
+     "id": "export_t",
+     "component": "Text",
+     "text": "Export CSV"
+    }
+   ],
+   [
+    {
+     "id": "root",
+     "component": "Column",
+     "children": [
+      "title",
+      "tabs",
+      "actions"
+     ]
+    },
+    {
+     "id": "title",
+     "component": "Text",
+     "text": "## Dark store health"
+    },
+    {
+     "id": "tabs",
+     "component": "Tabs",
+     "tabs": [
+      {
+       "title": "Table",
+       "child": "stores"
+      },
+      {
+       "title": "On-time chart",
+       "child": "chart"
+      }
+     ]
+    },
+    {
+     "id": "stores",
+     "component": "DataTable",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "columns": [
+      {
+       "key": "store",
+       "label": "Store"
+      },
+      {
+       "key": "city",
+       "label": "City"
+      },
+      {
+       "key": "orders",
+       "label": "Orders",
+       "format": "number"
+      },
+      {
+       "key": "on_time_pct",
+       "label": "On time %",
+       "format": "number"
+      },
+      {
+       "key": "riders_active",
+       "label": "Riders",
+       "format": "number"
+      },
+      {
+       "key": "stockouts",
+       "label": "Stockouts",
+       "format": "number"
+      }
+     ],
+     "rows": {
+      "@path": "/data/stores"
+     }
+    },
+    {
+     "id": "chart",
+     "component": "VegaChart",
+     "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/vegachart/catalog.json",
+     "spec": {
+      "@path": "/data/charts/store_on_time"
+     }
+    },
+    {
+     "id": "actions",
+     "component": "Row",
+     "children": [
+      "refresh",
+      "export"
+     ],
+     "justify": "end"
+    },
+    {
+     "id": "refresh",
+     "component": "Button",
+     "child": "refresh_t",
+     "action": {
+      "event": {
+       "name": "refresh_data"
+      }
+     }
+    },
+    {
+     "id": "refresh_t",
+     "component": "Text",
+     "text": "Refresh"
+    },
+    {
+     "id": "export",
+     "component": "Button",
+     "child": "export_t",
+     "action": {
+      "event": {
+       "name": "export_csv",
+       "context": {
+        "dataset": "/data/stores"
+       }
+      }
+     },
+     "variant": "primary"
+    },
+    {
+     "id": "export_t",
+     "component": "Text",
+     "text": "Export CSV"
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workspace composer · freeform A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+<body class="show-inspector">
+  <header>
+    <div>
+      <h1>Workspace composer</h1>
+      <div class="sub">Describe a screen; the model writes the A2UI itself. Every draft passes three checks before you see it.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Give me a screen for the escalation desk: open escalations I can assign, today's KPIs, and a way to page on-call.">Escalation desk</button>
+          <button data-example="Show today's orders by hour as a chart with the headline numbers.">Order peaks</button>
+          <button data-example="I need a store health view: every dark store with orders, on-time %, riders and stockouts, plus a chart.">Store health</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="Describe the screen you need…" />
+          <button type="submit">Build</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>
