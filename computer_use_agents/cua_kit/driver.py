@@ -36,6 +36,12 @@ from anthropic.types.beta import BetaBrowserStateTabEntryParam
 from .audit import AuditLog
 
 _SNAPSHOT_JS = (Path(__file__).parent / "dom_snapshot.js").read_text()
+_SUMMARY_JS = """e => {
+  const lab = (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)) || e.closest('label');
+  const label = (e.getAttribute('aria-label') || (lab && lab.innerText) || e.placeholder || e.innerText || e.value || '').trim().slice(0, 80);
+  return {tag: e.tagName.toLowerCase(), text: (e.innerText || e.value || '').trim().slice(0, 80), label,
+          id: e.id || '', action: e.getAttribute('data-action') || ''};
+}"""
 
 # Members this driver serves. Anything not listed is sent to the API as disabled.
 VIEWPORT = {"width": 1280, "height": 800}
@@ -178,15 +184,8 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
             el = handle.as_element()
             if el is None:
                 return {}
-            return el.evaluate(
-                "e => { const b = e.closest('button,a,input,[role=button]') || e;"
-                " return {tag: b.tagName.toLowerCase(), text: (b.innerText || b.value || '').trim(),"
-                " id: b.id || '', action: b.getAttribute('data-action') || ''}; }"
-            )
-        return loc.evaluate(
-            "e => ({tag: e.tagName.toLowerCase(), text: (e.innerText || e.value || '').trim(),"
-            " id: e.id || '', action: e.getAttribute('data-action') || ''})"
-        )
+            return el.evaluate("e => (" + _SUMMARY_JS + ")(e.closest('button,a,input,select,textarea,[role=button]') || e)")
+        return loc.evaluate(_SUMMARY_JS)
 
     def form_values(self) -> dict[str, str]:
         """Current values of every visible named field (for the human approver's review screen)."""
@@ -206,12 +205,20 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
     def execute(self, context: BetaToolsetCallContext, name: str, input: Any):  # type: ignore[override]
         started = time.monotonic()
         call_id = context.tool_use.id if context.tool_use else None
+        logged = _jsonable(input)
+        target = getattr(input, "target", None)
+        if target is not None:
+            # Record what the element was before acting on it: after a click it may be gone.
+            try:
+                logged["target_label"] = self.element_summary(target).get("label", "")
+            except Exception:
+                pass
         try:
             result = super().execute(context, name, input)
         except Exception as exc:
-            self.audit.call(call_id, name, _jsonable(input), ok=False, ms=_ms(started), error=str(exc)[:300], url=self._page.url)
+            self.audit.call(call_id, name, logged, ok=False, ms=_ms(started), error=str(exc)[:300], url=self._page.url)
             raise
-        self.audit.call(call_id, name, _jsonable(input), ok=True, ms=_ms(started), url=self._page.url)
+        self.audit.call(call_id, name, logged, ok=True, ms=_ms(started), url=self._page.url)
         return result
 
     def _browser_state(self, context: BetaToolsetCallContext) -> BetaBrowserState:

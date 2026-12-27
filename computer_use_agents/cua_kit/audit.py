@@ -44,3 +44,27 @@ class AuditLog:
 
     def actions(self) -> list[dict[str, Any]]:
         return [r for r in self.records if r["kind"] == "action"]
+
+
+def human_steps(actions: list[dict[str, Any]], base_urls: tuple[str, ...] = ()) -> list[str]:
+    """Turn logged browser actions into repro steps a person can follow."""
+    steps: list[str] = []
+    for a in actions:
+        inp, member = a.get("input", {}), a.get("member")
+        label = inp.get("target_label") or (inp.get("target") or {}).get("ref", "")
+        if member == "navigate":
+            url = inp.get("url", "")
+            for base in base_urls:
+                url = url.replace(base, "") or "/"
+            steps.append(f"Open {url}")
+        elif member == "form_input":
+            steps.append(f'Set "{label}" to "{inp.get("value")}"')
+        elif member in ("left_click", "double_click"):
+            steps.append(f'Click "{label}"')
+        elif member == "type":
+            steps.append(f'Type "{inp.get("text")}"')
+        elif member == "key":
+            steps.append(f"Press {inp.get('text')}")
+        if not a.get("ok", True) and steps:
+            steps[-1] += " (failed)"
+    return steps

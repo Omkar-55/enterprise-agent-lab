@@ -1,0 +1,8 @@
+{% extends "shop_base.html" %}{% block content %}
+<h1>Find your order</h1>
+{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+<form method="get" action="/orders/lookup">
+ <label for="order_id">Order ID</label><input id="order_id" name="order_id" placeholder="e.g. HR-100245">
+ <label for="email">Email used for the order</label><input id="email" name="email" type="email">
+ <button type="submit">Find order</button>
+</form>{% endblock %}

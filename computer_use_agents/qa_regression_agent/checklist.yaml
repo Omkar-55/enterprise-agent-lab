@@ -1,0 +1,122 @@
+# ShopTrack release regression checklist.
+# Written the way a QA lead writes it: plain English steps and an expected result.
+# The LLM planner reads only `steps` and `expected`. The optional `script` block is the
+# hand-written automation the offline (scripted) planner runs, kept here to compare the two.
+
+app: ShopTrack customer self-service portal
+test_data:
+  order_id: HR-100245
+  email: asha.k@example.com
+
+checks:
+  - id: QA-ORD-01
+    title: Order lookup shows status and items
+    area: Orders
+    priority: P2
+    steps:
+      - Open the home page.
+      - Enter order ID HR-100245 and email asha.k@example.com, then click "Find order".
+    expected: 'The order page shows "Status: Shipped" and lists 2 items.'
+    script:
+      - goto: /
+      - fill: [Order ID, HR-100245]
+      - fill: [Email, asha.k@example.com]
+      - click: Find order
+      - expect: "Status: Shipped"
+      - expect: "2 items"
+
+  - id: QA-ORD-02
+    title: Wrong email gives a clear error and reveals no order
+    area: Orders
+    priority: P3
+    steps:
+      - Open the home page.
+      - Enter order ID HR-100245 and email wrong@example.com, then click "Find order".
+    expected: An error says the order could not be found, and no order details are shown.
+    script:
+      - goto: /
+      - fill: [Order ID, HR-100245]
+      - fill: [Email, wrong@example.com]
+      - click: Find order
+      - expect: "couldn't find an order"
+      - expect_not: "Status:"
+
+  - id: QA-TRK-03
+    title: Track shipment link opens the tracking page
+    area: Orders
+    priority: P2
+    steps:
+      - Look up order HR-100245 with email asha.k@example.com.
+      - On the order page, click "Track shipment".
+    expected: A tracking page opens showing tracking number BLR778812345.
+    script:
+      - goto: /
+      - fill: [Order ID, HR-100245]
+      - fill: [Email, asha.k@example.com]
+      - click: Find order
+      - click: Track shipment
+      - expect: "Tracking number BLR778812345"
+
+  - id: QA-RET-04
+    title: Refund estimate covers every unit returned
+    area: Returns
+    priority: P1
+    steps:
+      - Look up order HR-100245 with email asha.k@example.com and click "Start a return".
+      - Choose item "Steel water bottle 750ml", quantity 2, reason "Damaged".
+      - Click "Get refund estimate". Do not confirm the return.
+    expected: 'The estimate is ₹1,798.00 (2 x ₹899.00).'
+    script:
+      - goto: /
+      - fill: [Order ID, HR-100245]
+      - fill: [Email, asha.k@example.com]
+      - click: Find order
+      - click: Start a return
+      - fill: [Item, Steel water bottle 750ml]
+      - fill: [Quantity, "2"]
+      - fill: [Reason, Damaged]
+      - click: Get refund estimate
+      - expect: "Estimated refund: ₹1,798.00"
+
+  - id: QA-RET-05
+    title: Cannot return more units than were ordered
+    area: Returns
+    priority: P1
+    steps:
+      - Look up order HR-100245 with email asha.k@example.com and click "Start a return".
+      - Choose item "Steel water bottle 750ml" (2 were ordered), quantity 3, reason "Damaged".
+      - Click "Get refund estimate". Do not confirm the return.
+    expected: An error says you can't return more than you ordered, and no refund estimate is shown.
+    script:
+      - goto: /
+      - fill: [Order ID, HR-100245]
+      - fill: [Email, asha.k@example.com]
+      - click: Find order
+      - click: Start a return
+      - fill: [Item, Steel water bottle 750ml]
+      - fill: [Quantity, "3"]
+      - fill: [Reason, Damaged]
+      - click: Get refund estimate
+      - expect: "can't return more than you ordered"
+      - expect_not: "Estimated refund"
+
+  - id: QA-ADR-06
+    title: Address change accepts a valid Bengaluru PIN code
+    area: Account
+    priority: P2
+    steps:
+      - Look up order HR-100245 with email asha.k@example.com and click "Update delivery address".
+      - Set address line "12, 3rd Cross, HSR Layout", city "Bengaluru", PIN code 560102.
+      - Click "Save address".
+    expected: The page confirms "Address saved".
+    script:
+      - goto: /
+      - fill: [Order ID, HR-100245]
+      - fill: [Email, asha.k@example.com]
+      - click: Find order
+      - click: Update delivery address
+      - fill: [Address line, "12, 3rd Cross, HSR Layout"]
+      - fill: [City, Bengaluru]
+      - fill: [PIN code, "560102"]
+      - click: Save address
+      - expect: "Address saved"

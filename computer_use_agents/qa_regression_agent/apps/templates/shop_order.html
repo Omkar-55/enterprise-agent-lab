@@ -1,0 +1,7 @@
+{% extends "shop_base.html" %}{% block content %}
+<h1>Order {{ order_id }}</h1>
+<p><strong>Status: {{ order.status }}</strong> &middot; {{ order["items"]|length }} items</p>
+<table><tr><th>Item</th><th>Qty</th><th>Price</th></tr>
+{% for i in order["items"] %}<tr><td>{{ i.name }}</td><td>{{ i.qty }}</td><td>{{ money(i.price) }}</td></tr>{% endfor %}</table>
+<nav><a href="{{ track_href }}">Track shipment</a><a href="/orders/{{ order_id }}/return">Start a return</a><a href="/orders/{{ order_id }}/address">Update delivery address</a></nav>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "tracker_base.html" %}{% block content %}
+<h1>Issues</h1>
+<form method="get" action="/issues"><label for="q">Search issues</label><input id="q" name="q" value="{{ q }}"><button type="submit">Search</button></form>
+<p><a href="/issues/new">New issue</a></p>
+<table id="issues"><tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th></tr>
+{% for i in issues %}<tr><td><a href="/issues/{{ i.id }}">{{ i.id }}</a></td><td>{{ i.title }}</td><td>{{ i.priority }}</td><td>{{ i.status }}</td></tr>{% endfor %}
+</table>{% if not issues %}<p>No issues match.</p>{% endif %}{% endblock %}

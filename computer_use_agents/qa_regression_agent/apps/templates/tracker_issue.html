@@ -1,0 +1,3 @@
+{% extends "tracker_base.html" %}{% block content %}
+<h1 id="issue-id">{{ issue.id }}</h1><h2>{{ issue.title }}</h2><p>{{ issue.priority }} &middot; {{ issue.component }} &middot; {{ issue.status }}</p>
+<pre style="white-space:pre-wrap">{{ issue.body }}</pre><p><a href="/issues">All issues</a></p>{% endblock %}

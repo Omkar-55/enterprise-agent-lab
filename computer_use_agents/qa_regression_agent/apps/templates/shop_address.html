@@ -1,0 +1,10 @@
+{% extends "shop_base.html" %}{% block content %}
+<h1>Update delivery address</h1><p>Order {{ order_id }}</p>
+{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+{% if saved %}<div class="ok" role="status">Address saved. Your order will be delivered to the new address.</div>{% endif %}
+<form method="post" action="/orders/{{ order_id }}/address">
+ <label for="line1">Address line</label><input id="line1" name="line1" value="{{ form.line1 }}">
+ <label for="city">City</label><input id="city" name="city" value="{{ form.city }}">
+ <label for="pincode">PIN code</label><input id="pincode" name="pincode" value="{{ form.pincode }}">
+ <button type="submit">Save address</button>
+</form>{% endblock %}

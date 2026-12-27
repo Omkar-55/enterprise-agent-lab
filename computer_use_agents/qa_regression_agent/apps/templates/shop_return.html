@@ -1,0 +1,13 @@
+{% extends "shop_base.html" %}{% block content %}
+<h1>Start a return</h1><p>Order {{ order_id }}</p>
+{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+{% if result %}<div class="ok" role="status">Estimated refund: {{ money(result.refund) }} for {{ result.qty }} &times; {{ result.item.name }}</div>
+<form method="post" action="#"><button type="button" data-action="confirm-return">Confirm return</button></form>{% endif %}
+<form method="post" action="/orders/{{ order_id }}/return">
+ <label for="sku">Item</label><select id="sku" name="sku"><option value="">Choose an item</option>
+ {% for i in order["items"] %}<option value="{{ i.sku }}" {% if form.sku == i.sku %}selected{% endif %}>{{ i.name }}</option>{% endfor %}</select>
+ <label for="quantity">Quantity</label><input id="quantity" name="quantity" type="number" min="1" value="{{ form.quantity or '' }}">
+ <label for="reason">Reason</label><select id="reason" name="reason"><option value="">Choose a reason</option>
+ {% for r in ["Damaged", "Wrong item", "No longer needed"] %}<option {% if form.reason == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+ <button type="submit">Get refund estimate</button>
+</form>{% endblock %}

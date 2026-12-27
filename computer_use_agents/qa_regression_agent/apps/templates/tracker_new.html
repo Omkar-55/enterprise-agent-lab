@@ -1,0 +1,8 @@
+{% extends "tracker_base.html" %}{% block content %}
+<h1>New issue</h1>{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="/issues/new">
+<label for="title">Title</label><input id="title" name="title" value="{{ form.title or '' }}">
+<label for="priority">Priority</label><select id="priority" name="priority">{% for p in ["P1","P2","P3","P4"] %}<option>{{ p }}</option>{% endfor %}</select>
+<label for="component">Component</label><select id="component" name="component">{% for c in ["Orders","Returns","Account","Checkout"] %}<option>{{ c }}</option>{% endfor %}</select>
+<label for="body">Description</label><textarea id="body" name="body">{{ form.body or '' }}</textarea>
+<button type="submit" data-action="file-bug">Create issue</button></form>{% endblock %}
