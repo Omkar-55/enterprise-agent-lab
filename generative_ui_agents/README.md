@@ -10,6 +10,7 @@ Agents that answer with **interface, not just text**: a claim form built from a 
 | [Loan offer agent](./loan_offer_agent) | Retail banking, personal loans | Eligible offers, sliders with a live EMI from A2UI 1.0 agent functions, Key Fact Statement | 8104 |
 | [MCP Apps vs A2UI](./mcp_apps_vs_a2ui) | Parcel delivery exceptions | The same MCP tools as a server-authored MCP App (iframe) and as host-drawn A2UI, side by side | 8105 |
 | [Workspace composer](./workspace_composer_agent) | Quick-commerce ops screens | The model writes the A2UI itself; catalog, binding and action checks, repair loop, guardrail report and a model eval | 8106 |
+| [Service request agent](./service_request_agent) | IT and HR requests: app access, hardware, leave | Right form from one message, approval chain with segregation of duties, approver inbox; one decision updates two surfaces in place | 8107 |
 
 Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire.
 
@@ -19,7 +20,7 @@ Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator tha
 cd generative_ui_agents/claims_intake_agent      # or any other demo folder
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app:app --port 8101                      # ports 8101 to 8106, see the table
+uvicorn app:app --port 8101                      # ports 8101 to 8107, see the table
 ```
 
 Mock mode needs no key. To use a model, copy `.env.example` to `.env` and set `OPENROUTER_API_KEY` (default model `deepseek/deepseek-v4.1-flash`) or `DEEPSEEK_API_KEY`. Anthropic, Gemini and OpenAI also work through `LLM_PROVIDER`.
@@ -50,7 +51,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 42 Python tests across the six demos (mock mode plus scripted fake models for the LLM paths), 13 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all six servers started and answered real HTTP requests.
+- **Tested in a sandbox:** 50 Python tests across the seven demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all seven servers started and answered real HTTP requests.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox), and a real browser screenshot. Run the apps locally to see them.
 
 ## Sources

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Service request agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Service request agent</h1>
+      <div class="sub">Ask IT or HR for something; get the right form, a live approval tracker and an approver inbox as A2UI v1.0 surfaces.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="I need Salesforce pipeline editor access for the Q1 forecast review">Salesforce access</button>
+          <button data-example="I need the SAP Finance approver role for month-end close">SAP approver role</button>
+          <button data-example="My laptop battery is swelling, I need a replacement">Laptop replacement</button>
+          <button data-example="5 days earned leave from 12 Jan for a family wedding">5 days leave</button>
+          <button data-example="Open the approver inbox">Approver inbox</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="What do you need from IT or HR?" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>

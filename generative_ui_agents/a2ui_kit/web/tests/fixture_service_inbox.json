@@ -1,0 +1,285 @@
+{
+ "inbox": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "inbox-3",
+    "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+    "components": [
+     {
+      "id": "root",
+      "component": "Card",
+      "child": "body"
+     },
+     {
+      "id": "body",
+      "component": "Column",
+      "children": [
+       "hdr",
+       "actor_row",
+       "who",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "hdr",
+      "component": "Row",
+      "children": [
+       "title",
+       "badge"
+      ],
+      "align": "center",
+      "justify": "spaceBetween"
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Approver inbox"
+     },
+     {
+      "id": "badge",
+      "component": "StatusBadge",
+      "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+      "label": "Demo: switch people to act as them",
+      "tone": "neutral"
+     },
+     {
+      "id": "actor_row",
+      "component": "Row",
+      "children": [
+       "actor",
+       "switch"
+      ],
+      "align": "end"
+     },
+     {
+      "id": "actor",
+      "component": "ChoicePicker",
+      "label": "Act as",
+      "value": {
+       "@path": "/actor"
+      },
+      "options": [
+       {
+        "label": "Arjun Mehta",
+        "value": "arjun"
+       },
+       {
+        "label": "Kavya Rao",
+        "value": "kavya"
+       },
+       {
+        "label": "Rohan Das",
+        "value": "rohan"
+       },
+       {
+        "label": "Nisha Iyer",
+        "value": "nisha"
+       },
+       {
+        "label": "Priya Sharma",
+        "value": "priya"
+       }
+      ],
+      "variant": "mutuallyExclusive",
+      "displayStyle": "chips"
+     },
+     {
+      "id": "switch",
+      "component": "Button",
+      "child": "switch__label",
+      "action": {
+       "event": {
+        "name": "switch_actor",
+        "context": {
+         "actor": {
+          "@path": "/actor"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "switch__label",
+      "component": "Text",
+      "text": "Switch"
+     },
+     {
+      "id": "who",
+      "component": "Text",
+      "text": {
+       "@path": "/who"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/items",
+       "componentId": "item"
+      }
+     },
+     {
+      "id": "item",
+      "component": "Card",
+      "child": "item_body"
+     },
+     {
+      "id": "item_body",
+      "component": "Column",
+      "children": [
+       "i_head",
+       "i_summary",
+       "i_reason",
+       "i_step",
+       "i_comment",
+       "i_actions"
+      ]
+     },
+     {
+      "id": "i_head",
+      "component": "Text",
+      "text": {
+       "@path": "headline"
+      }
+     },
+     {
+      "id": "i_summary",
+      "component": "Text",
+      "text": {
+       "@path": "summary"
+      }
+     },
+     {
+      "id": "i_reason",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Reason: ${reason}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "i_step",
+      "component": "Text",
+      "text": {
+       "@path": "step"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "i_comment",
+      "component": "TextField",
+      "label": "Comment (needed to reject)",
+      "value": {
+       "@path": "comment"
+      },
+      "placeholder": "Optional for approval"
+     },
+     {
+      "id": "i_actions",
+      "component": "Row",
+      "children": [
+       "reject",
+       "approve"
+      ],
+      "justify": "end"
+     },
+     {
+      "id": "reject",
+      "component": "Button",
+      "child": "reject__label",
+      "action": {
+       "event": {
+        "name": "reject",
+        "userMessage": "Rejected a request",
+        "context": {
+         "request_id": {
+          "@path": "id"
+         },
+         "actor": {
+          "@path": "/actor/0"
+         },
+         "comment": {
+          "@path": "comment"
+         }
+        }
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "reject__label",
+      "component": "Text",
+      "text": "Reject"
+     },
+     {
+      "id": "approve",
+      "component": "Button",
+      "child": "approve__label",
+      "action": {
+       "event": {
+        "name": "approve",
+        "userMessage": "Approved a request",
+        "context": {
+         "request_id": {
+          "@path": "id"
+         },
+         "actor": {
+          "@path": "/actor/0"
+         },
+         "comment": {
+          "@path": "comment"
+         }
+        }
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "approve__label",
+      "component": "Text",
+      "text": "Approve"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@path": "/empty"
+      },
+      "variant": "caption"
+     }
+    ],
+    "dataModel": {
+     "actor": [
+      "arjun"
+     ],
+     "items": [
+      {
+       "id": "REQ-1001",
+       "headline": "**REQ-1001** · App access · Priya Sharma",
+       "summary": "Salesforce (CRM) · Pipeline editor",
+       "reason": "I need Salesforce pipeline editor access for the Q1 forecast review",
+       "step": "You approve as manager: Every request needs the requester's manager.",
+       "comment": ""
+      },
+      {
+       "id": "REQ-1002",
+       "headline": "**REQ-1002** · Hardware · Priya Sharma",
+       "summary": "Standard laptop (14-inch) · ₹78,000",
+       "reason": "My laptop battery is swelling, I need a replacement",
+       "step": "You approve as manager: Every request needs the requester's manager.",
+       "comment": ""
+      }
+     ],
+     "who": "Acting as **Arjun Mehta**, Finance Manager",
+     "empty": ""
+    }
+   }
+  }
+ ]
+}

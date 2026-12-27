@@ -214,3 +214,21 @@ test("model-written workspace: templated cards with formatString over relative p
   s.querySelectorAll('[data-component-id="assign"] button')[2].click();
   assert.deepEqual(actions.at(-1).a.action.context, { id: "ESC-3387" });
 });
+
+const service = JSON.parse(readFileSync(new URL("./fixture_service_inbox.json", import.meta.url)));
+
+test("approver inbox: each templated card keeps its own comment and request id", () => {
+  const { r, actions } = setup();
+  r.process(service.inbox);
+  const s = document.querySelector('[data-surface-id="inbox-3"]');
+  const comments = s.querySelectorAll('[data-component-id="i_comment"] input');
+  assert.equal(comments.length, 2);
+  typeInto(comments[1], "Refresh is due in March");
+  s.querySelectorAll('[data-component-id="reject"] button')[1].click();
+  const ctx = actions.at(-1).a.action.context;
+  assert.equal(actions.at(-1).a.action.name, "reject");
+  assert.equal(ctx.request_id, "REQ-1002");
+  assert.equal(ctx.comment, "Refresh is due in March");
+  assert.equal(ctx.actor, "arjun");
+  assert.equal(comments[0].value, "");
+});
