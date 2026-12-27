@@ -1,0 +1,111 @@
+{
+ "CLM-1001_1.jpg": {
+  "usable": true,
+  "quality_issue": "",
+  "vehicle_color": "white",
+  "vehicle_type": "hatchback",
+  "damaged_parts": [
+   {
+    "part": "rear_bumper",
+    "severity": "minor",
+    "evidence": "light scratches on the rear bumper corner"
+   }
+  ],
+  "signs_of_screen_or_print": false,
+  "confidence": 0.82
+ },
+ "CLM-1002_1.jpg": {
+  "usable": true,
+  "quality_issue": "",
+  "vehicle_color": "grey",
+  "vehicle_type": "hatchback",
+  "damaged_parts": [
+   {
+    "part": "front_door",
+    "severity": "moderate",
+    "evidence": "dent with paint cracking on the front door"
+   }
+  ],
+  "signs_of_screen_or_print": false,
+  "confidence": 0.88
+ },
+ "CLM-1002_2.jpg": {
+  "usable": true,
+  "quality_issue": "",
+  "vehicle_color": "grey",
+  "vehicle_type": "hatchback",
+  "damaged_parts": [
+   {
+    "part": "front_door",
+    "severity": "moderate",
+    "evidence": "close-up of the same front door dent"
+   }
+  ],
+  "signs_of_screen_or_print": false,
+  "confidence": 0.9
+ },
+ "CLM-1003_1.jpg": {
+  "usable": true,
+  "quality_issue": "",
+  "vehicle_color": "white",
+  "vehicle_type": "hatchback",
+  "damaged_parts": [
+   {
+    "part": "rear_bumper",
+    "severity": "minor",
+    "evidence": "light scratches on the rear bumper corner"
+   }
+  ],
+  "signs_of_screen_or_print": false,
+  "confidence": 0.82
+ },
+ "CLM-1004_1.jpg": {
+  "usable": true,
+  "quality_issue": "",
+  "vehicle_color": "white",
+  "vehicle_type": "hatchback",
+  "damaged_parts": [
+   {
+    "part": "front_bumper",
+    "severity": "severe",
+    "evidence": "front bumper crushed and torn"
+   },
+   {
+    "part": "headlamp",
+    "severity": "moderate",
+    "evidence": "headlamp cracked"
+   }
+  ],
+  "signs_of_screen_or_print": false,
+  "confidence": 0.86
+ },
+ "CLM-1005_1.jpg": {
+  "usable": false,
+  "quality_issue": "photo is dark and blurred; damage cannot be judged",
+  "vehicle_color": "grey",
+  "vehicle_type": "hatchback",
+  "damaged_parts": [],
+  "signs_of_screen_or_print": false,
+  "confidence": 0.3
+ },
+ "CLM-1006_1.jpg": {
+  "usable": true,
+  "quality_issue": "",
+  "vehicle_color": "red",
+  "vehicle_type": "hatchback",
+  "damaged_parts": [
+   {
+    "part": "rear_bumper",
+    "severity": "moderate",
+    "evidence": "dent and scratches on the rear bumper"
+   },
+   {
+    "part": "tail_lamp",
+    "severity": "severe",
+    "evidence": "tail lamp shattered"
+   }
+  ],
+  "signs_of_screen_or_print": false,
+  "confidence": 0.84
+ }
+}

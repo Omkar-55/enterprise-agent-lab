@@ -1,0 +1,19 @@
+{
+  "_note": "Illustrative repair cost bands in INR for a mid-size hatchback, for the demo only. A real deployment uses the insurer's parts and labour tariff.",
+  "currency": "INR",
+  "parts": {
+    "front_bumper": {"minor": 4000, "moderate": 9000, "severe": 18000},
+    "rear_bumper": {"minor": 4000, "moderate": 9000, "severe": 18000},
+    "front_door": {"minor": 5000, "moderate": 14000, "severe": 32000},
+    "rear_door": {"minor": 5000, "moderate": 14000, "severe": 30000},
+    "headlamp": {"minor": 3000, "moderate": 7000, "severe": 12000},
+    "tail_lamp": {"minor": 2500, "moderate": 5000, "severe": 9000},
+    "wheel": {"minor": 2000, "moderate": 6000, "severe": 11000}
+  },
+  "routing": {
+    "fast_track_max_amount": 25000,
+    "inflation_review_ratio": 1.5,
+    "min_model_confidence": 0.6,
+    "photo_before_incident_days": 0
+  }
+}

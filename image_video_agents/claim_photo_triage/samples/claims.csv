@@ -1,0 +1,7 @@
+claim_id,policy_id,incident_date,vehicle_color,claimed_parts,claimed_amount,photos
+CLM-1001,POL-55102,2026-12-10,white,rear_bumper,5000,CLM-1001_1.jpg
+CLM-1002,POL-55218,2026-12-12,grey,front_door;rear_door;front_bumper,85000,CLM-1002_1.jpg;CLM-1002_2.jpg
+CLM-1003,POL-55390,2026-12-18,white,rear_bumper,9000,CLM-1003_1.jpg
+CLM-1004,POL-55411,2026-12-15,white,front_bumper;headlamp,26000,CLM-1004_1.jpg
+CLM-1005,POL-55467,2026-12-20,grey,rear_door,14000,CLM-1005_1.jpg
+CLM-1006,POL-55502,2026-12-21,white,rear_bumper;tail_lamp,18000,CLM-1006_1.jpg

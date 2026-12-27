@@ -1,0 +1,9 @@
+{
+  "_note": "Correct route for each synthetic claim, from how the generator built it.",
+  "CLM-1001": "FAST_TRACK",
+  "CLM-1002": "ADJUSTER_REVIEW",
+  "CLM-1003": "SIU_REFERRAL",
+  "CLM-1004": "SIU_REFERRAL",
+  "CLM-1005": "ADJUSTER_REVIEW",
+  "CLM-1006": "ADJUSTER_REVIEW"
+}
