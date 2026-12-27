@@ -21,7 +21,7 @@ uvicorn app:app --port 8101                      # 8102 sales, 8103 refunds
 
 Mock mode needs no key. To use a model, copy `.env.example` to `.env` and set `OPENROUTER_API_KEY` (default model `deepseek/deepseek-v4.1-flash`) or `DEEPSEEK_API_KEY`. Anthropic, Gemini and OpenAI also work through `LLM_PROVIDER`.
 
-## Three design choices worth stealing
+## Four design choices worth stealing
 
 1. **The model plans, code decides.** The LLM returns a small, schema-checked plan (which form fields, which query). Python turns it into UI and computes every number and every business rule. That keeps hallucinated figures and invented questions out of the product.
 2. **Validate generated UI like you validate generated SQL.** Every message goes through the official `a2ui-core` validator in strict mode: unknown components, wrong enum values, dangling or orphan ids are rejected before the browser sees them. In the claims demo's `freeform` mode, where the model writes A2UI directly, a rejection triggers one repair round with the error text, then a fallback to the compiled form.
