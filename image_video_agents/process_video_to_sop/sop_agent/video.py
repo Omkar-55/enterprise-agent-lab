@@ -93,3 +93,41 @@ def shrink_video(src: str | Path, dst: str | Path, height: int = 720, fps: int =
         check=True,
     )
     return dst
+
+
+def sample_keyframes(video: str | Path, out_dir: str | Path, every_s: float = 1.0, max_frames: int = 60,
+                     min_change: float = 0.4, width: int = 1280,
+                     keep_before_change: bool = True) -> list[tuple[float, Path]]:
+    """Pick the frames worth sending to an image-only model.
+
+    1. Grab one frame every `every_s` seconds (scaled to `width`).
+    2. Drop frames that are near-identical to the last kept one (static screen = no new action),
+       but keep the frame right before each change (cursor on the button about to be clicked).
+    3. If still over `max_frames`, keep an even spread, always keeping the first and last.
+    Returns [(seconds, png_path)] in time order.
+    """
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [_need("ffmpeg"), "-y", "-loglevel", "error", "-i", str(video),
+         "-vf", f"fps=1/{every_s},scale='min({width},iw)':-2", str(out_dir / "f_%05d.png")],
+        check=True,
+    )
+    frames = sorted(out_dir.glob("f_*.png"))
+    timed = [((int(p.stem[2:]) - 1) * every_s, p) for p in frames]
+    kept: list[tuple[float, Path]] = []
+    prev: tuple[float, Path] | None = None
+    for t, p in timed:
+        if not kept or frame_difference(kept[-1][1], p) >= min_change:
+            # Also keep the frame just before a change: it shows where the cursor was
+            # when the user clicked, which is how the model tells which button it was.
+            if keep_before_change and prev and kept and prev[1] != kept[-1][1]:
+                kept.append(prev)
+            kept.append((t, p))
+        prev = (t, p)
+    if timed and kept[-1][1] != timed[-1][1]:
+        kept.append(timed[-1])  # the end state is always useful
+    if len(kept) > max_frames:
+        step = (len(kept) - 1) / (max_frames - 1)
+        kept = [kept[round(i * step)] for i in range(max_frames)]
+    return kept

@@ -72,9 +72,9 @@ class MockAnalyzer:
                 "--save-raw to create one, or pass --mock-fixture."
             )
         raw = fixture.read_text()
-        # Rough token estimate so the cost report is meaningful in mock mode too:
-        # ~100 tokens per second of video at low media resolution, per the Gemini docs.
-        est_in = int(meta.duration_s * 100) + 600
+        # Rough token estimate so the cost report is meaningful in mock mode too: the default live
+        # path sends about one key frame per changed second, each capped at 1024 tokens by DeepSeek.
+        est_in = int(min(meta.duration_s * 0.7, 60) * 1024) + 900
         return AnalysisResult(
             draft=SOPDraft.model_validate_json(raw), model="mock", input_tokens=est_in,
             output_tokens=len(raw) // 4, raw_text=raw, notes=["mock response, token counts estimated"],
@@ -157,37 +157,75 @@ def _strip_fences(text: str) -> str:
     return t
 
 
-class OpenRouterAnalyzer:
-    """Default live backend: sends the (shrunk) video inline to a Gemini model via OpenRouter."""
+FRAMES_PROMPT = """These are {n} key frames from a {duration} screen recording ({width}x{height}), in time order.
+Each frame is preceded by its timestamp. Frames where nothing changed were dropped, so a gap between
+timestamps means the screen stayed the same. Infer each user action from the change between frames
+(cursor position, focused field, new text, new screen). Use the timestamp of the frame where the action
+is visible, and produce the SOP as JSON."""
 
-    name = "openrouter"
 
-    def __init__(self, model: str | None = None, api_key: str | None = None, max_upload_mb: float = 15.0):
-        from .openrouter import OpenRouterClient
+class ChatVideoAnalyzer:
+    """Live backend over an OpenAI-compatible API (DeepSeek by default, or OpenRouter).
 
-        self.or_client = OpenRouterClient(api_key)
-        self.model = model or os.getenv("SOP_OPENROUTER_MODEL", "google/gemini-3.5-flash")
+    - frames mode (default, any vision model): key frames picked by ffmpeg, sent as images with timestamps.
+      This is what DeepSeek Flash needs, since it takes images but not video.
+    - native mode (video-capable models such as google/gemini-* on OpenRouter): the shrunk video is sent inline.
+    """
+
+    def __init__(self, provider: str = "deepseek", model: str | None = None, mode: str | None = None,
+                 api_key: str | None = None, max_frames: int | None = None, max_upload_mb: float = 15.0):
+        from .llm import PROVIDERS, ChatClient
+
+        self.llm = ChatClient(provider, api_key)
+        self.name = provider
+        self.model = model or os.getenv("SOP_MODEL_" + provider.upper()) or PROVIDERS[provider]["default_model"]
+        self.mode = mode or ("native" if self.model.startswith("google/gemini") else "frames")
+        self.max_frames = int(max_frames or os.getenv("SOP_MAX_FRAMES", "60"))
+        self.every_s = float(os.getenv("SOP_FRAME_EVERY_S", "1"))
         self.max_upload_mb = float(os.getenv("SOP_MAX_UPLOAD_MB", max_upload_mb))
 
-    def analyze(self, meta: VideoMeta) -> AnalysisResult:
+    def _frames_content(self, meta: VideoMeta, notes: list[str]) -> list[dict]:
+        import base64
+        import shutil
+        import tempfile
+
+        from .schemas import seconds_to_ts
+        from .video import sample_keyframes
+
+        tmp = Path(tempfile.mkdtemp(prefix="sop_frames_"))
+        try:
+            frames = sample_keyframes(meta.path, tmp, every_s=self.every_s, max_frames=self.max_frames)
+            total = int(meta.duration_s // self.every_s) + 1
+            notes.append(f"sent {len(frames)} key frames of {total} sampled (every {self.every_s:g}s)")
+            content: list[dict] = [{"type": "text", "text": FRAMES_PROMPT.format(
+                n=len(frames), duration=f"{int(meta.duration_s)}s", width=meta.width, height=meta.height)}]
+            for t, png in frames:
+                b64 = base64.b64encode(png.read_bytes()).decode()
+                content.append({"type": "text", "text": f"Frame at {seconds_to_ts(t)}"})
+                content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}})
+            return content
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)  # frames may show PII: never leave them on disk
+
+    def _native_content(self, meta: VideoMeta, notes: list[str]) -> list[dict]:
         import base64
         import tempfile
 
         from .video import shrink_video
 
-        notes: list[str] = []
         path = meta.path
         if meta.size_mb > self.max_upload_mb:
             path = shrink_video(meta.path, Path(tempfile.mkdtemp()) / "upload.mp4")
             notes.append(f"shrunk {meta.size_mb:.1f} MB -> {path.stat().st_size / 1e6:.1f} MB before upload")
         b64 = base64.b64encode(path.read_bytes()).decode()
         prompt = USER_PROMPT.format(duration=f"{int(meta.duration_s)}s", width=meta.width, height=meta.height)
-        content = [
-            {"type": "video_url", "video_url": {"url": f"data:video/mp4;base64,{b64}"}},
-            {"type": "text", "text": prompt},
-        ]
-        r = self.or_client.json_call(self.model, SYSTEM_PROMPT, content, draft_json_schema(), "sop_draft",
-                                     max_tokens=8000)
+        return [{"type": "video_url", "video_url": {"url": f"data:video/mp4;base64,{b64}"}},
+                {"type": "text", "text": prompt}]
+
+    def analyze(self, meta: VideoMeta) -> AnalysisResult:
+        notes: list[str] = []
+        content = self._frames_content(meta, notes) if self.mode == "frames" else self._native_content(meta, notes)
+        r = self.llm.json_call(self.model, SYSTEM_PROMPT, content, draft_json_schema(), "sop_draft", max_tokens=8000)
         return AnalysisResult(
             draft=SOPDraft.model_validate_json(r.text), model=self.model, input_tokens=r.input_tokens,
             output_tokens=r.output_tokens, latency_s=r.latency_s, raw_text=r.text, notes=notes, cost_usd=r.cost_usd,
@@ -195,11 +233,13 @@ class OpenRouterAnalyzer:
 
 
 def default_live_analyzer(provider: str | None = None, model: str | None = None) -> Analyzer:
-    """openrouter if OPENROUTER_API_KEY is set, else gemini if GEMINI_API_KEY is set."""
-    provider = provider or ("openrouter" if os.getenv("OPENROUTER_API_KEY") else
-                            "gemini" if (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")) else None)
-    if provider == "openrouter":
-        return OpenRouterAnalyzer(model=model)
+    """deepseek if DEEPSEEK_API_KEY is set, else openrouter, else gemini direct."""
+    from .llm import pick_provider
+
+    provider = pick_provider(provider)
+    if provider in ("deepseek", "openrouter"):
+        return ChatVideoAnalyzer(provider, model=model)
     if provider == "gemini":
         return GeminiAnalyzer(model=model)
-    raise RuntimeError("No API key found. Set OPENROUTER_API_KEY (or GEMINI_API_KEY) in .env, or run with --mock.")
+    raise RuntimeError("No API key found. Set DEEPSEEK_API_KEY (or OPENROUTER_API_KEY / GEMINI_API_KEY) in .env, "
+                       "or run with --mock.")

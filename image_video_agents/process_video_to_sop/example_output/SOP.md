@@ -64,4 +64,4 @@ An accounts payable lead opens a pending vendor invoice, runs the PO match, reco
 | warn | SAME_SCREEN | 4 | Steps 3 and 4 have near-identical screenshots (diff 0.83); check timestamps |
 
 ---
-<sub>Tokens in/out: 3,000/648 · est. cost $0.0103 · 0.0s</sub>
+<sub>Tokens in/out: 18,103/648 · est. cost $0.0062 · 0.0s</sub>

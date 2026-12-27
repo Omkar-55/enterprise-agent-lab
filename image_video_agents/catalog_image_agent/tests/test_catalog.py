@@ -81,37 +81,51 @@ def test_color_families():
     assert not same_color_family("green", "black")
 
 
-def test_openrouter_request_over_http(monkeypatch):
-    """Drive the real OpenAI SDK against a fake OpenRouter endpoint and inspect the HTTP body."""
+def _fake_chat_client(seen: dict, content: str, usage: dict):
+    """A real OpenAI SDK client whose HTTP layer is mocked, so the actual request body is checked."""
     from openai import OpenAI
-    try:
+    try:  # newer openai SDKs ship their HTTP layer as httpx2
         import httpx2 as httpx
     except ImportError:
         import httpx
 
-    from catalog_agent.schemas import load_skus
-    from catalog_agent.vision import OpenRouterVision
-
-    fixture = json.loads((ROOT / "samples" / "mock_vision.json").read_text())["MUG-1001"]
-    seen = {}
-
     def handler(request):
         seen["body"] = json.loads(request.content)
         return httpx.Response(200, json={
-            "id": "x", "object": "chat.completion", "created": 0, "model": "google/gemini-3.5-flash-lite",
-            "choices": [{"index": 0, "finish_reason": "stop",
-                         "message": {"role": "assistant", "content": json.dumps(fixture)}}],
-            "usage": {"prompt_tokens": 1400, "completion_tokens": 220, "total_tokens": 1620, "cost": 0.00097},
+            "id": "x", "object": "chat.completion", "created": 0, "model": "m",
+            "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": content}}],
+            "usage": usage,
         })
 
+    return OpenAI(base_url="https://example.invalid/v1", api_key="test",
+                  http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+
+
+@pytest.mark.parametrize("provider,model,fmt", [
+    ("deepseek", "deepseek-flash", "json_object"),
+    ("openrouter", "deepseek/deepseek-v4.1-flash", "json_object"),
+    ("openrouter", "google/gemini-3.5-flash-lite", "json_schema"),
+])
+def test_live_request_shape(monkeypatch, provider, model, fmt):
+    from catalog_agent.schemas import load_skus
+    from catalog_agent.vision import ChatVision, default_live_backend
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test")
     monkeypatch.setenv("OPENROUTER_API_KEY", "test")
-    v = OpenRouterVision()
-    v.or_client.client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key="test",
-                                http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert default_live_backend().name == "deepseek"  # DeepSeek wins when both keys are set
+    fixture = json.loads((ROOT / "samples" / "mock_vision.json").read_text())["MUG-1001"]
+    seen: dict = {}
+    v = ChatVision(provider, model)
+    v.llm.client = _fake_chat_client(seen, json.dumps(fixture), {
+        "prompt_tokens": 1300, "completion_tokens": 220, "total_tokens": 1520})
     sku = load_skus(ROOT / "samples" / "skus.csv")[0]
     call = v.analyze(ROOT / "samples" / "images" / sku.image_file, sku, load_rules(RULES)["marketplace"])
     body = seen["body"]
-    assert body["model"] == "google/gemini-3.5-flash-lite"
+    assert body["model"] == model
+    assert body["response_format"]["type"] == fmt
     assert body["messages"][1]["content"][0]["image_url"]["url"].startswith("data:image/jpeg;base64,")
     assert "Northwind" in body["messages"][1]["content"][1]["text"]
-    assert call.cost_usd == 0.00097 and call.result.matches_sku
+    if provider == "deepseek":
+        assert body["thinking"] == {"type": "disabled"}
+        assert call.cost_usd == pytest.approx((1300 * 0.30 + 220 * 1.20) / 1e6)
+    assert call.result.matches_sku

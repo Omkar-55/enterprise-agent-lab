@@ -1,4 +1,4 @@
-openai>=1.50        # OpenRouter (default live backend)
+openai>=1.50        # DeepSeek and OpenRouter (OpenAI-compatible APIs)
 google-genai>=3.12  # optional: Gemini direct backend
 pydantic>=2.7
 Pillow>=10.0

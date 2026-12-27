@@ -20,7 +20,7 @@ Retail and CPG catalog teams push thousands of SKUs to marketplaces and their ow
 ```mermaid
 flowchart LR
     S[SKU sheet CSV<br/>+ image folder] --> D[Deterministic checks · Pillow<br/>size, square, white border,<br/>product fill, sharpness, pixel colour]
-    S --> V[Vision model via OpenRouter<br/>product type, colour, overlays,<br/>watermark, alt text, title, bullets]
+    S --> V[DeepSeek Flash vision<br/>or any vision model via OpenRouter<br/>product type, colour, overlays,<br/>watermark, alt text, title, bullets]
     D --> X[Cross-checks<br/>sheet colour vs model vs pixels<br/>channel rules · banned claims]
     V --> X
     X -->|only fixable issues| F[Auto-fix · free<br/>whiten backdrop, crop, pad to square,<br/>resize to 2000px] --> R[Re-check]
@@ -47,10 +47,14 @@ pip install -r requirements.txt
 # 1) No key needed: replays saved model responses on the synthetic sample
 python -m catalog_agent samples/skus.csv --images samples/images --mock
 
-# 2) Live via OpenRouter (default) or Gemini direct
-cp .env.example .env                      # add OPENROUTER_API_KEY
+# 2) Live: DeepSeek Flash by default
+cp .env.example .env                      # add DEEPSEEK_API_KEY (or OPENROUTER_API_KEY / GEMINI_API_KEY)
 python -m catalog_agent samples/skus.csv --images samples/images
-python -m catalog_agent your_skus.csv --images your_images/ --model google/gemini-3.5-flash
+python -m catalog_agent your_skus.csv --images your_images/
+
+# Alternatives
+python -m catalog_agent samples/skus.csv --images samples/images --provider openrouter   # deepseek/deepseek-v4.1-flash
+python -m catalog_agent samples/skus.csv --images samples/images --provider openrouter --model google/gemini-3.5-flash-lite
 
 # UI
 streamlit run app.py
@@ -93,14 +97,15 @@ The sample catalog is **synthetic**: fictional brands, products drawn with Pillo
 
 ### Cost per run
 
-One vision call per SKU (image + catalog row in, ~250 tokens of JSON out). Deterministic checks and fixes cost nothing.
+One vision call per SKU: one image (capped at ~1,024 tokens on DeepSeek, see the [vision docs](https://api-docs.deepseek.com/guides/vision/)) plus the catalog row and rules in, ~250 tokens of JSON out. Deterministic checks and fixes cost nothing.
 
-| Model (via OpenRouter) | Price per 1M in / out | ≈ per SKU | 10,000 SKUs |
+| Model | Price per 1M in / out | ≈ per SKU | 10,000 SKUs |
 |---|---|---|---|
-| `google/gemini-3.5-flash-lite` (default) | $0.30 / $2.50 | ~$0.001 | ~$10 |
-| `google/gemini-3.5-flash` | $1.50 / $9.00 | ~$0.004 | ~$40 |
+| `deepseek-flash` (default, DeepSeek direct) | $0.30 / $1.20 peak, half off-peak | ~$0.0007 | ~$7 (~$3.50 off-peak) |
+| `deepseek/deepseek-v4.1-flash` via OpenRouter | about the same | ~$0.0007 | ~$7 |
+| `google/gemini-3.5-flash-lite` via OpenRouter | $0.30 / $2.50 | ~$0.001 | ~$10 |
 
-Prices from [OpenRouter](https://openrouter.ai/compare/google/gemini-3.5-flash/google/gemini-3.5-flash-lite) in Dec 2026. Live runs report the real cost OpenRouter returns. A cost-saving option for big backlogs: skip the model for SKUs that already fail a hard deterministic check (e.g. low resolution) since they go to a person anyway.
+Prices from [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) and [OpenRouter](https://openrouter.ai/compare/google/gemini-3.5-flash/google/gemini-3.5-flash-lite) in Dec 2026. The system prompt and rules repeat on every call, so DeepSeek's prompt cache cuts the real cost further on big batches. A cost-saving option for backlogs: skip the model for SKUs that already fail a hard deterministic check (e.g. low resolution), since they go to a person anyway.
 
 ### Risks and mitigations
 
@@ -121,6 +126,7 @@ Prices from [OpenRouter](https://openrouter.ai/compare/google/gemini-3.5-flash/g
 ## Roadmap
 
 - Generative fixes for overlays and backdrops with an image-edit model (e.g. Gemini image models via OpenRouter), always followed by the same re-check.
+- Cascade: DeepSeek Flash first, escalate to a stronger model only when its confidence is low.
 - Secondary images: lifestyle shot rules, image order, minimum image count per category.
 - PIM connectors (Akeneo, Salsify, Shopify) instead of CSV.
 
@@ -129,8 +135,8 @@ Prices from [OpenRouter](https://openrouter.ai/compare/google/gemini-3.5-flash/g
 ```
 catalog_agent/
   image_checks.py  Pillow checks: size, aspect, white border, product fill, sharpness, pixel colour
-  vision.py        OpenRouter (default), Gemini direct, and mock backends; prompt
-  openrouter.py    minimal OpenAI-compatible client with strict JSON schema output
+  vision.py        DeepSeek / OpenRouter (default), Gemini direct, and mock backends; prompt
+  llm.py           small OpenAI-compatible client for DeepSeek and OpenRouter, JSON output, cost
   copy_checks.py   length limits, banned claims, brand in title
   remediate.py     whiten backdrop, crop, pad to square, resize
   pipeline.py      per-SKU orchestration and verdicts
@@ -139,5 +145,5 @@ rules/channels.json   per-channel rules
 app.py                Streamlit UI
 scripts/              synthetic catalog and contact sheet generators
 samples/              SKU sheet, images, saved model responses
-tests/                offline tests, including the live request shape over a mocked HTTP layer
+tests/                offline tests, including every live request shape over a mocked HTTP layer
 ```

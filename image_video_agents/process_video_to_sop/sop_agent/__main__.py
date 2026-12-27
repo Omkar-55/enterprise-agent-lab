@@ -20,10 +20,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", default=None, help="Output folder (default outputs/<video name>)")
     p.add_argument("--mock", action="store_true", help="Replay <video>.mock.json, no API key needed")
     p.add_argument("--mock-fixture", default=None, help="Explicit fixture path for --mock")
-    p.add_argument("--provider", choices=["openrouter", "gemini"], default=None,
-                   help="Live backend (default: openrouter if OPENROUTER_API_KEY is set, else gemini)")
+    p.add_argument("--provider", choices=["deepseek", "openrouter", "gemini"], default=None,
+                   help="Live backend (default: the first of DEEPSEEK_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY set)")
     p.add_argument("--model", default=None,
-                   help="Model id, e.g. google/gemini-3.5-flash (openrouter) or gemini-3.5-flash (gemini)")
+                   help="Model id, e.g. deepseek-flash, deepseek/deepseek-v4.1-flash or google/gemini-3.5-flash "
+                        "(openrouter, sends the video itself), gemini-3.5-flash (gemini direct)")
     p.add_argument("--golden", default=None, help="Golden steps JSON to score against")
     p.add_argument("--save-raw", action="store_true", help="Save the live model response as <video>.mock.json")
     a = p.parse_args(argv)

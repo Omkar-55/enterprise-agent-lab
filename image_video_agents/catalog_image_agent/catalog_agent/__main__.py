@@ -25,9 +25,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", default="outputs/catalog_run")
     p.add_argument("--mock", action="store_true", help="Replay saved vision responses, no API key needed")
     p.add_argument("--mock-fixture", default=str(ROOT / "samples" / "mock_vision.json"))
-    p.add_argument("--provider", choices=["openrouter", "gemini"], default=None,
-                   help="Live backend (default: openrouter if OPENROUTER_API_KEY is set, else gemini)")
-    p.add_argument("--model", default=None, help="e.g. google/gemini-3.5-flash-lite (openrouter)")
+    p.add_argument("--provider", choices=["deepseek", "openrouter", "gemini"], default=None,
+                   help="Live backend (default: the first of DEEPSEEK_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY set)")
+    p.add_argument("--model", default=None,
+                   help="e.g. deepseek-flash, deepseek/deepseek-v4.1-flash or google/gemini-3.5-flash-lite (openrouter)")
     p.add_argument("--workers", type=int, default=None)
     a = p.parse_args(argv)
 

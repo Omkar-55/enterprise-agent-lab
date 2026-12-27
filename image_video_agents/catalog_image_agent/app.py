@@ -25,8 +25,11 @@ st.set_page_config(page_title="Catalog image agent", page_icon="🛍️", layout
 st.title("🛍️ Catalog image agent")
 st.caption("Checks product images against channel rules, fixes what it can for free, and writes alt text and titles.")
 
-has_key = bool(os.getenv("OPENROUTER_API_KEY") or os.getenv("GEMINI_API_KEY"))
-mode = st.sidebar.radio("Mode", ["Mock (no key)", "Live"], index=1 if has_key else 0)
+from catalog_agent.llm import pick_provider  # noqa: E402
+
+provider = pick_provider()
+mode = st.sidebar.radio("Mode", ["Mock (no key)", "Live"], index=1 if provider else 0)
+st.sidebar.caption(f"Provider: {provider or 'none (add a key to .env)'}")
 use_sample = st.sidebar.checkbox("Use the sample catalog (6 SKUs)", value=True)
 
 sheet = images = None

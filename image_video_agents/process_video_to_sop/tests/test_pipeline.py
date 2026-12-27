@@ -92,40 +92,81 @@ def test_gemini_request_matches_sdk_schema(monkeypatch):
     assert len(res.draft.steps) == 6
 
 
-def test_openrouter_request_over_http(monkeypatch, tmp_path):
-    """Drive the real OpenAI SDK against a fake OpenRouter endpoint and inspect the HTTP body."""
+def _fake_chat_client(seen: dict, content: str, usage: dict):
+    """A real OpenAI SDK client whose HTTP layer is mocked, so the actual request body is checked."""
     from openai import OpenAI
     try:  # newer openai SDKs ship their HTTP layer as httpx2
         import httpx2 as httpx
     except ImportError:
         import httpx
 
-    from sop_agent.analyzers import OpenRouterAnalyzer
-    from sop_agent.video import probe
-
-    fixture = (ROOT / "samples" / "invoice_approval.mock.json").read_text()
-    seen = {}
-
-    def handler(request: httpx.Request) -> httpx.Response:
+    def handler(request):
         seen["url"] = str(request.url)
         seen["body"] = json.loads(request.content)
         return httpx.Response(200, json={
-            "id": "x", "object": "chat.completion", "created": 0, "model": "google/gemini-3.5-flash",
-            "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": fixture}}],
-            "usage": {"prompt_tokens": 2600, "completion_tokens": 650, "total_tokens": 3250, "cost": 0.0098},
+            "id": "x", "object": "chat.completion", "created": 0, "model": "m",
+            "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": content}}],
+            "usage": usage,
         })
 
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test")
-    an = OpenRouterAnalyzer(max_upload_mb=0.01)  # force the shrink path
-    an.or_client.client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key="test",
-                                 http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    return OpenAI(base_url="https://example.invalid/v1", api_key="test",
+                  http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+
+
+def test_deepseek_frames_request(monkeypatch):
+    """Default live path: DeepSeek Flash, key frames as images, JSON object mode, thinking off."""
+    from sop_agent.analyzers import ChatVideoAnalyzer, default_live_analyzer
+    from sop_agent.video import probe
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    an = default_live_analyzer()
+    assert isinstance(an, ChatVideoAnalyzer) and an.name == "deepseek" and an.mode == "frames"
+    seen: dict = {}
+    fixture = (ROOT / "samples" / "invoice_approval.mock.json").read_text()
+    an.llm.client = _fake_chat_client(seen, fixture, {
+        "prompt_tokens": 20000, "completion_tokens": 700, "total_tokens": 20700,
+        "prompt_cache_hit_tokens": 0, "prompt_cache_miss_tokens": 20000})
     res = an.analyze(probe(VIDEO))
     body = seen["body"]
-    assert seen["url"].endswith("/chat/completions")
-    assert body["model"] == "google/gemini-3.5-flash"
+    assert body["model"] == "deepseek-flash"
+    assert body["response_format"] == {"type": "json_object"}
+    assert body["thinking"] == {"type": "disabled"}
+    assert "JSON schema" in body["messages"][0]["content"]
     parts = body["messages"][1]["content"]
-    assert parts[0]["type"] == "video_url" and parts[0]["video_url"]["url"].startswith("data:video/mp4;base64,")
+    images = [p for p in parts if p["type"] == "image_url"]
+    stamps = [p["text"] for p in parts if p["type"] == "text" and p["text"].startswith("Frame at")]
+    assert 5 <= len(images) <= 25 and len(images) == len(stamps)
+    assert images[0]["image_url"]["url"].startswith("data:image/png;base64,")
+    assert stamps[0] == "Frame at 00:00"
+    assert res.cost_usd == pytest.approx((20000 * 0.30 + 700 * 1.20) / 1e6)
+    assert len(res.draft.steps) == 6
+
+
+def test_openrouter_native_video_request(monkeypatch):
+    """Alternative: a video-capable Gemini model on OpenRouter gets the (shrunk) video itself."""
+    from sop_agent.analyzers import ChatVideoAnalyzer
+    from sop_agent.video import probe
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test")
+    an = ChatVideoAnalyzer("openrouter", model="google/gemini-3.5-flash", max_upload_mb=0.01)
+    assert an.mode == "native"
+    seen: dict = {}
+    fixture = (ROOT / "samples" / "invoice_approval.mock.json").read_text()
+    an.llm.client = _fake_chat_client(seen, fixture, {
+        "prompt_tokens": 2600, "completion_tokens": 650, "total_tokens": 3250, "cost": 0.0098})
+    res = an.analyze(probe(VIDEO))
+    body = seen["body"]
+    assert body["messages"][1]["content"][0]["type"] == "video_url"
     assert body["response_format"]["json_schema"]["strict"] is True
-    assert body["response_format"]["json_schema"]["schema"]["additionalProperties"] is False
-    assert res.cost_usd == 0.0098 and len(res.draft.steps) == 6
-    assert any("shrunk" in n for n in res.notes)
+    assert body["usage"] == {"include": True}
+    assert res.cost_usd == 0.0098 and any("shrunk" in n for n in res.notes)
+
+
+def test_keyframes_drop_static_frames(tmp_path):
+    from sop_agent.video import sample_keyframes
+
+    frames = sample_keyframes(VIDEO, tmp_path, every_s=1, max_frames=60)
+    assert 5 <= len(frames) < 25  # 25 sampled, static seconds dropped
+    capped = sample_keyframes(VIDEO, tmp_path / "c", every_s=1, max_frames=6)
+    assert len(capped) == 6 and capped[0][0] == 0

@@ -3,10 +3,10 @@
   "duration_s": 24.0,
   "model": "mock",
   "analyzer": "mock",
-  "input_tokens": 3000,
+  "input_tokens": 18103,
   "output_tokens": 648,
   "latency_s": 0.0,
-  "cost_usd": 0.010332000000000001,
+  "cost_usd": 0.0062085,
   "notes": [
     "mock response, token counts estimated"
   ],

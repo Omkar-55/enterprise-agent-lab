@@ -26,10 +26,12 @@ st.set_page_config(page_title="Process video to SOP", page_icon="🎬", layout="
 st.title("🎬 Process video → SOP")
 st.caption("Record a task once. Get a step-by-step SOP with screenshots, PII blurred, and a quality score.")
 
-has_key = bool(os.getenv("OPENROUTER_API_KEY") or os.getenv("GEMINI_API_KEY"))
-mode = st.sidebar.radio("Mode", ["Mock (no key)", "Live"], index=1 if has_key else 0)
-default_model = (os.getenv("SOP_OPENROUTER_MODEL", "google/gemini-3.5-flash") if os.getenv("OPENROUTER_API_KEY")
-                 else os.getenv("SOP_MODEL", "gemini-3.5-flash"))
+from sop_agent.llm import PROVIDERS, pick_provider  # noqa: E402
+
+provider = pick_provider()
+mode = st.sidebar.radio("Mode", ["Mock (no key)", "Live"], index=1 if provider else 0)
+default_model = PROVIDERS[provider]["default_model"] if provider in PROVIDERS else os.getenv("SOP_MODEL", "gemini-3.5-flash")
+st.sidebar.caption(f"Provider: {provider or 'none (add a key to .env)'}")
 model = st.sidebar.text_input("Model", default_model, disabled=mode.startswith("Mock"))
 use_sample = st.sidebar.checkbox("Use the sample invoice approval recording", value=True)
 upload = None if use_sample else st.file_uploader("Screen recording", type=["mp4", "mov", "webm"])

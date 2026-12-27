@@ -70,35 +70,41 @@ def _system(rules: dict) -> str:
                                 banned=", ".join(rules["banned_claims"]), n_bullets=rules["bullets"])
 
 
-class OpenRouterVision:
-    """Default live backend: a cheap multimodal model via OpenRouter."""
+class ChatVision:
+    """Live backend over an OpenAI-compatible API: DeepSeek Flash by default, or any vision model on OpenRouter."""
 
-    name = "openrouter"
+    def __init__(self, provider: str = "deepseek", model: str | None = None, api_key: str | None = None,
+                 detail: str | None = None):
+        from .llm import PROVIDERS, ChatClient
 
-    def __init__(self, model: str | None = None, api_key: str | None = None):
-        from .openrouter import OpenRouterClient
-
-        self.or_client = OpenRouterClient(api_key)
-        self.model = model or os.getenv("CATALOG_OPENROUTER_MODEL", "google/gemini-3.5-flash-lite")
+        self.llm = ChatClient(provider, api_key)
+        self.name = provider
+        self.model = model or os.getenv("CATALOG_MODEL_" + provider.upper()) or PROVIDERS[provider]["default_model"]
+        # DeepSeek caps an image at ~1024 tokens whatever the detail; "low" is cheaper on other providers.
+        self.detail = detail or os.getenv("CATALOG_IMAGE_DETAIL", "auto")
 
     def analyze(self, image: Path, sku: SKU, rules: dict) -> VisionCall:
         mime = mimetypes.guess_type(image.name)[0] or "image/jpeg"
         url = f"data:{mime};base64," + base64.b64encode(image.read_bytes()).decode()
-        content = [{"type": "image_url", "image_url": {"url": url}}, {"type": "text", "text": _sku_prompt(sku)}]
-        r = self.or_client.json_call(self.model, _system(rules), content, vision_json_schema(), "catalog_check",
-                                     max_tokens=1500)
+        content = [{"type": "image_url", "image_url": {"url": url, "detail": self.detail}},
+                   {"type": "text", "text": _sku_prompt(sku)}]
+        r = self.llm.json_call(self.model, _system(rules), content, vision_json_schema(), "catalog_check",
+                               max_tokens=1500)
         return VisionCall(VisionResult.model_validate_json(r.text), r.input_tokens, r.output_tokens,
                           r.latency_s, r.cost_usd)
 
 
 def default_live_backend(provider: str | None = None, model: str | None = None) -> VisionBackend:
-    provider = provider or ("openrouter" if os.getenv("OPENROUTER_API_KEY") else
-                            "gemini" if (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")) else None)
-    if provider == "openrouter":
-        return OpenRouterVision(model)
+    """deepseek if DEEPSEEK_API_KEY is set, else openrouter, else gemini direct."""
+    from .llm import pick_provider
+
+    provider = pick_provider(provider)
+    if provider in ("deepseek", "openrouter"):
+        return ChatVision(provider, model)
     if provider == "gemini":
         return GeminiVision(model)
-    raise RuntimeError("No API key found. Set OPENROUTER_API_KEY (or GEMINI_API_KEY) in .env, or run with --mock.")
+    raise RuntimeError("No API key found. Set DEEPSEEK_API_KEY (or OPENROUTER_API_KEY / GEMINI_API_KEY) in .env, "
+                       "or run with --mock.")
 
 
 class GeminiVision:
