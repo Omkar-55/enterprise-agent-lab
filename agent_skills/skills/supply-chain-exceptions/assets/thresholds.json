@@ -1,0 +1,14 @@
+{
+  "short_ship_tolerance": 0.02,
+  "late_po_grace_days": 0,
+  "shipment_delay_days": 1,
+  "stale_scan_hours": 48,
+  "excess_cover_days": 90,
+  "default_lead_time_days": 14,
+  "owners": {
+    "supplier": "procurement",
+    "carrier": "logistics",
+    "planning": "demand-planning",
+    "data": "master-data"
+  }
+}

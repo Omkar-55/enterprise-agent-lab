@@ -1,12 +1,69 @@
 [
-  {"id": "bank_salaried", "skill": "bank-statement-underwriting",
-   "args": ["scripts/analyze_statement.py", "examples/salaried_statement.csv", "--proposed-emi", "25000"], "exit": 0},
-  {"id": "bank_stressed", "skill": "bank-statement-underwriting",
-   "args": ["scripts/analyze_statement.py", "examples/stressed_msme_statement.csv", "--proposed-emi", "15000"], "exit": 0},
-  {"id": "triage_queue", "skill": "support-ticket-triage",
-   "args": ["scripts/sla_queue.py", "examples/tickets_labelled.csv", "--now", "2026-12-28T10:00:00+05:30"], "exit": 0},
-  {"id": "prd_good", "skill": "prd-launch-brief",
-   "args": ["scripts/prd_lint.py", "examples/good_prd.md"], "exit": 0},
-  {"id": "prd_weak", "skill": "prd-launch-brief",
-   "args": ["scripts/prd_lint.py", "examples/weak_prd.md"], "exit": 1}
+  {
+    "id": "bank_salaried",
+    "skill": "bank-statement-underwriting",
+    "args": [
+      "scripts/analyze_statement.py",
+      "examples/salaried_statement.csv",
+      "--proposed-emi",
+      "25000"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "bank_stressed",
+    "skill": "bank-statement-underwriting",
+    "args": [
+      "scripts/analyze_statement.py",
+      "examples/stressed_msme_statement.csv",
+      "--proposed-emi",
+      "15000"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "triage_queue",
+    "skill": "support-ticket-triage",
+    "args": [
+      "scripts/sla_queue.py",
+      "examples/tickets_labelled.csv",
+      "--now",
+      "2026-12-28T10:00:00+05:30"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "prd_good",
+    "skill": "prd-launch-brief",
+    "args": [
+      "scripts/prd_lint.py",
+      "examples/good_prd.md"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "prd_weak",
+    "skill": "prd-launch-brief",
+    "args": [
+      "scripts/prd_lint.py",
+      "examples/weak_prd.md"
+    ],
+    "exit": 1
+  },
+  {
+    "id": "supply_chain_daily",
+    "skill": "supply-chain-exceptions",
+    "args": [
+      "scripts/exceptions.py",
+      "--pos",
+      "examples/purchase_orders.csv",
+      "--inventory",
+      "examples/inventory.csv",
+      "--shipments",
+      "examples/shipments.csv",
+      "--as-of",
+      "2026-12-28"
+    ],
+    "exit": 0
+  }
 ]

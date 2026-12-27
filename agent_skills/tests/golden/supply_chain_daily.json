@@ -1,0 +1,138 @@
+{
+  "as_of": "2026-12-28",
+  "counts": {
+    "critical": 2,
+    "high": 2,
+    "medium": 3,
+    "low": 2
+  },
+  "urgent_by_owner": {
+    "demand-planning": 1,
+    "logistics": 1,
+    "procurement": 2
+  },
+  "exceptions": [
+    {
+      "type": "SHIPMENT_DELAYED",
+      "severity": "critical",
+      "ref": "SH-501",
+      "sku": "SKU-OIL-1L",
+      "root_cause": "carrier",
+      "owner": "logistics",
+      "detail": "BlueLine Freight ETA moved 4 day(s) to 2027-01-09 (Kakinada to BLR-DC1).",
+      "action": "Ask BlueLine Freight for the cause and a recovery plan; consider expediting the next order by air.",
+      "carrier": "BlueLine Freight",
+      "days_slipped": 4
+    },
+    {
+      "type": "STOCKOUT_RISK",
+      "severity": "critical",
+      "ref": "SKU-OIL-1L",
+      "sku": "SKU-OIL-1L",
+      "root_cause": "planning",
+      "owner": "demand-planning",
+      "detail": "3200 on hand covers 10.7 days (stock-out about 2027-01-07); next supply PO-7004 lands 2027-01-09, 2 day(s) after.",
+      "action": "Expedite open supply or rebalance stock from another location.",
+      "cover_days": 10.7,
+      "projected_stockout": "2027-01-07"
+    },
+    {
+      "type": "PO_LATE",
+      "severity": "high",
+      "ref": "PO-7002",
+      "sku": "SKU-ATTA-5KG",
+      "root_cause": "supplier",
+      "owner": "procurement",
+      "detail": "Sunrise Foods is 4 day(s) late on 4000 units; stock runs out about 2027-01-01, revised delivery 2026-12-31.",
+      "action": "Chase Sunrise Foods for a firm ship date.",
+      "supplier": "Sunrise Foods",
+      "days_late": 4
+    },
+    {
+      "type": "PO_LATE",
+      "severity": "high",
+      "ref": "PO-7006",
+      "sku": "SKU-TURMERIC-200G",
+      "root_cause": "supplier",
+      "owner": "procurement",
+      "detail": "Himalaya Spices is 2 day(s) late on 3000 units; no revised date, stock covers 7.8 days.",
+      "action": "Chase Himalaya Spices for a firm ship date.",
+      "supplier": "Himalaya Spices",
+      "days_late": 2
+    },
+    {
+      "type": "PO_MISSING_DATE",
+      "severity": "medium",
+      "ref": "PO-7010",
+      "sku": "SKU-BOX-M",
+      "root_cause": "data",
+      "owner": "master-data",
+      "detail": "PO has no promised date.",
+      "action": "Get a confirmed date from the supplier and update the PO."
+    },
+    {
+      "type": "PO_SHORT_SHIP",
+      "severity": "medium",
+      "ref": "PO-7003",
+      "sku": "SKU-OIL-1L",
+      "root_cause": "supplier",
+      "owner": "procurement",
+      "detail": "Coastal Oils delivered 5100 of 6000 (85% fill).",
+      "action": "Ask Coastal Oils whether the 900 units are back-ordered or cancelled; reorder if cancelled.",
+      "supplier": "Coastal Oils",
+      "short_qty": 900.0
+    },
+    {
+      "type": "TRACKING_STALE",
+      "severity": "medium",
+      "ref": "SH-502",
+      "sku": "SKU-GHEE-500ML",
+      "root_cause": "carrier",
+      "owner": "logistics",
+      "detail": "No scan from RoadRunner Logistics for 86 hours.",
+      "action": "Ask RoadRunner Logistics to confirm where the shipment is.",
+      "carrier": "RoadRunner Logistics",
+      "hours_since_scan": 86
+    },
+    {
+      "type": "BELOW_SAFETY_STOCK",
+      "severity": "low",
+      "ref": "SKU-GHEE-500ML",
+      "sku": "SKU-GHEE-500ML",
+      "root_cause": "planning",
+      "owner": "demand-planning",
+      "detail": "900 on hand is below safety stock 1000; supply arrives in time.",
+      "action": "Watch; no action unless demand rises.",
+      "cover_days": 12.9
+    },
+    {
+      "type": "EXCESS_STOCK",
+      "severity": "low",
+      "ref": "SKU-RICE-10KG",
+      "sku": "SKU-RICE-10KG",
+      "root_cause": "planning",
+      "owner": "demand-planning",
+      "detail": "125 days of cover (15000 units).",
+      "action": "Pause open POs for this SKU or move stock to where it sells.",
+      "cover_days": 125.0
+    }
+  ],
+  "supplier_otif": {
+    "Coastal Oils": {
+      "lines_due": 1,
+      "otif": 0.0
+    },
+    "Deccan Dairy": {
+      "lines_due": 1,
+      "otif": 0.0
+    },
+    "Himalaya Spices": {
+      "lines_due": 2,
+      "otif": 0.5
+    },
+    "Sunrise Foods": {
+      "lines_due": 3,
+      "otif": 0.667
+    }
+  }
+}

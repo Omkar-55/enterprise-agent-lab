@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Daily supply chain exception report.
+
+Joins purchase orders, inventory positions and in-transit shipments, and lists
+what needs action today: late or short-shipped POs, delayed shipments, tracking
+that went quiet, SKUs that will run out before replenishment lands, stock below
+safety level, and excess stock. Each exception gets a severity (stock-out
+impact drives it), a root-cause bucket, an owner team and a suggested action.
+Also prints an on-time-in-full (OTIF) score per supplier.
+
+Standard library only.
+
+Usage:
+  exceptions.py --pos purchase_orders.csv --inventory inventory.csv
+                [--shipments shipments.csv] --as-of 2026-12-28
+                [--thresholds thresholds.json] [--format json|md]
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import sys
+from collections import defaultdict
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+DEFAULT_THRESHOLDS = Path(__file__).resolve().parent.parent / "assets" / "thresholds.json"
+SEV_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+
+
+class InputError(ValueError):
+    pass
+
+
+def _d(s, field, row_id):
+    s = (s or "").strip()
+    if not s:
+        return None
+    try:
+        return date.fromisoformat(s[:10])
+    except ValueError:
+        raise InputError(f"{row_id}: bad date in {field}: {s!r} (use YYYY-MM-DD)") from None
+
+
+def _n(s, field, row_id, default=None):
+    s = (s or "").strip().replace(",", "")
+    if not s:
+        if default is None:
+            raise InputError(f"{row_id}: missing {field}")
+        return default
+    try:
+        return float(s)
+    except ValueError:
+        raise InputError(f"{row_id}: {field} is not a number: {s!r}") from None
+
+
+def read_csv(path, required):
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        r = csv.DictReader(f)
+        missing = [c for c in required if c not in (r.fieldnames or [])]
+        if missing:
+            raise InputError(f"{Path(path).name}: missing columns {missing}; found {r.fieldnames}")
+        return [row for row in r if any((v or "").strip() for v in row.values())]
+
+
+def analyze(pos, inv, ships, as_of, th):
+    ex = []
+    owners = th["owners"]
+
+    def add(kind, sev, ref, sku, cause, detail, action, **extra):
+        ex.append({"type": kind, "severity": sev, "ref": ref, "sku": sku, "root_cause": cause,
+                   "owner": owners.get(cause, cause), "detail": detail, "action": action, **extra})
+
+    # ---- inventory position per SKU (summed across locations for cover) ----
+    sku_pos = {}
+    for r in inv:
+        rid = f"inventory {r['sku']}@{r.get('location', '')}"
+        sku = r["sku"]
+        s = sku_pos.setdefault(sku, {"on_hand": 0.0, "safety": 0.0, "demand": 0.0, "lead": None, "desc": r.get("description", "")})
+        s["on_hand"] += _n(r["on_hand"], "on_hand", rid)
+        s["safety"] += _n(r.get("safety_stock"), "safety_stock", rid, 0.0)
+        s["demand"] += _n(r["avg_daily_demand"], "avg_daily_demand", rid)
+        lt = _n(r.get("lead_time_days"), "lead_time_days", rid, th["default_lead_time_days"])
+        s["lead"] = lt if s["lead"] is None else max(s["lead"], lt)
+
+    def cover_days(sku):
+        s = sku_pos.get(sku)
+        if not s or s["demand"] <= 0:
+            return math.inf
+        return s["on_hand"] / s["demand"]
+
+    # ---- open supply per SKU (POs not fully received) ----
+    incoming = defaultdict(list)  # sku -> [(eta, qty, ref)]
+    supplier_stats = defaultdict(lambda: {"lines": 0, "on_time_in_full": 0})
+    for r in pos:
+        rid = r["po_id"]
+        sku = r["sku"]
+        ordered = _n(r["qty_ordered"], "qty_ordered", rid)
+        received = _n(r.get("qty_received"), "qty_received", rid, 0.0)
+        promised = _d(r["promised_date"], "promised_date", rid)
+        received_on = _d(r.get("received_date"), "received_date", rid)
+        if promised is None:
+            add("PO_MISSING_DATE", "medium", rid, sku, "data", "PO has no promised date.", "Get a confirmed date from the supplier and update the PO.")
+            continue
+        open_qty = max(0.0, ordered - received)
+        supplier = r.get("supplier", "?")
+        if received_on or promised <= as_of:
+            supplier_stats[supplier]["lines"] += 1
+            if received_on and received_on <= promised and received >= ordered * (1 - th["short_ship_tolerance"]):
+                supplier_stats[supplier]["on_time_in_full"] += 1
+        if received_on and received < ordered * (1 - th["short_ship_tolerance"]):
+            short = ordered - received
+            add("PO_SHORT_SHIP", "medium", rid, sku, "supplier",
+                f"{supplier} delivered {received:.0f} of {ordered:.0f} ({received / ordered:.0%} fill).",
+                f"Ask {supplier} whether the {short:.0f} units are back-ordered or cancelled; reorder if cancelled.",
+                supplier=supplier, short_qty=short)
+        if open_qty > 0 and not received_on:
+            eta = _d(r.get("revised_date"), "revised_date", rid) or promised
+            incoming[sku].append((eta, open_qty, rid))
+            late_by = (as_of - promised).days
+            if late_by > th["late_po_grace_days"]:
+                cover = cover_days(sku)
+                revised = eta if eta != promised else None
+                if cover == math.inf:
+                    sev, cover_txt = "medium", ""
+                else:
+                    stockout = as_of + timedelta(days=math.floor(cover))
+                    if revised:
+                        margin = (stockout - revised).days  # days of stock left when the revised delivery lands
+                        sev = "critical" if margin < 0 else ("high" if margin < 3 else "medium")
+                        cover_txt = f"; stock runs out about {stockout.isoformat()}, revised delivery {revised.isoformat()}"
+                    else:
+                        sev = "critical" if cover < 7 else ("high" if cover < 14 else "medium")
+                        cover_txt = f"; no revised date, stock covers {cover:.1f} days"
+                add("PO_LATE", sev, rid, sku, "supplier",
+                    f"{supplier} is {late_by} day(s) late on {open_qty:.0f} units{cover_txt}.",
+                    f"Chase {supplier} for a firm ship date" + (" and look for a second source." if sev == "critical" else "."),
+                    supplier=supplier, days_late=late_by)
+
+    # ---- shipments in transit ----
+    for r in ships or []:
+        rid = r["shipment_id"]
+        if (r.get("status") or "").strip().lower() in ("delivered", "closed"):
+            continue
+        planned = _d(r["planned_eta"], "planned_eta", rid)
+        current = _d(r.get("current_eta"), "current_eta", rid) or planned
+        sku = r.get("sku", "")
+        carrier = r.get("carrier", "?")
+        slip = (current - planned).days
+        if r.get("po_id"):
+            # the shipment carries a PO's open quantity; move that supply to the new ETA
+            incoming[sku] = [(current if ref == r["po_id"] else eta, q, ref) for eta, q, ref in incoming[sku]]
+        if slip >= th["shipment_delay_days"]:
+            cover = cover_days(sku)
+            sev = "critical" if cover < (current - as_of).days else ("high" if slip >= 5 else "medium")
+            add("SHIPMENT_DELAYED", sev, rid, sku, "carrier",
+                f"{carrier} ETA moved {slip} day(s) to {current.isoformat()} ({r.get('origin', '')} to {r.get('destination', '')}).",
+                f"Ask {carrier} for the cause and a recovery plan" + ("; consider expediting the next order by air." if sev == "critical" else "."),
+                carrier=carrier, days_slipped=slip)
+        last_scan = (r.get("last_scan_at") or "").strip()
+        if last_scan:
+            ts = datetime.fromisoformat(last_scan.replace("Z", "+00:00")).replace(tzinfo=None)
+            hours = (datetime.combine(as_of, datetime.min.time()) - ts).total_seconds() / 3600
+            if hours > th["stale_scan_hours"]:
+                add("TRACKING_STALE", "medium", rid, sku, "carrier",
+                    f"No scan from {carrier} for {hours:.0f} hours.",
+                    f"Ask {carrier} to confirm where the shipment is.", carrier=carrier, hours_since_scan=round(hours))
+
+    # ---- stock-out projection per SKU ----
+    for sku, s in sorted(sku_pos.items()):
+        if s["demand"] <= 0:
+            continue
+        cover = s["on_hand"] / s["demand"]
+        stockout = as_of + timedelta(days=math.floor(cover))
+        arriving = sorted(incoming.get(sku, []))
+        before = [a for a in arriving if a[0] <= stockout]
+        if cover < s["lead"] and not before:
+            gap_days = ((arriving[0][0] - stockout).days if arriving else None)
+            sev = "critical"  # stock runs out before any supply lands
+            detail = f"{s['on_hand']:.0f} on hand covers {cover:.1f} days (stock-out about {stockout.isoformat()}); "
+            detail += (f"next supply {arriving[0][2]} lands {arriving[0][0].isoformat()}, {gap_days} day(s) after." if arriving else "no open supply.")
+            add("STOCKOUT_RISK", sev, sku, sku, "planning", detail,
+                "Expedite open supply or rebalance stock from another location." if arriving else
+                f"Raise a PO now; lead time is {s['lead']:.0f} days.",
+                cover_days=round(cover, 1), projected_stockout=stockout.isoformat())
+        elif s["on_hand"] < s["safety"]:
+            add("BELOW_SAFETY_STOCK", "low", sku, sku, "planning",
+                f"{s['on_hand']:.0f} on hand is below safety stock {s['safety']:.0f}; supply arrives in time.",
+                "Watch; no action unless demand rises.", cover_days=round(cover, 1))
+        elif cover > th["excess_cover_days"]:
+            add("EXCESS_STOCK", "low", sku, sku, "planning",
+                f"{cover:.0f} days of cover ({s['on_hand']:.0f} units).",
+                "Pause open POs for this SKU or move stock to where it sells.", cover_days=round(cover, 1))
+
+    ex.sort(key=lambda e: (SEV_ORDER[e["severity"]], e["type"], e["ref"]))
+    otif = {k: {"lines_due": v["lines"], "otif": round(v["on_time_in_full"] / v["lines"], 3) if v["lines"] else None}
+            for k, v in sorted(supplier_stats.items())}
+    counts = defaultdict(int)
+    for e in ex:
+        counts[e["severity"]] += 1
+    by_owner = defaultdict(int)
+    for e in ex:
+        if e["severity"] in ("critical", "high"):
+            by_owner[e["owner"]] += 1
+    return {"as_of": as_of.isoformat(), "counts": dict(counts), "urgent_by_owner": dict(sorted(by_owner.items())),
+            "exceptions": ex, "supplier_otif": otif}
+
+
+def to_markdown(res):
+    c = res["counts"]
+    L = [f"# Supply chain exceptions, {res['as_of']}", "",
+         f"**Critical:** {c.get('critical', 0)}  **High:** {c.get('high', 0)}  **Medium:** {c.get('medium', 0)}  **Low:** {c.get('low', 0)}", "",
+         "| Severity | Type | Ref | SKU | Owner | Detail | Action |", "|---|---|---|---|---|---|---|"]
+    L += [f"| {e['severity']} | {e['type']} | {e['ref']} | {e['sku']} | {e['owner']} | {e['detail']} | {e['action']} |" for e in res["exceptions"]]
+    L += ["", "## Supplier OTIF (lines due so far)", "", "| Supplier | Lines due | OTIF |", "|---|---|---|"]
+    L += [f"| {k} | {v['lines_due']} | {'n/a' if v['otif'] is None else f'{v['otif']:.0%}'} |" for k, v in res["supplier_otif"].items()]
+    return "\n".join(L) + "\n"
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--pos", required=True, type=Path)
+    p.add_argument("--inventory", required=True, type=Path)
+    p.add_argument("--shipments", type=Path)
+    p.add_argument("--as-of", required=True, help="report date, YYYY-MM-DD")
+    p.add_argument("--thresholds", type=Path, default=DEFAULT_THRESHOLDS)
+    p.add_argument("--format", choices=["json", "md"], default="json")
+    a = p.parse_args(argv)
+    try:
+        th = json.loads(a.thresholds.read_text())
+        pos = read_csv(a.pos, ["po_id", "supplier", "sku", "qty_ordered", "promised_date"])
+        inv = read_csv(a.inventory, ["sku", "on_hand", "avg_daily_demand"])
+        ships = read_csv(a.shipments, ["shipment_id", "planned_eta"]) if a.shipments else []
+        res = analyze(pos, inv, ships, date.fromisoformat(a.as_of), th)
+    except (InputError, FileNotFoundError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, indent=2) if a.format == "json" else to_markdown(res))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

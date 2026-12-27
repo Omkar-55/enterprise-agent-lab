@@ -13,6 +13,7 @@ below can be reproduced on a laptop with no API key.
 |---|---|---|---|
 | [bank-statement-underwriting](skills/bank-statement-underwriting) | Credit memo from a bank statement | Cash flow, average balance, EMI and salary detection, bounces, FOIR, max new EMI | Checking the detections, risk narrative, what to ask the borrower for |
 | [support-ticket-triage](skills/support-ticket-triage) | Triage and SLA queue for a payments support desk | Business-hours SLA clock with holidays, breach and at-risk status, routing, on-call list | Category and priority for each ticket |
+| [supply-chain-exceptions](skills/supply-chain-exceptions) | Daily exception report for a distributor's planners | Late and short POs, delayed or silent shipments, stock-out date vs next supply, supplier OTIF | Linking exceptions that share a cause, the brief, chase notes to suppliers and carriers |
 | [prd-launch-brief](skills/prd-launch-brief) | Write or review a PRD for an AI feature, then a launch brief | Lint score: missing sections, placeholders, metrics without baseline/target, eval plan without size or pass bar, no kill switch | The draft itself, and a reviewer's read of substance |
 
 More are planned in this folder through early January 2027 (see the roadmap at
@@ -25,7 +26,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 25 tests: goldens, SLA clock edge cases, lint rules, eval harness
+python3 -m pytest -q tests                       # 31 tests: goldens, SLA clock and stock-out edge cases, lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -90,6 +91,18 @@ and one INR 4.5 lakh RTGS credit with no explanation.
 | T-1003 refund not received | P2 | business | payments-ops | 28 Dec 13:05 | ok |
 | T-1002 where are GST invoices | P4 | standard | tier1 | 7 Jan 18:00 | ok (skips 1 Jan holiday) |
 
+### supply-chain-exceptions
+
+**Before:** three extracts from a grocery distributor: 10 purchase orders, 8 inventory lines, 3 shipments.
+**After** (as of 28 Dec 2026, top of the report):
+
+| Severity | What | Owner |
+|---|---|---|
+| critical | Sunflower oil truck slipped 4 days to 9 Jan; stock runs out about 7 Jan | logistics + demand planning |
+| high | Wheat flour supplier 4 days late; revised delivery lands one day before stock-out | procurement |
+| high | Turmeric supplier 2 days late with no revised date; 7.8 days of cover | procurement |
+| medium | Oil PO short-shipped at 85% fill; ghee truck with no scan for 86 hours; a PO with no date | procurement, logistics, master data |
+
 ### prd-launch-brief
 
 | File | Score | Top issue |
@@ -129,7 +142,7 @@ Model IDs follow OpenRouter's naming; check their model list if one is refused.
 |---|---|---|
 | A prompt | One-off task, judgement only, nothing to reuse | "Summarise this ticket" |
 | A tool (API / MCP) | The agent needs live data or to change something in another system | Pulling the statement from a bank API |
-| A skill | A repeatable procedure with house rules, and some steps that must be exact every time | All three skills here |
+| A skill | A repeatable procedure with house rules, and some steps that must be exact every time | All skills here |
 
 Design choices that matter for enterprise use:
 
@@ -166,6 +179,7 @@ agent_skills/
 ├── skills/
 │   ├── bank-statement-underwriting/  SKILL.md, scripts/, references/, assets/policy.json, examples/
 │   ├── support-ticket-triage/        SKILL.md, scripts/, references/taxonomy.md, assets/sla_policy.json, examples/
+│   ├── supply-chain-exceptions/      SKILL.md, scripts/exceptions.py, references/exception_playbook.md, assets/thresholds.json, examples/
 │   └── prd-launch-brief/             SKILL.md, scripts/prd_lint.py, assets/ templates, references/, examples/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
@@ -176,7 +190,6 @@ agent_skills/
 
 ## Roadmap
 
-- `supply-chain-exceptions`: daily exception report from shipment and inventory data (late POs, stock-outs, carrier delays) with root-cause buckets.
 - `eval-case-writer`: turn a feature spec into a golden test set and a grading rubric for an LLM feature.
 - `financial-ratio-review`: ratio analysis from a company's P&L and balance sheet, with peer bands.
 - Publish with/without-skill results for two or three models in this README.

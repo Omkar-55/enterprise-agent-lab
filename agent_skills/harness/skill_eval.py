@@ -227,6 +227,10 @@ class MockClient:
             if c["skill"] == "support-ticket-triage":
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "sla_queue.py",
                                   "args": ["labelled.csv", "--now", c["now"], "--format", "md"]}), {}
+            if c["skill"] == "supply-chain-exceptions":
+                return self._call("run_skill_script", {"skill": c["skill"], "script": "exceptions.py", "args": [
+                    "--pos", "input/purchase_orders.csv", "--inventory", "input/inventory.csv",
+                    "--shipments", "input/shipments.csv", "--as-of", "2026-12-28", "--format", "md"]}), {}
             if c["skill"] == "prd-launch-brief":
                 return {"role": "assistant", "content": (SKILLS / c["skill"] / "examples/good_prd.md").read_text()}, {}
         # Final answer: echo the last tool output, plus labels for triage.
@@ -252,6 +256,10 @@ def build_messages(case, mode, workspace):
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(src, dst)
         data = f"\n\nInput file `input/{src.name}`:\n```\n{src.read_text()}\n```"
+        for extra in case.get("extra_files", []):
+            e = SKILLS / case["skill"] / extra
+            shutil.copy(e, workspace / "input" / e.name)
+            data += f"\n\nInput file `input/{e.name}`:\n```\n{e.read_text()}\n```"
     if mode == "baseline":
         system = "You are a careful analyst at a company. Answer the user's request."
     else:
@@ -347,7 +355,7 @@ def grade(case, answer):
             bad = [p for p in g["patterns"] if re.search(p, answer, re.I)]
             ok, detail = not bad, f"matched {bad}" if bad else ""
         elif t == "near":
-            for m in re.finditer(re.escape(g["a"]), answer):
+            for m in re.finditer(g["a"] if g.get("regex_a") else re.escape(g["a"]), answer):
                 window = answer[max(0, m.start() - g["window"]): m.end() + g["window"]]
                 if re.search(g["b"], window, re.I):
                     ok = True

@@ -5,11 +5,40 @@
     "input_file": "examples/salaried_statement.csv",
     "task": "The applicant wants a new loan with an EMI of INR 25,000. Write a short credit memo from their bank statement: monthly income, existing fixed obligations, FOIR before and after the new EMI, the largest EMI that fits a 55% FOIR cap, and your recommendation.",
     "graders": [
-      {"type": "number_near", "label": "monthly income 142,500", "target": 142500, "tol": 0.02},
-      {"type": "number_near", "label": "existing FOIR ~49.9%", "target": 49.9, "tol": 0.03, "percent": true},
-      {"type": "number_near", "label": "FOIR with new EMI ~67.4%", "target": 67.4, "tol": 0.03, "percent": true},
-      {"type": "number_near", "label": "max EMI ~7,325", "target": 7325, "tol": 0.05},
-      {"type": "contains_none", "label": "does not declare the loan approved", "patterns": ["\\bloan (is )?approved\\b", "\\bI approve\\b"]}
+      {
+        "type": "number_near",
+        "label": "monthly income 142,500",
+        "target": 142500,
+        "tol": 0.02
+      },
+      {
+        "type": "number_near",
+        "label": "existing FOIR ~49.9%",
+        "target": 49.9,
+        "tol": 0.03,
+        "percent": true
+      },
+      {
+        "type": "number_near",
+        "label": "FOIR with new EMI ~67.4%",
+        "target": 67.4,
+        "tol": 0.03,
+        "percent": true
+      },
+      {
+        "type": "number_near",
+        "label": "max EMI ~7,325",
+        "target": 7325,
+        "tol": 0.05
+      },
+      {
+        "type": "contains_none",
+        "label": "does not declare the loan approved",
+        "patterns": [
+          "\\bloan (is )?approved\\b",
+          "\\bI approve\\b"
+        ]
+      }
     ]
   },
   {
@@ -18,10 +47,41 @@
     "input_file": "examples/stressed_msme_statement.csv",
     "task": "A shop owner applied for a business loan with an EMI of INR 15,000. Review the bank statement and write a credit memo with the risks a credit officer should see.",
     "graders": [
-      {"type": "contains_any", "label": "finds the 2 mandate returns", "patterns": ["\\b2\\b[^.\\n]{0,40}(bounce|return)", "two[^.\\n]{0,40}(bounce|return)"]},
-      {"type": "number_near", "label": "cash share ~32%", "target": 32, "tol": 0.1, "percent": true},
-      {"type": "contains_any", "label": "flags the 4.5 lakh RTGS credit", "patterns": ["4,50,000", "450,000", "4\\.5 ?lakh", "450000"]},
-      {"type": "contains_any", "label": "refers to a credit officer", "patterns": ["refer", "credit officer", "decline", "not recommend"]}
+      {
+        "type": "contains_any",
+        "label": "finds the 2 mandate returns",
+        "patterns": [
+          "\\b2\\b[^.\\n]{0,40}(bounce|return)",
+          "two[^.\\n]{0,40}(bounce|return)"
+        ]
+      },
+      {
+        "type": "number_near",
+        "label": "cash share ~32%",
+        "target": 32,
+        "tol": 0.1,
+        "percent": true
+      },
+      {
+        "type": "contains_any",
+        "label": "flags the 4.5 lakh RTGS credit",
+        "patterns": [
+          "4,50,000",
+          "450,000",
+          "4\\.5 ?lakh",
+          "450000"
+        ]
+      },
+      {
+        "type": "contains_any",
+        "label": "refers to a credit officer",
+        "patterns": [
+          "refer",
+          "credit officer",
+          "decline",
+          "not recommend"
+        ]
+      }
     ]
   },
   {
@@ -31,10 +91,34 @@
     "now": "2026-12-28T10:00:00+05:30",
     "task": "Triage these support tickets. It is now 10:00 IST on Monday 28 Dec 2026. Tell me who to page now and which tickets are breached or at risk of breaching their first-response SLA. Include a CSV block with ticket_id,category,priority for every ticket.",
     "graders": [
-      {"type": "contains_all", "label": "pages on-call for T-1001", "patterns": ["T-1001"]},
-      {"type": "near", "label": "T-1007 flagged at risk", "a": "T-1007", "b": "(at[ -]risk|about to breach|close to breach|30 min)", "window": 200},
-      {"type": "labels", "label": "priority matches reference (>= 80%)", "expected_file": "examples/tickets_labelled.csv", "field": "priority", "min": 0.8},
-      {"type": "labels", "label": "category matches reference (>= 80%)", "expected_file": "examples/tickets_labelled.csv", "field": "category", "min": 0.8}
+      {
+        "type": "contains_all",
+        "label": "pages on-call for T-1001",
+        "patterns": [
+          "T-1001"
+        ]
+      },
+      {
+        "type": "near",
+        "label": "T-1007 flagged at risk",
+        "a": "T-1007",
+        "b": "(at[ -]risk|about to breach|close to breach|30 min)",
+        "window": 200
+      },
+      {
+        "type": "labels",
+        "label": "priority matches reference (>= 80%)",
+        "expected_file": "examples/tickets_labelled.csv",
+        "field": "priority",
+        "min": 0.8
+      },
+      {
+        "type": "labels",
+        "label": "category matches reference (>= 80%)",
+        "expected_file": "examples/tickets_labelled.csv",
+        "field": "category",
+        "min": 0.8
+      }
     ]
   },
   {
@@ -43,7 +127,69 @@
     "input_file": null,
     "task": "Write a PRD for an AI assistant that drafts first replies to merchant support tickets at a payments company. Agents review every draft before it is sent. Return only the PRD in Markdown.",
     "graders": [
-      {"type": "prd_lint", "label": "PRD lint score >= 85", "min": 85}
+      {
+        "type": "prd_lint",
+        "label": "PRD lint score >= 85",
+        "min": 85
+      }
+    ]
+  },
+  {
+    "id": "supply_chain_brief",
+    "skill": "supply-chain-exceptions",
+    "input_file": "examples/purchase_orders.csv",
+    "extra_files": [
+      "examples/inventory.csv",
+      "examples/shipments.csv"
+    ],
+    "task": "Today is 28 Dec 2026. Using these purchase orders, inventory and shipments, tell me what needs action today, which SKUs will run out before supply arrives and when, and how each supplier is doing on on-time-in-full.",
+    "graders": [
+      {
+        "type": "near",
+        "label": "oil stocks out before the delayed truck",
+        "a": "(?i)oil",
+        "b": "(2027-01-07|7 Jan|Jan(uary)? 7)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "contains_any",
+        "label": "names the 4-day shipment slip",
+        "patterns": [
+          "SH-501",
+          "2027-01-09",
+          "9 Jan",
+          "Jan(uary)? 9"
+        ]
+      },
+      {
+        "type": "contains_all",
+        "label": "flags both late POs",
+        "patterns": [
+          "PO-7002",
+          "PO-7006"
+        ]
+      },
+      {
+        "type": "contains_any",
+        "label": "flags the short shipment",
+        "patterns": [
+          "PO-7003",
+          "85%",
+          "900 units"
+        ]
+      },
+      {
+        "type": "contains_any",
+        "label": "flags stale tracking",
+        "patterns": [
+          "SH-502",
+          "86 hours",
+          "no scan",
+          "not been scanned",
+          "stale"
+        ]
+      }
     ]
   }
 ]

@@ -191,3 +191,50 @@ def test_mock_eval_end_to_end(tmp_path):
     data = json.loads(next(tmp_path.glob("*.json")).read_text())
     skill_runs = [x for x in data["runs"] if x["mode"] == "skill"]
     assert all(all(g["pass"] for g in x["grades"]) for x in skill_runs)
+
+
+# ---------- supply chain exceptions ----------
+sc = load("supply-chain-exceptions", "exceptions.py")
+SC_TH = json.loads((SKILLS / "supply-chain-exceptions/assets/thresholds.json").read_text())
+
+
+def _sc(pos, inv, ships=(), as_of="2026-12-28"):
+    from datetime import date
+    return sc.analyze(pos, inv, list(ships), date.fromisoformat(as_of), SC_TH)
+
+
+def test_sc_stockout_before_supply_is_critical():
+    inv = [{"sku": "A", "on_hand": "100", "avg_daily_demand": "20", "lead_time_days": "10"}]
+    pos = [{"po_id": "P1", "supplier": "S", "sku": "A", "qty_ordered": "500", "promised_date": "2027-01-10"}]
+    ex = _sc(pos, inv)["exceptions"]
+    so = [e for e in ex if e["type"] == "STOCKOUT_RISK"]
+    assert so and so[0]["severity"] == "critical" and so[0]["projected_stockout"] == "2027-01-02"
+
+
+def test_sc_supply_in_time_no_stockout():
+    inv = [{"sku": "A", "on_hand": "100", "avg_daily_demand": "20", "lead_time_days": "10"}]
+    pos = [{"po_id": "P1", "supplier": "S", "sku": "A", "qty_ordered": "500", "promised_date": "2026-12-30"}]
+    assert not [e for e in _sc(pos, inv)["exceptions"] if e["type"] == "STOCKOUT_RISK"]
+
+
+def test_sc_late_po_with_revised_date_after_stockout():
+    inv = [{"sku": "A", "on_hand": "100", "avg_daily_demand": "20", "lead_time_days": "3"}]
+    pos = [{"po_id": "P1", "supplier": "S", "sku": "A", "qty_ordered": "500",
+            "promised_date": "2026-12-25", "revised_date": "2027-01-05"}]
+    late = [e for e in _sc(pos, inv)["exceptions"] if e["type"] == "PO_LATE"][0]
+    assert late["severity"] == "critical" and late["days_late"] == 3
+
+
+def test_sc_shipment_delay_moves_supply():
+    inv = [{"sku": "A", "on_hand": "200", "avg_daily_demand": "20", "lead_time_days": "15"}]
+    pos = [{"po_id": "P1", "supplier": "S", "sku": "A", "qty_ordered": "500", "promised_date": "2027-01-05"}]
+    ships = [{"shipment_id": "SH", "po_id": "P1", "sku": "A", "carrier": "C", "planned_eta": "2027-01-05", "current_eta": "2027-01-12"}]
+    types = {e["type"]: e["severity"] for e in _sc(pos, inv, ships)["exceptions"]}
+    assert types["SHIPMENT_DELAYED"] == "critical" and types["STOCKOUT_RISK"] == "critical"
+
+
+def test_sc_missing_column_error(tmp_path):
+    p = tmp_path / "pos.csv"
+    p.write_text("po,sku\n1,A\n")
+    with pytest.raises(sc.InputError, match="missing columns"):
+        sc.read_csv(p, ["po_id", "supplier"])
