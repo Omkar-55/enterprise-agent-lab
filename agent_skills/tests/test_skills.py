@@ -282,3 +282,45 @@ def test_eval_rubric_needs_judge_until_judged():
     outs = [{"id": "r", "output": "hi"}]
     assert ev_score.score(cases, outs)["needs_judge"] == ["r"]
     assert ev_score.score(cases, outs, [{"id": "r", "pass": False, "note": "rude"}])["failures"][0]["reasons"] == ["rubric: rude"]
+
+
+# ---------- financial ratio review ----------
+fr = load("financial-ratio-review", "ratios.py")
+FR_BANDS = json.loads((SKILLS / "financial-ratio-review/assets/sector_bands.json").read_text())
+
+
+def test_fr_formulas(tmp_path):
+    p = tmp_path / "f.csv"
+    p.write_text("item,FY1\nrevenue,1000\ncogs,600\noperating_expenses,200\ndepreciation,50\ninterest_expense,30\n"
+                 "cash,100\nreceivables,200\ninventory,150\ncurrent_assets,500\ncurrent_liabilities,250\n"
+                 "payables,120\ntotal_debt,400\ntotal_equity,600\ncfo,180\ncapex,80\nprincipal_repayment,70\n")
+    years, data = fr.read_financials(p)
+    r = fr.compute(years, data)["FY1"]
+    assert r["ebitda"] == 200 and r["gross_margin"] == 0.4 and r["interest_coverage"] == 5.0
+    assert r["dscr"] == 2.0 and r["dso_days"] == 73.0 and r["free_cash_flow"] == 100
+    assert round(r["net_debt_to_ebitda"], 2) == 1.5 and r["quick_ratio"] == 1.4
+
+
+def test_fr_missing_item_named(tmp_path):
+    p = tmp_path / "f.csv"
+    p.write_text("item,FY1\nrevenue,1000\n")
+    with pytest.raises(fr.InputError, match="missing line items"):
+        fr.read_financials(p)
+
+
+def test_fr_sector_override_and_rating():
+    b = fr.bands_for("retail", FR_BANDS)
+    assert b["dso_days"]["good"] == 10 and b["debt_to_equity"] == FR_BANDS["default"]["debt_to_equity"]
+    assert fr.rate(0.5, {"higher": False, "good": 1, "watch": 2}) == "green"
+    assert fr.rate(2.5, {"higher": False, "good": 1, "watch": 2}) == "red"
+    with pytest.raises(fr.InputError):
+        fr.bands_for("airline", FR_BANDS)
+
+
+def test_fr_example_story():
+    years, data = fr.read_financials(SKILLS / "financial-ratio-review/examples/components_maker_financials.csv")
+    ratios = fr.compute(years, data)
+    rv = fr.review(years, ratios, fr.bands_for("manufacturing", FR_BANDS))
+    assert rv["overall"] == "weak"
+    assert {"dso_days", "interest_coverage", "cfo_to_ebitda"} <= set(rv["red"])
+    assert any(t["ratio"] == "dso_days" for t in rv["trends"])

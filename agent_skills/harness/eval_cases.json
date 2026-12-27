@@ -205,5 +205,50 @@
         "max_warnings": 3
       }
     ]
+  },
+  {
+    "id": "ratio_credit_note",
+    "skill": "financial-ratio-review",
+    "input_file": "examples/components_maker_financials.csv",
+    "task": "These are three years of financials (INR lakh) for an auto components maker that wants a larger credit limit from us as a supplier. Do a ratio review and tell me whether its financial health is sound, on watch or weak, and why.",
+    "graders": [
+      {
+        "type": "number_near",
+        "label": "DSO ~90 days in FY2026",
+        "target": 90,
+        "tol": 0.04
+      },
+      {
+        "type": "number_near",
+        "label": "interest coverage ~1.7x",
+        "target": 1.71,
+        "tol": 0.04
+      },
+      {
+        "type": "number_near",
+        "label": "cash conversion cycle ~111 days",
+        "target": 111,
+        "tol": 0.04
+      },
+      {
+        "type": "contains_any",
+        "label": "negative free cash flow called out",
+        "patterns": [
+          "negative free cash",
+          "free cash flow (is|was|turned|has turned) negative",
+          "-1,900",
+          "(1,900)",
+          "\u22121,900",
+          "FCF of -"
+        ]
+      },
+      {
+        "type": "contains_any",
+        "label": "verdict is weak",
+        "patterns": [
+          "\\bweak\\b"
+        ]
+      }
+    ]
   }
 ]

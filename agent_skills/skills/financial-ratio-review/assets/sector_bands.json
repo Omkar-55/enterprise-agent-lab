@@ -1,0 +1,36 @@
+{
+  "_note": "Indicative bands for a first screen, not lending policy. 'higher' means higher is better. A value past 'watch' in the bad direction is a red flag; between 'good' and 'watch' is amber.",
+  "default": {
+    "gross_margin":        {"higher": true,  "good": 0.30, "watch": 0.20},
+    "ebitda_margin":       {"higher": true,  "good": 0.15, "watch": 0.08},
+    "pat_margin":          {"higher": true,  "good": 0.08, "watch": 0.03},
+    "roce":                {"higher": true,  "good": 0.15, "watch": 0.10},
+    "current_ratio":       {"higher": true,  "good": 1.5,  "watch": 1.1},
+    "quick_ratio":         {"higher": true,  "good": 1.0,  "watch": 0.7},
+    "debt_to_equity":      {"higher": false, "good": 1.0,  "watch": 2.0},
+    "net_debt_to_ebitda":  {"higher": false, "good": 2.0,  "watch": 3.5},
+    "interest_coverage":   {"higher": true,  "good": 4.0,  "watch": 2.0},
+    "dscr":                {"higher": true,  "good": 1.5,  "watch": 1.2},
+    "dso_days":            {"higher": false, "good": 60,   "watch": 90},
+    "cash_conversion_cycle_days": {"higher": false, "good": 60, "watch": 100},
+    "cfo_to_ebitda":       {"higher": true,  "good": 0.7,  "watch": 0.4}
+  },
+  "manufacturing": {
+    "gross_margin":        {"higher": true,  "good": 0.28, "watch": 0.18},
+    "ebitda_margin":       {"higher": true,  "good": 0.14, "watch": 0.09},
+    "dso_days":            {"higher": false, "good": 60,   "watch": 85},
+    "cash_conversion_cycle_days": {"higher": false, "good": 75, "watch": 110}
+  },
+  "retail": {
+    "gross_margin":        {"higher": true,  "good": 0.30, "watch": 0.22},
+    "ebitda_margin":       {"higher": true,  "good": 0.08, "watch": 0.04},
+    "dso_days":            {"higher": false, "good": 10,   "watch": 25},
+    "current_ratio":       {"higher": true,  "good": 1.2,  "watch": 0.9},
+    "cash_conversion_cycle_days": {"higher": false, "good": 30, "watch": 60}
+  },
+  "saas": {
+    "gross_margin":        {"higher": true,  "good": 0.70, "watch": 0.60},
+    "ebitda_margin":       {"higher": true,  "good": 0.15, "watch": 0.0},
+    "dso_days":            {"higher": false, "good": 45,   "watch": 75}
+  }
+}

@@ -99,5 +99,16 @@
       "examples/sample_judgements.jsonl"
     ],
     "exit": 1
+  },
+  {
+    "id": "ratios_components",
+    "skill": "financial-ratio-review",
+    "args": [
+      "scripts/ratios.py",
+      "examples/components_maker_financials.csv",
+      "--sector",
+      "manufacturing"
+    ],
+    "exit": 0
   }
 ]

@@ -231,6 +231,9 @@ class MockClient:
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "exceptions.py", "args": [
                     "--pos", "input/purchase_orders.csv", "--inventory", "input/inventory.csv",
                     "--shipments", "input/shipments.csv", "--as-of", "2026-12-28", "--format", "md"]}), {}
+            if c["skill"] == "financial-ratio-review":
+                return self._call("run_skill_script", {"skill": c["skill"], "script": "ratios.py", "args": [
+                    f"input/{Path(c['input_file']).name}", "--sector", "manufacturing", "--format", "md"]}), {}
             if c["skill"] == "eval-case-writer":
                 cases = (SKILLS / c["skill"] / "examples/refund_cases.jsonl").read_text()
                 return {"role": "assistant", "content": f"```jsonl\n{cases}```"}, {}

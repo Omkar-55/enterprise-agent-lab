@@ -12,6 +12,7 @@ below can be reproduced on a laptop with no API key.
 | Skill | Job it does | Deterministic part | Judgement part |
 |---|---|---|---|
 | [bank-statement-underwriting](skills/bank-statement-underwriting) | Credit memo from a bank statement | Cash flow, average balance, EMI and salary detection, bounces, FOIR, max new EMI | Checking the detections, risk narrative, what to ask the borrower for |
+| [financial-ratio-review](skills/financial-ratio-review) | Credit or supplier-risk note from 3 years of financials | Margins, ROCE, leverage, coverage, DSCR, DSO/DIO/DPO, cash conversion, FCF; green/amber/red vs sector bands; adverse trends | The story that connects the ratios, questions for management |
 | [support-ticket-triage](skills/support-ticket-triage) | Triage and SLA queue for a payments support desk | Business-hours SLA clock with holidays, breach and at-risk status, routing, on-call list | Category and priority for each ticket |
 | [supply-chain-exceptions](skills/supply-chain-exceptions) | Daily exception report for a distributor's planners | Late and short POs, delayed or silent shipments, stock-out date vs next supply, supplier OTIF | Linking exceptions that share a cause, the brief, chase notes to suppliers and carriers |
 | [eval-case-writer](skills/eval-case-writer) | Golden eval set from a spec, then scoring outputs against it | Schema and coverage check (every requirement, category mix, duplicates, vague rubrics); pass rates by category and requirement; critical cases block launch | Writing the cases: boundaries, prompt injection, out-of-scope asks; judging rubric items |
@@ -27,7 +28,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 39 tests: goldens, SLA clock and stock-out edge cases, eval-set rules, lint rules, eval harness
+python3 -m pytest -q tests                       # 44 tests: goldens, formulas, SLA clock and stock-out edge cases, eval-set rules, lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -79,6 +80,23 @@ Txn Date,Narration,Withdrawal Amt.,Deposit Amt.,Closing Balance
 The second example, a shop owner with two business loans, comes back as
 "refer to credit officer": FOIR 90%, two NACH returns, 32% of credits in cash,
 and one INR 4.5 lakh RTGS credit with no explanation.
+
+### financial-ratio-review
+
+**Before:** a 19-line CSV of FY2024 to FY2026 figures for an auto components maker.
+**After** (manufacturing bands): **weak**.
+
+| Ratio | FY2024 | FY2026 | Rating |
+|---|---|---|---|
+| Revenue growth | n/a | 16.9% | |
+| DSO (days) | 61 | 90 | red |
+| Cash from operations / EBITDA | 78.6% | 10.9% | red |
+| Interest coverage | 4.8x | 1.7x | red |
+| Net debt / EBITDA | 1.2x | 3.5x | amber |
+| Free cash flow (INR lakh) | 800 | -1,900 | |
+
+The story the agent writes: fast growth paid for with debt, because customers
+are taking a month longer to pay.
 
 ### support-ticket-triage
 
@@ -210,7 +228,9 @@ agent_skills/
 
 ## Roadmap
 
-- `financial-ratio-review`: ratio analysis from a company's P&L and balance sheet, with peer bands.
+- `invoice-three-way-match`: match invoices to POs and goods receipts, flag price and quantity mismatches before payment.
+- `contract-obligations`: pull dates, renewal terms, SLAs and penalties out of vendor contracts into a tracker.
+- `metric-definition-check`: check a SQL metric against its written definition (filters, grain, time zone) before it goes on a dashboard.
 - Publish with/without-skill results for two or three models in this README.
 
 ## License
