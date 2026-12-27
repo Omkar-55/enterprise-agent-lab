@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Settlements - PayFlow</title>
+<style>body{font-family:Inter,system-ui,sans-serif;margin:0;background:#f4f5fb;color:#1c1f2e}header{background:#4338ca;color:#fff;padding:12px 24px;font-weight:600}
+main{max-width:980px;margin:20px auto;background:#fff;border-radius:10px;padding:20px 24px}form{display:flex;gap:12px;align-items:end}
+label{font-size:13px;display:block}input{padding:6px;font-size:14px}button{padding:7px 14px;background:#4338ca;color:#fff;border:0;border-radius:6px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}td,th{padding:8px;border-bottom:1px solid #eceef5;text-align:left}td.n,th.n{text-align:right}
+.pager{margin-top:12px;display:flex;gap:16px;align-items:center}.muted{color:#666;font-size:13px}</style></head>
+<body><header>PayFlow &middot; Merchant dashboard <span style="font-weight:400;opacity:.8">{{ merchant }}</span></header>
+<main><h1 style="font-size:20px">Settlements</h1>
+<form method="get" action="/settlements">
+ <div><label for="from">From date (DD/MM/YYYY)</label><input id="from" name="from" value="{{ start.strftime('%d/%m/%Y') }}"></div>
+ <div><label for="to">To date (DD/MM/YYYY)</label><input id="to" name="to" value="{{ end.strftime('%d/%m/%Y') }}"></div>
+ <button type="submit">Apply</button></form>
+<table id="settlements"><tr><th>Settlement ID</th><th>Settlement date</th><th class="n">Gross (INR)</th><th class="n">Fees + GST</th><th class="n">Net payout</th><th>Bank reference (UTR)</th><th>Status</th></tr>
+{% for r in rows %}<tr><td>{{ r.id }}</td><td>{{ r.date.strftime('%d/%m/%Y') }}</td><td class="n">{{ money(r.gross) }}</td><td class="n">{{ money(r.fees) }}</td><td class="n">{{ money(r.net) }}</td><td>{{ r.utr }}</td><td>{{ r.status }}</td></tr>{% endfor %}
+</table>
+<div class="pager">
+ {% if page > 1 %}<a href="/settlements?from={{ start.strftime('%d/%m/%Y') }}&to={{ end.strftime('%d/%m/%Y') }}&page={{ page - 1 }}">Previous page</a>{% endif %}
+ <span class="muted" id="count">Showing {{ first }}-{{ last }} of {{ total }} settlements (page {{ page }} of {{ pages }})</span>
+ {% if page < pages %}<a href="/settlements?from={{ start.strftime('%d/%m/%Y') }}&to={{ end.strftime('%d/%m/%Y') }}&page={{ page + 1 }}">Next page</a>{% endif %}
+</div></main></body></html>

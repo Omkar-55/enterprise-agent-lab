@@ -8,6 +8,10 @@ to end on a laptop, with an offline mode that needs no API key.
 |---|---|---|---|
 | [invoice_entry_agent](invoice_entry_agent) | Reads vendor invoice PDFs, checks them, keys clean ones into a legacy AP portal with no API | Approves every "Submit for payment" after a PDF-vs-portal diff | Working |
 | [qa_regression_agent](qa_regression_agent) | Runs a plain-English regression checklist on a release candidate, files bugs with repro steps and screenshots | Approves each new bug; transactions on the app under test are always refused | Working |
+| [settlement_recon_agent](settlement_recon_agent) | Collects payouts from a payment gateway dashboard and credits from a bank portal, reconciles them in code, lists breaks with next steps | Reads only; a person sends the drafted query to the gateway | Working |
+
+Common pattern across the three: the model does the browser work, plain code does anything that must be
+exact (maths, matching, totals), and a person approves anything that leaves the building.
 
 ## Shared harness: `cua_kit/`
 

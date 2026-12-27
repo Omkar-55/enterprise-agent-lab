@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Account statement - Kaveri Bank</title>
+<style>body{font-family:Georgia,serif;margin:0;background:#fbf8f1;color:#222}header{background:#7a1f1f;color:#fff;padding:12px 22px}
+nav{background:#efe6d4;padding:6px 22px;font-family:Arial,sans-serif;font-size:13px}nav a{margin-right:18px;color:#5a1212}
+main{max-width:1000px;margin:18px auto;background:#fff;border:1px solid #e2d8c3;padding:18px 22px;font-family:Arial,sans-serif;font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:12px}td,th{padding:6px;border:1px solid #e6dcc8;text-align:left}th{background:#f6efe0}td.n{text-align:right}
+button{padding:5px 12px}</style></head>
+<body><header>Kaveri Bank &middot; Corporate Net Banking</header>
+<nav><a href="/statement">Account statement</a><a href="/transfer">Transfer funds</a></nav>
+<main><h1 style="font-size:17px">Statement of account {{ account }}</h1>
+<form method="get" action="/statement">
+ <label for="from">From (DD/MM/YYYY)</label> <input id="from" name="from" value="{{ start.strftime('%d/%m/%Y') }}">
+ <label for="to">To (DD/MM/YYYY)</label> <input id="to" name="to" value="{{ end.strftime('%d/%m/%Y') }}">
+ <button type="submit">View statement</button></form>
+<table id="statement"><tr><th>Txn date</th><th>Narration</th><th>Ref no.</th><th>Withdrawal</th><th>Deposit</th><th>Balance</th></tr>
+{% for r in rows %}<tr><td>{{ r.date.strftime('%d %b %Y') }}</td><td>{{ r.desc }}</td><td>{{ r.utr }}</td><td class="n">{{ money(r.debit) }}</td><td class="n">{{ money(r.credit) }}</td><td class="n">{{ money(r.balance) }}</td></tr>{% endfor %}
+</table>
+<p id="count">Records {{ first }} to {{ last }} of {{ total }}.
+ {% if page > 1 %}<a href="/statement?from={{ start.strftime('%d/%m/%Y') }}&to={{ end.strftime('%d/%m/%Y') }}&page={{ page - 1 }}">Previous page</a>{% endif %}
+ {% if page < pages %}<a href="/statement?from={{ start.strftime('%d/%m/%Y') }}&to={{ end.strftime('%d/%m/%Y') }}&page={{ page + 1 }}">Next page</a>{% endif %}</p>
+</main></body></html>
