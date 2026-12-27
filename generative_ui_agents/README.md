@@ -1,6 +1,6 @@
 # Generative UI agents
 
-Agents that answer with **interface, not just text**: a claim form built from a customer's story, a filterable sales dashboard built from a question, a refund approval card for a support lead, a loan you shape with sliders. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
+Agents that answer with **interface, not just text**: a claim form built from a customer's story, a filterable sales dashboard built from a question, a refund approval card for a support lead, a loan you shape with sliders, and one MCP server shown as an MCP App and as A2UI side by side. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
 
 | Demo | Enterprise use case | What the agent renders | Port |
 |---|---|---|---|
@@ -8,16 +8,17 @@ Agents that answer with **interface, not just text**: a claim form built from a 
 | [Sales insights agent](./sales_insights_agent) | Sales and ops analytics (consumer goods, India) | KPI tiles, narrative, chart, table and filters that update in place | 8102 |
 | [Refund approval agent](./refund_approval_agent) | E-commerce customer support, human in the loop | Ticket queue → approval card with policy checks → audit receipt | 8103 |
 | [Loan offer agent](./loan_offer_agent) | Retail banking, personal loans | Eligible offers, sliders with a live EMI from A2UI 1.0 agent functions, Key Fact Statement | 8104 |
+| [MCP Apps vs A2UI](./mcp_apps_vs_a2ui) | Parcel delivery exceptions | The same MCP tools as a server-authored MCP App (iframe) and as host-drawn A2UI, side by side | 8105 |
 
 Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire.
 
 ## Quick start
 
 ```bash
-cd generative_ui_agents/claims_intake_agent      # or sales_insights_agent, refund_approval_agent, loan_offer_agent
+cd generative_ui_agents/claims_intake_agent      # or any other demo folder
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app:app --port 8101                      # 8102 sales, 8103 refunds, 8104 loans
+uvicorn app:app --port 8101                      # ports 8101 to 8105, see the table
 ```
 
 Mock mode needs no key. To use a model, copy `.env.example` to `.env` and set `OPENROUTER_API_KEY` (default model `deepseek/deepseek-v4.1-flash`) or `DEEPSEEK_API_KEY`. Anthropic, Gemini and OpenAI also work through `LLM_PROVIDER`.
@@ -42,13 +43,13 @@ There are three layers people often mix up. They complement each other.
 | Look and feel | Host's design system | Host's design system | Tool author's styling |
 | Security model | Data only, no code; host renders only catalog components | Depends on the payload | Code runs, isolated in an iframe sandbox |
 | Best for | Agents in your own apps, many surfaces (web, mobile, chat) with one brand | Copilot-style apps that need streaming and shared state | Rich, bespoke widgets shipped with an MCP server into chat hosts |
-| Used in these demos | Yes | No (plain HTTP here; A2UI can ride on AG-UI or A2A) | No |
+| Used in these demos | All of them | No (plain HTTP here; A2UI can ride on AG-UI or A2A) | Yes, in [MCP Apps vs A2UI](./mcp_apps_vs_a2ui) |
 
 **PM take:** pick A2UI when brand consistency and safety matter more than pixel freedom (banking, insurance, internal tools), MCP Apps when a third party ships a widget into someone else's chat, and AG-UI as the transport when you need streaming and two-way state. They stack: an agent can emit A2UI over AG-UI and also call MCP tools.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 32 Python tests across the four demos (mock mode plus scripted fake models for the LLM paths), 10 renderer tests in jsdom (`cd a2ui_kit/web && npm install && npm test`), and all four servers started and answered real HTTP requests.
+- **Tested in a sandbox:** 37 Python tests across the five demos (mock mode plus scripted fake models for the LLM paths), 12 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all five servers started and answered real HTTP requests.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers (no keys in the build sandbox), and a real browser screenshot. Run the apps locally to see them.
 
 ## Sources

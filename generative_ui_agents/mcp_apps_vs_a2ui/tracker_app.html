@@ -1,0 +1,124 @@
+<!doctype html>
+<!--
+  MCP App view for the delivery-desk server (served as ui://delivery-desk/tracker).
+  The host shows it in a sandboxed iframe and talks to it with JSON-RPC 2.0 over
+  postMessage: ui/initialize -> ui/notifications/initialized -> tool-input ->
+  tool-result; the view calls tools/call to change the delivery.
+  No external scripts: the default MCP Apps CSP blocks them.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  /* The server owns this look. That is the point of MCP Apps, and the catch. */
+  body { margin: 0; font: 14px/1.45 Georgia, "Times New Roman", serif; color: #2b2118; background: #fffaf2; }
+  .wrap { padding: 16px 18px; }
+  h2 { margin: 0 0 2px; font-size: 18px; }
+  .sub { color: #7a6a58; font-size: 12px; margin-bottom: 10px; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 4px; font: 600 12px system-ui, sans-serif; }
+  .pill.exception { background: #ffe1c7; color: #8a3b00; } .pill.ok { background: #dff3e4; color: #1d6b37; }
+  .alert { background: #fff0e0; border-left: 4px solid #e07b00; padding: 8px 10px; margin: 10px 0; }
+  ol { padding-left: 18px; margin: 8px 0 12px; } li { margin: 2px 0; } li small { color: #7a6a58; }
+  fieldset { border: 1px dashed #cbb89d; border-radius: 6px; margin: 10px 0; padding: 8px 10px; }
+  legend { font-weight: 700; } label { display: inline-flex; gap: 6px; align-items: center; margin: 4px 12px 4px 0; }
+  input[type=text] { width: 100%; padding: 6px; border: 1px solid #cbb89d; border-radius: 4px; font: inherit; }
+  button { font: 600 13px system-ui, sans-serif; background: #8a3b00; color: #fff; border: 0; border-radius: 4px; padding: 8px 14px; cursor: pointer; }
+  button.secondary { background: #fff; color: #8a3b00; border: 1px solid #8a3b00; }
+  .msg { margin-top: 8px; font-weight: 600; } .msg.err { color: #b3261e; } .msg.ok { color: #1d6b37; }
+  .muted { color: #7a6a58; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="muted">Waiting for the host…</p></div>
+<script>
+(() => {
+  // ---------------------------------------------------------- tiny MCP Apps bridge
+  let nextId = 1;
+  const pending = new Map();
+  const send = (msg) => window.parent.postMessage({ jsonrpc: "2.0", ...msg }, "*");
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, { resolve, reject });
+    send({ id, method, params });
+  });
+  const notify = (method, params) => send({ method, params });
+
+  window.addEventListener("message", (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data || {};
+    if (m.id !== undefined && pending.has(m.id)) {
+      const p = pending.get(m.id); pending.delete(m.id);
+      m.error ? p.reject(new Error(m.error.message)) : p.resolve(m.result);
+    } else if (m.method === "ui/notifications/tool-result") {
+      render(m.params.structuredContent);
+    } else if (m.method === "ui/notifications/tool-input") {
+      state.awb = m.params.arguments?.awb;
+    }
+  });
+
+  const state = { awb: null, shipment: null, note: "" };
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const day = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+
+  function resize() {
+    notify("ui/notifications/size-changed", { width: document.body.scrollWidth, height: document.body.scrollHeight });
+  }
+
+  function render(s) {
+    if (!s) return;
+    state.shipment = s;
+    const root = document.getElementById("app");
+    const exc = s.status === "exception";
+    root.innerHTML = `
+      <h2>${esc(s.item)}</h2>
+      <div class="sub">${esc(s.awb)} · from ${esc(s.merchant)} · to ${esc(s.consignee)}, ${esc(s.city)}</div>
+      <span class="pill ${exc ? "exception" : "ok"}">${esc(s.status_label)}</span>
+      ${s.exception ? `<div class="alert">${esc(s.exception)} · attempt ${s.attempts} of ${s.max_attempts}</div>` : ""}
+      <ol>${s.events.map((e) => `<li>${esc(e.what)} <small>${esc(e.at)} · ${esc(e.where)}</small></li>`).join("")}</ol>
+      ${s.can_reschedule ? `
+      <fieldset><legend>Pick a new delivery time</legend>
+        <div>${s.dates.map((d, i) => `<label><input type="radio" name="day" value="${d}" ${i === 0 ? "checked" : ""}>${day(d)}</label>`).join("")}</div>
+        <div>${s.slots.map((o, i) => `<label><input type="radio" name="slot" value="${o.id}" ${i === 0 ? "checked" : ""}>${esc(o.label)}</label>`).join("")}</div>
+        ${s.needs_address_fix ? `<label style="display:block">Missing address detail<input type="text" id="note" placeholder="Flat 402, Tower B"></label>` : ""}
+        <button id="resched">Reschedule</button>
+      </fieldset>
+      ${s.pickup_points.length ? `<fieldset><legend>Or collect it nearby</legend>
+        ${s.pickup_points.map((p, i) => `<label style="display:flex"><input type="radio" name="pp" value="${p.id}" ${i === 0 ? "checked" : ""}>${esc(p.label)}</label>`).join("")}
+        <button class="secondary" id="redirect">Send to pickup point</button>
+      </fieldset>` : ""}` : `<p class="muted">Promised by ${day(s.promised)}. Nothing to do.</p>`}
+      <div class="msg" id="msg"></div>`;
+    document.getElementById("resched")?.addEventListener("click", () => change("reschedule_delivery", {
+      awb: s.awb, day: pick("day"), slot: pick("slot"), address_note: document.getElementById("note")?.value || "",
+    }));
+    document.getElementById("redirect")?.addEventListener("click", () => change("redirect_to_pickup", { awb: s.awb, point_id: pick("pp") }));
+    resize();
+  }
+
+  const pick = (name) => document.querySelector(`input[name=${name}]:checked`)?.value;
+
+  async function change(tool, args) {
+    const msg = document.getElementById("msg");
+    msg.className = "msg"; msg.textContent = "Saving…";
+    try {
+      const res = await request("tools/call", { name: tool, arguments: args });
+      if (res.isError) throw new Error(res.content?.[0]?.text || "Tool failed");
+      const fresh = await request("tools/call", { name: "get_shipment", arguments: { awb: args.awb } });
+      render(fresh.structuredContent);
+      const m = document.getElementById("msg");
+      m.className = "msg ok"; m.textContent = res.structuredContent?.message || "Done.";
+    } catch (err) {
+      msg.className = "msg err"; msg.textContent = err.message.replace(/^Error executing tool \w+: /, "");
+    }
+    resize();
+  }
+
+  // ---------------------------------------------------------- handshake
+  request("ui/initialize", {
+    protocolVersion: "2026-01-26",
+    appCapabilities: {},
+    clientInfo: { name: "delivery-desk-tracker", version: "1.0.0" },
+  }).then(() => notify("ui/notifications/initialized", {}));
+})();
+</script>
+</body>
+</html>

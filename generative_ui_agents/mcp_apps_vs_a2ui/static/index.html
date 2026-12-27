@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Apps vs A2UI · delivery desk</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+  <style>
+    main.compare { grid-template-columns: 1fr 1fr !important; gap: 0; }
+    .pane { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; border-right: 1px solid var(--line); }
+    .pane h2 { margin: 0; padding: 12px 16px; font-size: 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .pane h2 small { font-weight: 400; color: var(--muted); display: block; }
+    .stage { overflow-y: auto; padding: 16px; }
+    .stage iframe { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #fff; min-height: 200px; }
+    .wirebox { max-height: 34vh; overflow-y: auto; background: #0f1420; color: #d7deea; padding: 8px 12px; font-size: 12px; }
+    #lookup { display: flex; gap: 8px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
+    #lookup input { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; width: 220px; }
+    #lookup button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 10px; cursor: pointer; }
+    #lookup button.go { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .note { color: var(--muted); font-size: 13px; }
+    body { grid-template-rows: auto auto 1fr; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>MCP Apps vs A2UI</h1>
+      <div class="sub">One MCP server for a parcel carrier. Left: the server ships its own HTML. Right: the host draws A2UI JSON.</div>
+    </div>
+  </header>
+  <form id="lookup">
+    <input id="awb" value="AWB7781200341" aria-label="AWB number" />
+    <button class="go" type="submit">Open in both</button>
+    <button type="button" data-awb="AWB7781200341">Missed delivery</button>
+    <button type="button" data-awb="AWB7781200977">Bad address, cash on delivery</button>
+    <button type="button" data-awb="AWB7781201105">On the way</button>
+    <span class="note" id="sizes"></span>
+  </form>
+  <main class="compare">
+    <section class="pane">
+      <h2>MCP App <small>Server-authored HTML in a sandboxed iframe (ui://delivery-desk/tracker)</small></h2>
+      <div class="stage" id="mcp-stage"><p class="note">Open a shipment to load the app.</p></div>
+      <div class="wirebox" id="mcp-wire"></div>
+    </section>
+    <section class="pane">
+      <h2>A2UI <small>Host-drawn components from declarative JSON</small></h2>
+      <div class="stage" id="a2ui-stage"></div>
+      <div class="wirebox" id="a2ui-wire"></div>
+    </section>
+  </main>
+  <script type="module" src="/host.js"></script>
+</body>
+</html>

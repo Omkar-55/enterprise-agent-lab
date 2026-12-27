@@ -1,0 +1,89 @@
+{
+ "result": {
+  "_meta": {
+   "io.modelcontextprotocol/serverInfo": {
+    "name": "delivery-desk",
+    "version": ""
+   }
+  },
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"awb\":\"AWB7781200977\",\"merchant\":\"UrbanKart\",\"item\":\"Wireless earbuds\",\"consignee\":\"R. Mehta\",\"city\":\"Bengaluru 560038\",\"cod_amount\":2499,\"status\":\"exception\",\"status_label\":\"Needs your action\",\"exception\":\"Address incomplete: flat number missing\",\"attempts\":2,\"max_attempts\":3,\"promised\":\"2026-12-26\",\"events\":[{\"at\":\"2026-12-23 20:30\",\"where\":\"Gurugram hub\",\"what\":\"Picked up from seller\"},{\"at\":\"2026-12-25 07:05\",\"where\":\"Bengaluru hub\",\"what\":\"Arrived at destination hub\"},{\"at\":\"2026-12-26 11:40\",\"where\":\"Indiranagar branch\",\"what\":\"Attempt 1 failed: address incomplete\"},{\"at\":\"2026-12-27 12:20\",\"where\":\"Indiranagar branch\",\"what\":\"Attempt 2 failed: address incomplete\"}],\"can_reschedule\":true,\"needs_address_fix\":true,\"dates\":[\"2026-12-29\",\"2026-12-30\",\"2026-12-31\"],\"slots\":[{\"id\":\"morning\",\"label\":\"9 AM to 1 PM\"},{\"id\":\"afternoon\",\"label\":\"1 PM to 5 PM\"},{\"id\":\"evening\",\"label\":\"5 PM to 9 PM\"}],\"pickup_points\":[{\"id\":\"PP-KOR-01\",\"label\":\"QuickBox locker, Koramangala 5th Block (24\u00d77)\"},{\"id\":\"PP-IND-02\",\"label\":\"Corner store partner, Indiranagar 100 Ft Rd (8 AM to 10 PM)\"},{\"id\":\"PP-HSR-03\",\"label\":\"QuickBox locker, HSR Layout Sector 2 (24\u00d77)\"}]}"
+   }
+  ],
+  "structuredContent": {
+   "awb": "AWB7781200977",
+   "merchant": "UrbanKart",
+   "item": "Wireless earbuds",
+   "consignee": "R. Mehta",
+   "city": "Bengaluru 560038",
+   "cod_amount": 2499,
+   "status": "exception",
+   "status_label": "Needs your action",
+   "exception": "Address incomplete: flat number missing",
+   "attempts": 2,
+   "max_attempts": 3,
+   "promised": "2026-12-26",
+   "events": [
+    {
+     "at": "2026-12-23 20:30",
+     "where": "Gurugram hub",
+     "what": "Picked up from seller"
+    },
+    {
+     "at": "2026-12-25 07:05",
+     "where": "Bengaluru hub",
+     "what": "Arrived at destination hub"
+    },
+    {
+     "at": "2026-12-26 11:40",
+     "where": "Indiranagar branch",
+     "what": "Attempt 1 failed: address incomplete"
+    },
+    {
+     "at": "2026-12-27 12:20",
+     "where": "Indiranagar branch",
+     "what": "Attempt 2 failed: address incomplete"
+    }
+   ],
+   "can_reschedule": true,
+   "needs_address_fix": true,
+   "dates": [
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31"
+   ],
+   "slots": [
+    {
+     "id": "morning",
+     "label": "9 AM to 1 PM"
+    },
+    {
+     "id": "afternoon",
+     "label": "1 PM to 5 PM"
+    },
+    {
+     "id": "evening",
+     "label": "5 PM to 9 PM"
+    }
+   ],
+   "pickup_points": [
+    {
+     "id": "PP-KOR-01",
+     "label": "QuickBox locker, Koramangala 5th Block (24\u00d77)"
+    },
+    {
+     "id": "PP-IND-02",
+     "label": "Corner store partner, Indiranagar 100 Ft Rd (8 AM to 10 PM)"
+    },
+    {
+     "id": "PP-HSR-03",
+     "label": "QuickBox locker, HSR Layout Sector 2 (24\u00d77)"
+    }
+   ]
+  },
+  "isError": false,
+  "resultType": "complete"
+ }
+}

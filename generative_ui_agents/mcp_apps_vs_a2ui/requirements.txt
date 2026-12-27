@@ -1,0 +1,6 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-dotenv>=1.0
+a2ui-core==0.10.0     # Google's reference A2UI library; validates every A2UI message
+mcp>=2.4,<3           # official MCP Python SDK (server + in-process client)
+openai>=1.40          # only used by the shared kit's optional LLM call
