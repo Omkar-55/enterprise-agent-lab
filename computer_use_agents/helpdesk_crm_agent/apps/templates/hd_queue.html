@@ -1,0 +1,4 @@
+{% extends "hd_base.html" %}{% block content %}<section><h1 style="font-size:19px">Ticket queue</h1>
+<table id="queue"><tr><th>Ticket</th><th>Subject</th><th>Requester</th><th>Status</th><th>Priority</th><th>Queue</th></tr>
+{% for t in tickets %}<tr><td><a href="/tickets/{{ t.id }}">{{ t.id }}</a></td><td>{{ t.subject }}</td><td>{{ t["from"] }}</td><td>{{ t.status }}</td><td>{{ t.priority }}</td><td>{{ t.queue }}</td></tr>{% endfor %}
+</table></section>{% endblock %}

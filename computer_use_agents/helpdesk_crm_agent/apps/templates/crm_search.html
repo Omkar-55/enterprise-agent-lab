@@ -1,0 +1,4 @@
+{% extends "crm_base.html" %}{% block content %}<h1 style="font-size:18px">Find an account</h1>
+<form method="get" action="/search"><label for="q">Company name or contact email</label> <input id="q" name="q" value="{{ q }}"> <button type="submit">Search</button></form>
+{% if q %}{% if hits %}<ul>{% for a in hits %}<li><a href="/accounts/{{ a.id }}">{{ a.company }}</a> ({{ a.id }})</li>{% endfor %}</ul>
+{% else %}<p id="no-match">No accounts match "{{ q }}".</p>{% endif %}{% endif %}{% endblock %}

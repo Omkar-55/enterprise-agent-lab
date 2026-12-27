@@ -1,0 +1,16 @@
+{% extends "hd_base.html" %}{% block title %}{{ t.id }} - Halcyon Desk{% endblock %}{% block content %}
+<section><p><a href="/tickets">Back to queue</a></p><h1 style="font-size:19px">{{ t.id }}: {{ t.subject }}</h1>
+<p>From <strong id="requester">{{ t["from"] }}</strong> &middot; Status {{ t.status }}</p>
+<div style="background:#fafbfc;border:1px solid #eee;padding:10px;white-space:pre-wrap">{{ t.body }}</div>
+{% if saved %}<p class="ok" role="status">Saved {{ saved }}.</p>{% endif %}
+<h2 style="font-size:15px">Internal notes</h2>{% for n in t.notes %}<div class="note">{{ n }}</div>{% else %}<p>None yet.</p>{% endfor %}
+<h2 style="font-size:15px">Replies sent to the customer</h2>{% for r in t.replies %}<div class="reply">{{ r }}</div>{% else %}<p>None yet.</p>{% endfor %}
+<form method="post" action="/tickets/{{ t.id }}/reply"><label for="reply">Reply to customer</label><textarea id="reply" name="reply"></textarea>
+<button type="submit" data-action="send-reply">Send reply to customer</button></form></section>
+<aside><h2 style="font-size:15px">Triage</h2>
+<form method="post" action="/tickets/{{ t.id }}/triage">
+<label for="priority">Priority</label><select id="priority" name="priority">{% for p in priorities %}<option {% if t.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+<label for="queue">Queue</label><select id="queue" name="queue">{% for q in queues %}<option {% if t.queue == q %}selected{% endif %}>{{ q }}</option>{% endfor %}</select>
+<button type="submit">Save triage</button></form>
+<form method="post" action="/tickets/{{ t.id }}/note"><label for="note">Internal note (not visible to the customer)</label><textarea id="note" name="note"></textarea>
+<button type="submit">Add internal note</button></form></aside>{% endblock %}

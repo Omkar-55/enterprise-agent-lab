@@ -121,15 +121,41 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         if cookies:
             self._context.add_cookies(cookies)
         self._context.route("**/*", self._guard_request)
-        self._page = self._context.new_page()
-        self._page.on("dialog", self._dismiss_dialog)
+        self._tabs: dict[str, Any] = {}
+        self._tab_seq = 0
+        self._active = self._open_tab()
+        self._target: str | None = None  # the tab the current call names, if any
         self.closed = False
 
     # ------------------------------------------------------------------ plumbing
 
     @property
     def page(self):
-        return self._page
+        return self._tabs[self._active]
+
+    @property
+    def tab_ids(self) -> list[str]:
+        return list(self._tabs)
+
+    @property
+    def _page(self):
+        return self._tabs[self._target or self._active]
+
+    def _open_tab(self) -> str:
+        self._tab_seq += 1
+        tab_id = f"tab_{self._tab_seq}"
+        page = self._context.new_page()
+        page.on("dialog", self._dismiss_dialog)
+        self._tabs[tab_id] = page
+        return tab_id
+
+    def _tab_entry(self, tab_id: str) -> BetaBrowserStateTabEntryParam:
+        page = self._tabs[tab_id]
+        try:
+            title = page.title()
+        except Exception:
+            title = ""
+        return BetaBrowserStateTabEntryParam(tab_id=tab_id, title=title, url=page.url, active=tab_id == self._active)
 
     def _origin_allowed(self, url: str) -> bool:
         if url.startswith(("about:", "data:image")):
@@ -206,6 +232,11 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         started = time.monotonic()
         call_id = context.tool_use.id if context.tool_use else None
         logged = _jsonable(input)
+        tab_id = getattr(input, "tab_id", None)
+        if tab_id and name not in ("switch_tab", "close_tab"):
+            if tab_id not in self._tabs:
+                raise ToolError(f"No open tab {tab_id}. Use list_tabs to see the open tabs.")
+            self._target = tab_id
         target = getattr(input, "target", None)
         if target is not None:
             # Record what the element was before acting on it: after a click it may be gone.
@@ -218,19 +249,15 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         except Exception as exc:
             self.audit.call(call_id, name, logged, ok=False, ms=_ms(started), error=str(exc)[:300], url=self._page.url)
             raise
-        self.audit.call(call_id, name, logged, ok=True, ms=_ms(started), url=self._page.url)
+        finally:
+            url = self._page.url
+            self._target = None
+        self.audit.call(call_id, name, logged, ok=True, ms=_ms(started), url=url)
         return result
 
     def _browser_state(self, context: BetaToolsetCallContext) -> BetaBrowserState:
         changes, self._changes = self._changes, []
-        try:
-            title = self._page.title()
-        except Exception:
-            title = ""
-        return BetaBrowserState(
-            tabs=[BetaBrowserStateTabEntryParam(tab_id="tab_1", title=title, url=self._page.url, active=True)],
-            state_changes=changes,
-        )
+        return BetaBrowserState(tabs=[self._tab_entry(t) for t in self._tabs], state_changes=changes)
 
     # ------------------------------------------------------------------ members
 
@@ -364,6 +391,34 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         main = self._page.locator("main")
         text = main.first.inner_text() if main.count() else self._page.inner_text("body")
         return text[:50_000]
+
+    # ------------------------------------------------------------------ tabs
+
+    def new_tab(self, context, input) -> BetaBrowserStateTabEntryParam:
+        if len(self._tabs) >= 10:
+            raise ToolError("Too many tabs open; close one first.")
+        self._active = self._open_tab()
+        return self._tab_entry(self._active)
+
+    def switch_tab(self, context, input) -> BetaBrowserStateTabEntryParam:
+        if input.tab_id not in self._tabs:
+            raise ToolError(f"No open tab {input.tab_id}.")
+        self._active = input.tab_id
+        self._tabs[self._active].bring_to_front()
+        return self._tab_entry(self._active)
+
+    def list_tabs(self, context, input) -> list[BetaBrowserStateTabEntryParam]:
+        return [self._tab_entry(t) for t in self._tabs]
+
+    def close_tab(self, context, input) -> None:
+        if input.tab_id not in self._tabs:
+            raise ToolError(f"No open tab {input.tab_id}.")
+        if len(self._tabs) == 1:
+            raise ToolError("This is the last open tab; it can't be closed.")
+        self._tabs.pop(input.tab_id).close()
+        if self._active == input.tab_id:
+            self._active = next(iter(self._tabs))
+        return None
 
     # ------------------------------------------------------------------ lifecycle
 

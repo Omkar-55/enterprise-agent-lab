@@ -72,6 +72,10 @@ BROWSER_FUNCTIONS: list[dict[str, Any]] = [
      "parameters": {"type": "object", "properties": {"ref": _REF}, "required": ["ref"]}},
     {"name": "wait", "description": "Wait a number of seconds (max 10) for the page to update.",
      "parameters": {"type": "object", "properties": {"duration": {"type": "number"}}, "required": ["duration"]}},
+    {"name": "new_tab", "description": "Open a new tab and make it active.", "parameters": {"type": "object", "properties": {}}},
+    {"name": "switch_tab", "description": "Make another open tab active, e.g. tab_1.",
+     "parameters": {"type": "object", "properties": {"tab_id": {"type": "string"}}, "required": ["tab_id"]}},
+    {"name": "list_tabs", "description": "List open tabs with their ids, titles and URLs.", "parameters": {"type": "object", "properties": {}}},
 ]
 SCREENSHOT_FUNCTION = {"name": "screenshot", "description": "Take a screenshot of the viewport.",
                        "parameters": {"type": "object", "properties": {}}}
@@ -249,7 +253,9 @@ def _flatten(result: dict[str, Any]) -> tuple[str, list[str]]:
         elif kind == "browser_state":
             tabs = block.get("tabs") or []
             active = next((t for t in tabs if t.get("active")), None)
-            if active:
+            if len(tabs) > 1:
+                texts.append("(open tabs: " + "; ".join(f"{t['tab_id']}{' [active]' if t.get('active') else ''} {t.get('title', '')} {t.get('url', '')}" for t in tabs) + ")")
+            elif active:
                 texts.append(f"(current page: {active.get('title', '')} {active.get('url', '')})")
     return "\n".join(texts) or "Done.", images
 

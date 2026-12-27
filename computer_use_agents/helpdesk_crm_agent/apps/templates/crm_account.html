@@ -1,0 +1,6 @@
+{% extends "crm_base.html" %}{% block title %}{{ a.company }} - Halcyon CRM{% endblock %}{% block content %}
+<p><a href="/search">New search</a></p><h1 style="font-size:20px">{{ a.company }}</h1>
+<dl><dt>Account ID</dt><dd>{{ a.id }}</dd><dt>Plan tier</dt><dd>{{ a.tier }}</dd><dt>Annual contract value</dt><dd>INR {{ "{:,}".format(a.arr) }}</dd>
+<dt>Account manager</dt><dd>{{ a.manager }}</dd><dt>Renewal date</dt><dd>{{ a.renewal }}</dd>
+<dt>Overdue invoices</dt><dd>{% if a.overdue_days %}INR {{ "{:,}".format(a.overdue_amount) }}, oldest {{ a.overdue_days }} days overdue{% else %}None{% endif %}</dd>
+<dt>Contacts</dt><dd>{{ a.contacts|join(", ") }}</dd></dl>{% endblock %}
