@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+  "protocolVersion": "1.0",
+  "title": "Enterprise insights catalog",
+  "description": "Business UI components for agent answers: KPI tiles, data tables and status badges. Use together with the A2UI basic catalog.",
+  "catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+  "instructions": "Use KpiTile for one headline number with an optional change versus a prior period. Use DataTable for tabular results; bind rows to a list in the data model. Use StatusBadge for a short state label such as 'Fast-track' or 'Needs review'.",
+  "components": {
+    "KpiTile": {
+      "type": "object",
+      "description": "A headline metric with an optional delta.",
+      "properties": {
+        "component": {
+          "const": "KpiTile"
+        },
+        "label": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Metric name."
+        },
+        "value": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Formatted metric value."
+        },
+        "delta": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Formatted change versus comparison period, e.g. '+12.4% vs Q2'."
+        },
+        "trend": {
+          "type": "string",
+          "enum": [
+            "up",
+            "down",
+            "flat"
+          ],
+          "description": "Direction of the change, used for colour."
+        },
+        "weight": {
+          "type": "number",
+          "description": "Flex weight inside a Row or Column."
+        }
+      },
+      "required": [
+        "component",
+        "label",
+        "value"
+      ]
+    },
+    "DataTable": {
+      "type": "object",
+      "description": "A read-only table bound to a list of row objects.",
+      "properties": {
+        "component": {
+          "const": "DataTable"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "number",
+                  "currency",
+                  "percent"
+                ],
+                "default": "text"
+              }
+            },
+            "required": [
+              "key",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "$ref": "common_types.json#/$defs/DynamicValue",
+          "description": "Bind to a list of objects in the data model."
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 code used for currency columns.",
+          "default": "INR"
+        },
+        "weight": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "component",
+        "columns",
+        "rows"
+      ]
+    },
+    "StatusBadge": {
+      "type": "object",
+      "description": "A short coloured status label.",
+      "properties": {
+        "component": {
+          "const": "StatusBadge"
+        },
+        "label": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "neutral",
+            "positive",
+            "attention",
+            "negative"
+          ],
+          "default": "neutral"
+        },
+        "weight": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "component",
+        "label"
+      ]
+    }
+  },
+  "$defs": {
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/KpiTile"
+        },
+        {
+          "$ref": "#/components/DataTable"
+        },
+        {
+          "$ref": "#/components/StatusBadge"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "component"
+      }
+    },
+    "anyFunction": {
+      "not": {}
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "a2ui-kit-web",
+  "private": true,
+  "type": "module",
+  "description": "Renderer tests only. The demos themselves need no npm install.",
+  "scripts": { "test": "node --test tests/*.test.mjs" },
+  "devDependencies": { "jsdom": "^31.3.0" }
+}

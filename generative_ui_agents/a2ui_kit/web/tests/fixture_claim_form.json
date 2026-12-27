@@ -1,0 +1,545 @@
+[
+ {
+  "version": "1.0",
+  "createSurface": {
+   "surfaceId": "claim-1",
+   "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+   "components": [
+    {
+     "id": "root",
+     "component": "Card",
+     "child": "body"
+    },
+    {
+     "id": "body",
+     "component": "Column",
+     "children": [
+      "hdr",
+      "f_policy_number",
+      "f_incident_date",
+      "f_incident_location",
+      "f_description",
+      "f_contact_phone",
+      "f_vehicle_registration",
+      "f_third_party_involved",
+      "f_injuries",
+      "f_police_report_number",
+      "f_vehicle_drivable",
+      "f_estimated_cost",
+      "div1",
+      "privacy",
+      "actions"
+     ]
+    },
+    {
+     "id": "hdr",
+     "component": "Row",
+     "children": [
+      "title",
+      "badge"
+     ],
+     "align": "center",
+     "justify": "spaceBetween"
+    },
+    {
+     "id": "title",
+     "component": "Text",
+     "text": "## Motor (car or two-wheeler) claim"
+    },
+    {
+     "id": "badge",
+     "component": "StatusBadge",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": "8 of 11 details captured",
+     "tone": "attention"
+    },
+    {
+     "id": "f_policy_number",
+     "component": "TextField",
+     "label": "Policy number",
+     "value": {
+      "@path": "/claim/policy_number"
+     },
+     "variant": "shortText",
+     "placeholder": "e.g. MTR-2291-4410",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/policy_number"
+         }
+        }
+       },
+       "message": "Policy number is required."
+      },
+      {
+       "condition": {
+        "@call": "regex",
+        "args": {
+         "value": {
+          "@path": "/claim/policy_number"
+         },
+         "pattern": "^[A-Z]{2,4}-?[0-9]{3,6}-?[0-9]{0,6}$"
+        }
+       },
+       "message": "Use the format on your policy, e.g. MTR-2291-4410."
+      }
+     ]
+    },
+    {
+     "id": "f_incident_date",
+     "component": "DateTimeInput",
+     "label": "Date of incident",
+     "value": {
+      "@path": "/claim/incident_date"
+     },
+     "enableDate": true,
+     "max": "2026-12-27",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/incident_date"
+         }
+        }
+       },
+       "message": "Date of incident is required."
+      }
+     ]
+    },
+    {
+     "id": "f_incident_location",
+     "component": "TextField",
+     "label": "Where did it happen?",
+     "value": {
+      "@path": "/claim/incident_location"
+     },
+     "variant": "shortText",
+     "placeholder": "Area, city",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/incident_location"
+         }
+        }
+       },
+       "message": "Where did it happen? is required."
+      }
+     ]
+    },
+    {
+     "id": "f_description",
+     "component": "TextField",
+     "label": "What happened?",
+     "value": {
+      "@path": "/claim/description"
+     },
+     "variant": "longText",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/description"
+         }
+        }
+       },
+       "message": "What happened? is required."
+      }
+     ]
+    },
+    {
+     "id": "f_contact_phone",
+     "component": "TextField",
+     "label": "Mobile number for updates",
+     "value": {
+      "@path": "/claim/contact_phone"
+     },
+     "variant": "shortText",
+     "placeholder": "10-digit mobile",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/contact_phone"
+         }
+        }
+       },
+       "message": "Mobile number for updates is required."
+      },
+      {
+       "condition": {
+        "@call": "regex",
+        "args": {
+         "value": {
+          "@path": "/claim/contact_phone"
+         },
+         "pattern": "^[6-9][0-9]{9}$"
+        }
+       },
+       "message": "Enter a 10-digit Indian mobile number."
+      }
+     ]
+    },
+    {
+     "id": "f_vehicle_registration",
+     "component": "TextField",
+     "label": "Vehicle registration",
+     "value": {
+      "@path": "/claim/vehicle_registration"
+     },
+     "variant": "shortText",
+     "placeholder": "KA01AB1234",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/vehicle_registration"
+         }
+        }
+       },
+       "message": "Vehicle registration is required."
+      },
+      {
+       "condition": {
+        "@call": "regex",
+        "args": {
+         "value": {
+          "@path": "/claim/vehicle_registration"
+         },
+         "pattern": "^[A-Z]{2}[0-9]{1,2}[A-Z]{0,3}[0-9]{4}$"
+        }
+       },
+       "message": "Registration like KA01AB1234 (no spaces)."
+      }
+     ]
+    },
+    {
+     "id": "f_third_party_involved",
+     "component": "ChoicePicker",
+     "label": "Was another vehicle or person involved?",
+     "value": {
+      "@path": "/claim/third_party_involved"
+     },
+     "options": [
+      {
+       "label": "Yes",
+       "value": "yes"
+      },
+      {
+       "label": "No",
+       "value": "no"
+      }
+     ],
+     "variant": "mutuallyExclusive",
+     "displayStyle": "chips",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/third_party_involved"
+         }
+        }
+       },
+       "message": "Was another vehicle or person involved? is required."
+      }
+     ]
+    },
+    {
+     "id": "f_injuries",
+     "component": "ChoicePicker",
+     "label": "Was anyone injured?",
+     "value": {
+      "@path": "/claim/injuries"
+     },
+     "options": [
+      {
+       "label": "Yes",
+       "value": "yes"
+      },
+      {
+       "label": "No",
+       "value": "no"
+      }
+     ],
+     "variant": "mutuallyExclusive",
+     "displayStyle": "chips",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/injuries"
+         }
+        }
+       },
+       "message": "Was anyone injured? is required."
+      }
+     ]
+    },
+    {
+     "id": "f_police_report_number",
+     "component": "TextField",
+     "label": "FIR / police report number (optional)",
+     "value": {
+      "@path": "/claim/police_report_number"
+     },
+     "variant": "shortText"
+    },
+    {
+     "id": "f_vehicle_drivable",
+     "component": "ChoicePicker",
+     "label": "Can the vehicle be driven?",
+     "value": {
+      "@path": "/claim/vehicle_drivable"
+     },
+     "options": [
+      {
+       "label": "Yes",
+       "value": "yes"
+      },
+      {
+       "label": "No",
+       "value": "no"
+      }
+     ],
+     "variant": "mutuallyExclusive",
+     "displayStyle": "chips",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/vehicle_drivable"
+         }
+        }
+       },
+       "message": "Can the vehicle be driven? is required."
+      }
+     ]
+    },
+    {
+     "id": "f_estimated_cost",
+     "component": "TextField",
+     "label": "Estimated repair cost (\u20b9)",
+     "value": {
+      "@path": "/claim/estimated_cost"
+     },
+     "variant": "number",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/estimated_cost"
+         }
+        }
+       },
+       "message": "Estimated repair cost (\u20b9) is required."
+      },
+      {
+       "condition": {
+        "@call": "numeric",
+        "args": {
+         "value": {
+          "@path": "/claim/estimated_cost"
+         },
+         "min": 0
+        }
+       },
+       "message": "Enter an amount in rupees."
+      }
+     ]
+    },
+    {
+     "id": "div1",
+     "component": "Divider"
+    },
+    {
+     "id": "privacy",
+     "component": "Text",
+     "text": "Your details are used only to process this claim.",
+     "variant": "caption"
+    },
+    {
+     "id": "actions",
+     "component": "Row",
+     "children": [
+      "submit"
+     ],
+     "justify": "end"
+    },
+    {
+     "id": "submit",
+     "component": "Button",
+     "child": "submit__label",
+     "action": {
+      "event": {
+       "name": "submit_details",
+       "userMessage": "Submitted claim details",
+       "context": {
+        "claim": {
+         "@path": "/claim"
+        }
+       }
+      }
+     },
+     "variant": "primary",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/policy_number"
+         }
+        }
+       },
+       "message": "Policy number is required."
+      },
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/incident_date"
+         }
+        }
+       },
+       "message": "Date of incident is required."
+      },
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/incident_location"
+         }
+        }
+       },
+       "message": "Where did it happen? is required."
+      },
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/description"
+         }
+        }
+       },
+       "message": "What happened? is required."
+      },
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/contact_phone"
+         }
+        }
+       },
+       "message": "Mobile number for updates is required."
+      },
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/vehicle_registration"
+         }
+        }
+       },
+       "message": "Vehicle registration is required."
+      },
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/third_party_involved"
+         }
+        }
+       },
+       "message": "Was another vehicle or person involved? is required."
+      },
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/injuries"
+         }
+        }
+       },
+       "message": "Was anyone injured? is required."
+      },
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/vehicle_drivable"
+         }
+        }
+       },
+       "message": "Can the vehicle be driven? is required."
+      },
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/claim/estimated_cost"
+         }
+        }
+       },
+       "message": "Estimated repair cost (\u20b9) is required."
+      }
+     ]
+    },
+    {
+     "id": "submit__label",
+     "component": "Text",
+     "text": "Review claim"
+    }
+   ],
+   "dataModel": {
+    "claim": {
+     "policy_number": "MTR-2291-4410",
+     "incident_date": "2026-12-26",
+     "incident_location": "Silk Board junction",
+     "description": "Someone rear-ended my car at Silk Board junction yesterday. No one was hurt. Policy MTR-2291-4410, car KA05MN4821. Repair estimate Rs 38,000.",
+     "contact_phone": "",
+     "vehicle_registration": "KA05MN4821",
+     "third_party_involved": [
+      "yes"
+     ],
+     "injuries": [
+      "no"
+     ],
+     "police_report_number": "",
+     "vehicle_drivable": [],
+     "estimated_cost": "38000"
+    }
+   }
+  }
+ }
+]
