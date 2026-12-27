@@ -103,3 +103,30 @@ test("insights catalog: KPI tile and data table", () => {
   assert.equal(el.querySelectorAll("tbody tr").length, 1);
   assert.match(el.querySelector("tbody td.num").textContent, /12,00,000|1,200,000/);
 });
+
+const sales = JSON.parse(readFileSync(new URL("./fixture_sales_insight.json", import.meta.url)));
+
+test("sales surface: mixed catalogs, bound chart spec, tabs and filter action", async () => {
+  const specs = [];
+  globalThis.vegaEmbed = async (el, spec) => { specs.push(spec); };
+  const { r, actions } = setup();
+  r.process(sales);
+  const s = document.querySelector('[data-surface-id="insight-1"]');
+  assert.equal(specs.length, 1);
+  assert.equal(specs[0].data.values.length, 8); // 4 regions x (current, last year)
+  assert.match(s.querySelector('[data-component-id="k_total"] .kpi-value').textContent, /₹/);
+  assert.equal(s.querySelectorAll(".a2ui-tab").length, 2);
+  s.querySelectorAll(".a2ui-tab")[1].click();
+  assert.equal(s.querySelectorAll(".a2ui-table tbody tr").length, 4);
+
+  const south = s.querySelector('[data-component-id="f_region"] input[value="South"]');
+  south.checked = true;
+  south.dispatchEvent(new dom.window.Event("change"));
+  s.querySelector('[data-component-id="apply"] button').click();
+  assert.deepEqual(actions.at(-1).a.action.context.query.region, ["South"]);
+  assert.equal(actions.at(-1).a.action.name, "apply_filters");
+
+  r.process([{ version: "1.0", updateDataModel: { surfaceId: "insight-1", path: "/kpi/total", value: "₹1.00 Cr" } }]);
+  assert.equal(s.querySelector('[data-component-id="k_total"] .kpi-value').textContent, "₹1.00 Cr");
+  delete globalThis.vegaEmbed;
+});

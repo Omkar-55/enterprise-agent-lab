@@ -1,0 +1,610 @@
+[
+ {
+  "version": "1.0",
+  "createSurface": {
+   "surfaceId": "insight-1",
+   "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+   "components": [
+    {
+     "id": "root",
+     "component": "Card",
+     "child": "body"
+    },
+    {
+     "id": "body",
+     "component": "Column",
+     "children": [
+      "hdr",
+      "kpis",
+      "insight",
+      "tabs",
+      "filters"
+     ]
+    },
+    {
+     "id": "hdr",
+     "component": "Row",
+     "children": [
+      "title",
+      "badge"
+     ],
+     "align": "center",
+     "justify": "spaceBetween"
+    },
+    {
+     "id": "kpis",
+     "component": "Row",
+     "children": [
+      "k_total",
+      "k_top",
+      "k_low"
+     ]
+    },
+    {
+     "id": "insight",
+     "component": "Text",
+     "text": {
+      "@path": "/insight"
+     }
+    },
+    {
+     "id": "tabs",
+     "component": "Tabs",
+     "tabs": [
+      {
+       "title": "Chart",
+       "child": "chart"
+      },
+      {
+       "title": "Table",
+       "child": "table"
+      }
+     ]
+    },
+    {
+     "id": "chart",
+     "component": "VegaChart",
+     "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/vegachart/catalog.json",
+     "spec": {
+      "@path": "/chart/spec"
+     },
+     "height": 300
+    },
+    {
+     "id": "filters",
+     "component": "Card",
+     "child": "filters_body"
+    },
+    {
+     "id": "filters_body",
+     "component": "Column",
+     "children": [
+      "filters_title",
+      "f_row1",
+      "f_region",
+      "f_channel",
+      "f_category",
+      "f_actions"
+     ]
+    },
+    {
+     "id": "filters_title",
+     "component": "Text",
+     "text": "### Explore"
+    },
+    {
+     "id": "f_row1",
+     "component": "Row",
+     "children": [
+      "f_metric",
+      "f_view",
+      "f_period"
+     ]
+    },
+    {
+     "id": "f_metric",
+     "component": "ChoicePicker",
+     "label": "Metric",
+     "value": {
+      "@path": "/query/metric"
+     },
+     "options": [
+      {
+       "label": "Revenue",
+       "value": "revenue"
+      },
+      {
+       "label": "Units sold",
+       "value": "units"
+      },
+      {
+       "label": "Gross margin %",
+       "value": "gross_margin_pct"
+      },
+      {
+       "label": "Target attainment %",
+       "value": "target_attainment_pct"
+      }
+     ],
+     "variant": "mutuallyExclusive",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/query/metric"
+         }
+        }
+       },
+       "message": "Pick a metric."
+      }
+     ]
+    },
+    {
+     "id": "f_view",
+     "component": "ChoicePicker",
+     "label": "View by",
+     "value": {
+      "@path": "/query/group_by"
+     },
+     "options": [
+      {
+       "label": "Region",
+       "value": "region"
+      },
+      {
+       "label": "Channel",
+       "value": "channel"
+      },
+      {
+       "label": "Category",
+       "value": "category"
+      },
+      {
+       "label": "Month",
+       "value": "month"
+      }
+     ],
+     "variant": "mutuallyExclusive",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/query/group_by"
+         }
+        }
+       },
+       "message": "Pick a view."
+      }
+     ]
+    },
+    {
+     "id": "f_period",
+     "component": "ChoicePicker",
+     "label": "Period",
+     "value": {
+      "@path": "/query/period"
+     },
+     "options": [
+      {
+       "label": "Calendar 2026",
+       "value": "2026"
+      },
+      {
+       "label": "H1 2026",
+       "value": "2026-H1"
+      },
+      {
+       "label": "H2 2026",
+       "value": "2026-H2"
+      },
+      {
+       "label": "Q1 2026",
+       "value": "2026-Q1"
+      },
+      {
+       "label": "Q2 2026",
+       "value": "2026-Q2"
+      },
+      {
+       "label": "Q3 2026",
+       "value": "2026-Q3"
+      },
+      {
+       "label": "Q4 2026",
+       "value": "2026-Q4"
+      },
+      {
+       "label": "Calendar 2025",
+       "value": "2025"
+      }
+     ],
+     "variant": "mutuallyExclusive",
+     "@checks": [
+      {
+       "condition": {
+        "@call": "required",
+        "args": {
+         "value": {
+          "@path": "/query/period"
+         }
+        }
+       },
+       "message": "Pick a period."
+      }
+     ]
+    },
+    {
+     "id": "f_region",
+     "component": "ChoicePicker",
+     "label": "Region (none = all)",
+     "value": {
+      "@path": "/query/region"
+     },
+     "options": [
+      {
+       "label": "North",
+       "value": "North"
+      },
+      {
+       "label": "South",
+       "value": "South"
+      },
+      {
+       "label": "East",
+       "value": "East"
+      },
+      {
+       "label": "West",
+       "value": "West"
+      }
+     ],
+     "variant": "multipleSelection",
+     "displayStyle": "chips"
+    },
+    {
+     "id": "f_channel",
+     "component": "ChoicePicker",
+     "label": "Channel (none = all)",
+     "value": {
+      "@path": "/query/channel"
+     },
+     "options": [
+      {
+       "label": "General Trade",
+       "value": "General Trade"
+      },
+      {
+       "label": "Modern Trade",
+       "value": "Modern Trade"
+      },
+      {
+       "label": "E-commerce",
+       "value": "E-commerce"
+      },
+      {
+       "label": "Quick Commerce",
+       "value": "Quick Commerce"
+      }
+     ],
+     "variant": "multipleSelection",
+     "displayStyle": "chips"
+    },
+    {
+     "id": "f_category",
+     "component": "ChoicePicker",
+     "label": "Category (none = all)",
+     "value": {
+      "@path": "/query/category"
+     },
+     "options": [
+      {
+       "label": "Beverages",
+       "value": "Beverages"
+      },
+      {
+       "label": "Snacks",
+       "value": "Snacks"
+      },
+      {
+       "label": "Personal Care",
+       "value": "Personal Care"
+      },
+      {
+       "label": "Home Care",
+       "value": "Home Care"
+      }
+     ],
+     "variant": "multipleSelection",
+     "displayStyle": "chips"
+    },
+    {
+     "id": "f_actions",
+     "component": "Row",
+     "children": [
+      "apply"
+     ],
+     "justify": "end"
+    },
+    {
+     "id": "apply",
+     "component": "Button",
+     "child": "apply__label",
+     "action": {
+      "event": {
+       "name": "apply_filters",
+       "userMessage": "Updated the filters",
+       "context": {
+        "query": {
+         "@path": "/query"
+        }
+       }
+      }
+     },
+     "variant": "primary"
+    },
+    {
+     "id": "apply__label",
+     "component": "Text",
+     "text": "Update"
+    },
+    {
+     "id": "title",
+     "component": "Text",
+     "text": {
+      "@path": "/title"
+     }
+    },
+    {
+     "id": "badge",
+     "component": "StatusBadge",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": {
+      "@path": "/period_label"
+     },
+     "tone": "neutral"
+    },
+    {
+     "id": "k_total",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": {
+      "@path": "/kpi/total_label"
+     },
+     "value": {
+      "@path": "/kpi/total"
+     },
+     "delta": {
+      "@path": "/kpi/delta"
+     },
+     "trend": "up"
+    },
+    {
+     "id": "k_top",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": {
+      "@path": "/kpi/top_label"
+     },
+     "value": {
+      "@path": "/kpi/top_value"
+     },
+     "delta": {
+      "@path": "/kpi/top_delta"
+     }
+    },
+    {
+     "id": "k_low",
+     "component": "KpiTile",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "label": {
+      "@path": "/kpi/low_label"
+     },
+     "value": {
+      "@path": "/kpi/low_value"
+     },
+     "delta": {
+      "@path": "/kpi/low_delta"
+     }
+    },
+    {
+     "id": "table",
+     "component": "DataTable",
+     "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+     "columns": [
+      {
+       "key": "label",
+       "label": "Region"
+      },
+      {
+       "key": "value",
+       "label": "Revenue",
+       "format": "currency"
+      },
+      {
+       "key": "previous",
+       "label": "Revenue (Q3 2025)",
+       "format": "currency"
+      },
+      {
+       "key": "change",
+       "label": "Change"
+      }
+     ],
+     "rows": {
+      "@path": "/table/rows"
+     }
+    }
+   ],
+   "dataModel": {
+    "title": "## Revenue by region",
+    "period_label": "Q3 2026",
+    "query": {
+     "metric": [
+      "revenue"
+     ],
+     "group_by": [
+      "region"
+     ],
+     "period": [
+      "2026-Q3"
+     ],
+     "region": [],
+     "channel": [],
+     "category": []
+    },
+    "kpi": {
+     "total_label": "Total revenue",
+     "total": "\u20b910.13 Cr",
+     "delta": "+11.1% vs Q3 2025",
+     "top_label": "Top: South",
+     "top_value": "\u20b93.21 Cr",
+     "top_delta": "+13.9%",
+     "low_label": "Bottom: East",
+     "low_value": "\u20b91.58 Cr",
+     "low_delta": "+0.5%"
+    },
+    "insight": "**South** leads with \u20b93.21 Cr (32% of the total). Fastest growth: **South** (+13.9% year on year).",
+    "chart": {
+     "spec": {
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+      "data": {
+       "values": [
+        {
+         "label": "South",
+         "period": "Q3 2026",
+         "value": 3.21
+        },
+        {
+         "label": "South",
+         "period": "Q3 2025",
+         "value": 2.82
+        },
+        {
+         "label": "North",
+         "period": "Q3 2026",
+         "value": 2.77
+        },
+        {
+         "label": "North",
+         "period": "Q3 2025",
+         "value": 2.46
+        },
+        {
+         "label": "West",
+         "period": "Q3 2026",
+         "value": 2.57
+        },
+        {
+         "label": "West",
+         "period": "Q3 2025",
+         "value": 2.27
+        },
+        {
+         "label": "East",
+         "period": "Q3 2026",
+         "value": 1.58
+        },
+        {
+         "label": "East",
+         "period": "Q3 2025",
+         "value": 1.57
+        }
+       ]
+      },
+      "encoding": {
+       "x": {
+        "field": "label",
+        "type": "nominal",
+        "sort": [
+         "South",
+         "North",
+         "West",
+         "East"
+        ],
+        "title": null,
+        "axis": {
+         "labelAngle": 0
+        }
+       },
+       "y": {
+        "field": "value",
+        "type": "quantitative",
+        "title": "\u20b9 Cr"
+       },
+       "color": {
+        "field": "period",
+        "type": "nominal",
+        "title": null,
+        "scale": {
+         "domain": [
+          "Q3 2026",
+          "Q3 2025"
+         ],
+         "range": [
+          "#2f5bea",
+          "#b8c4e6"
+         ]
+        }
+       },
+       "tooltip": [
+        {
+         "field": "label"
+        },
+        {
+         "field": "period"
+        },
+        {
+         "field": "value",
+         "title": "\u20b9 Cr"
+        }
+       ],
+       "xOffset": {
+        "field": "period",
+        "sort": [
+         "Q3 2026",
+         "Q3 2025"
+        ]
+       }
+      },
+      "mark": {
+       "type": "bar",
+       "cornerRadiusEnd": 3
+      }
+     }
+    },
+    "table": {
+     "rows": [
+      {
+       "label": "South",
+       "value": 32144949.0,
+       "previous": 28233777.0,
+       "change": "+13.9%"
+      },
+      {
+       "label": "North",
+       "value": 27678504.0,
+       "previous": 24601408.0,
+       "change": "+12.5%"
+      },
+      {
+       "label": "West",
+       "value": 25713193.0,
+       "previous": 22669386.0,
+       "change": "+13.4%"
+      },
+      {
+       "label": "East",
+       "value": 15807194.0,
+       "previous": 15726879.0,
+       "change": "+0.5%"
+      }
+     ]
+    }
+   }
+  }
+ }
+]

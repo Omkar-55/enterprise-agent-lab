@@ -81,6 +81,8 @@ class SurfaceValidator:
 
     def check(self, messages: list[dict]) -> list[dict]:
         """Return A2UI error messages ([] when valid). State advances only if valid."""
+        if not messages:
+            return []
         scratch = MessageProcessor(
             catalogs(), options=MessageProcessorOptions(validation_config=STRICT_VALIDATION)
         )

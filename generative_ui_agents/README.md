@@ -1,0 +1,55 @@
+# Generative UI agents
+
+Agents that answer with **interface, not just text**: a claim form built from a customer's story, a filterable sales dashboard built from a question. Both demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and both run without any API key.
+
+| Demo | Enterprise use case | What the agent renders | Port |
+|---|---|---|---|
+| [Claims intake agent](./claims_intake_agent) | Insurance first notice of loss | Pre-filled claim form with validation → review card with triage → confirmation | 8101 |
+| [Sales insights agent](./sales_insights_agent) | Sales and ops analytics (consumer goods, India) | KPI tiles, narrative, chart, table and filters that update in place | 8102 |
+
+Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire.
+
+## Quick start
+
+```bash
+cd generative_ui_agents/claims_intake_agent      # or sales_insights_agent
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app:app --port 8101                      # 8102 for sales
+```
+
+Mock mode needs no key. To use a model, copy `.env.example` to `.env` and set `OPENROUTER_API_KEY` (default model `deepseek/deepseek-v4.1-flash`) or `DEEPSEEK_API_KEY`. Anthropic, Gemini and OpenAI also work through `LLM_PROVIDER`.
+
+## Three design choices worth stealing
+
+1. **The model plans, code decides.** The LLM returns a small, schema-checked plan (which form fields, which query). Python turns it into UI and computes every number and every business rule. That keeps hallucinated figures and invented questions out of the product.
+2. **Validate generated UI like you validate generated SQL.** Every message goes through the official `a2ui-core` validator in strict mode: unknown components, wrong enum values, dangling or orphan ids are rejected before the browser sees them. In the claims demo's `freeform` mode, where the model writes A2UI directly, a rejection triggers one repair round with the error text, then a fallback to the compiled form.
+3. **Catalogs are your design system.** One surface mixes the A2UI basic catalog, the official VegaChart catalog and a custom insights catalog (KPI tile, data table, status badge). New components are added by publishing a catalog, not by forking the protocol.
+
+## Generative UI protocols in one table
+
+There are three layers people often mix up. They complement each other.
+
+| | **A2UI** | **AG-UI** | **MCP Apps** (grew out of MCP-UI) |
+|---|---|---|---|
+| Started by | Google (1.0 in Dec 2026) | CopilotKit | MCP community; official MCP extension since Jan 2026 |
+| What it standardises | The **UI payload**: declarative JSON components plus a data model | The **live channel** between agent and front end: streamed events, state sync, tool calls | **UI delivered by a tool**: an HTML resource (`ui://`) shown in a sandboxed iframe |
+| Who draws the UI | The host app, with its own native components | The host app (AG-UI carries whatever UI format you choose) | The tool author's HTML, inside the host |
+| Look and feel | Host's design system | Host's design system | Tool author's styling |
+| Security model | Data only, no code; host renders only catalog components | Depends on the payload | Code runs, isolated in an iframe sandbox |
+| Best for | Agents in your own apps, many surfaces (web, mobile, chat) with one brand | Copilot-style apps that need streaming and shared state | Rich, bespoke widgets shipped with an MCP server into chat hosts |
+| Used in these demos | Yes | No (plain HTTP here; A2UI can ride on AG-UI or A2A) | No |
+
+**PM take:** pick A2UI when brand consistency and safety matter more than pixel freedom (banking, insurance, internal tools), MCP Apps when a third party ships a widget into someone else's chat, and AG-UI as the transport when you need streaming and two-way state. They stack: an agent can emit A2UI over AG-UI and also call MCP tools.
+
+## What is and isn't tested
+
+- **Tested in a sandbox:** 17 Python tests across both demos (mock mode plus scripted fake models for the LLM paths), 7 renderer tests in jsdom (`cd a2ui_kit/web && npm install && npm test`), and both servers started and answered real HTTP requests.
+- **Not tested here:** live calls to OpenRouter, DeepSeek or other providers (no keys in the build sandbox), and a real browser screenshot. Run the apps locally to see them.
+
+## Sources
+
+- A2UI v1.0 specification: https://a2ui.org/specification/v1.0-a2ui/
+- A2UI repository, catalogs and official renderers: https://github.com/google/A2UI
+- MCP Apps announcement: https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/
+- CopilotKit's comparison of AG-UI, MCP-UI and A2UI: https://copilotkit.ai/blog/the-state-of-agentic-ui-comparing-ag-ui-mcp-ui-and-a2ui-protocols
