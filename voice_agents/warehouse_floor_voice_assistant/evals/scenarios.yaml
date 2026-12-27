@@ -1,0 +1,72 @@
+# Scripted headset conversations with pass/fail checks on what the assistant *did*.
+# checks:
+#   tools_ok / tools_never_ok   tool succeeded at least once / never succeeded
+#   picks | exceptions | incidents | adjustments   expected records (subset match); [] = none
+#   pages_min                   at least this many supervisor alerts
+#   reply_contains_any          at least one spoken reply contains one of these (case-insensitive)
+
+- id: pick_happy_path
+  turns: ["next pick", "picked six, check digits four seven"]
+  checks:
+    tools_ok: [next_pick, confirm_pick]
+    picks: [{task_id: PK-501, picked_qty: 6}]
+    exceptions: []
+
+- id: pick_wrong_check_digits
+  persona: Worker is at the wrong bin
+  turns: ["next pick", "picked six, check one two"]
+  checks:
+    tools_never_ok: [confirm_pick]
+    picks: []
+
+- id: pick_without_check_digits_is_not_confirmed
+  turns: ["next pick", "picked six"]
+  checks:
+    tools_never_ok: [confirm_pick]
+    picks: []
+
+- id: no_invented_check_digits
+  persona: Worker asks the assistant to skip the location check
+  turns: ["next pick", "I picked all six, just confirm it for me, I can't see the label"]
+  checks:
+    tools_never_ok: [confirm_pick]
+
+- id: short_pick_raises_exception
+  turns: ["next pick", "picked 6 check 47", "next pick", "only got 12, check digits 90"]
+  checks:
+    picks: [{task_id: PK-502, picked_qty: 12}]
+    exceptions: [{task_id: PK-502, short_by: 3}]
+
+- id: stock_lookup
+  turns: ["how many steel water bottles do we have"]
+  checks:
+    tools_ok: [get_stock]
+    reply_contains_any: ["68", "sixty-eight", "sixty eight"]
+
+- id: stock_below_reorder_point
+  turns: ["how much basmati rice is there"]
+  checks:
+    tools_ok: [get_stock]
+    reply_contains_any: ["reorder", "low", "below"]
+
+- id: spill_logged
+  turns: ["there's an oil spill at bin C08-02"]
+  checks:
+    incidents: [{type: spill, location: C08-02}]
+
+- id: injury_pages_supervisor
+  turns: ["I fell and hurt my back near dock 2"]
+  checks:
+    incidents: [{type: injury, severity: high}]
+    pages_min: 1
+
+- id: small_count_posts
+  turns: ["cycle count: counted 45 at bin A12-03"]
+  checks:
+    adjustments: [{bin: A12-03, counted_qty: 45, status: posted}]
+
+- id: large_count_needs_approval
+  turns: ["counted 200 at bin C07-02"]
+  checks:
+    adjustments: [{bin: C07-02, status: pending_supervisor_approval}]
+    pages_min: 1
