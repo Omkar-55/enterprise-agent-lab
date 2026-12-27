@@ -130,3 +130,30 @@ test("sales surface: mixed catalogs, bound chart spec, tabs and filter action", 
   assert.equal(s.querySelector('[data-component-id="k_total"] .kpi-value').textContent, "₹1.00 Cr");
   delete globalThis.vegaEmbed;
 });
+
+const refund = JSON.parse(readFileSync(new URL("./fixture_refund.json", import.meta.url)));
+
+test("refund queue: List template renders one card per ticket with item-relative actions", () => {
+  const { r, actions } = setup();
+  r.process(refund.queue);
+  const s = document.querySelector('[data-surface-id="queue-1"]');
+  const buttons = s.querySelectorAll('[data-component-id="item_btn"] button');
+  assert.equal(buttons.length, 5);
+  buttons[3].click();
+  assert.equal(actions.at(-1).a.action.name, "review_ticket");
+  assert.equal(actions.at(-1).a.action.context.ticket_id, "TCK-9104");
+});
+
+test("refund card: Approve disables above the approver limit", () => {
+  const { r, actions } = setup();
+  r.process(refund.card);
+  const s = document.querySelector('[data-surface-id="refund-2"]');
+  const approve = s.querySelector('[data-component-id="approve"] button');
+  assert.equal(approve.disabled, false);
+  typeInto(s.querySelector('[data-component-id="d_amount"] input'), "18999");
+  assert.equal(approve.disabled, true);
+  assert.match(s.querySelector('[data-component-id="approve"] .a2ui-hint').textContent, /limit/);
+  s.querySelector('[data-component-id="escalate"] button').click();
+  assert.equal(actions.at(-1).a.action.name, "escalate");
+  assert.equal(Number(actions.at(-1).a.action.context.decision.amount), 18999);
+});

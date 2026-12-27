@@ -14,4 +14,4 @@ Shared pieces for the generative UI demos. Each demo imports this folder, so run
 
 **Why a custom renderer?** So the demos need only Python and a browser, with no npm build. For production, use an official renderer from [google/A2UI](https://github.com/google/A2UI) (React, Angular, Lit, Flutter, SwiftUI) and register the insights catalog components there.
 
-**Renderer tests:** `cd web && npm install && npm test` (jsdom, 7 tests).
+**Renderer tests:** `cd web && npm install && npm test` (jsdom, 9 tests).

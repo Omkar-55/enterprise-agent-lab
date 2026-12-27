@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Refund approval agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body class="show-inspector">
+  <header>
+    <div>
+      <h1>Refund approval agent</h1>
+      <div class="sub">The agent reads tickets, checks policy and drafts the decision as an A2UI card. A person approves.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Show the queue">Show the queue</button>
+          <button data-example="Hi, the cushion covers from OD-58277 are a different colour from the website. Can I get a replacement?">New ticket: wrong colour</button>
+          <button data-example="I don't need the lamp from OD-58190 any more, please cancel and refund">New ticket: changed mind</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="Say 'show the queue' or paste a customer message with an order id…" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>
