@@ -57,6 +57,7 @@ Folders in the open [Agent Skills](https://agentskills.io/specification) format 
 | [Supply chain exceptions](agent_skills/skills/supply-chain-exceptions) | Finds late orders, stuck shipments and coming stock-outs for the daily planning call. |
 | [Eval case writer](agent_skills/skills/eval-case-writer) | Turns a product spec into a checked evaluation set, then scores a model's outputs against it. |
 | [PRD and launch brief](agent_skills/skills/prd-launch-brief) | Drafts or reviews a requirements doc for an AI feature and flags missing metrics, evals and kill switches. |
+| [Metric definition check](agent_skills/skills/metric-definition-check) | A dashboard number can differ from its written definition. Tests the metric's SQL against the definition before launch. |
 
 ### 🧩 [Generative UI agents](generative_ui_agents)
 
@@ -71,6 +72,7 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [MCP Apps vs A2UI](generative_ui_agents/mcp_apps_vs_a2ui) | Which UI protocol should a product team pick? One missed-delivery flow built both ways, side by side. |
 | [Workspace composer](generative_ui_agents/workspace_composer_agent) | Operations teams wait on engineers for new screens. The model designs the screen, and three checks decide whether it is shown. |
 | [Service request agent](generative_ui_agents/service_request_agent) | IT and HR requests bounce because of wrong forms and unclear approvers. One message opens the right form and approval chain. |
+| [Incident war room](generative_ui_agents/incident_war_room_agent) | On-call engineers lose the first minutes of an outage gathering context. Groups alerts, names the likely cause and keeps one live screen; people confirm the rollback. |
 
 ### 🖼️ [Image and video agents](image_video_agents)
 
@@ -80,6 +82,7 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Catalog image agent](image_video_agents/catalog_image_agent) | Marketplaces suppress listings over image rules. Checks and fixes product photos, and catches photos linked to the wrong product. |
 | [Shelf audit agent](image_video_agents/shelf_audit_agent) | Empty slots and wrong price tags cost sales for days. Compares a shelf photo with the plan and writes the store's task list. |
 | [Claim photo triage](image_video_agents/claim_photo_triage) | Small honest motor claims wait behind suspicious ones. Fast-tracks clean claims and refers reused or edited photos. |
+| [Video ad compliance](image_video_agents/video_ad_compliance) | Fund and finance ads break rules in the small print. Checks each video for banned claims, missing footnotes and disclaimers that are too short or too small. |
 
 ## Quick start
 
