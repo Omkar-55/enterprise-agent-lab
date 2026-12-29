@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quality deviation agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Quality deviation agent</h1>
+      <div class="sub">Report a defect from the line; get a non-conformance report with severity, every batch at risk, containment, root cause and corrective action, as an A2UI v1.0 surface.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Torque failures on line 3 brackets, 14 of 200 checked">Torque failures, line 3</button>
+          <button data-example="Leak test failures on pump housings, line 1, 6 out of 40">Leak test, line 1</button>
+          <button data-example="Paint peeling on battery covers from line 2, 3 of 50 failed cross-hatch">Paint adhesion, line 2</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="What failed, on which part and line?" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>

@@ -32,3 +32,4 @@ run fraud_case_review_agent 8116 '[{"say":"Show the alert queue","wait":1500},{"
 run travel_request_agent 8117 '[{"say":"Mumbai 12-14 Jan for a client workshop, morning flights","wait":2000},{"click":"[data-component-id=\"o_pick\"] button","nth":1,"wait":1500}]'
 run field_service_dispatch_agent 8118 '[{"say":"Plan today","wait":1500},{"say":"Ravi is off sick today","wait":1500},{"say":"New P0 at 10:15: lift stuck at Prestige Tower, Hebbal, two people inside","wait":1500},{"click":"[data-component-id=\"j_next\"] button","nth":0,"wait":1500}]'
 run access_review_agent 8119 '[{"say":"Start the review","wait":2000}]'
+run quality_deviation_agent 8120 '[{"say":"Torque failures on line 3 brackets, 14 of 200 checked","wait":2000},{"click":"[data-component-id=\"b_sort\"] button","nth":0,"wait":1500}]'
