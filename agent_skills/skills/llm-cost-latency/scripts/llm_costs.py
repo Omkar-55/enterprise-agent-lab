@@ -76,7 +76,7 @@ def report(rows, prices, scenarios=(), monthly_scale=1.0):
             "cost_total": round(total, 4), "cost_per_call": round(total / len(rs), 6),
             "cost_per_successful_call": round(total / len(ok), 6) if ok else None,
             "monthly_cost": round(total * month_factor, 2),
-            "input_tokens_p50": pct([r["input_tokens"] for r in rs], 50), "output_tokens_p95": pct([r["output_tokens"] for r in rs], 95),
+            "input_tokens_p50": pct([r["input_tokens"] for r in rs], 50), "output_tokens_p95": round(pct([r["output_tokens"] for r in rs], 95), 1),
             "cache_share": round(sum(r["cached_input_tokens"] for r in rs) / max(1, sum(r["input_tokens"] for r in rs)), 3),
             "latency_p50_ms": round(pct(lat, 50)), "latency_p95_ms": round(pct(lat, 95)), "latency_p99_ms": round(pct(lat, 99)),
             "users": len({r["user_id"] for r in rs if r["user_id"]}),

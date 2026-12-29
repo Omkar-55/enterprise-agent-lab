@@ -979,3 +979,13 @@ def test_validator_rejects_stdlib_shadowing(tmp_path):
     (s / "scripts" / "json.py").write_text("print('x')\n")
     r = subprocess.run([sys.executable, str(validator_path), str(tmp_path)], capture_output=True, text=True)
     assert r.returncode == 1 and "shadows" in r.stdout
+
+
+def test_golden_compare_tolerates_float_noise_only():
+    path = ROOT / "harness" / "run_examples.py"
+    spec = importlib.util.spec_from_file_location("run_examples_mod", path)
+    re_ = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(re_)
+    assert re_.first_diff({"p": 0.3651438775298441}, {"p": 0.3651438775298442}) is None
+    assert "p" in re_.first_diff({"p": 0.36}, {"p": 0.37})
+    assert re_.first_diff({"ok": True}, {"ok": 1}) is not None

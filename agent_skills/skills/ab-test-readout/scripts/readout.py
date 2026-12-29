@@ -72,7 +72,7 @@ def srm(variants, expected):
     total = sum(v["users"] for v in variants.values())
     stat = sum((v["users"] - total * expected[k]) ** 2 / (total * expected[k]) for k, v in variants.items())
     p = chi2_sf(stat, len(variants) - 1)
-    return {"chi2": round(stat, 3), "p_value": p, "mismatch": p < SRM_ALPHA,
+    return {"chi2": round(stat, 3), "p_value": float(f"{p:.6g}"), "mismatch": p < SRM_ALPHA,
             "observed_share": {k: round(v["users"] / total, 4) for k, v in variants.items()}}
 
 
@@ -107,7 +107,7 @@ def compare(ctrl, trt, alpha):
         "abs_diff": round(diff, 6), "rel_lift": round(diff / base, 4) if base else None,
         "ci_abs": [round(diff - zc * se, 6), round(diff + zc * se, 6)],
         "ci_rel": [round((diff - zc * se) / base, 4), round((diff + zc * se) / base, 4)] if base else None,
-        "z": round(z, 3), "p_value": p,
+        "z": round(z, 3), "p_value": float(f"{p:.6g}"),
         "mde_rel_80pct_power": round(mde_abs / base, 4) if mde_abs and base else None,
     }
 

@@ -73,7 +73,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 146 tests: goldens, statistics and formulas, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 149 tests: goldens, statistics and formulas, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -447,7 +447,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (146 tests, no network):** every script on every example
+- **Tested here (149 tests, no network):** every script on every example
   against saved output; edge cases per skill (SLA clocks across weekends and
   holidays, stock-out projection, cumulative invoice billing, GSTIN check
   digits, statistics against textbook values, anomaly baselines, time zones in

@@ -3,7 +3,7 @@
   "alpha": 0.05,
   "srm": {
     "chi2": 230.4,
-    "p_value": 1.2656542480726785e-14,
+    "p_value": 1.26565e-14,
     "mismatch": true,
     "observed_share": {
       "control": 0.524,
@@ -26,7 +26,7 @@
           0.1571
         ],
         "z": 3.061,
-        "p_value": 0.002205522440070551,
+        "p_value": 0.00220552,
         "mde_rel_80pct_power": 0.0857
       }
     }

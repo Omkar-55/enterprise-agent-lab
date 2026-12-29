@@ -3,7 +3,7 @@
   "alpha": 0.05,
   "srm": {
     "chi2": 0.502,
-    "p_value": 0.4787278126181188,
+    "p_value": 0.478728,
     "mismatch": false,
     "observed_share": {
       "control": 0.5011,
@@ -26,7 +26,7 @@
           0.1543
         ],
         "z": 3.037,
-        "p_value": 0.002391644903795509,
+        "p_value": 0.00239164,
         "mde_rel_80pct_power": 0.0846
       },
       "return_rate": {
@@ -43,7 +43,7 @@
           0.1785
         ],
         "z": -0.211,
-        "p_value": 0.8330816063761564,
+        "p_value": 0.833082,
         "mde_rel_80pct_power": 0.2869
       },
       "page_load_ms": {
@@ -60,7 +60,7 @@
           0.0195
         ],
         "z": 7.026,
-        "p_value": 2.1234125568980744e-12,
+        "p_value": 2.12341e-12,
         "mde_rel_80pct_power": 0.006
       }
     }

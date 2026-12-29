@@ -8,6 +8,7 @@ Usage (from agent_skills/):
 """
 import argparse
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -25,6 +26,32 @@ def run_case(case):
     cwd = SKILLS / case["skill"]
     r = subprocess.run([sys.executable, *case["args"]], cwd=cwd, capture_output=True, text=True, timeout=60)
     return r.returncode, r.stdout, r.stderr
+
+
+def first_diff(want, got, path="$"):
+    """Path of the first difference, or None. Floats match within 1e-9 relative,
+    so last-digit differences between maths libraries don't fail the check."""
+    if isinstance(want, bool) or isinstance(got, bool):
+        return None if want is got else path
+    if isinstance(want, (int, float)) and isinstance(got, (int, float)):
+        return None if math.isclose(want, got, rel_tol=1e-9, abs_tol=1e-12) else f"{path} (golden {want}, got {got})"
+    if isinstance(want, dict) and isinstance(got, dict):
+        if want.keys() != got.keys():
+            return f"{path} keys {sorted(set(want) ^ set(got))}"
+        for k in want:
+            d = first_diff(want[k], got[k], f"{path}.{k}")
+            if d:
+                return d
+        return None
+    if isinstance(want, list) and isinstance(got, list):
+        if len(want) != len(got):
+            return f"{path} length {len(want)} vs {len(got)}"
+        for i, (w, g) in enumerate(zip(want, got)):
+            d = first_diff(w, g, f"{path}[{i}]")
+            if d:
+                return d
+        return None
+    return None if want == got else f"{path} (golden {want!r}, got {got!r})"
 
 
 def main():
@@ -55,8 +82,10 @@ def main():
                 gpath.write_text(json.dumps(got, indent=2) + "\n")
             elif not gpath.exists():
                 problems.append(f"no golden file {gpath.name}; run with --update-golden")
-            elif json.loads(gpath.read_text()) != got:
-                problems.append("output differs from golden")
+            else:
+                where = first_diff(json.loads(gpath.read_text()), got)
+                if where is not None:
+                    problems.append(f"output differs from golden at {where}")
         print(f"{'FAIL' if problems else 'ok  '} {case['id']:<16} ({case['skill']})")
         for pr in problems:
             print(f"     - {pr}")
