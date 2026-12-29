@@ -247,7 +247,7 @@ Copy the demo's `.env.example` to `.env` and add **one** key:
 
 The `computer_use_agents` demos also need `--planner deepseek` or `--planner openrouter` on the command. The skills run inside Claude Code; a key is only needed for their with-and-without-skill comparison. Some demos accept other providers too, and their READMEs say which.
 
-To measure many demos at once, the [live run](tools/live_run) compares offline rules with a real model across every theme; computer use is optional. It prints the cost before it starts and stops at a spending cap, $8 by default. On Dec 29 the estimate was about $3 to $7 at DeepSeek Flash prices, or $5 to $14 with computer use. It hasn't been run against a real provider yet.
+To measure many demos at once, the [live run](tools/live_run) compares offline rules with a real model across all five themes, with a nine-run sample for computer use. It prints the cost before it starts and stops at a spending cap, $9 by default. On Dec 29 the estimate was $3.96 to $8.35 at DeepSeek Flash prices, or $4.89 to $11.48 with the full computer use set. It hasn't been run against a real provider yet.
 
 ```bash
 cp tools/live_run/.env.example tools/live_run/.env     # add one key
