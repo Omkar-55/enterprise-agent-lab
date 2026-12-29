@@ -8,7 +8,9 @@ CUA_FAULTS to a JSON list and every app started with `cua_kit.server.serve` is w
 Kinds (each takes "path", a regex on the request path, and optional "times", how often it fires):
 - slow:    hold the response for "seconds" (default 7), longer than the driver waits for a page to settle.
 - timeout: after "after" signed-in requests (default 6), the session in use expires: every request with
-           it gets a 401 "Session expired" page until the harness signs in again.
+           it gets a 401 "Session expired" page until the harness signs in again. To aim it at a submit
+           button instead, give "on_post" (a path regex: the POST itself is refused, so it never lands) or
+           "after_post" (the POST goes through and the very next page finds the session expired).
 - popup:   a full-screen notice with a Dismiss button is put over the page; clicks underneath fail.
 - layout:  the page's wording and structure change: "replace" is a list of [old, new] text pairs, and
            the main content is wrapped in extra containers.
@@ -77,11 +79,20 @@ class FaultInjector:
                 if not _from_browser(scope):
                     continue  # only the browser's own traffic counts toward expiry, not the harness's checks
                 self._authed_requests += 1
-                if self._due(f, path) and self._authed_requests > f.get("after", 6):
-                    f["_count"] += 1
-                    self._expired.add(session)
-                    self.fired.append(f"timeout at {path}")
-                    return await _html(send, EXPIRED, 401)
+                post = scope.get("method") == "POST"
+                if "after_post" in f or "on_post" in f:
+                    if post and "after_post" in f and re.search(f["after_post"], path) and not f.get("_armed"):
+                        f["_armed"] = True
+                        continue
+                    hit = (post and "on_post" in f and re.search(f["on_post"], path)) or (f.get("_armed") and not post)
+                    if not (hit and self._due(f, path)):
+                        continue
+                elif not (self._due(f, path) and self._authed_requests > f.get("after", 6)):
+                    continue
+                f["_count"] += 1
+                self._expired.add(session)
+                self.fired.append(f"timeout at {path}")
+                return await _html(send, EXPIRED, 401)
             if f["kind"] == "slow" and self._due(f, path):
                 f["_count"] += 1
                 self.fired.append(f"slow {path}")

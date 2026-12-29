@@ -13,9 +13,12 @@ from anthropic import beta_tool
 
 from cua_kit.claude_agent import run_agent
 from cua_kit.llm_agent import FunctionTool, run_llm_agent
-from cua_kit.scripted import ScriptedPlanner, StepFailed
+from cua_kit.scripted import ScriptedPlanner, StepFailed, submit_once
 
 from .mapping import BoardPlan
+
+
+MY_JOBS = {"worknest": "/jobs", "hireloop": "/my-postings"}
 
 
 def post_scripted(browser: Any, urls: dict[str, str], plans: dict[str, BoardPlan]) -> dict[str, str]:
@@ -26,45 +29,52 @@ def post_scripted(browser: Any, urls: dict[str, str], plans: dict[str, BoardPlan
     def fill(page: str, role: str, label: str, value) -> None:
         bot.must("form_input", target=T(bot.ref(role, rf"^{label}", page)), value=value)
 
+    def board_steps(board: str, f: dict) -> None:
+        if board == "worknest":
+            bot.must("navigate", url=f"{urls[board]}/jobs/new")
+            page = bot.must("read_page", filter="all")  # a long form: the interactive filter only covers the viewport
+            fill(page, "textbox", "Job title", f["title"])
+            fill(page, "combobox", "Location", f["city"])
+            bot.must("left_click", target=T(bot.ref("radio", rf"^\s*{f['work_mode']}$", page)))
+            fill(page, "combobox", "Employment type", f["employment_type"])
+            for key, label in (("exp_min", "Experience from"), ("exp_max", "Experience to"), ("salary_min", "Salary from"),
+                               ("salary_max", "Salary to"), ("skills", "Skills"), ("description", "Job description"),
+                               ("apply_email", "Applications go to")):
+                fill(page, "textbox", label, f[key])
+            bot.must("left_click", target=T(bot.ref("button", r"^Save draft$", page)))
+            page = bot.must("read_page", filter="all")
+            bot.must("left_click", target=T(bot.ref("button", r"^Publish job$", page)))
+        else:
+            bot.must("navigate", url=f"{urls[board]}/post")
+            page = bot.must("read_page", filter="interactive")
+            fill(page, "textbox", "Role title", f["title"])
+            for label in ("category", "city", "work_mode"):
+                fill(page, "combobox", {"category": "Category", "city": "City", "work_mode": "Work mode"}[label], f[label])
+            bot.must("left_click", target=T(bot.ref("button", r"^Next$", page)))
+            page = bot.must("read_page", filter="interactive")
+            fill(page, "combobox", "Experience", f["experience"])
+            fill(page, "combobox", "Salary band", f["salary"])
+            fill(page, "checkbox", "Hide salary", f["hide_salary"] == "yes")
+            bot.must("left_click", target=T(bot.ref("button", r"^Next$", page)))
+            page = bot.must("read_page", filter="interactive")
+            fill(page, "textbox", "Skills", f["skills"])
+            fill(page, "textbox", "Description", f["description"])
+            bot.must("left_click", target=T(bot.ref("button", r"^Preview$", page)))
+            page = bot.must("read_page", filter="all")
+            bot.must("left_click", target=T(bot.ref("button", r"^Publish posting$", page)))
+
+    def live(board: str, f: dict) -> bool:
+        """The look-up before any redo: does the board's own list of live jobs already show this one?"""
+        bot.must("navigate", url=urls[board] + MY_JOBS[board])
+        return f"{f['title']} · {f['city']}" in bot.must("get_page_text")
+
     for board, p in plans.items():
         if p.blocked:
             outcome[board] = f"skipped: {p.blocked}"
             continue
-        f = p.form
         try:
-            if board == "worknest":
-                bot.must("navigate", url=f"{urls[board]}/jobs/new")
-                page = bot.must("read_page", filter="all")  # a long form: the interactive filter only covers the viewport
-                fill(page, "textbox", "Job title", f["title"])
-                fill(page, "combobox", "Location", f["city"])
-                bot.must("left_click", target=T(bot.ref("radio", rf"^\s*{f['work_mode']}$", page)))
-                fill(page, "combobox", "Employment type", f["employment_type"])
-                for key, label in (("exp_min", "Experience from"), ("exp_max", "Experience to"), ("salary_min", "Salary from"),
-                                   ("salary_max", "Salary to"), ("skills", "Skills"), ("description", "Job description"),
-                                   ("apply_email", "Applications go to")):
-                    fill(page, "textbox", label, f[key])
-                bot.must("left_click", target=T(bot.ref("button", r"^Save draft$", page)))
-                page = bot.must("read_page", filter="all")
-                bot.must("left_click", target=T(bot.ref("button", r"^Publish job$", page)))
-            else:
-                bot.must("navigate", url=f"{urls[board]}/post")
-                page = bot.must("read_page", filter="interactive")
-                fill(page, "textbox", "Role title", f["title"])
-                for label in ("category", "city", "work_mode"):
-                    fill(page, "combobox", {"category": "Category", "city": "City", "work_mode": "Work mode"}[label], f[label])
-                bot.must("left_click", target=T(bot.ref("button", r"^Next$", page)))
-                page = bot.must("read_page", filter="interactive")
-                fill(page, "combobox", "Experience", f["experience"])
-                fill(page, "combobox", "Salary band", f["salary"])
-                fill(page, "checkbox", "Hide salary", f["hide_salary"] == "yes")
-                bot.must("left_click", target=T(bot.ref("button", r"^Next$", page)))
-                page = bot.must("read_page", filter="interactive")
-                fill(page, "textbox", "Skills", f["skills"])
-                fill(page, "textbox", "Description", f["description"])
-                bot.must("left_click", target=T(bot.ref("button", r"^Preview$", page)))
-                page = bot.must("read_page", filter="all")
-                bot.must("left_click", target=T(bot.ref("button", r"^Publish posting$", page)))
-            outcome[board] = "publish pressed"
+            done = submit_once(bot, lambda: board_steps(board, p.form), lambda: live(board, p.form), f"publish on {board}")
+            outcome[board] = "publish pressed" if done == "done" else "published (confirmed on the board after the session expired)"
         except StepFailed as exc:
             outcome[board] = "stopped: " + str(exc)[:140]
     outcome["actions"] = str(bot.calls)
@@ -73,7 +83,8 @@ def post_scripted(browser: Any, urls: dict[str, str], plans: dict[str, BoardPlan
 
 SYSTEM = """You are a recruiting coordinator posting one approved job on two job boards' employer portals (already signed in).
 Enter exactly these values, then press the board's publish button. A person approves each publish when you press it; if
-it is refused or declined, don't retry: report it and move on.
+it is refused or declined, don't retry: report it and move on. If the session expires as you publish, the job may already be
+live: open the board's list of your live jobs ({worknest}/jobs or {hireloop}/my-postings) and publish again only if it isn't there.
 
 WorkNest ({worknest}/jobs/new): one form. Fields:
 {wn}

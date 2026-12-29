@@ -40,6 +40,7 @@ under these faults yet. What failed is listed in each report: renamed fields are
 | [crm_dedupe_agent](crm_dedupe_agent) | Finds duplicate CRM accounts by readable rules (tax ID, domain + name, never two tax IDs) and merges them in the CRM's field-by-field merge screen | Approves every merge after a side-by-side diff; unplanned merges or field choices are refused | Working |
 | [shipment_exceptions_agent](shipment_exceptions_agent) | Tracks every open order's waybill on two carrier portals (one page per shipment, and bulk), checks each status on its page, and sorts exceptions by who acts | Read-only: reschedule and change-address requests are refused; customer messages are drafts | Working |
 | [job_posting_agent](job_posting_agent) | Maps one approved job spec onto two job boards' forms and limits, fills each board up to publish, and checks the board's own preview against the spec | Publishes only after the preview matches the spec field for field and a person approves; live postings checked after | Working |
+| [supplier_certificate_agent](supplier_certificate_agent) | Uploads renewed ISO, insurance and REACH certificates to two customers' supplier portals, holds a renewal for the wrong legal entity and chases a missing one | Each submission only after the portal's review page matches the plan and a person approves; the file on record is checked byte for byte; uploads confined to the planned files; recovered 11 of 12 injected failures | Working |
 
 Every web demo's README shows a GIF recorded from its scripted run. Set `CUA_RECORD=run.gif` on any run to record your own.
 
@@ -54,13 +55,13 @@ The web demos drive a real browser through one small harness built on Anthropic'
 
 | Module | Purpose |
 |---|---|
-| `driver.py` | Playwright driver: reads pages as an outline with element refs, clicks, fills forms, screenshots, multiple tabs, request interception, and `form_of` so a confirm hook can see what a submit would send |
+| `driver.py` | Playwright driver: reads pages as an outline with element refs, clicks, fills forms, screenshots, multiple tabs, request interception, file uploads confined by a file policy, renewing an expired session for the model, and `form_of` so a confirm hook can see what a submit would send |
 | `approval.py` | Approval gate that recognises consequential clicks by what the element is, shows the approver a review packet |
 | `policies.py` | URL allow-list checked before every navigation |
 | `audit.py` | Append-only JSONL log of every action, approval and blocked request |
 | `llm_agent.py` | Runs DeepSeek or any OpenRouter model (OpenAI-compatible tool calling) on the same driver and guardrails |
 | `claude_agent.py` | Runs Claude on the native toolset with the Anthropic SDK tool runner |
-| `scripted.py` | Offline planner that sends the same tool calls, for keyless runs, tests and a baseline; it dismisses notices, waits for slow pages and heals reworded labels |
+| `scripted.py` | Offline planner that sends the same tool calls, for keyless runs, tests and a baseline; it dismisses notices, waits for slow pages and heals reworded labels. `submit_once` runs a step that changes another system and, if the session ran out during it, looks the result up before any redo |
 | `faults.py`, `fault_eval.py` | Failure injection for the mock apps (layout, session timeout, popup, slow page, planted text) and the eval that measures recovery |
 
 Models: DeepSeek Flash by default (`DEEPSEEK_API_KEY`, or `deepseek/deepseek-v4.1-flash` via

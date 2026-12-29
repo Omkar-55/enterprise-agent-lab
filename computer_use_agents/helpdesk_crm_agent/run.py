@@ -93,6 +93,7 @@ def main(argv: list[str] | None = None) -> int:
             allowed_origins=[hd, crm], audit=audit, headless=not args.headed, executable_path=default_executable(),
             slow_mo_ms=args.slow_mo, cookies=[_cookie(hd, "hd_session", "agent.l1"), _cookie(crm, "crm_session", "support.reader")],
             url_policy=make_url_policy([hd, crm]), confirm=gate,
+            relogin={hd: lambda: _cookie(hd, "hd_session", "agent.l1"), crm: lambda: _cookie(crm, "crm_session", "support.reader")},
         ) as browser:
             gate.browser = browser
             ids = list(helpdesk_app.state.tickets)

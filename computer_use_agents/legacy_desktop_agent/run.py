@@ -20,6 +20,8 @@ from cua_kit.audit import AuditLog
 
 from .agent import Outcome, RegisterApproval, register_scripted, register_with_model
 from .driver import TerminalComputer
+from cua_kit.faults import faults_from_env
+
 from .terminal.kestrel400 import Kestrel400
 
 HERE = Path(__file__).parent
@@ -39,7 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     out = args.out or HERE / "runs" / datetime.now().strftime("%Y%m%d-%H%M%S")
     out.mkdir(parents=True, exist_ok=True)
     audit = AuditLog(out / "audit.jsonl")
-    app = Kestrel400()
+    drop = next((f.get("after_claim", 1) for f in faults_from_env() if f.get("kind") == "session_drop"), 0)
+    app = Kestrel400(drop_after_register=drop)  # CUA_FAULTS='[{"kind": "session_drop", "after_claim": 1}]' drops the session after F10
     gate = RegisterApproval(app, mode=args.approval, audit=audit)
     outcomes: list[Outcome] = []
     print(f"\n[1/2] Registering {len(claims)} claims on KESTREL/400 ({args.planner} planner, approval: {args.approval})")

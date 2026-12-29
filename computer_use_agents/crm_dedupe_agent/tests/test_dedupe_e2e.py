@@ -26,6 +26,31 @@ def test_declined_merges_change_nothing(tmp_path):
     assert {m["outcome"] for m in json.loads((tmp_path / "plan.json").read_text())["merges"]} == {"declined"}
 
 
+@needs_browser
+def test_session_lost_after_a_merge_is_checked_not_redone(tmp_path, monkeypatch):
+    """The merge goes through and the next page finds the session expired. The agent opens the duplicate's page, sees it
+    is gone, and moves on: one merge per pair, all three done."""
+    monkeypatch.setenv("CUA_FAULTS", json.dumps([{"kind": "timeout", "after_post": "^/merge$", "times": 1}]))
+    asked = []
+    assert main(["--out", str(tmp_path)], ask=lambda q: asked.append(q) or True) == 0
+    assert len(asked) == 3
+    assert {m["outcome"] for m in json.loads((tmp_path / "plan.json").read_text())["merges"]} == {"done"}
+    assert len(json.loads((tmp_path / "accounts_after.json").read_text())) == 11
+    assert "session_renewed" in (tmp_path / "audit.jsonl").read_text()
+
+
+@needs_browser
+def test_session_lost_at_the_merge_button_is_redone_once_without_asking_again(tmp_path, monkeypatch):
+    """The merge click hits an expired session, so nothing merged. The duplicate still exists, so the agent redoes that
+    merge once, on the approval the person already gave."""
+    monkeypatch.setenv("CUA_FAULTS", json.dumps([{"kind": "timeout", "on_post": "^/merge$", "times": 1}]))
+    asked = []
+    assert main(["--out", str(tmp_path)], ask=lambda q: asked.append(q) or True) == 0
+    assert len(asked) == 3
+    assert {m["outcome"] for m in json.loads((tmp_path / "plan.json").read_text())["merges"]} == {"done"}
+    assert "redone after the session expired" in (tmp_path / "audit.jsonl").read_text()
+
+
 def _resp(content="", calls=()):
     tool_calls = [NS(id=f"c{i}", function=NS(name=n, arguments=json.dumps(a))) for i, (n, a) in enumerate(calls)]
     return NS(choices=[NS(message=NS(content=content, tool_calls=tool_calls or None))], usage=NS(prompt_tokens=1, completion_tokens=1))

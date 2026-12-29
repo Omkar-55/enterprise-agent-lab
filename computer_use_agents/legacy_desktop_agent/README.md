@@ -124,6 +124,7 @@ ones the system refuses come back to me with the reason."
 - The session is opened by the harness (signed on as a desk user); the model never handles credentials.
 - System errors are reported, never bypassed.
 - Every key and click is in `audit.jsonl`; the whole session is replayable as a GIF.
+- If the terminal session drops right after F10, the agent signs on again and looks the policy up in claims inquiry. It keys the claim again only if it isn't on file, so a loss is never registered twice.
 
 **Risks**
 
@@ -153,6 +154,8 @@ ones the system refuses come back to me with the reason."
 | Declined approval registers nothing | nothing |
 | Vision loop with a stand-in model: pixels-only tools, screenshot after each turn, claim registered | nothing |
 | A model that claims success falsely is marked failed | nothing |
+| Session drops after F10: the claim is found in claims inquiry and not keyed again | nothing |
+| Claims inquiry lists the claims on a policy | nothing |
 
 Live runs against DeepSeek, OpenRouter or Claude need your keys and were not part of CI. The font is DejaVu Sans
 Mono (license in `terminal/fonts/`). All policies, people and places are fictional.

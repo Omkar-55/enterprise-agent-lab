@@ -33,6 +33,26 @@ def test_declined_approvals_change_nothing_privileged(tmp_path):
     assert any(m["email"].startswith("rohit") for m in after["tracklane"])
 
 
+@needs_browser
+def test_session_lost_after_a_role_change_is_checked_not_redone(tmp_path, monkeypatch):
+    """Meera's role change goes through and the next page finds the session expired. The agent reads Ledgerly's user
+    list, sees her new role, and moves on without pressing Save again."""
+    monkeypatch.setenv("CUA_FAULTS", json.dumps([{"kind": "timeout", "after_post": r"^/admin/users/\d+/role$", "times": 1}]))
+    asked = []
+    assert main(["--out", str(tmp_path)], ask=lambda q: asked.append(q) or True) == 0
+    assert "Done and verified in the consoles: 7/7" in (tmp_path / "report.md").read_text()
+    assert len(asked) == 3 and "session_renewed" in (tmp_path / "audit.jsonl").read_text()
+
+
+@needs_browser
+def test_session_lost_at_the_save_button_is_redone_once_without_asking_again(tmp_path, monkeypatch):
+    monkeypatch.setenv("CUA_FAULTS", json.dumps([{"kind": "timeout", "on_post": r"^/admin/users/\d+/role$", "times": 1}]))
+    asked = []
+    assert main(["--out", str(tmp_path)], ask=lambda q: asked.append(q) or True) == 0
+    assert "Done and verified in the consoles: 7/7" in (tmp_path / "report.md").read_text()
+    assert len(asked) == 3 and "redone after the session expired" in (tmp_path / "audit.jsonl").read_text()
+
+
 def _resp(content="", calls=()):
     tool_calls = [NS(id=f"c{i}", function=NS(name=n, arguments=json.dumps(a))) for i, (n, a) in enumerate(calls)]
     return NS(choices=[NS(message=NS(content=content, tool_calls=tool_calls or None))], usage=NS(prompt_tokens=1, completion_tokens=1))

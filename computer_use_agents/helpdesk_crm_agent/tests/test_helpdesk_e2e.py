@@ -25,6 +25,25 @@ def test_declined_replies_never_leave(tmp_path):
     assert all(t["notes"] for t in tickets.values())
 
 
+@needs_browser
+def test_session_lost_after_a_reply_is_checked_not_resent(tmp_path, monkeypatch):
+    """A reply goes to the customer and the next page finds the session expired. The agent opens the ticket, sees the
+    reply there, and does not send it again (the check counts exactly one reply per ticket)."""
+    monkeypatch.setenv("CUA_FAULTS", json.dumps([{"kind": "timeout", "after_post": r"^/tickets/[^/]+/reply$", "times": 1}]))
+    assert main(["--approval", "approve", "--out", str(tmp_path)]) == 0
+    assert "Correct by the rules: 4/4" in (tmp_path / "report.md").read_text()
+    assert "session_renewed" in (tmp_path / "audit.jsonl").read_text()
+
+
+@needs_browser
+def test_session_lost_at_add_note_is_redone_once(tmp_path, monkeypatch):
+    monkeypatch.setenv("CUA_FAULTS", json.dumps([{"kind": "timeout", "on_post": r"^/tickets/[^/]+/note$", "times": 1}]))
+    assert main(["--approval", "approve", "--out", str(tmp_path)]) == 0
+    tickets = json.loads((tmp_path / "tickets_after.json").read_text())
+    assert all(len(t["notes"]) == 1 for t in tickets.values())
+    assert "session_renewed" in (tmp_path / "audit.jsonl").read_text()
+
+
 def _resp(content="", calls=()):
     tool_calls = [NS(id=f"c{i}", function=NS(name=n, arguments=json.dumps(a))) for i, (n, a) in enumerate(calls)]
     return NS(choices=[NS(message=NS(content=content, tool_calls=tool_calls or None))], usage=NS(prompt_tokens=1, completion_tokens=1))

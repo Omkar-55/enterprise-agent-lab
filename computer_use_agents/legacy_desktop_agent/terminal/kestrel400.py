@@ -50,7 +50,11 @@ class Screen:
 class Kestrel400:
     """The application state machine. Input arrives as keys and clicks; output is a 80x24 character grid."""
 
-    def __init__(self) -> None:
+    def __init__(self, drop_after_register: int = 0) -> None:
+        """drop_after_register=N: the session ends (communications error) right after the Nth claim is registered, the way
+        a 5250 session drops mid-transaction. The claim is saved; the clerk can't see whether it was."""
+        self.drop_after_register = drop_after_register
+        self.enquiry: list[dict] | None = None
         self.claims: list[dict] = []
         self._seq = itertools.count(4471)
         self.message = ""
@@ -81,8 +85,11 @@ class Kestrel400:
                 Field("desc2", 17, 30, 45),
                 Field("amount", 19, 30, 9, numeric=True),
             ])
-        elif screen_id == "DONE":
-            self.screen = Screen("DONE", [])
+        elif screen_id == "CLM030":
+            self.screen = Screen("CLM030", [Field("policy", 6, 30, 10)])
+            self.enquiry = None
+        elif screen_id in ("DONE", "ENDED"):
+            self.screen = Screen(screen_id, [])
         self.cursor = (self.screen.fields[0].row, self.screen.fields[0].col) if self.screen.fields else (22, 2)
 
     def _field_at_cursor(self) -> Field | None:
@@ -147,6 +154,11 @@ class Kestrel400:
             self.cursor = (self.cursor[0], max(0, self.cursor[1] - 1))
         elif k == "right":
             self.cursor = (self.cursor[0], min(COLS - 1, self.cursor[1] + 1))
+        elif self.screen.id == "ENDED":
+            if k == "enter":
+                self._goto("MAIN")
+            else:
+                self.message = "PRESS ENTER TO SIGN ON AGAIN"
         elif k == "enter":
             self._enter()
         elif k == "f3":
@@ -169,6 +181,8 @@ class Kestrel400:
             opt = self._val("option")
             if opt in ("3", "03"):
                 self._goto("CLM010")
+            elif opt in ("4", "04"):
+                self._goto("CLM030")
             elif opt in ("90",):
                 self.message = "SIGN-OFF IS DISABLED FOR THIS DEMO SESSION"
             else:
@@ -183,6 +197,13 @@ class Kestrel400:
             self.policy, self.policy_no = POLICIES[pol], pol
         elif sid == "CLM020":
             self.message = "PRESS F10 TO REGISTER THE CLAIM OR F12 TO CANCEL"
+        elif sid == "CLM030":
+            pol = self._val("policy").replace("-", "")
+            if pol not in POLICIES:
+                self.message = f"E-102 POLICY {pol or '?'} NOT FOUND"
+                return
+            self.enquiry = [c for c in self.claims if c["policy"] == pol]
+            self.message = f"{len(self.enquiry)} CLAIM(S) ON POLICY {pol}"
         elif sid == "DONE":
             self._goto("CLM010")
 
@@ -226,6 +247,9 @@ class Kestrel400:
         })
         self.last_claim = claim_no
         self.message = ""
+        if self.drop_after_register and len(self.claims) == self.drop_after_register:
+            self._goto("ENDED")
+            return
         self._goto("DONE")
 
     # ------------------------------------------------------------------ output
@@ -275,6 +299,18 @@ class Kestrel400:
             if self.show_causes:
                 for n, (code, text) in enumerate(CAUSES.items()):
                     put(9 + n, 52, f" {code}  {text:<20} ", "bright")
+        elif sid == "CLM030":
+            put(3, 28, "CLAIMS INQUIRY BY POLICY", "bright")
+            put(3, 70, "CLM030")
+            put(6, 4, "POLICY NUMBER . . . . . .")
+            if self.enquiry is not None:
+                put(9, 4, "CLAIM NO        LOSS DATE   CAUSE   ESTIMATE (INR)", "bright")
+                for n, c in enumerate(self.enquiry[:10]):
+                    put(10 + n, 4, f"{c['claim_no']:<15} {c['loss_date']:<11} {c['cause']:<7} {c['amount']:>14}")
+        elif sid == "ENDED":
+            put(8, 10, "SESSION ENDED - COMMUNICATIONS ERROR", "error")
+            put(10, 10, "THE LAST TRANSACTION MAY OR MAY NOT HAVE COMPLETED.")
+            put(12, 10, "PRESS ENTER TO SIGN ON AGAIN.")
         elif sid == "DONE":
             put(3, 24, "CLAIMS REGISTRATION - CONFIRMATION", "bright")
             put(8, 10, f"CLAIM REGISTERED.  CLAIM NUMBER {self.last_claim}", "bright")
@@ -283,7 +319,7 @@ class Kestrel400:
         for f in self.screen.fields:
             put(f.row, f.col, f.value.ljust(f.length, "_"), "input")
         keys = {"MAIN": "F3=EXIT", "CLM010": "F3=EXIT  F12=CANCEL", "CLM020": "F3=EXIT  F4=PROMPT  F10=REGISTER  F12=CANCEL",
-                "DONE": "ENTER=CONTINUE  F3=EXIT"}[sid]
+                "DONE": "ENTER=CONTINUE  F3=EXIT", "CLM030": "F3=EXIT", "ENDED": "ENTER=SIGN ON"}[sid]
         put(22, 1, keys)
         if self.message:
             put(23, 1, self.message[:78].ljust(78), "error")

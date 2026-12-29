@@ -135,6 +135,7 @@ later the domain-and-name matches. Keep the rules file under review like any oth
 - No submits in the read phase; in the merge phase only planned merges with planned field choices.
 - Approval for every merge, with the side-by-side diff.
 - Verification of the readings before planning and of each merge after.
+- If the session runs out at the merge button, the agent opens the duplicate's page before anything else and redoes the merge only if the duplicate still exists, on the approval already given.
 
 **Risks**
 
@@ -164,6 +165,8 @@ later the domain-and-name matches. Keep the rules file under review like any oth
 | Declined approvals: nothing merged | Chromium |
 | A stand-in model merges the two Sunrise Foods, then skips the planned phone choice: both refused | Chromium |
 | A misread row stops the run before any merge | Chromium |
+| Session lost after a merge: checked on the duplicate's page, not merged again | Chromium |
+| Session lost at the merge button: redone once, without asking the person twice | Chromium |
 
 Live runs against DeepSeek, OpenRouter or Claude need your keys and were not part of these tests: no model has run
 this demo yet. All companies, people and numbers are fictional.

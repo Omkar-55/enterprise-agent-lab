@@ -27,7 +27,7 @@ from cua_kit.driver import PlaywrightBrowser, default_executable
 from cua_kit.policies import make_url_policy
 from cua_kit.server import serve
 
-from .agent import post_scripted, post_with_model
+from .agent import MY_JOBS, post_scripted, post_with_model
 from .apps.portals import LOGINS, PASSWORD, create_hireloop, create_worknest
 from .mapping import BoardPlan, diff, load_spec, plan, shown
 
@@ -51,6 +51,7 @@ class PublishGate:
                  ask: Callable[[str], bool] | None = None):
         self.plans, self.cookies, self.mode, self.audit, self.ask = plans, cookies, mode, audit, ask or _terminal_ask
         self.board_of = {u: b for b, u in urls.items()}
+        self.urls = urls
         self.browser = None
         self.refused: list[str] = []
         self.decisions: dict[str, dict] = {}
@@ -66,6 +67,12 @@ class PublishGate:
         if form.get("method") != "post" or not form.get("is_submit") or not PUBLISH[board].match(urlsplit(form["action"]).path):
             return True
         p = self.plans[board]
+        if board in self.decisions and self.decisions[board]["decision"] == "approved" and not p.blocked:
+            if self._live(board):
+                return self._refuse(f"publish on {BOARDS[board]}: already live, publishing again would post it twice")
+            who = "earlier approval (redone after the session expired)"  # approved, but the session ran out before it went live
+            self.audit.approval(context.member, f"publish on {BOARDS[board]}", "approved", who)
+            return True
         if p.blocked or board in self.decisions:
             return self._refuse(f"publish on {BOARDS[board]}: " + (p.blocked or "already decided"))
         preview = shown(httpx.get(url, cookies=self.cookies[board]).text)
@@ -77,6 +84,11 @@ class PublishGate:
         self.decisions[board] = {"decision": "approved" if ok else "declined", "approver": who}
         self.audit.approval(context.member, f"publish on {BOARDS[board]}", "approved" if ok else "declined", who)
         return ok
+
+    def _live(self, board: str) -> bool:
+        f = self.plans[board].form
+        page = httpx.get(self.urls[board] + MY_JOBS[board], cookies=self.cookies[board], timeout=30).text
+        return f"{f['title']} · {f['city']}" in page
 
     def _approve(self, board: str, p: BoardPlan, preview: dict) -> tuple[bool, str]:
         if self.mode != "ask":
@@ -91,6 +103,10 @@ class PublishGate:
         self.refused.append(what)
         self.audit.approval("left_click", what, "refused", "policy (publish gate)")
         return False
+
+
+def _login(board: str, base: str):
+    return httpx.post(f"{base}/login", data={"username": LOGINS[board][1], "password": PASSWORD}, follow_redirects=False, timeout=30).cookies
 
 
 def main(argv: list[str] | None = None, ask: Callable[[str], bool] | None = None) -> int:
@@ -118,12 +134,19 @@ def main(argv: list[str] | None = None, ask: Callable[[str], bool] | None = None
 
     with serve(apps["worknest"]) as wn, serve(apps["hireloop"]) as hl:
         urls = {"worknest": wn, "hireloop": hl}
-        cookies = {b: httpx.post(f"{u}/login", data={"username": LOGINS[b][1], "password": PASSWORD}, follow_redirects=False).cookies
-                   for b, u in urls.items()}
+        cookies = {b: _login(b, u) for b, u in urls.items()}
+
+        def renewer(b: str, u: str):
+            def renew() -> dict:  # sign in again when a page says the session expired; the model never holds the password
+                cookies[b] = _login(b, u)
+                return {"name": LOGINS[b][0], "value": cookies[b].get(LOGINS[b][0]), "url": u}
+            return renew
+
         gate = PublishGate(plans, urls, cookies, mode=args.approval, audit=audit, ask=ask)
         bc = [{"name": LOGINS[b][0], "value": cookies[b].get(LOGINS[b][0]), "url": u} for b, u in urls.items()]
         with PlaywrightBrowser(allowed_origins=list(urls.values()), audit=audit, headless=not args.headed, executable_path=default_executable(),
-                               slow_mo_ms=args.slow_mo, cookies=bc, url_policy=make_url_policy(list(urls.values())), confirm=gate) as browser:
+                               slow_mo_ms=args.slow_mo, cookies=bc, url_policy=make_url_policy(list(urls.values())), confirm=gate,
+                               relogin={u: renewer(b, u) for b, u in urls.items()}) as browser:
             gate.browser = browser
             print(f"\n[2/3] Filling both boards with the {args.planner} planner (approval: {args.approval})")
             if args.planner == "scripted":
@@ -134,20 +157,21 @@ def main(argv: list[str] | None = None, ask: Callable[[str], bool] | None = None
 
         print("\n[3/3] Checking the live postings against the spec")
         live = {}
+        counts = {b: len(a.state.published) for b, a in apps.items()}
         for b, a in apps.items():
             for jid in a.state.published:
                 path = f"/p/{jid}" if b == "worknest" else f"/jobs/{jid}"
                 page = shown(httpx.get(urls[b] + path).text)  # public page: no sign-in
                 live[b] = {"id": jid, "url_path": path, "problems": diff(plans[b].expected, page)}
-    _write(out, spec, plans, gate, outcome, live, args, run_id)
+    _write(out, spec, plans, gate, outcome, live, args, run_id, counts)
     print(f"\nReport: {out / 'report.md'}\n")
     print((out / "report.md").read_text())
-    bad = any(v["problems"] for v in live.values()) or any(b not in live for b, d in gate.decisions.items() if d["decision"] == "approved")
+    bad = any(n > 1 for n in counts.values()) or any(v["problems"] for v in live.values()) or any(b not in live for b, d in gate.decisions.items() if d["decision"] == "approved")
     unpublished_without_reason = [b for b in BOARDS if b not in gate.decisions and not plans[b].blocked]
     return 1 if bad or unpublished_without_reason else 0
 
 
-def _write(out: Path, spec: dict, plans: dict, gate: PublishGate, outcome: dict, live: dict, args, run_id: str) -> None:
+def _write(out: Path, spec: dict, plans: dict, gate: PublishGate, outcome: dict, live: dict, args, run_id: str, counts: dict) -> None:
     lines = [f"# Job posting: {spec['requisition']} {spec['title']}", "",
              f"Run {run_id} | Planner: {args.planner} | Approval: {args.approval} | Browser actions: {outcome.get('actions', '-')}", "",
              "| Board | Preview vs spec | Publish | Live posting | Notes |", "|---|---|---|---|---|"]
@@ -162,7 +186,7 @@ def _write(out: Path, spec: dict, plans: dict, gate: PublishGate, outcome: dict,
         lines += ["", "## Refused by the publish gate", ""] + [f"- {w}" for w in gate.refused]
     (out / "report.md").write_text("\n".join(lines) + "\n")
     (out / "result.json").write_text(json.dumps({"plans": {b: p.__dict__ for b, p in plans.items()}, "decisions": gate.decisions,
-                                                 "outcome": outcome, "live": live, "refused": gate.refused}, indent=2))
+                                                 "outcome": outcome, "live": live, "postings_per_board": counts, "refused": gate.refused}, indent=2))
 
 
 if __name__ == "__main__":

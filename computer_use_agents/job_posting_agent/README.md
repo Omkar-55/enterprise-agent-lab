@@ -131,6 +131,7 @@ API or a feed (XML, ATS integration) should use it; this covers the rest.
 - Publish only after the board's own preview matches the spec, and only with a person's yes.
 - Live postings checked on the public page.
 - The approved spec is the only source; nothing on a board's page changes what is posted.
+- If the session runs out at publish, the agent checks the board's own list of live jobs before anything else. The gate also refuses a second publish once the job is live, so a model planner can't post it twice either.
 
 **Risks**
 
@@ -139,7 +140,7 @@ API or a feed (XML, ATS integration) should use it; this covers the rest.
 | Hidden defaults change the posting (work mode, category, hide pay) | The preview diff catches them before publish |
 | Board limits force changes to the spec | Mapping makes the change in code and shows it to the approver |
 | A range that doesn't fit the board's bands | That board is blocked with the reason, not guessed |
-| Duplicate postings on retries | The gate decides once per board per run |
+| Duplicate postings on retries | The board's list of live jobs is checked before any redo, and the gate refuses a second publish once the job is live |
 | Board terms on automated posting | Use the employer's own account at a human pace; check each board's terms |
 
 **Eval ideas**
@@ -159,6 +160,8 @@ API or a feed (XML, ATS integration) should use it; this covers the rest.
 | Scripted run with approvals: both live postings match the spec | Chromium |
 | Declined publishes: nothing goes live | Chromium |
 | A stand-in model leaves "Hide salary" ticked: publish refused with the diff, nothing live | Chromium |
+| Session lost after publish: checked on the board's list of live jobs, not posted twice | Chromium |
+| Session lost at the publish button: redone once on the same approval | Chromium |
 
 Live runs against DeepSeek, OpenRouter or Claude need your keys and were not part of these tests: no model has run
 this demo yet. All companies, boards and addresses are fictional.

@@ -63,13 +63,16 @@ class MergeGate:
         if self.reading:
             return self._refuse(f"submit {form.get('action')} during the read phase")
         choices = {k: f.get(f"f_{k}", "master") for k in MERGE_FIELDS}
-        m = next((m for m in self.merges if m.outcome == "pending" and (m.master, m.other) == (f.get("master"), f.get("other"))), None)
+        m = next((m for m in self.merges if m.outcome in ("pending", "retry") and (m.master, m.other) == (f.get("master"), f.get("other"))), None)
         if m is None:
             return self._refuse(f"merge {f.get('other')} into {f.get('master')}: not a planned merge")
         if choices != m.choices:
             diff = ", ".join(f"{LABELS[k]} from {f.get('other') if v == 'other' else f.get('master')}" for k, v in choices.items() if v != m.choices[k])
             return self._refuse(f"{m.id} with different field choices ({diff})")
-        ok, who = self._approve(m)
+        if m.outcome == "retry":  # the same merge, already approved; the session ran out before it landed
+            ok, who = True, "earlier approval (redone after the session expired)"
+        else:
+            ok, who = self._approve(m)
         self.decisions.append({"merge": m.id, "decision": "approved" if ok else "declined", "approver": who})
         self.audit.approval(context.member, m.describe(), "approved" if ok else "declined", who)
         m.outcome = "submitted" if ok else "declined"
@@ -90,6 +93,10 @@ class MergeGate:
         self.refused.append(what)
         self.audit.approval("left_click", what, "refused", "policy (merge gate)")
         return False
+
+
+def _login(crm: str):
+    return httpx.post(f"{crm}/login", data={"username": USER, "password": PASSWORD}, follow_redirects=False, timeout=30).cookies
 
 
 def crm_rows(crm: str, cookies) -> list[dict]:
@@ -127,19 +134,25 @@ def main(argv: list[str] | None = None, ask: Callable[[str], bool] | None = None
     app = create_crm()
 
     with serve(app) as crm:
-        cookies = httpx.post(f"{crm}/login", data={"username": USER, "password": PASSWORD}, follow_redirects=False).cookies
+        cookies = _login(crm)
+        jar = {"c": cookies}
+
+        def renew() -> dict:  # sign in again when a page says the session expired; the model never holds the password
+            jar["c"] = _login(crm)
+            return {"name": COOKIE, "value": jar["c"].get(COOKIE), "url": crm}
+
         plan = Plan()
         gate = MergeGate(plan.merges, {}, mode=args.approval, audit=audit, ask=ask)
         with PlaywrightBrowser(allowed_origins=[crm], audit=audit, headless=not args.headed, executable_path=default_executable(),
                                slow_mo_ms=args.slow_mo, cookies=[{"name": COOKIE, "value": cookies.get(COOKIE), "url": crm}],
-                               url_policy=make_url_policy([crm]), confirm=gate) as browser:
+                               url_policy=make_url_policy([crm]), confirm=gate, relogin={crm: renew}) as browser:
             gate.browser = browser
             print(f"\n[1/4] Reading the CRM's accounts with the {args.planner} planner")
             if args.planner == "scripted":
                 rows, n1 = read_scripted(browser, crm)
             else:
                 rows, n1 = read_with_model(browser, crm, planner=args.planner, model=args.model)
-            before = crm_rows(crm, cookies)
+            before = crm_rows(crm, jar["c"])
             problems = check_readings(rows, before)
             for p in problems:
                 print(f"  ! {p}")
@@ -161,7 +174,7 @@ def main(argv: list[str] | None = None, ask: Callable[[str], bool] | None = None
             else:
                 n2 = act_with_model(browser, crm, plan.merges, planner=args.planner, model=args.model)
         print("\n[4/4] Re-reading the CRM to check each merge")
-        after = {r["id"]: r for r in crm_rows(crm, cookies)}
+        after = {r["id"]: r for r in crm_rows(crm, jar["c"])}
         for m in plan.merges:
             if m.outcome == "declined":
                 continue

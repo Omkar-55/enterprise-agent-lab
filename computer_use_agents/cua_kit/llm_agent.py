@@ -77,6 +77,9 @@ BROWSER_FUNCTIONS: list[dict[str, Any]] = [
      "parameters": {"type": "object", "properties": {"tab_id": {"type": "string"}}, "required": ["tab_id"]}},
     {"name": "list_tabs", "description": "List open tabs with their ids, titles and URLs.", "parameters": {"type": "object", "properties": {}}},
 ]
+UPLOAD_FUNCTION = {"name": "file_upload", "description": "Attach a local file to a file input (role file) by ref. Only files in "
+                   "the upload folder you were given can be attached.",
+                   "parameters": {"type": "object", "properties": {"ref": _REF, "path": {"type": "string"}}, "required": ["ref", "path"]}}
 SCREENSHOT_FUNCTION = {"name": "screenshot", "description": "Take a screenshot of the viewport.",
                        "parameters": {"type": "object", "properties": {}}}
 
@@ -123,6 +126,8 @@ def _member_input(name: str, args: dict[str, Any], toolset: str = "browser") -> 
         return {"target": {"type": "ref", "ref": args["ref"]}, "value": value}
     if name == "wait":
         return {"duration": min(float(args.get("duration", 1)), 10.0)}
+    if name == "file_upload":
+        return {"target": {"type": "ref", "ref": args["ref"]}, "paths": [str(args.get("path", ""))]}
     if name == "read_page":
         return {"filter": args["filter"]} if args.get("filter") else {}
     return args
@@ -165,7 +170,7 @@ def run_llm_agent(
             raise SystemExit("Computer use works from screenshots: pick a model that accepts images (LLM_VISION=1).")
         functions = COMPUTER_FUNCTIONS
     else:
-        functions = BROWSER_FUNCTIONS + ([SCREENSHOT_FUNCTION] if vision else [])
+        functions = BROWSER_FUNCTIONS + ([SCREENSHOT_FUNCTION] if vision else []) + ([UPLOAD_FUNCTION] if getattr(browser, "uploads_enabled", False) else [])
     tools = [{"type": "function", "function": f} for f in functions]
     tools += [{"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}} for t in extras.values()]
 

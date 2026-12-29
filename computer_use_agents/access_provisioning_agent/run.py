@@ -80,10 +80,14 @@ class PlanGate:
         email = (f.get("email") or "").strip().lower()
         role = (f.get("role") or "").strip() or None
         key = (app, action, email, role if action != "deactivate" else None)
-        step = next((s for s in self.steps if s.key() == key and s.outcome == "pending"), None)
+        step = next((s for s in self.steps if s.key() == key and s.outcome in ("pending", "retry")), None)
         if step is None:
             return self._refuse(f"{APP_NAMES[app]} {action} {email} {role or ''}".strip() + ": not a step in the approved plan")
-        if step.needs_approval:
+        if step.outcome == "retry":  # the same step, already approved; the session ran out before it landed
+            who = "earlier approval (redone after the session expired)"
+            self.decisions.append({"step": step.id, "action": step.describe(), "decision": "approved", "approver": who})
+            self.audit.approval(context.member, step.describe(), "approved", who)
+        elif step.needs_approval:
             ok, who = self._approve(step)
             self.decisions.append({"step": step.id, "action": step.describe(), "decision": "approved" if ok else "declined", "approver": who})
             self.audit.approval(context.member, step.describe(), "approved" if ok else "declined", who)

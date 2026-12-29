@@ -98,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
             allowed_origins=[gw, bk], audit=audit, headless=not args.headed, executable_path=default_executable(),
             slow_mo_ms=args.slow_mo, cookies=[_cookie(gw, "pf_session", "finance.ops"), _cookie(bk, "kb_session", "halcyon.fin")],
             url_policy=make_url_policy([gw, bk]), confirm=guard,
+            relogin={gw: lambda: _cookie(gw, "pf_session", "finance.ops"), bk: lambda: _cookie(bk, "kb_session", "halcyon.fin")},
         ) as browser:
             guard.browser = browser
             print(f"\n[1/3] Collecting from PayFlow ({gw_range[0]:%d %b}-{gw_range[1]:%d %b}) and Kaveri Bank "

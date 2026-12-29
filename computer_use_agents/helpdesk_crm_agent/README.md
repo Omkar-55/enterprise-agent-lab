@@ -124,6 +124,7 @@ Each step is a flag, and the audit log gives the evidence for the next one.
 - Session cookies set by the harness; separate least-privilege users per app.
 - Approval on every outbound reply, showing recipient, ticket and the exact text.
 - Checker flags replies that promise refunds or reversals.
+- If the session runs out while a note or a reply is sent, the agent reopens the ticket and sends it again only if it isn't there, so a customer never gets the same reply twice.
 
 **Risks**
 
@@ -150,6 +151,8 @@ Each step is a flag, and the audit log gives the evidence for the next one.
 | Scripted run: 4/4 tickets correct by the rules | Chromium |
 | Declined approval: no reply leaves, triage and notes still done | Chromium |
 | A stand-in model opens the CRM in a second tab, reads the account, switches back and triages | Chromium |
+| Session lost after a reply: checked on the ticket, not sent again | Chromium |
+| Session lost at Add internal note: redone once, one note per ticket | Chromium |
 
 Live runs against DeepSeek, OpenRouter or Claude need your keys and were not part of CI.
 All companies, people and email addresses are fictional (the `.example` domain is reserved).

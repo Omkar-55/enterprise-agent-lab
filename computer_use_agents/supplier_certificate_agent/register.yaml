@@ -1,0 +1,14 @@
+# The supplier's own compliance register: who we are, which documents we keep, and who owns each one.
+# Owner addresses are examples: the agent drafts reminders to them and sends nothing.
+supplier: Northfield Components Pvt Ltd
+today: 2026-12-29          # pinned so the sample run is reproducible; pass --today to use another date
+renew_within_days: 45      # replace a portal copy that expires within this many days
+documents:
+  iso9001:           {title: ISO 9001 certificate,             owner: quality@northfield.example,    match: "ISO 9001"}
+  iso14001:          {title: ISO 14001 certificate,            owner: quality@northfield.example,    match: "ISO 14001"}
+  product_liability: {title: Product liability insurance,      owner: finance@northfield.example,    match: "liability"}
+  reach:             {title: REACH SVHC declaration,           owner: compliance@northfield.example, match: "REACH"}
+  cmrt:              {title: Conflict minerals report (CMRT),  owner: compliance@northfield.example, match: "conflict minerals|CMRT"}
+customers:
+  proqura:  {customer: Halvorsen Retail, portal: Proqura,  date_format: "%Y-%m-%d"}
+  vendorly: {customer: Orion Motors,     portal: Vendorly, date_format: "%d/%m/%Y"}

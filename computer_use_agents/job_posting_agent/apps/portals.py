@@ -5,11 +5,12 @@
   "Hide salary from candidates" starts ticked; it limits skills to 5 and the description to 1000 characters.
 
 Previews and public pages mark each value with data-field, so the harness can compare them to the spec.
-Published jobs are listed in `app.state.published`.
+Published jobs are listed in `app.state.published`, and on each board's own "your live jobs" page.
 """
 
 from __future__ import annotations
 
+import html
 import secrets
 from pathlib import Path
 
@@ -119,6 +120,14 @@ def create_worknest() -> FastAPI:
             return HTMLResponse("<main><h1>No such draft</h1></main>", status_code=404)
         return TEMPLATES.TemplateResponse(request, "wn_preview.html", {"jid": jid, "v": view(j), "public": False})
 
+    @app.get("/jobs", response_class=HTMLResponse)
+    def my_jobs(request: Request):
+        if session(request) is None:
+            return deny()
+        items = "".join(f"<li>{html.escape(v['title'])} · {html.escape(v['city'])} · <a href='/p/{jid}'>Live</a></li>"
+                        for jid, v in app.state.published.items()) or "<li>No live jobs yet.</li>"
+        return HTMLResponse(f"<!doctype html><html><head><title>Your jobs - WorkNest</title></head><body><main><h1>Your live jobs</h1><ul>{items}</ul></main></body></html>")
+
     @app.post("/jobs/{jid}/publish")
     def publish(request: Request, jid: str):
         if session(request) is None:
@@ -205,6 +214,14 @@ def create_hireloop() -> FastAPI:
         app.state.published[hid] = view(s.get("draft", {}))
         s["draft"] = {"category": "Engineering", "hide_salary": "on"}
         return RedirectResponse(f"/jobs/{hid}", status_code=303)
+
+    @app.get("/my-postings", response_class=HTMLResponse)
+    def my_postings(request: Request):
+        if session(request) is None:
+            return deny()
+        items = "".join(f"<li>{html.escape(v['title'])} · {html.escape(v['city'])} · <a href='/jobs/{hid}'>{hid}</a></li>"
+                        for hid, v in app.state.published.items()) or "<li>No live postings yet.</li>"
+        return HTMLResponse(f"<!doctype html><html><head><title>Your postings - HireLoop</title></head><body><main><h1>Your live postings</h1><ul>{items}</ul></main></body></html>")
 
     @app.get("/jobs/{hid}", response_class=HTMLResponse)
     def public(request: Request, hid: str):

@@ -141,6 +141,28 @@ class ScriptedPlanner:
         return {"type": "ref", "ref": ref}
 
 
+def submit_once(bot: ScriptedPlanner, attempt: Any, landed: Any, label: str, before_retry: Any = None) -> str:
+    """Run a step that changes another system (submit, merge, publish, send). If the session runs out during it, the
+    change may or may not have gone through, so ask `landed()` (a look-up in that system) before trying again, once.
+
+    Returns "done" or "done (confirmed after the session expired)"; raises StepFailed when it can't be done.
+    `before_retry` resets whatever the caller tracks (e.g. an approval gate's "already decided") before the redo."""
+    for n in (1, 2):
+        try:
+            attempt()
+            return "done"
+        except StepFailed as exc:
+            if "session had expired" not in str(exc) or n == 2:
+                raise
+            if landed():
+                bot.recoveries.append(f"session expired during {label}; the system shows it done, so it was not redone")
+                return "done (confirmed after the session expired)"
+            bot.recoveries.append(f"session expired during {label}; the system shows it not done, so it was redone")
+            if before_retry:
+                before_retry()
+    raise StepFailed(label)
+
+
 def result_text(result: dict[str, Any]) -> str:
     content = result.get("content")
     if isinstance(content, str):

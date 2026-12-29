@@ -25,6 +25,29 @@ def test_declined_approval_registers_nothing(tmp_path):
     assert '"claim_no"' not in (tmp_path / "report.md").read_text()
 
 
+def test_session_ended_after_f10_is_checked_in_claims_inquiry_not_rekeyed(tmp_path, monkeypatch):
+    """The terminal session drops right after F10 on the first claim. The claim was saved, but the clerk can't see it:
+    the agent signs on again, looks the policy up in claims inquiry, finds the claim and does not key it twice."""
+    monkeypatch.setenv("CUA_FAULTS", json.dumps([{"kind": "session_drop", "after_claim": 1}]))
+    assert main(["--approval", "approve", "--out", str(tmp_path)]) == 0
+    out = {o["ref"]: o for o in json.loads((tmp_path / "outcomes.json").read_text())}
+    assert out["FNOL-1001"]["status"] == "registered" and "claims inquiry" in out["FNOL-1001"]["notes"]
+    assert out["FNOL-1001"]["claim_number"] and out["FNOL-1002"]["status"] == "registered"
+    assert out["FNOL-1001"]["claim_number"] != out["FNOL-1002"]["claim_number"]
+    assert (tmp_path / "report.md").read_text().count("CL26-") <= 4  # two claims, no third registration
+
+
+def test_claims_inquiry_lists_claims_on_a_policy():
+    t = Kestrel400()
+    t.claims.append({"claim_no": "CL26-0004471", "policy": "MTR4418820", "loss_date": "20/12/2026", "cause": "AC", "amount": 42000})
+    for k in ("4",):
+        t.type_text(k)
+    t.key("Return")
+    t.type_text("MTR4418820")
+    t.key("Return")
+    assert "CL26-0004471" in t.screen_text() and "1 CLAIM(S)" in t.screen_text()
+
+
 def _resp(content="", calls=()):
     tool_calls = [NS(id=f"c{i}", function=NS(name=n, arguments=json.dumps(a))) for i, (n, a) in enumerate(calls)]
     return NS(choices=[NS(message=NS(content=content, tool_calls=tool_calls or None))], usage=NS(prompt_tokens=1, completion_tokens=1))

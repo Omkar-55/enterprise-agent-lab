@@ -116,6 +116,7 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         self.audit = audit or AuditLog(None)
         self.allowed_origins = {o.rstrip("/") for o in allowed_origins}
         self._changes: list[Any] = []
+        self._nav_methods: list[str] = []  # page loads started during the current action (GET or POST)
         self._pw = sync_playwright().start()
         launch_args = ["--no-sandbox"] if executable_path else []
         self._browser = self._pw.chromium.launch(
@@ -177,6 +178,8 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         return origin in self.allowed_origins
 
     def _guard_request(self, route, request) -> None:
+        if request.is_navigation_request():
+            self._nav_methods.append(request.method)
         if self._origin_allowed(request.url):
             route.continue_()
         else:
@@ -267,6 +270,7 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
             if tab_id not in self._tabs:
                 raise ToolError(f"No open tab {tab_id}. Use list_tabs to see the open tabs.")
             self._target = tab_id
+        self._nav_methods = []
         target = getattr(input, "target", None)
         if target is not None:
             # Record what the element was before acting on it: after a click it may be gone.
@@ -284,8 +288,10 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
             self._target = None
         if name in ("navigate", "left_click", "double_click", "key") and self._session_expired():
             if self._renew_session():
-                if name == "navigate" and getattr(input, "url", "") not in ("back", "forward"):
-                    self._page.reload(wait_until="domcontentloaded")  # a GET: safe to load again
+                if (name == "navigate" and getattr(input, "url", "") not in ("back", "forward")) or (
+                        name != "navigate" and self._nav_methods and "POST" not in self._nav_methods):
+                    # Only GETs happened (a link or a filter): nothing was changed, so loading the page again is safe.
+                    self._page.reload(wait_until="domcontentloaded")
                     result = self._browser_state_result(name, result)
                 else:
                     self.audit.call(call_id, name, logged, ok=False, ms=_ms(started), error="session expired", url=url)
@@ -456,6 +462,21 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         else:
             loc.fill(str(value), timeout=3000)
         return f"Set {input.target.ref} to {value!r}."
+
+    def file_upload(self, context, input) -> str | None:
+        """Set a file input to local files. The SDK only calls this when `file_upload` is enabled in `configs`, after the
+        file policy has checked every path (e.g. `BetaLocalFilePolicy(upload_roots=[one folder])`) and `confirm` has run."""
+        if input.document_ids:
+            raise ToolError("This harness uploads local files only: give paths from the upload folder.")
+        loc = self._locate(input.target)
+        if loc is None or loc.evaluate("e => e.tagName.toLowerCase() + ':' + (e.type || '')") != "input:file":
+            raise ToolError("file_upload needs the ref of a file input (read_page shows them as role file).")
+        loc.set_input_files(list(input.paths or []), timeout=5000)
+        return f"Attached {', '.join(Path(p).name for p in input.paths or [])} to {input.target.ref}."
+
+    @property
+    def uploads_enabled(self) -> bool:
+        return bool(((self.configs or {}).get("file_upload") or {}).get("enabled"))
 
     def read_page(self, context, input) -> str:
         out = self._page.evaluate(_SNAPSHOT_JS, {"filter": input.filter, "depth": input.depth, "rootRef": input.ref})

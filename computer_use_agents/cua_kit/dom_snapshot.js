@@ -35,6 +35,7 @@
       if (t === "radio") return "radio";
       if (t === "submit" || t === "button" || t === "reset") return "button";
       if (t === "number") return "spinbutton";
+      if (t === "file") return "file";
       return "textbox";
     }
     if (HEADINGS.has(tag)) return "heading";
@@ -90,6 +91,7 @@
     if (role === "heading") line += ` [level=${tag.slice(1)}]`;
     if (tag === "input" || tag === "textarea") {
       if (["checkbox", "radio"].includes(el.type)) line += el.checked ? " (checked)" : " (unchecked)";
+      else if (el.type === "file") line += ` files=[${Array.from(el.files || []).map((f) => JSON.stringify(f.name)).join(", ")}]` + (el.accept ? ` accept="${clean(el.accept)}"` : "");
       else line += ` value="${clean(el.value)}"`;
       if (el.required) line += " (required)";
       if (el.readOnly) line += " (readonly)";

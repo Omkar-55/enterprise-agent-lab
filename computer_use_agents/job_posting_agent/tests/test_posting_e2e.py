@@ -26,6 +26,27 @@ def test_declined_publish_leaves_nothing_live(tmp_path):
     assert r["live"] == {} and {d["decision"] for d in r["decisions"].values()} == {"declined"}
 
 
+@needs_browser
+def test_session_lost_after_publish_is_checked_not_posted_twice(tmp_path, monkeypatch):
+    """HireLoop creates a new posting on every publish. The publish goes through and the next page finds the session
+    expired: the agent looks at the board's own list of live postings, sees the job, and does not publish it again."""
+    monkeypatch.setenv("CUA_FAULTS", json.dumps([{"kind": "timeout", "after_post": "^/post/publish$", "times": 1}]))
+    assert main(["--out", str(tmp_path), "--approval", "approve"]) == 0
+    r = json.loads((tmp_path / "result.json").read_text())
+    assert r["postings_per_board"] == {"worknest": 1, "hireloop": 1}
+    assert "confirmed on the board" in r["outcome"]["hireloop"]
+
+
+@needs_browser
+def test_session_lost_at_publish_is_redone_once_on_the_same_approval(tmp_path, monkeypatch):
+    monkeypatch.setenv("CUA_FAULTS", json.dumps([{"kind": "timeout", "on_post": "^/post/publish$", "times": 1}]))
+    asked = []
+    assert main(["--out", str(tmp_path)], ask=lambda q: asked.append(q) or True) == 0
+    r = json.loads((tmp_path / "result.json").read_text())
+    assert r["postings_per_board"] == {"worknest": 1, "hireloop": 1} and len(asked) == 2
+    assert "redone after the session expired" in (tmp_path / "audit.jsonl").read_text()
+
+
 def test_board_that_cannot_take_the_spec_is_skipped(tmp_path):
     spec = yaml.safe_load((Path(__file__).parents[1] / "job_spec.yaml").read_text())
     spec["salary_lpa"] = {"min": 28, "max": 36}
