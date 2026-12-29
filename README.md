@@ -32,6 +32,7 @@ Each demo starts from a business problem, runs on your laptop **without an API k
 | [Warehouse floor voice assistant](voice_agents/warehouse_floor_voice_assistant) | Pickers have their hands full. Gives the next pick, confirms the bin by check digits, takes cycle counts and logs safety incidents by voice. |
 | [Payment reminder outbound call](voice_agents/payment_reminder_outbound_call) | Overdue-payment calls carry compliance risk. Checks consent and local calling hours, confirms the right person, then takes a promise to pay or routes hardship and disputes. |
 | [Call quality scorer](voice_agents/call_quality_scorer) | Quality teams hear only a sample of calls. Scores every transcript for compliance and service, with coaching tips and a check against a human reviewer. |
+| [Conversational IVR router](voice_agents/conversational_ivr_router) | "Press 1 for billing" menus send callers to the wrong team. Asks what the call is about, settles simple jobs and hands over with context. |
 
 ### 🖥️ [Computer use agents](computer_use_agents)
 
@@ -58,6 +59,7 @@ Folders in the open [Agent Skills](https://agentskills.io/specification) format 
 | [Eval case writer](agent_skills/skills/eval-case-writer) | Turns a product spec into a checked evaluation set, then scores a model's outputs against it. |
 | [PRD and launch brief](agent_skills/skills/prd-launch-brief) | Drafts or reviews a requirements doc for an AI feature and flags missing metrics, evals and kill switches. |
 | [Metric definition check](agent_skills/skills/metric-definition-check) | A dashboard number can differ from its written definition. Tests the metric's SQL against the definition before launch. |
+| [A/B test readout](agent_skills/skills/ab-test-readout) | Experiments get called too early or on broken data. Checks the test before giving a ship, wait or stop recommendation. |
 
 ### 🧩 [Generative UI agents](generative_ui_agents)
 
