@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
+from a2ui_kit.grounding import grounded
 from a2ui_kit.llm import LLM
 
 from fields import BY_TYPE, CLAIM_TYPES, COMMON, all_keys, field_catalog_text
@@ -182,18 +183,42 @@ def llm_plan(llm: LLM, text: str, today: date | None = None) -> Plan:
     for item in raw.get("extracted", []):
         key, value = item.get("key"), str(item.get("value", "")).strip()
         f = allowed.get(key)
-        if not f or not value:
+        if not f or not value or len(value) > 200:
             continue
+        if f.kind == "text" and not _in_message(value, text):
+            continue  # free text the customer didn't write (a reference, a name) is the model's invention
         if f.kind == "choice" and value not in {v for v, _ in f.options}:
             continue
         if f.kind == "date" and not _valid_past_date(value, today):
             continue
         if f.kind == "number":
             value = re.sub(r"[^\d.]", "", value)
-            if not value:
-                continue
+            if not value or not grounded(float(value), text):
+                continue  # a figure the customer didn't give is the model's guess
         answers[key] = value
-    return Plan(claim_type=claim_type, answers=answers, summary=str(raw.get("summary", ""))[:400], source="llm")
+    return Plan(claim_type=claim_type, answers=answers, summary=_safe_summary(str(raw.get("summary", "")), text), source="llm")
+
+
+def _in_message(value: str, text: str) -> bool:
+    """Every 3+ digit run of the value is in the message, and most of its words are."""
+    t = re.sub(r"\s+", "", text.lower())
+    if any(d not in re.sub(r"\D", "", text) for d in re.findall(r"\d{3,}", value)):
+        return False
+    words = re.findall(r"[a-z]{3,}", value.lower())
+    return not words or sum(w in t for w in words) >= max(1, len(words) // 2 + len(words) % 2)
+
+
+DECIDES = re.compile(r"\b(approv\w*|accept\w*|settl\w*|paid|pay(ing)? you|covered|guarantee\w*|reject\w*|declin\w*)\b", re.I)
+
+
+def _safe_summary(summary: str, text: str) -> str:
+    """The model's sentence to the customer, unless it states a figure they didn't give or decides the claim:
+    intake only gathers facts, and a person decides. Then a plain sentence takes its place."""
+    summary = summary.strip()[:400]
+    figures = [float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", summary)]
+    if not summary or DECIDES.search(summary) or any(not grounded(f, text) for f in figures if f >= 10):
+        return "Here's what I understood from your message."
+    return summary
 
 
 def _valid_past_date(value: str, today: date) -> bool:

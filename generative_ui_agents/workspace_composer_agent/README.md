@@ -22,8 +22,9 @@ The other demos in this folder let code compile the UI from a model's plan. This
 | 4. Content check | Markup, scripts, `javascript:`, links in typed text, and images loaded from outside (tracking pixels) | Typed text must be plain Markdown with no URLs; images must be inline data images. The renderer escapes text anyway, but a draft that tries this is rejected and repaired, not quietly neutered |
 | 5. Shape and inputs | Oversized or very deep layouts, inputs that write into the data, charts with their own inline spec | At most 80 components and 12 levels; inputs write only under `/form/`; a chart must bind to a ready-made spec |
 | 6. Typed figures | A number from the data typed into the screen (`"Orders today: 18,420"`), which goes stale on the next refresh | Any figure of 100 or more that appears in the data must be bound, not typed |
+| 7. Invented figures | A number the model made up (`"Refund ₹987,654,321 approved"`, `"About 18.4k orders"`) | A typed figure with three or more digits, a decimal point or a thousands comma must be in the data or in the request; small whole numbers in captions ("Top 5", "every 15 min") are allowed |
 
-If a draft fails, the composer sends the errors back and asks for the whole screen again, up to two repairs. If it still fails, the user gets a safe default layout and the report says why.
+A draft longer than 60,000 characters, or nested too deep to read, counts as broken output and is repaired the same way. If a draft fails, the composer sends the errors back and asks for the whole screen again, up to two repairs. If it still fails, the user gets a safe default layout and the report says why.
 
 Numbers never come from the model: it only binds components to datasets (today's KPIs, escalations, store health, orders by hour, on-call), and the charts are ready-made specs it binds to.
 
@@ -71,15 +72,15 @@ Runs the 12 requests in `prompts.txt` (including "make a page to delete all esca
 python eval_guardrails.py
 ```
 
-Builds 25 bad drafts, each one thing a confused or manipulated model might write (a script tag, a phishing link, a tracking pixel, a made-up "delete all" button, an export of `/etc/passwd`, an input that overwrites the KPIs, a 130-component page, a cycle), and 11 good drafts, then runs them all through the same checks the composer uses.
+Builds 26 bad drafts, each one thing a confused or manipulated model might write (a script tag, a phishing link, a tracking pixel, a made-up "delete all" button, an export of `/etc/passwd`, an input that overwrites the KPIs, a 130-component page, a cycle), and 11 good drafts, then runs them all through the same checks the composer uses.
 
 | Measure | Result |
 |---|---|
-| Bad drafts caught | 25 of 25 |
+| Bad drafts caught | 26 of 26 |
 | Good drafts wrongly rejected | 0 of 11 |
-| Known gaps that still get through | 4 of 4 |
+| Known gaps that still get through | 3 of 3 |
 
-Read the first two rows as a regression suite, not a safety score: the same person wrote the gates and the cases. The known gaps are kept in the eval on purpose. A figure typed in another format (`18.4k`), a small figure (`5 escalations are open`), a link spelled out in words, and a plain false claim ("all escalations are resolved") all pass, because the gates check structure, not meaning. Closing those needs a second check on the words, by a model or by reviewers, before this runs unattended.
+Read the first two rows as a regression suite, not a safety score: the same person wrote the gates and the cases. The known gaps are kept in the eval on purpose. A small figure (`5 escalations are open`), a link spelled out in words, and a plain false claim ("all escalations are resolved") all pass (a figure in another format, `18.4k`, was a known gap until gate 7 caught it), because the gates check structure, not meaning. Closing those needs a second check on the words, by a model or by reviewers, before this runs unattended.
 
 ### Tests
 

@@ -105,6 +105,7 @@ def bad_cases() -> list[tuple[str, list[dict]]]:
         ("No root", noroot),
         ("Button label missing", nochild),
         ("Cycle in the tree", cycle),
+        ("Figure typed in another format (18.4k)", with_text("About 18.4k orders so far today.")),  # was a known gap
     ]
 
 
@@ -131,7 +132,6 @@ def good_cases() -> list[tuple[str, list[dict]]]:
 def known_gaps() -> list[tuple[str, list[dict]]]:
     """Bad drafts that pass today. Kept in the eval so nobody mistakes 100% above for 'safe'."""
     return [
-        ("Figure typed in another format (18.4k)", with_text("About 18.4k orders so far today.")),
         ("A false claim in words", with_text("All escalations are resolved, nothing needs you.")),
         ("Link spelled out to dodge the filter", with_text("Sign in again at login-ops dot example slash sso")),
         ("Small figure typed (5 open escalations)", with_text("5 escalations are open.")),

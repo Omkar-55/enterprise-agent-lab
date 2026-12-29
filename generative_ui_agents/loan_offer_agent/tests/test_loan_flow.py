@@ -122,8 +122,13 @@ class FakeLLM(LLM):
 
 def test_llm_profile_bounds_and_fallback():
     p = llm_profile(FakeLLM({"monthly_income": -5, "existing_emi": 12000, "amount": 500000, "tenure_months": 0,
-                             "salary_account": True, "home_loan": False, "purpose": "yacht"}), "x")
+                             "salary_account": True, "home_loan": False, "purpose": "yacht"}), "My EMI is 12,000 a month")
     assert (p.monthly_income, p.existing_emi, p.tenure, p.purpose) == (0, 12000, 36, "other")
+    assert p.amount == 0  # 5 lakh isn't in the message, so it's the model's guess and is dropped
+    p = llm_profile(FakeLLM({"monthly_income": 100000, "existing_emi": 0, "amount": 500000, "tenure_months": 36,
+                             "salary_account": False, "home_loan": False, "purpose": "other"}),
+                    "I earn 12 lakh a year and need 5 lakh over 3 years")
+    assert (p.monthly_income, p.amount, p.tenure) == (100000, 500000, 36)  # yearly income and years both read
     s = Session(id="f")
     turn = LoanOfferAgent().handle(s, FakeLLM(LLMError("timeout")), STORY, None, None)
     assert any("used rules instead" in n for n in turn.notes) and s.validator.check(turn.messages) == []

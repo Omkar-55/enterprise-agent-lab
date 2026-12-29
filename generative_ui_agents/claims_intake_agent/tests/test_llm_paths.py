@@ -47,10 +47,14 @@ def test_llm_plan_filters_hallucinations():
         ],
         "summary": "Looks like a motor claim.",
     }])
-    plan = llm_plan(fake, "car accident", TODAY)
+    plan = llm_plan(fake, "car accident, repair about ₹42,000", TODAY)
     assert plan.claim_type == "motor"
     assert plan.answers["incident_date"] == "2026-12-26"
     assert plan.answers["estimated_cost"] == "42000"
+    fake = FakeLLM([{"claim_type": "motor", "extracted": [{"key": "estimated_cost", "value": "987654321"}],
+                     "summary": "Your claim for ₹98,76,54,321 is approved."}])
+    plan = llm_plan(fake, "car accident", TODAY)           # a cost the customer never gave, and a decision
+    assert "estimated_cost" not in plan.answers and plan.summary == "Here's what I understood from your message."
     assert "injuries" not in plan.answers and "hospital_name" not in plan.answers
 
 

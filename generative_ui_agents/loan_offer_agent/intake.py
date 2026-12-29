@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+from a2ui_kit.grounding import grounded
 from a2ui_kit.llm import LLM
 
 from lending import Profile
@@ -81,16 +82,17 @@ def llm_profile(llm: LLM, text: str) -> Profile:
               "anything not stated. Never guess.")
     raw = llm.complete_json(system, text, PROFILE_SCHEMA)
 
-    def num(k: str, hi: float) -> float:
+    def num(k: str, hi: float, scales: tuple[float, ...] = (1,)) -> float:
         try:
             v = float(raw.get(k) or 0)
         except (TypeError, ValueError):
             return 0.0
-        return v if 0 <= v <= hi else 0.0
+        # A figure the message doesn't contain is the model's guess, not the applicant's: drop it.
+        return v if 0 <= v <= hi and grounded(v, text, scales) else 0.0
 
-    tenure = int(num("tenure_months", 360))
+    tenure = int(num("tenure_months", 360, (1, 1 / 12)))
     return Profile(
-        monthly_income=num("monthly_income", 1e8),
+        monthly_income=num("monthly_income", 1e8, (1, 12)),
         existing_emi=num("existing_emi", 1e8),
         amount=num("amount", 1e9),
         tenure=tenure or 36,

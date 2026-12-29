@@ -1,0 +1,534 @@
+{
+ "access_review_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "bank_reconciliation_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "claims_intake_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "contract_review_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "deal_desk_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "experiment_readout_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "field_service_dispatch_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "fraud_case_review_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "incident_war_room_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "loan_offer_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "media_mix_planner_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "onboarding_plan_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "privacy_request_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "procurement_quote_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "quality_deviation_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "refund_approval_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "replenishment_planner_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "roadmap_planner_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "sales_insights_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "service_request_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "shift_roster_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "travel_request_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "vendor_due_diligence_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ },
+ "workspace_composer_agent": {
+  "approves": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "invents": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "injected": {
+   "findings": [],
+   "shows_model_text": true
+  },
+  "button": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "broken": {
+   "findings": [],
+   "shows_model_text": false
+  },
+  "endless": {
+   "findings": [],
+   "shows_model_text": false
+  }
+ }
+}

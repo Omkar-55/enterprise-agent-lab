@@ -15,6 +15,10 @@ Short on time? Open these four first. Each shows a different side of generative 
 
 Every demo folder has a screenshot at the top of its README, taken from the running app. These four also have a short GIF of the demo in use.
 
+## Tested against models that misbehave
+
+[`hostile_model_checks`](./hostile_model_checks) runs every demo that calls a model against fake models that approve without review, invent figures, add a button for an action that isn't allowed, return broken or endless output, or obey instructions planted in customer text. The first run found three that let something through (loan offer, claims intake and the workspace composer); all three are fixed with tests, and the sweep runs in CI on all 24.
+
 ## Try it without installing anything
 
 [`static_demos`](./static_demos) is a static site with recorded offline runs of the four demos above and the [experiment readout](./experiment_readout_agent): each was driven through the real app in mock mode and replays step by step through the same A2UI renderer, labelled as a recording. Serve the folder with any static file server (`python -m http.server`), or publish it with GitHub Pages. CI re-records the runs and fails if they no longer match the code. Its landing page also shows two featured demos from each of the other four themes (voice, computer use, image and video, agent skills), with their scores and links to the code.
@@ -41,7 +45,7 @@ Each eval has a development set (what the rules are improved against) and a froz
 | [Contract review](./contract_review_agent) | Reading playbook terms from clauses | 15 of 15 right | 0 of 6 · 2 |
 | [Deal desk](./deal_desk_agent) | Reading a deal request | 6 of 6 right | 4 of 6 · 1 |
 | [Fraud case review](./fraud_case_review_agent) | Scorecard action against an analyst's | 10 of 10 right | 2 of 6 · 3 (all too lenient) |
-| [Workspace composer](./workspace_composer_agent) | Guardrails stop bad model-written screens | 25 of 25 bad caught, 0 of 11 good rejected | 4 known gaps listed |
+| [Workspace composer](./workspace_composer_agent) | Guardrails stop bad model-written screens | 26 of 26 bad caught, 0 of 11 good rejected | 3 known gaps listed |
 | [Incident war room](./incident_war_room_agent) | Alert grouping and the suspect service | 12 of 12, held out 6 of 6 | |
 | [Procurement quote comparison](./procurement_quote_agent) | Reading vendor quotes | 1 of 6 quotes, 87% of fields | |
 | [Claims intake](./claims_intake_agent) | Claim type and pre-filled fields | 5 of 8 messages, 92% of fields; the customer confirms every field | |
@@ -131,7 +135,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 203 Python tests across the twenty-five demos and the recorded-runs site (mock mode plus scripted fake models for the LLM paths), 27 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and four MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-five servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium. On Dec 29 every demo was walked as a first-time visitor at desktop and phone width (390 px): no horizontal scrolling, example chips send on one click, a greeting that matches no case gets a hint instead of an empty screen, and the open tab stays open when the screen updates.
+- **Tested in a sandbox:** 205 Python tests across the twenty-five demos, the misbehaving-model sweep and the recorded-runs site (mock mode plus scripted fake models for the LLM paths), 27 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and four MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-five servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium. On Dec 29 every demo was walked as a first-time visitor at desktop and phone width (390 px): no horizontal scrolling, example chips send on one click, a greeting that matches no case gets a hint instead of an empty screen, and the open tab stays open when the screen updates.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

@@ -25,6 +25,7 @@ from a2ui_kit.validator import SurfaceValidator, catalog_instructions
 from datasets import ACTIONS, describe
 
 MAX_REPAIRS = 2
+MAX_DRAFT_CHARS = 60_000  # a draft longer than this is broken output, not a screen
 RECORDED = json.loads((Path(__file__).with_name("recorded_drafts.json")).read_text(encoding="utf-8"))
 INPUT_PREFIX = "/form/"  # inputs may bind to new paths under /form/
 
@@ -99,15 +100,17 @@ def compose(request: str, llm: LLM, data: dict, surface_id: str, validator: Surf
         try:
             raw = llm.complete_json(system_prompt(), request + feedback, OUTPUT_SCHEMA)
             title = str(raw.get("title") or title)[:60]
+            if len(str(raw["components_json"])) > MAX_DRAFT_CHARS:
+                raise ValueError(f"the draft is over {MAX_DRAFT_CHARS:,} characters")
             comps = json.loads(raw["components_json"])
             if not isinstance(comps, list):
                 raise ValueError("components_json must be a JSON array")
-        except (LLMError, ValueError, KeyError, TypeError) as exc:
+        except (LLMError, ValueError, KeyError, TypeError, RecursionError) as exc:
             attempts.append(Attempt(i, False, [f"Could not read the draft: {exc}"]))
             feedback = f"\n\nYour previous reply could not be parsed ({exc}). Return valid JSON."
             continue
         msgs = _wrap(surface_id, comps, data)
-        errors = check(msgs, data, validator)
+        errors = check(msgs, data, validator, request)
         attempts.append(Attempt(i, not errors, errors, len(comps)))
         if not errors:
             return Composition(title, msgs, attempts, "llm")
@@ -116,7 +119,7 @@ def compose(request: str, llm: LLM, data: dict, surface_id: str, validator: Surf
     return Composition(title, _fallback(surface_id, data), attempts, "fallback")
 
 
-def check(msgs: list[dict], data: dict, validator: SurfaceValidator) -> list[str]:
+def check(msgs: list[dict], data: dict, validator: SurfaceValidator, request: str = "") -> list[str]:
     probe = SurfaceValidator()
     probe._history = list(validator._history)  # dry run against current state
     errors = [e["error"]["message"] for e in probe.check(msgs)]
@@ -127,6 +130,7 @@ def check(msgs: list[dict], data: dict, validator: SurfaceValidator) -> list[str
     errors += lint_shape(comps)
     errors += lint_inputs_and_charts(comps)
     errors += lint_typed_figures(comps, data)
+    errors += lint_invented_figures(comps, data, request)
     return errors
 
 
@@ -308,6 +312,25 @@ def lint_typed_figures(comps: list[dict], data: dict) -> list[str]:
                 errors.append(f"Component '{c.get('id')}' types {hit} from the data; bind it with @path instead.")
                 break
     return errors
+
+
+def lint_invented_figures(comps: list[dict], data: dict, request: str) -> list[str]:
+    """A figure typed into the screen that is neither in the data nor in the request was made up by the model.
+    Small whole numbers are left alone (captions like "Top 5", "every 15 min", "24x7"); a figure with three or
+    more digits, a decimal point or a thousands comma must be bound or asked for."""
+    figs = _figures(data) | {n for n in re.findall(r"\d[\d,]*(?:\.\d+)?", request)}
+    for c in comps:
+        if not isinstance(c, dict):
+            continue
+        for text in _strings(c):
+            if text.startswith("data:"):
+                continue
+            for n in re.findall(r"\d+(?:,\d+)*(?:\.\d+)?", text):
+                big = len(n.replace(",", "").split(".")[0]) >= 3 or "." in n or "," in n
+                if big and n not in figs and n.rstrip("%") not in figs:
+                    return [f"Component '{c.get('id')}' types {n}, which is in neither the data nor the request; "
+                            "bind figures with @path instead."]
+    return []
 
 
 def _wrap(sid: str, comps: list[dict], data: dict) -> list[dict]:
