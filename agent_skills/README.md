@@ -702,7 +702,9 @@ Each case rewrites the skill's clean example the way exports arrive, without cha
 answer is the clean answer. Of the three round 3 misses, two fail safe: a scan time written 27/12/2026 18:00 stops
 the supply chain run with an error naming the shipment, and a note marker written Release-note: leaves the PR on the
 list of notes to ask for. One would mislead: PR labels written with a prefix (type: bug) put two breaking changes
-under Improved. It is left open and recorded. [What messy files taught us](MESSY_FILES.md) pulls the lessons from
+under Improved. Because a hidden breaking change is the costly kind, it was fixed next: a round 4 of three new
+exports (kind/bug, emoji labels, Release-Note -) was pushed first at 0 of 3, and release notes now read labels by
+meaning, 3 of 3 after the fix. [What messy files taught us](MESSY_FILES.md) pulls the lessons from
 all of these rounds together.
 
 **Limits.** Round 2 was written by the same person who then wrote the fixes, before writing them. They are new files,

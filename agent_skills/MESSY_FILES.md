@@ -64,8 +64,9 @@ Some misses gave a confident wrong answer, and those were fixed first:
 - Retrieval labels in a different case from the run's ids made every metric 0.
 - The same hotel night was not caught as a duplicate when one claim wrote the hotel with "The" in front.
 
-One open miss would mislead: release notes read PR labels written with a prefix (type: bug) as unlabelled, so two
-breaking changes would sit under Improved. It is recorded in the skill's RESULTS.md and not yet fixed.
+One later miss would have misled: release notes read PR labels written with a prefix (type: bug) as unlabelled, so
+two breaking changes sat under Improved. It was fixed against a new round pushed first (0 of 3 before, 3 of 3 after):
+labels are now read by meaning, whatever the prefix or emoji.
 
 ## Which misses fail safe
 
@@ -75,7 +76,7 @@ The rest of the remaining misses stop or ask rather than answer:
 - Bank statements stop on a transaction with an impossible date, because skipping it could change the income.
 - The SOC 2 check reports evidence marked "Signed off" as not approved.
 - The supply chain check stops on a scan time written 27/12/2026 18:00, with an error naming the shipment.
-- Release notes list a PR whose note is marked Release-note: among the notes to ask its author for.
+- Release notes listed a PR whose note was marked Release-note: among the notes to ask its author for (now read).
 
 ## The rule that came out of it
 

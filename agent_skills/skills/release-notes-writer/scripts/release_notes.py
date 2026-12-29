@@ -46,9 +46,27 @@ def section_of(labels):
 
 
 def extract(body, tag):
+    words = r"[\s\-_]*".join(re.escape(w) for w in tag.split())
     body = (body or "").replace("\r\n", "\n")  # "Release note:", "release notes -" and "Release Note –" all count
-    m = re.search(rf"^\s*{tag}s?\s*[:\-\u2013\u2014]\s*(.+?)(?:\n\s*\n|\Z)", body, re.M | re.S | re.I)
+    m = re.search(rf"^\s*{words}s?\s*[:\-\u2013\u2014]\s*(.+?)(?:\n\s*\n|\Z)", body, re.M | re.S | re.I)
     return re.sub(r"\s+", " ", m.group(1)).strip() if m else None
+
+
+LABEL_ALIASES = {"breaking_change": "breaking", "breaking_changes": "breaking", "feat": "feature", "new_feature": "feature",
+                 "fix": "bug", "bugfix": "bug", "bug_fix": "bug", "perf": "performance", "improvement": "enhancement",
+                 "deps": "dependencies", "dependency": "dependencies", "customer_facing": "customer-facing",
+                 "user_facing": "customer-facing", "external": "customer-facing"}
+
+
+def label(l):
+    """A label by what it means: type: bug, kind/bug, Bug and a bug emoji label are all bug; Breaking Change is
+    breaking; area/customer-facing is customer-facing. A label that names none of these is kept as written."""
+    t = str(l).strip().lower()
+    t = re.split(r"[:/]", t)[-1]  # drop a prefix like type: or kind/
+    t = messy.snake(re.sub(r"[^\w\s-]", " ", t))  # drop emoji and punctuation
+    if not t:
+        return str(l).strip().lower()
+    return LABEL_ALIASES.get(t, t.replace("_", "-") if t.replace("_", "-") in ("customer-facing", "docs-internal") else t)
 
 
 def normalise(pr):
@@ -58,7 +76,7 @@ def normalise(pr):
     if not n.isdigit():
         raise ValueError(f"PR number {pr['number']!r} is not a number")
     pr["number"] = int(n)
-    pr["labels"] = [re.sub(r"[\s_]+", "-", l.strip().lower()) for l in pr.get("labels", [])]
+    pr["labels"] = [label(l) for l in pr.get("labels", [])]
     pr["merged_on"] = messy.parse_date(pr.get("merged_at"), f"PR {n} merged_at")
     return pr
 

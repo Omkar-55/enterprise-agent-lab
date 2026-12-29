@@ -197,5 +197,6 @@
    ]
   }
  ],
- "first_run": "0 of 3"
+ "first_run": "0 of 3",
+ "notes": "3 of 3 after the fixes from round 3 (0 of 3 before): labels are read by meaning, so a prefix (type: or kind/), an emoji or words like Breaking Change no longer hide which section a PR belongs in, and the note marker may be written with a hyphen. The same person wrote round 4 and the fixes, so it is new files rather than a blind test."
 }
