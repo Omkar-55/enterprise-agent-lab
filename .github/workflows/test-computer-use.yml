@@ -1,0 +1,39 @@
+# Runs the offline tests of every demo in computer_use_agents. No API keys are used.
+# Starts only when this theme changes. A run in progress always finishes; if more
+# pushes arrive meanwhile, the next run tests the newest commit of the whole theme.
+name: Computer use tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "computer_use_agents/**"
+      - ".github/workflows/test-computer-use.yml"
+  pull_request:
+    paths:
+      - "computer_use_agents/**"
+      - ".github/workflows/test-computer-use.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-computer-use.yml-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: computer_use_agents
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -q -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m pytest

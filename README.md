@@ -1,6 +1,6 @@
 # Enterprise Agent Lab
 
-[![Offline tests](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/offline-tests.yml/badge.svg)](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/offline-tests.yml)
+[![Voice tests](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/test-voice.yml/badge.svg)](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/test-voice.yml) [![Computer use tests](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/test-computer-use.yml/badge.svg)](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/test-computer-use.yml) [![Agent skills tests](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/test-agent-skills.yml/badge.svg)](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/test-agent-skills.yml) [![Generative UI tests](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/test-generative-ui.yml/badge.svg)](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/test-generative-ui.yml) [![Image and video tests](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/test-image-video.yml/badge.svg)](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/test-image-video.yml)
 
 Small, working AI agents for real enterprise jobs: support calls, invoice entry, claims triage, refund approvals, credit memos. Five themes: **voice**, **computer use**, **agent skills**, **generative UI**, and **image and video**.
 
@@ -116,7 +116,7 @@ The `computer_use_agents` demos also need `--planner deepseek` or `--planner ope
 
 ## How it's tested
 
-[GitHub Actions](https://github.com/Omkar-55/enterprise-agent-lab/actions/workflows/offline-tests.yml) runs the offline tests of every demo on each push, with no keys:
+[GitHub Actions](https://github.com/Omkar-55/enterprise-agent-lab/actions) runs a theme's offline tests whenever that theme changes, with no keys:
 
 | Theme | What the tests do |
 |---|---|
@@ -131,7 +131,6 @@ The `computer_use_agents` demos also need `--planner deepseek` or `--planner ope
 - **No demo has been run on a live model yet.** The model code is tested against stand-in models and mocked responses only. Offline mode uses rules, scripts or canned responses.
 - **Offline scores measure the code around the model, not the model.** Quality, speed and cost with a real model are still to be measured. Cost figures in the READMEs are estimates from published prices.
 - **Voice quality is untested.** The tests use text. Accents, background noise and interruptions need real calls.
-- **Known issue:** the offline mode of the invoice entry agent misreads its sample PDFs with pypdf 7. Until it is fixed, run `pip install "pypdf<7"` after its install step.
 - **All data is synthetic**, and the business systems are mock apps. Targets in the "PM notes" are proposals, not results.
 
 These are demos to learn from and build on, not production systems.

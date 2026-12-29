@@ -1,0 +1,37 @@
+# Runs the offline tests of every demo in voice_agents. No API keys are used.
+# Starts only when this theme changes. A run in progress always finishes; if more
+# pushes arrive meanwhile, the next run tests the newest commit of the whole theme.
+name: Voice tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "voice_agents/**"
+      - ".github/workflows/test-voice.yml"
+      - ".github/scripts/test_demos.sh"
+  pull_request:
+    paths:
+      - "voice_agents/**"
+      - ".github/workflows/test-voice.yml"
+      - ".github/scripts/test_demos.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-voice.yml-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  demos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -q uv
+      - run: .github/scripts/test_demos.sh voice_agents
