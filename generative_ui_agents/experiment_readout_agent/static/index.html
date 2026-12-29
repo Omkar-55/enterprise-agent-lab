@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Experiment readout agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Experiment readout agent</h1>
+      <div class="sub">A/B test results turned into a decision a product team can act on: the interval, guardrails against their margins, a sample-ratio check, peeking status and segments with a caution. Nothing is sent.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Read out the checkout test">Checkout test</button>
+          <button data-example="How did the pricing test do?">Pricing test</button>
+          <button data-example="Can we ship the 'buy it again' row now?">Ship the new row now?</button>
+          <button data-example="Is it better on mobile?">Better on mobile?</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="Which test, or a question about it" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>

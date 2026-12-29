@@ -36,3 +36,4 @@ run quality_deviation_agent 8120 '[{"say":"Torque failures on line 3 brackets, 1
 run bank_reconciliation_agent 8121 '[{"say":"Start the reconciliation","wait":2600},{"click":"[data-component-id=\"c_pause\"] button","wait":2500},{"say":"Allow up to ₹50 short as bank charges","wait":1500}]'
 run vendor_due_diligence_agent 8122 '[{"say":"Run due diligence on Kestrel Analytics","wait":900},{"eval":"new Promise(r=>setTimeout(r,6500)).then(()=>document.querySelector('"'"'.msg.surface'"'"').scrollIntoView({block:'"'"'start'"'"'}))","wait":200,"hold":1000}]'
 run roadmap_planner_agent 8123 '[{"say":"Plan next quarter","wait":1500},{"tab":"Not this quarter","wait":500},{"click":"[data-component-id=\"o_btn\"] button","nth":3,"wait":1500},{"tab":"Changes","wait":600}]'
+run experiment_readout_agent 8124 '[{"say":"Read out the checkout test","wait":1500},{"tab":"Guardrails","wait":600}]'

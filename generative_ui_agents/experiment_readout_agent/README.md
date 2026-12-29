@@ -1,0 +1,121 @@
+# Experiment readout agent (A2UI)
+
+An A/B test turned into a decision screen a product team can act on. Ask "read out the checkout test" and the agent runs the checks a careful analyst runs before looking at the headline number: is the traffic split what was planned (sample ratio mismatch), has the test reached its planned size (or would deciding now be peeking), and are the guardrails inside their margins at the worst end of their intervals. Then it gives a decision (ship, ship with a watch, keep running, stop, or don't trust this result), the primary metric with its 95% interval, revenue, segments marked as clues, an interval chart, and a readout draft for the product review. Every screen is an [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/) surface validated by Google's `a2ui-core`; all the maths is plain code.
+
+> Demo only. The experiments, products and numbers are invented. Nothing is sent.
+
+![The one-page checkout test: Ship B with a watch, conversion up 0.70 points, page load p95 can't be ruled out as worse than its margin](docs/screenshot.png)
+
+*The checkout test: conversion is clearly up, but the page-load guardrail can't be ruled out as harmed, so the decision is "ship with a watch". Captured from the running app in mock mode, without a model.*
+
+![Checkout readout, guardrails, interval chart, the pricing test failing its sample-ratio check, and "can we ship the new row now?"](docs/demo.gif)
+
+## The problem
+
+Most A/B test mistakes aren't maths mistakes; they're skipped checks. Someone ships on a p-value from day four of a fourteen-day test. A broken assignment sends 52% of users to one arm and nobody notices, so every metric is wrong. A conversion win hides a worse page load, or a slice ("it's even better on mobile!") gets reported as if it were a result. Analysts catch these, but the readout reaches the product review as a slide with one number on it.
+
+**Users:** product managers and product leads (primary), growth and analytics teams.
+
+## What it does
+
+| Step | What you see | Protocol detail |
+|---|---|---|
+| Ask for a readout | Decision badge and card, KPI tiles (conversion, difference with interval, p-value, users per arm and day) | `createSurface`; the badge tone follows the decision |
+| Metrics | Primary metric and revenue per user, each with a 95% interval and p | `DataTable` |
+| Guardrails | Each guardrail with its allowed margin, its worst case, and a verdict | `DataTable` |
+| Checks | Sample ratio, sample size, the segment caution, the guardrail rule | Data-bound `List` |
+| Segments | Slices with their intervals, labelled as clues | `DataTable` |
+| Interval chart | Every interval against zero | `VegaChart` (official catalog) |
+| Readout draft | The decision and the numbers for the product review (not sent) | `Text` |
+| Questions | "Can we ship it now?" explains peeking with this test's numbers; "is it better on mobile?" explains why a slice isn't a result | Message, read by rules or a model |
+
+## The rules (`stats.py`)
+
+| Check | Rule |
+|---|---|
+| Sample ratio | Chi-square against the planned split; p below 0.001 means "don't trust this result", whatever the metrics say |
+| Guardrails | A guardrail worse than its margin (whole interval past it) stops the test; one that can't be ruled out turns "ship" into "ship with a watch" |
+| Sample size | Before the planned users per arm are reached, the decision is "keep running", with the interval it would shrink to |
+| Primary metric | At full size: interval above zero, ship; below zero, keep A; across zero, no detectable effect |
+| Segments | Never decide anything; shown with their own intervals and a caution |
+
+The three experiments show three different answers: the one-page checkout (ship with a watch: page load can't be ruled out), the annual-plan pricing page (don't trust: 16,420 vs 14,980 users on a 50/50 split), and the "buy it again" row (keep running: p = 0.023 on day 4 of 14 is peeking).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Q[Question] --> I{Rules or model} --> E[Experiment and intent<br/>from a fixed list]
+    E --> S[stats.py: sample ratio, size, guardrails,<br/>intervals, decision]
+    S --> U[Readout surface<br/>decision, metrics, checks, segments, chart, draft]
+    S --> R[Reply: the decision, or why not yet]
+```
+
+**Who decides what**
+
+| Decision | Owner | Why |
+|---|---|---|
+| Which test and what's asked | Model (or rules), checked | It can only pick from the experiments and intents that exist |
+| The numbers and the checks | `stats.py` | Plain, tested maths; the same answer every time |
+| Ship or not | The product team | The readout is a recommendation with its reasons |
+| Margins and planned size | Set before the test | Changing them after seeing results is how tests get gamed |
+
+## Run it
+
+```bash
+cd generative_ui_agents/experiment_readout_agent
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env            # optional: add OPENROUTER_API_KEY or DEEPSEEK_API_KEY
+uvicorn app:app --port 8124
+```
+
+Open http://localhost:8124 and click **Checkout test**. Look at **Guardrails** and **Interval chart**, then press **Annual plan shown first** to see a sample-ratio failure, and click **Ship the new row now?** to see why day 4 is too early.
+
+### Tests
+
+```bash
+pip install pytest httpx
+pytest -q tests
+```
+
+5 tests: the statistics against hand calculations (interval, pooled test, chi-square), the decision rules for all three experiments, a harmed guardrail stopping a test that wins on conversion, the question reader (including a model naming an experiment that doesn't exist), and the full flow over HTTP.
+
+**Not tested:** this hasn't run against a live model yet. The guardrail for page load uses a fixed 2% standard error as a stand-in for a proper estimate from raw timings; a real build would read per-user data from the experiment platform and use its variance estimates.
+
+## PM notes
+
+**Success metrics**
+
+| Metric | Why | Target to test |
+|---|---|---|
+| Decisions made before the planned size | Peeking | Zero |
+| Tests with a sample-ratio check before the readout | Broken assignments caught | All |
+| Ships later rolled back for a guardrail | Wins that weren't | Down |
+| Time from test end to decision | Readouts that wait for an analyst | Same day |
+
+**Risks**
+
+| Risk | Mitigation |
+|---|---|
+| People treat the badge as the answer | The card says why, the checks are one tab away, and the team still decides |
+| Margins set loosely to let things ship | Margins come from the test plan, shown on the guardrail table |
+| A segment gets shipped on its own | Segments are labelled as clues on screen and in the reply |
+| Many metrics, one looks significant by chance | Only the primary metric drives the decision |
+
+**Eval ideas**
+
+- Replay last year's experiments: how many decisions would the rules have flagged as peeking, mismatched or guardrail-harmed?
+- Seeded broken assignments at different ratios: how often is the mismatch caught?
+- Readouts with and without the checks tab in front of a product review: do fewer decisions get reversed?
+
+**What I'd build next:** reading results from the experiment platform's API, sequential testing so a test can stop early honestly, CUPED variance reduction, and a pre-registration form that fixes the margins and size before launch.
+
+## Files
+
+| File | Role |
+|---|---|
+| `stats.py` | Experiments, intervals and tests, guardrails, sample ratio, the decision rules |
+| `intake.py` | Rule and model readers for questions |
+| `agent.py` | Readout surface, replies to "ship now?" and segment questions |
+| `app.py`, `static/index.html` | FastAPI app and chat page with protocol inspector |
