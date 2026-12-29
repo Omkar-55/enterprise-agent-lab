@@ -58,7 +58,7 @@ class ExperimentReadoutAgent:
             except LLMError as exc:
                 notes.append(f"Model failed, used rules instead: {exc}")
                 ask = rule_ask(text)
-        if ask.intent and (h := hold(text)):
+        if ask.intent and (h := hold(text, ask.intent)):
             return Turn(reply=guard.question(h, EXAMPLE, "I haven't answered yet"), notes=notes)
         exp = ask.experiment or st.get("exp", "")
         if ask.intent == "list" or not ask.intent:

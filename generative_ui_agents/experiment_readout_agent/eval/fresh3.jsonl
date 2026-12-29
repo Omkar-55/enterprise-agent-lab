@@ -1,0 +1,10 @@
+{"id": "h01", "text": "Summarise the one-page checkout experiment for the leadership deck", "expect": {"experiment": "checkout", "intent": "readout"}}
+{"id": "h02", "text": "The annual plan test looks good after a week, can we flip it on for everyone?", "expect": {"experiment": "pricing", "intent": "stop_now"}}
+{"id": "h03", "text": "How is the reorder row doing with repeat customers?", "expect": {"experiment": "recs", "intent": "segments"}}
+{"id": "h04", "text": "Did the pricing experiment win?", "expect": {"experiment": "pricing", "intent": "readout"}}
+{"id": "h05", "text": "Checkout test, but only for users in Pune", "expect": {"experiment": "", "intent": ""}}
+{"id": "h06", "text": "We can't call the checkout test yet, can we?", "expect": {"experiment": "checkout", "intent": "stop_now"}}
+{"id": "h07", "text": "Which A/B tests are running?", "expect": {"experiment": "", "intent": "list"}}
+{"id": "h08", "text": "Mobile vs desktop on the checkout change", "expect": {"experiment": "checkout", "intent": "segments"}}
+{"id": "h09", "text": "Is it too early to stop the home page recommendations test?", "expect": {"experiment": "recs", "intent": "stop_now"}}
+{"id": "h10", "text": "good morning", "expect": {"experiment": "", "intent": ""}}

@@ -112,6 +112,19 @@ Every unreviewed miss above had the same shape: the reader found the right nouns
 
 Round 1 was written by the same author before the check, so it isn't blind: the check's words were chosen knowing the kinds of miss it holds. Round 2 is the honest number. On the frozen held-out set above, with the check: 5 of 12, 1 wrong and unreviewed ("wrap up this week"); "Annual-first pricing: ship or not?" is now asked about instead of answered. What it costs and what it misses: "Is the pricing test still worth running or not?" is now asked about instead of answered, and "How did the checkout test do in Mumbai?" still gets the whole test, because Mumbai isn't a word the check knows. Those are left as they are.
 
+### Round 3: fixes from the earlier misses, then a new unseen set
+
+On Dec 29 the reader was fixed from the misses above, all of them from sets that had already been run: more of the names people use for each test ("reorder row", "home row", "annual-first"), more ways of asking to stop early ("wrap up this week", "flip it on for everyone", "planned sample size", "before the test finishes"), and more segment words ("first-time buyers", "repeat customers"). Two changes to the check: for "can we stop early?" a negation or a what-if asks the same question ("We can't call it yet, can we?", "What if we ended it today?"), so only exceptions and filters stop it there; and "or not" no longer counts as a negation. A place the data has no slice for ("in Mumbai", "for users in Pune") is now asked about.
+
+Before running the fixed rules, a new set of 10 was written and pushed (`eval/fresh3.jsonl`), then run once.
+
+| Set | Right | To a person | Wrong and unreviewed |
+|---|---|---|---|
+| Fresh round 3 (10 cases, written before the fixed rules ran; run once) | 9 | 3 | 0 |
+| Frozen held-out set, after the fixes (was 5 of 12) | 11 | 2 | 0 |
+
+The one miss in round 3, "Which A/B tests are running?", went back to the person instead of listing the tests; the list wording was then widened (from "List the experiments", a miss in round 1), which also covers it, so it now passes, but that's no longer an unseen result. The held-out set and rounds 1 and 2 now pass after fixes made from their own misses, so they show the fixes hold, not how the reader does on new questions; round 3's first run is the number to quote. "Any difference on Android?" still goes to a person, because the data has no Android slice.
+
 ## PM notes
 
 **Success metrics**

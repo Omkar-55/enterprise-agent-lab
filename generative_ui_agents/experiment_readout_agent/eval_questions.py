@@ -29,7 +29,7 @@ def _flat(a):
 
 def _guarded(text, a):
     # The agent asks instead of answering when the shared check finds a word that changes the question.
-    return {"experiment": "", "intent": "", "review": True} if a.intent and hold(text) else _flat(a)
+    return {"experiment": "", "intent": "", "review": True} if a.intent and hold(text, a.intent) else _flat(a)
 
 
 def rules(c):
@@ -41,4 +41,4 @@ def model(llm):
 
 
 if __name__ == "__main__":
-    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl", "fresh2.jsonl") if (HERE / "eval" / s).exists()))
+    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl", "fresh2.jsonl", "fresh3.jsonl") if (HERE / "eval" / s).exists()))
