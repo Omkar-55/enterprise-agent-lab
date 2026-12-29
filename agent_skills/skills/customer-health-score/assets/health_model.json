@@ -1,0 +1,7 @@
+{
+  "_note": "Transparent rule-based health score. Each component scores 0-100; the total is the weighted mean of the components that have data. Tune weights with churn history when you have it.",
+  "weights": {"usage": 0.30, "usage_trend": 0.15, "adoption": 0.15, "support": 0.15, "sentiment": 0.10, "relationship": 0.10, "billing": 0.05},
+  "tiers": {"green": 70, "amber": 50},
+  "renewal_window_days": 120,
+  "expansion_seat_utilisation": 0.95
+}

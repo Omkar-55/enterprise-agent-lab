@@ -1,0 +1,202 @@
+{
+  "as_of": "2026-12-29",
+  "tiers": {
+    "green": {
+      "accounts": 4,
+      "arr": 11800000.0
+    },
+    "amber": {
+      "accounts": 2,
+      "arr": 4800000.0
+    },
+    "red": {
+      "accounts": 1,
+      "arr": 4800000.0
+    }
+  },
+  "arr_at_risk_in_window": 11100000.0,
+  "renewal_risk": [
+    "A-101",
+    "A-103",
+    "A-105",
+    "A-107"
+  ],
+  "expansion_candidates": [
+    "A-104"
+  ],
+  "accounts": [
+    {
+      "account_id": "A-101",
+      "name": "Harbor Pharma",
+      "arr": 4800000.0,
+      "score": 35.2,
+      "tier": "red",
+      "renewal_date": "2027-02-15",
+      "days_to_renewal": 48,
+      "components": {
+        "usage": 51,
+        "usage_trend": 0,
+        "adoption": 50,
+        "support": 26,
+        "sentiment": 24,
+        "relationship": 10,
+        "billing": 100
+      },
+      "top_drags": [
+        "usage_trend: active seats -37% vs previous 30 days",
+        "usage: 41% of 200 seats active",
+        "support: 22 tickets in 90 days (2 P1)"
+      ],
+      "champion_left": true,
+      "expansion_signal": false,
+      "missing_data": []
+    },
+    {
+      "account_id": "A-105",
+      "name": "Saffron Hotels",
+      "arr": 900000.0,
+      "score": 56.7,
+      "tier": "amber",
+      "renewal_date": "2027-02-28",
+      "days_to_renewal": 61,
+      "components": {
+        "usage": 47,
+        "usage_trend": 52,
+        "adoption": 57,
+        "support": 80,
+        "relationship": 70,
+        "billing": 32
+      },
+      "top_drags": [
+        "usage: 38% of 80 seats active",
+        "usage_trend: active seats -9% vs previous 30 days",
+        "adoption: uses 40% of core features"
+      ],
+      "champion_left": false,
+      "expansion_signal": false,
+      "missing_data": [
+        "sentiment"
+      ]
+    },
+    {
+      "account_id": "A-103",
+      "name": "Bluewater Ports",
+      "arr": 3900000.0,
+      "score": 67.4,
+      "tier": "amber",
+      "renewal_date": "2027-01-31",
+      "days_to_renewal": 33,
+      "components": {
+        "usage": 98,
+        "usage_trend": 60,
+        "adoption": 79,
+        "support": 0,
+        "sentiment": 36,
+        "relationship": 100,
+        "billing": 70
+      },
+      "top_drags": [
+        "support: 31 tickets in 90 days (3 P1)",
+        "sentiment: last NPS answer 6/10",
+        "usage_trend: active seats -5% vs previous 30 days"
+      ],
+      "champion_left": false,
+      "expansion_signal": false,
+      "missing_data": []
+    },
+    {
+      "account_id": "A-107",
+      "name": "Granite Cement",
+      "arr": 1500000.0,
+      "score": 77.0,
+      "tier": "green",
+      "renewal_date": "2027-03-15",
+      "days_to_renewal": 76,
+      "components": {
+        "usage": 89,
+        "usage_trend": 76,
+        "adoption": 83,
+        "support": 64,
+        "sentiment": 80,
+        "relationship": 40,
+        "billing": 100
+      },
+      "top_drags": [
+        "relationship: champion left",
+        "support: 9 tickets in 90 days (0 P1)"
+      ],
+      "champion_left": true,
+      "expansion_signal": false,
+      "missing_data": []
+    },
+    {
+      "account_id": "A-106",
+      "name": "Delta Telecom",
+      "arr": 6500000.0,
+      "score": 83.9,
+      "tier": "green",
+      "renewal_date": "2027-09-30",
+      "days_to_renewal": 275,
+      "components": {
+        "usage": 97,
+        "usage_trend": 61,
+        "adoption": 91,
+        "support": 67,
+        "sentiment": 70,
+        "relationship": 100,
+        "billing": 100
+      },
+      "top_drags": [
+        "usage_trend: active seats -5% vs previous 30 days",
+        "support: 18 tickets in 90 days (1 P1)"
+      ],
+      "champion_left": false,
+      "expansion_signal": false,
+      "missing_data": []
+    },
+    {
+      "account_id": "A-102",
+      "name": "Northstar Foods",
+      "arr": 2600000.0,
+      "score": 92.4,
+      "tier": "green",
+      "renewal_date": "2027-03-31",
+      "days_to_renewal": 92,
+      "components": {
+        "usage": 100,
+        "usage_trend": 76,
+        "adoption": 100,
+        "support": 80,
+        "sentiment": 90,
+        "relationship": 100,
+        "billing": 100
+      },
+      "top_drags": [],
+      "champion_left": false,
+      "expansion_signal": false,
+      "missing_data": []
+    },
+    {
+      "account_id": "A-104",
+      "name": "Kite Insurance",
+      "arr": 1200000.0,
+      "score": 96.0,
+      "tier": "green",
+      "renewal_date": "2027-06-30",
+      "days_to_renewal": 183,
+      "components": {
+        "usage": 100,
+        "usage_trend": 93,
+        "adoption": 100,
+        "support": 80,
+        "sentiment": 100,
+        "relationship": 100,
+        "billing": 100
+      },
+      "top_drags": [],
+      "champion_left": false,
+      "expansion_signal": true,
+      "missing_data": []
+    }
+  ]
+}

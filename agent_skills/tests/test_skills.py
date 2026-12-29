@@ -696,3 +696,46 @@ def test_dq_integer_allowed_values_numeric_compare():
 def test_dq_profile_drafts_contract():
     prof = dq.profile([{"a": "1", "b": "x"}, {"a": "2", "b": "y"}, {"a": "3", "b": ""}])
     assert prof["columns"]["a"]["type"] == "integer" and prof["columns"]["b"]["required"] is False
+
+
+# ---------- customer health score ----------
+hs = load("customer-health-score", "health.py")
+HS_MODEL = json.loads((SKILLS / "customer-health-score/assets/health_model.json").read_text())
+
+
+def _acct(**kw):
+    base = dict(account_id="X", name="X", arr="100", renewal_date="2027-02-01", seats_purchased="100", seats_active_30d="85",
+                seats_active_prev_30d="80", core_feature_adoption_pct="75", tickets_90d="2", p1_tickets_90d="0", nps="9",
+                champion_left="no", days_since_exec_meeting="30", invoice_days_overdue="0")
+    base.update(kw)
+    return base
+
+
+def _hs(accts):
+    from datetime import date
+    return hs.score(accts, HS_MODEL, date(2026, 12, 29))
+
+
+def test_hs_healthy_account_green_not_at_risk():
+    res = _hs([_acct()])
+    assert res["accounts"][0]["tier"] == "green" and res["renewal_risk"] == []
+
+
+def test_hs_usage_collapse_goes_red():
+    res = _hs([_acct(seats_active_30d="30", seats_active_prev_30d="80", nps="3", tickets_90d="20", p1_tickets_90d="2")])
+    assert res["accounts"][0]["tier"] == "red" and res["renewal_risk"] == ["X"]
+
+
+def test_hs_champion_left_green_still_listed():
+    res = _hs([_acct(champion_left="yes")])
+    assert res["accounts"][0]["tier"] == "green" and res["renewal_risk"] == ["X"]
+
+
+def test_hs_missing_data_not_scored_as_zero():
+    res = _hs([_acct(nps="", core_feature_adoption_pct="")])
+    a = res["accounts"][0]
+    assert set(a["missing_data"]) == {"sentiment", "adoption"} and a["tier"] == "green"
+
+
+def test_hs_expansion_signal():
+    assert _hs([_acct(seats_active_30d="98")])["expansion_candidates"] == ["X"]

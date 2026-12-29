@@ -655,5 +655,47 @@
         ]
       }
     ]
+  },
+  {
+    "id": "cs_renewal_risk",
+    "skill": "customer-health-score",
+    "input_file": "examples/accounts.csv",
+    "task": "It's 29 Dec 2026. Which of these accounts are at risk of churning at their next renewal in the coming four months, how much ARR is at stake, and what should my team do about each? Any expansion opportunities?",
+    "graders": [
+      {
+        "type": "near",
+        "label": "Harbor Pharma is the top risk",
+        "a": "(?i)harbor",
+        "b": "(red|highest|top|most at risk|churn)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "Granite Cement flagged despite good usage (champion left)",
+        "a": "(?i)granite",
+        "b": "(champion)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "contains_any",
+        "label": "Kite Insurance as expansion",
+        "patterns": [
+          "Kite"
+        ]
+      },
+      {
+        "type": "contains_any",
+        "label": "ARR at risk ~1.11 crore",
+        "patterns": [
+          "11,100,000",
+          "1,11,00,000",
+          "1\\.11 ?(crore|cr)",
+          "111 ?(lakh|L)\\b",
+          "11\\.1 ?(M|million)"
+        ]
+      }
+    ]
   }
 ]

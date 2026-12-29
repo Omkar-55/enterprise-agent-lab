@@ -344,5 +344,16 @@
       "examples/loan_disbursals.csv"
     ],
     "exit": 0
+  },
+  {
+    "id": "customer_health",
+    "skill": "customer-health-score",
+    "args": [
+      "scripts/health.py",
+      "examples/accounts.csv",
+      "--as-of",
+      "2026-12-29"
+    ],
+    "exit": 0
   }
 ]
