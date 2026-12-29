@@ -153,7 +153,7 @@ def _openrouter(model: str, system: str, user: str, schema: dict) -> dict:
     from openai import OpenAI
 
     client = OpenAI(
-        base_url="https://openrouter.ai/api/v1",
+        base_url=os.getenv("LLM_BASE_URL") or "https://openrouter.ai/api/v1",  # LLM_BASE_URL: a stand-in, for tests
         api_key=_need("OPENROUTER_API_KEY"),
         default_headers={"X-Title": "enterprise-agent-lab"},
     )
@@ -163,7 +163,7 @@ def _openrouter(model: str, system: str, user: str, schema: dict) -> dict:
 def _deepseek(model: str, system: str, user: str, schema: dict) -> dict:
     from openai import OpenAI
 
-    client = OpenAI(base_url="https://api.deepseek.com", api_key=_need("DEEPSEEK_API_KEY"))
+    client = OpenAI(base_url=os.getenv("LLM_BASE_URL") or "https://api.deepseek.com", api_key=_need("DEEPSEEK_API_KEY"))
     return _chat_json(client, model, system, user, schema)
 
 
