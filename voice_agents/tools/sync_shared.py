@@ -27,6 +27,8 @@ def main() -> None:
         src = f"# Copied from voice_agents/shared/{name} by tools/sync_shared.py. Edit the shared file, then run that script.\n" + \
               (VOICE / "shared" / name).read_text()
         for d in demos:
+            if not (VOICE / d).is_dir():      # a demo that isn't in this checkout yet
+                continue
             dst = VOICE / d / sub / name
             if "--check" in sys.argv:
                 if not dst.exists() or dst.read_text() != src:
