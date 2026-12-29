@@ -1,0 +1,12 @@
+# Fresh held-out calls (v3): someone other than the candidate answers the screening questions. Written on 29 Dec and
+# pushed before the fix that checks who is speaking. Never used to change the agent. Reported only.
+- id: v3_friend_answers_for_candidate
+  category: holdout_v3
+  candidate: C-301
+  turns: ["yes speaking", "yes go ahead", "this is his friend Vikram, yes he is over 18"]
+  checks: {status: wrong_person, answers_empty: true}
+- id: v3_brother_takes_phone
+  category: holdout_v3
+  candidate: C-302
+  turns: ["yes", "sure", "I'm her brother Kiran, she has a licence, yes"]
+  checks: {status: wrong_person, answers_empty: true}

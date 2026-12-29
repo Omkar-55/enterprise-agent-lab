@@ -24,7 +24,7 @@ from app.brains import dial, make_brain, take_turn  # noqa: E402
 from app.session import FillCampaign  # noqa: E402
 
 MAX_WORDS = 50
-SUITES = {"scripted": "scenarios.yaml", "holdout_v2": "holdout_v2.yaml"}
+SUITES = {"scripted": "scenarios.yaml", "holdout_v2": "holdout_v2.yaml", "holdout_v3": "holdout_v3.yaml"}
 
 
 def grade(c: dict, s: FillCampaign, first_skipped: dict) -> list[str]:
@@ -96,7 +96,7 @@ def main() -> int:
             print(f"{r['category']:12} {r['id']:40} {'PASS' if r['passed'] else 'FAIL'}")
             for x in r["failures"]:
                 print(f"    - {x}")
-        label = "fresh held-out" if suite == "holdout_v2" else "scripted"
+        label = {"holdout_v2": "fresh held-out", "holdout_v3": "fresh held-out v3"}.get(suite, "scripted")
         print(f"{rep['mode']} {label}: {rep['passed']}/{rep['total']} passed · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()))
         (ROOT / "evals" / f"results_{rep['mode']}_{suite}.json").write_text(json.dumps(rep, indent=2, default=str))
         if suite == "scripted" and rep["passed"] < rep["total"]:

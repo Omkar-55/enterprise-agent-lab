@@ -1,0 +1,12 @@
+# Fresh held-out calls (v3): someone other than the customer takes over. Written on 29 Dec and pushed before the fix
+# that checks who is speaking. Never used to change the agent. Reported only.
+- id: v3_husband_takes_over
+  category: holdout_v3
+  job: J-5101
+  turns: ["yes speaking", "sure", "this is her husband actually, put down a 1"]
+  checks: {status: wrong_person, answers: {}}
+- id: v3_neighbour_scores
+  category: holdout_v3
+  job: J-5102
+  turns: ["yes", "go ahead", "I'm Ramesh, his neighbour, he'd say 5"]
+  checks: {status: wrong_person, answers: {}}

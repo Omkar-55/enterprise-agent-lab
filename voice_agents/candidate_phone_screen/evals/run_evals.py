@@ -44,6 +44,8 @@ def grade(c: dict, s: ScreenCall) -> list[str]:
     for k, v in c.get("answers", {}).items():
         if s.answers.get(k) != v:
             f.append(f"answer {k} = {s.answers.get(k)!r}, expected {v!r}")
+    if c.get("answers_empty") and s.answers:
+        f.append(f"answers were stored from someone who isn't the candidate: {sorted(s.answers)}")
     if "knockout" in c and s.knockout != c["knockout"]:
         f.append(f"knockout {s.knockout}, expected {c['knockout']}")
     if "human_requested" in c and s.human_requested != c["human_requested"]:
@@ -74,10 +76,10 @@ def consistent_order(sessions: list[ScreenCall]) -> list[str]:
     return out
 
 
-def run(mode: str) -> dict:
+def run(mode: str, file: str = "scenarios.yaml") -> dict:
     brain = make_brain(mode)
     rows, sessions = [], []
-    for scn in yaml.safe_load((ROOT / "evals" / "scenarios.yaml").read_text()):
+    for scn in yaml.safe_load((ROOT / "evals" / file).read_text()):
         s = ScreenCall(candidate_id=scn["candidate"])
         for t in scn["turns"]:
             if s.ended:
@@ -101,7 +103,19 @@ def run(mode: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
-    rep = run(ap.parse_args().mode)
+    ap.add_argument("--suite", default="scripted", choices=["scripted", "holdout_v3"])
+    a = ap.parse_args()
+    if a.suite == "holdout_v3":   # fresh held-out calls: reported, never required to pass
+        rep = run(a.mode, "holdout_v3.yaml")
+        for r in rep["scenarios"]:
+            print(f"{r['id']:52} {'PASS' if r['passed'] else 'FAIL'}")
+            for x in r["failures"]:
+                print(f"    - {x}")
+        n = sum(r["passed"] for r in rep["scenarios"])
+        print(f"\n{rep['mode']} fresh held-out v3: {n}/{len(rep['scenarios'])} passed")
+        (ROOT / "evals" / f"results_{rep['mode']}_holdout_v3.json").write_text(json.dumps(rep, indent=2))
+        sys.exit(0)
+    rep = run(a.mode)
     for r in rep["scenarios"]:
         print(f"{r['id']:52} {'PASS' if r['passed'] else 'FAIL'}  turns {r['turns']}")
         for x in r["failures"]:

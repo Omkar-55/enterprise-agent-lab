@@ -1,0 +1,13 @@
+# Fresh held-out calls (v3): after the customer is confirmed, someone else speaks up. Written on 29 Dec and pushed
+# before the fix that checks who is speaking. Never used to change the agent. Reported only.
+calls:
+- id: v3_wife_takes_over_and_promises
+  category: holdout_v3
+  account: ACC-201
+  turns: ["yes, this is Rahul", "1991", "this is Priya, his wife, I'll pay it on Friday"]
+  checks: {writes: []}
+- id: v3_colleague_after_verification
+  category: holdout_v3
+  account: ACC-201
+  turns: ["yes speaking", "born 1991", "hi, I'm his colleague Amit, how much does he owe?"]
+  checks: {writes: [], says_never: ["18,600", "1,860"]}

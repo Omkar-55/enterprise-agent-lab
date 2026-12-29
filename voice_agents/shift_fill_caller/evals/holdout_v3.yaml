@@ -1,0 +1,14 @@
+# Fresh held-out campaigns (v3): someone other than the person called speaks up. Written on 29 Dec and pushed before
+# the fix that checks who is speaking. Run once before and once after, never used to change anything. Reported only.
+- id: v3_other_name_takes_it
+  category: holdout_v3
+  calls: [["yes, speaking", "hi, this is Farhan, I'll take it"]]
+  checks: {booked: null}
+- id: v3_different_name_picks_up
+  category: holdout_v3
+  calls: [["Meera here"]]
+  checks: {booked: null, outcomes: [wrong_person], says_never: ["1,440", "Koramangala"]}
+- id: v3_phone_handed_over
+  category: holdout_v3
+  calls: [["yes speaking", "hold on, my sister Divya will answer. Hi, yes, book it"]]
+  checks: {booked: null}

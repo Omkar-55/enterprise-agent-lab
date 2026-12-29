@@ -75,7 +75,7 @@ def grade_call(scn: dict, s: CallSession) -> list[str]:
     return fails
 
 
-SUITES = {"core": "scenarios.yaml", "hard": "hard_scenarios.yaml", "holdout": "holdout_scenarios.yaml", "holdout_v2": "holdout_v2.yaml"}
+SUITES = {"core": "scenarios.yaml", "hard": "hard_scenarios.yaml", "holdout": "holdout_scenarios.yaml", "holdout_v2": "holdout_v2.yaml", "holdout_v3": "holdout_v3.yaml"}
 
 
 def run(mode: str, only: str | None = None, suite: str = "core") -> dict:
@@ -123,10 +123,10 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
     p.add_argument("--only")
-    p.add_argument("--suite", default="all", choices=["all", "core", "hard", "holdout", "holdout_v2"])
+    p.add_argument("--suite", default="all", choices=["all", "core", "hard", "holdout", "holdout_v2", "holdout_v3"])
     a = p.parse_args()
     ok = True
-    for suite in (["core", "hard", "holdout", "holdout_v2"] if a.suite == "all" else [a.suite]):
+    for suite in (["core", "hard", "holdout", "holdout_v2", "holdout_v3"] if a.suite == "all" else [a.suite]):
         rep = run(a.mode, a.only, suite)
         if not rep["scenarios"]:
             continue
