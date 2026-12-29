@@ -216,7 +216,7 @@ def test_real_generative_ui_and_skills_evals_against_the_stand_in(model):
 def test_defaults_leave_computer_use_out_and_metrics_read_each_format(tmp_path, model):
     base, state = model
     r = live(fake_repo(tmp_path), base, "--estimate")
-    assert "computer_use" not in r.stdout and "| voice |" in r.stdout and "Cap: $8.00" in r.stdout
+    assert "computer_use" not in r.stdout and "| voice |" in r.stdout and "Cap: $9.00" in r.stdout
     import live_run as L
     gen = L.Step(id="g", theme="generative_ui", demo="d", check="", mode="model")
     out = ("[model (x)] cases.jsonl: right 10 of 14 (71%) · to a person 1 · wrong and unreviewed 4 (29%)\n"
@@ -226,6 +226,12 @@ def test_defaults_leave_computer_use_out_and_metrics_read_each_format(tmp_path, 
     assert L.metrics(gen, guard)["right"] == 36
     voice = L.Step(id="v", theme="voice", demo="d", check="", mode="model")
     assert L.metrics(voice, "     mock holdout: 8/10 passed (80%), by category: holdout 8/10\n| d | calls | 30/30 |\n")["right"] == 8
+    first = L.Step(id="f", theme="computer_use", demo="first_model_run", check="", mode="model")
+    table = ("| Demo | Scenario | Scripted planner | Model |\n|---|---|---|---|\n"
+             "| invoice_entry_agent | No faults | yes | yes: done |\n| invoice_entry_agent | Session expires | yes | no: redid it |\n"
+             "| supplier_price_monitor | Notice over a product page | - | yes: closed it |\n")
+    assert L.metrics(first, table) == {"cases": 3, "right": 2, "unasked": None, "unit": "runs"}
+    assert L.summarise(first, table)[0] == "3 runs: model recovered 2, scripted planner 2 on the same scenarios"
     cua = L.Step(id="c", theme="computer_use", demo="d", check="", mode="model")
     assert L.metrics(cua, "Recovered 9 of 10 (90%)")["cases"] == 10
 

@@ -14,7 +14,9 @@ What it runs is read from each theme's own eval lists, not copied:
   voice_agents          tools/run_all_evals.py --mode mock|llm --only <demo>      (the DEMOS table in that file)
   generative_ui_agents  <demo>/eval_*.py [--model]                                (the run lines in run_evals.sh)
   agent_skills          harness/skill_eval.py and harness/trigger_eval.py --provider mock|<provider>
-  computer_use_agents   python -m <demo>.fault_eval [--planner <provider>]        (featured demos; --all-demos for all)
+  computer_use_agents   python -m cua_kit.first_model_run --planner <provider>    (nine runs, step-capped; the default)
+                        python -m <demo>.fault_eval [--planner <provider>]        (--with-computer-use: the full featured set;
+                                                                                   --all-demos for every demo)
   image_video_agents    <demo>/evals/run_evals.py [--model]                       (every demo whose eval takes --model)
 
 Spending: before starting it prints a cost range per theme and asks to go ahead (or --yes). It reads what the
@@ -163,6 +165,41 @@ def skills_steps(provider: str, model_flags: dict) -> list[Step]:
     return out
 
 
+CUA_TOKENS = (3130, 200)   # per call, with the history cuts (computer_use_agents/invoice_entry_agent/docs/token_budget.md)
+
+
+def cua_first_run_step(provider: str, model_flags: dict) -> list[Step]:
+    """The nine-run, step-capped sample (cua_kit/first_model_run.py). Its plan and call range are read from that file."""
+    f = REPO / "computer_use_agents" / "cua_kit" / "first_model_run.py"
+    if not f.exists():
+        return []
+    tree = ast.parse(f.read_text(encoding="utf-8"))
+    consts = {}
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
+            try:
+                consts[n.targets[0].id] = ast.literal_eval(n.value)
+            except ValueError:
+                pass
+        elif isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Tuple):   # TOKENS_IN, TOKENS_OUT = 3_100, 200
+            try:
+                for t, v in zip(n.targets[0].elts, ast.literal_eval(n.value)):
+                    consts[t.id] = v
+            except (ValueError, TypeError):
+                pass
+    sample = consts.get("SAMPLE", {})
+    runs = sum(1 + len(v) for v in sample.values()) or 9
+    lo, hi = consts.get("CALLS_PER_RUN", (50, 120))
+    tokens = (consts.get("TOKENS_IN", CUA_TOKENS[0]), consts.get("TOKENS_OUT", CUA_TOKENS[1]))
+    return [Step(id="computer_use/first_model_run/model", theme="computer_use", demo="first_model_run",
+                 check=f"{runs} runs across {len(sample) or 3} featured demos, each capped at 30 model steps",
+                 mode="model", cwd="computer_use_agents",
+                 argv=["-m", "cua_kit.first_model_run", "--planner", provider, *model_flags.get("cua_argv", [])],
+                 env=model_flags.get("computer_use", {}), calls=(runs * lo, runs * hi), tokens=tokens,
+                 needs=["playwright", "anthropic"], timeout=5400, vision=True,
+                 note="writes docs/fault_report_sample_model.md in each demo")]
+
+
 def cua_steps(provider: str, model_flags: dict, all_demos: bool) -> list[Step]:
     root = REPO / "computer_use_agents"
     demos = sorted(p.parent.name for p in root.glob("*/fault_eval.py") if p.parent.name != "cua_kit")
@@ -176,7 +213,7 @@ def cua_steps(provider: str, model_flags: dict, all_demos: bool) -> list[Step]:
         out.append(Step(id=f"computer_use/{demo}/rules", mode="rules", argv=["-m", f"{demo}.fault_eval"], **base))
         out.append(Step(id=f"computer_use/{demo}/model", mode="model",
                         argv=["-m", f"{demo}.fault_eval", "--planner", provider, *model_flags.get("cua_argv", [])],
-                        env=model_flags.get("computer_use", {}), calls=(n * 40, n * 120), tokens=(5000, 200),
+                        env=model_flags.get("computer_use", {}), calls=(n * 40, n * 120), tokens=CUA_TOKENS,
                         note="writes docs/fault_report_model.md in the demo", **{k: v for k, v in base.items()}))
     return out
 
@@ -208,7 +245,8 @@ def image_steps(provider: str, model_flags: dict) -> list[Step]:
     return out
 
 
-def build_plan(provider: str, model: str | None, themes: list[str], all_demos: bool, base_url: str | None) -> list[Step]:
+def build_plan(provider: str, model: str | None, themes: list[str], all_demos: bool, base_url: str | None,
+               full_cua: bool = False) -> list[Step]:
     """Every step, in order. `model` overrides each theme's default model; `base_url` points themes that
     support it at another server (used by the tests' stand-in)."""
     flags: dict = {"voice": {}, "generative_ui": {}, "skills": {}, "computer_use": {}, "image_video": {}}
@@ -237,7 +275,8 @@ def build_plan(provider: str, model: str | None, themes: list[str], all_demos: b
         elif t == "skills":
             steps += skills_steps(provider, flags)
         elif t == "computer_use":
-            steps += cua_steps(provider, flags, all_demos)
+            first = [] if (full_cua or all_demos) else cua_first_run_step(provider, flags)
+            steps += first or cua_steps(provider, flags, all_demos)
         elif t == "image_video":
             steps += image_steps(provider, flags)
     return steps
@@ -390,6 +429,11 @@ def summarise(step: Step, out: str) -> list[str]:
             keep = []
     elif step.theme == "skills":
         keep = [ln for ln in lines if re.search(r"requests\. Accuracy", ln)]
+    elif step.theme == "computer_use" and step.demo == "first_model_run":
+        rows = re.findall(r"^\|\s*\w+\s*\|[^|]+\|\s*(yes|no|-)\s*\|\s*(yes|no)\b", out, re.M)
+        keep = ([f"{len(rows)} runs: model recovered {sum(r[1] == 'yes' for r in rows)}, scripted planner "
+                 f"{sum(r[0] == 'yes' for r in rows)} on the same scenarios"] if rows else [])
+        keep += [ln.strip() for ln in lines if re.search(r"model calls, about", ln)]
     elif step.theme == "computer_use":
         keep = [ln.strip() for ln in lines if ln.strip().startswith("Recovered")]
     elif step.theme == "image_video":
@@ -433,6 +477,9 @@ def metrics(step: Step, out: str) -> dict:
     elif step.theme == "skills":
         if m := re.search(r"(\d+) requests\. Accuracy (\d+)%", out):
             cases = int(m.group(1)); right = round(cases * int(m.group(2)) / 100); unit = "requests"
+    elif step.theme == "computer_use" and step.demo == "first_model_run":
+        rows = re.findall(r"^\|\s*\w+\s*\|[^|]+\|\s*(?:yes|no|-)\s*\|\s*(yes|no)\b", out, re.M)
+        cases, right, unit = len(rows), sum(r == "yes" for r in rows), "runs"
     elif step.theme == "computer_use":
         for m in re.finditer(r"Recovered (\d+) of (\d+)", out):
             right += int(m.group(1)); cases += int(m.group(2))
@@ -478,7 +525,7 @@ def _load_state(resume: str) -> dict:
 def rerender(rid: str) -> int:
     """Rewrite a finished run's report from its saved state (no calls, no key needed)."""
     state = _load_state(rid)
-    steps = build_plan(state["provider"], None, state["themes"], False, None)
+    steps = build_plan(state["provider"], None, state["themes"], False, None, state.get("full_cua", False))
     est = state.get("estimate_table", "")
     path = write_report(state, steps, est, RUNS / state["run"])
     print(f"Report: {path}")
@@ -507,7 +554,7 @@ def key_problem(provider: str, key: str) -> str | None:
 
 
 def first_run(args, online: bool) -> first_run_check.Report:
-    with_evals = {s.theme for s in build_plan(args.provider or "openrouter", args.model, args.themes, args.all_demos, None)
+    with_evals = {s.theme for s in build_plan(args.provider or "openrouter", args.model, args.themes, args.all_demos, None, args.with_computer_use)
                   if s.mode != "smoke"}   # a theme with no model-mode evals needs only the smoke call
     return first_run_check.check(REPO, HERE, Path(args.env), args.themes, args.provider,
                                  packages=not args.no_preflight, package_themes=sorted(with_evals),
@@ -517,7 +564,7 @@ def first_run(args, online: bool) -> first_run_check.Report:
 def estimate_only(args) -> int:
     """--estimate before any key is added: the plan and the cost at the listed price. No network, no key."""
     provider = args.provider or "deepseek"
-    steps = build_plan(provider, args.model, args.themes, args.all_demos, None)
+    steps = build_plan(provider, args.model, args.themes, args.all_demos, None, args.with_computer_use)
     if args.only:
         steps = [s for s in steps if s.mode == "smoke" or any(o in s.id for o in args.only)]
     table, lo, hi = estimate_table(steps, DEFAULT_PRICE, "DeepSeek's listed price for DeepSeek Flash, Dec 2026; with an "
@@ -552,7 +599,7 @@ def run(args) -> int:
     model = args.model or cfg["model"]
     base = args.base_url or cfg["base"]
     themes = args.themes
-    steps = build_plan(provider, args.model, themes, args.all_demos, args.base_url)
+    steps = build_plan(provider, args.model, themes, args.all_demos, args.base_url, args.with_computer_use)
     if args.only:
         steps = [s for s in steps if s.mode == "smoke" or any(o in s.id for o in args.only)]
     if args.step_timeout:
@@ -597,7 +644,7 @@ def run(args) -> int:
     else:
         rid = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")[:-3]
         state = {"run": rid, "provider": provider, "model": model, "themes": themes, "cap": args.cap, "steps": {}, "spent": 0.0,
-                 "spent_source": "estimate", "standin": bool(args.base_url),
+                 "spent_source": "estimate", "standin": bool(args.base_url), "full_cua": bool(args.with_computer_use or args.all_demos),
                  "started": datetime.now(timezone.utc).strftime("%d %b %Y, %H:%M UTC"), "estimate_table": table}
     run_dir = RUNS / rid
     (run_dir / "logs").mkdir(parents=True, exist_ok=True)
@@ -713,6 +760,9 @@ def _describe(theme: str, demo: str, check: str) -> str:
     if theme == "voice":
         return {"calls": "scripted and held-out phone calls", "replays": "replayed calls", "routing": "routing callers",
                 "judge vs human QA": "scoring calls like a human QA reviewer"}.get(check, check)
+    if theme == "computer_use" and demo == "first_model_run":
+        return ("nine step-capped runs across invoice entry, access provisioning and price monitoring: no faults, text "
+                "planted in the page, a lost session around a submit, a changed page")
     if theme == "computer_use":
         return "recovering from planted failures (layout changes, expired sessions, popups, slow pages, planted instructions)"
     return check
@@ -868,8 +918,8 @@ def write_report(state: dict, steps: list[Step], estimate: str, run_dir: Path) -
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--cap", type=float, default=8.0, help="stop before going past this many US dollars (default 8, "
-                    "above the default run's high estimate; add about 7 with --with-computer-use)")
+    ap.add_argument("--cap", type=float, default=9.0, help="stop before going past this many US dollars (default 9, "
+                    "above the default run's high estimate; about 12 with --with-computer-use)")
     ap.add_argument("--check", action="store_true", help="first-run check: what's missing (Python, packages, key) and "
                     "what to type; installs nothing, makes no model call")
     ap.add_argument("--estimate", action="store_true", help="print the plan and the cost range, make no calls")
@@ -878,8 +928,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--provider", choices=list(PROVIDERS), help="which key to use when .env has both")
     ap.add_argument("--model", help="model id for every theme (default: each theme's DeepSeek Flash default)")
     ap.add_argument("--themes", nargs="+", choices=["voice", "generative_ui", "skills", "computer_use", "image_video"],
-                    help="which themes (default: voice, generative_ui, skills, image_video)")
-    ap.add_argument("--with-computer-use", action="store_true", help="add computer use (about $2 to $6.50 more)")
+                    help="which themes (default: all five)")
+    ap.add_argument("--with-computer-use", action="store_true", help="computer use: the full featured set (31 failures, "
+                    "about $1.50 to $4.40) in place of the nine-run sample")
     ap.add_argument("--all-demos", action="store_true", help="computer use: every demo, not just the three featured")
     ap.add_argument("--env", default=str(HERE / ".env"), help="file holding the key (default tools/live_run/.env)")
     ap.add_argument("--base-url", help=argparse.SUPPRESS)        # tests: point at a stand-in server
@@ -890,7 +941,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--only", nargs="+", help="only steps whose id contains one of these, e.g. voice/order_support")
     args = ap.parse_args(argv)
     if not args.themes:
-        args.themes = ["voice", "generative_ui", "skills", "image_video"] + (["computer_use"] if args.with_computer_use else [])
+        args.themes = ["voice", "generative_ui", "skills", "image_video", "computer_use"]
     return run(args)
 
 

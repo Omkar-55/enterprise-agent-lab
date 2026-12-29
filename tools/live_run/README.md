@@ -36,12 +36,12 @@ The key is never printed: the check only says which provider's key it found.
 ```bash
 cp tools/live_run/.env.example tools/live_run/.env     # put OPENROUTER_API_KEY (or DEEPSEEK_API_KEY) in it
 python tools/live_run/live_run.py --estimate           # the plan and the cost range; makes no model calls
-python tools/live_run/live_run.py                      # voice, generative UI, skills, image and video; asks first; stops before $8
-python tools/live_run/live_run.py --with-computer-use --cap 15   # adds computer use (needs Playwright)
+python tools/live_run/live_run.py                      # all five themes; asks first; stops before $9
+python tools/live_run/live_run.py --with-computer-use --cap 12   # the full computer use set instead of its nine-run sample
 python tools/live_run/live_run.py --resume latest      # carries on after a failure or a stop at the cap
 ```
 
-`python -m pip install -r tools/live_run/requirements.txt` installs what the default run needs, in one go (the check
+`python -m pip install -r tools/live_run/requirements.txt` installs what four of the five themes need, in one go; computer use also needs `requirements-computer-use.txt` and Playwright's browser (the check
 says so if anything is missing). A theme whose packages aren't installed is skipped and listed as such in the report;
 the rest still run.
 
@@ -51,10 +51,11 @@ It reads what to run from each theme's own eval lists and calls each theme's own
 
 | Theme | Rules | Model | Read from |
 |---|---|---|---|
-| Voice | `tools/run_all_evals.py --mode mock --only <demo>` | `--mode llm --only <demo>` | the `DEMOS` table in `voice_agents/tools/run_all_evals.py` |
+| Voice | 2,608 to 5,224 | about 1,650 caller turns in the scenario files of the demos with a model mode (30 assumed where a demo replays transcripts), 1.5 to 3 model calls per turn (tool calls, then the reply) | 3,000 / 150 | $2.82 to $5.64 |
 | Generative UI | `<demo>/eval_*.py` | `<demo>/eval_*.py --model` | the `run` lines in `generative_ui_agents/run_evals.sh` |
 | Agent skills | `harness/skill_eval.py` and `harness/trigger_eval.py --provider mock` | `--provider openrouter` (or `deepseek`) | `agent_skills/harness` |
-| Computer use (with `--with-computer-use`) | `python -m <demo>.fault_eval` | `... --planner openrouter` | the three featured demos (`--all-demos` for all) |
+| Computer use | (the sample has no rules run; its table shows the scripted planner's result for the same scenarios) | `python -m cua_kit.first_model_run --planner openrouter`: nine runs across the three featured demos, each capped at 30 model steps | `SAMPLE` and `CALLS_PER_RUN` in `computer_use_agents/cua_kit/first_model_run.py` |
+| Computer use, full (with `--with-computer-use`) | `python -m <demo>.fault_eval` | `... --planner openrouter` | the three featured demos (`--all-demos` for all) |
 | Image and video | `evals/run_evals.py` | `evals/run_evals.py --model` | every demo whose scenario eval takes `--model` (all 17) |
 
 Before the evals, it makes one tiny **smoke call** per theme with that theme's model (an image call for the two vision
@@ -80,23 +81,24 @@ The estimate is printed before anything runs, per theme and in total, and the ru
 | Voice | 2,468 to 4,944 | about 1,560 caller turns in the scenario files of the 20 demos with a model mode (30 assumed where a demo replays transcripts), 1.5 to 3 model calls per turn (tool calls, then the reply) | 3,000 / 150 | $2.67 to $5.34 |
 | Generative UI | 182 to 732 | eval cases in the model-mode evals, from half of them (some cases are code-only) to two calls each | 900 / 150 | $0.08 to $0.33 |
 | Agent skills | 259 to 608 | 30 skill-eval cases at 5 to 13 calls (baseline, then the tool loop), plus 109 triggering requests at 1 to 2 | 4,000 / 500 and 3,500 / 40 | $0.39 to $0.94 |
-| Computer use | 1,241 to 3,721 | 31 injected-failure scenarios across the three featured demos, 40 to 120 browser steps each | 5,000 / 200 | $2.16 to $6.47 |
+| Computer use (default) | 450 to 1,080 | the nine-run sample: 50 to 120 calls a run, each run capped at 30 model steps | 3,100 / 200 | $0.53 to $1.26 |
+| Computer use, full (`--with-computer-use`) | 1,240 to 3,720 | 31 injected-failure scenarios across the three featured demos, 40 to 120 browser steps each | 3,130 / 200 | $1.46 to $4.39 |
 | Image and video | 152 to 192 | each of the 17 demos' own `EVAL_MODEL_CALLS` at its default sample (2 to 40 calls), one image a call unless the demo says more | 800 plus 1,100 a picture / 300 | $0.14 to $0.18 |
-| **Default run (voice, generative UI, skills, image and video)** | | | | **$3.28 to $6.79** |
-| **With computer use** | | | | **$5.44 to $13.26** |
+| **Default run (all five themes)** | | | | **$3.96 to $8.35** |
+| **With the full computer use set** | | | | **$4.89 to $11.48** |
 
 Prices: $0.30 per 1M input tokens on a cache miss and $1.20 per 1M output (DeepSeek's price list, Dec 2026, as the image
 and video READMEs quote it). With an OpenRouter key the runner reads the model's live price from OpenRouter instead.
 Prompt caching and DeepSeek's off-peak discount would lower the real figure.
 
 A floor to check the estimate against: the stand-in below bills the real prompts, tool definitions included, at the same
-prices. The default run came to $0.77 there (voice $0.47, generative UI $0.03, skills $0.27). That is one model call per
+prices. The default run came to $0.77 there (voice $0.47, generative UI $0.03, skills $0.27), before image, video and computer use joined it. That is one model call per
 turn with empty answers, so no tool results and no history growth; a real model makes more and longer calls, which is
 what the estimate's range allows for.
 
 ## The spending cap
 
-`--cap` (default $8, just above the default run's high estimate of $6.79) is a hard stop. Between steps the runner reads what the key has actually spent from the provider
+`--cap` (default $9, just above the default run's high estimate of $8.35) is a hard stop. Between steps the runner reads what the key has actually spent from the provider
 (OpenRouter's key endpoint, or DeepSeek's balance), and it doesn't start a step whose high estimate would take the total
 past the cap. If the provider doesn't report spend, it counts the high estimate of every step that ran instead. A step
 that has started finishes, so set the cap with the largest step in mind (a computer use demo, about $2 at the high end).
