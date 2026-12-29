@@ -149,10 +149,9 @@ def test_llm_impact_paths():
 
 def test_scenario_eval_and_caller_deploy_edge_case():
     import eval_scenarios as ev
-    results = {sc["id"]: ev.check(sc)[0] for sc in ev.load()}
-    assert sum(results.values()) >= 11  # S11 (two sibling dependencies failing together) is a known limit
-    for sid in ("S01", "S03", "S06", "S09", "S12"):
-        assert results[sid], sid
+    for name in ("scenarios.json", "heldout.json"):
+        failed = [sc["id"] for sc in ev.load(name) if not ev.check(sc)[0]]
+        assert not failed, (name, failed)
     alerts = [{"id": "a", "service": "payments-gateway", "minute": 10, "signal": "errors", "text": "", "state": "firing"},
               {"id": "b", "service": "checkout-api", "minute": 11, "signal": "errors", "text": "", "state": "firing"}]
     c = correlate(alerts, deploys=[{"service": "checkout-api", "minute": 0, "version": "v9", "previous": "v8",

@@ -1,0 +1,20 @@
+[
+ {"id": "H01", "name": "Notifications fails and checkout follows",
+  "alerts": [["notifications", 3, "errors"], ["checkout-api", 4, "errors"]], "deploys": [],
+  "expect": [{"services": ["checkout-api", "notifications"], "suspect": "notifications"}]},
+ {"id": "H02", "name": "Login deploy breaks the app and checkout",
+  "alerts": [["auth-service", 5, "errors"], ["mobile-app", 6, "errors"], ["checkout-api", 7, "errors"]], "deploys": [["auth-service", 0]],
+  "expect": [{"services": ["auth-service", "checkout-api", "mobile-app"], "suspect": "auth-service"}]},
+ {"id": "H03", "name": "CDN and search both slow, then the app fails",
+  "alerts": [["cdn", 2, "errors"], ["search-api", 3, "latency"], ["mobile-app", 4, "errors"]], "deploys": [],
+  "expect": [{"services": ["cdn", "mobile-app", "search-api"], "suspect": "cdn"}]},
+ {"id": "H04", "name": "Inventory lag, then search latency half an hour later",
+  "alerts": [["inventory-sync", 0, "lag"], ["search-api", 30, "latency"]], "deploys": [],
+  "expect": [{"services": ["inventory-sync"], "suspect": "inventory-sync"}, {"services": ["search-api"], "suspect": "search-api"}]},
+ {"id": "H05", "name": "Payments fails 40 minutes after its own deploy",
+  "alerts": [["payments-gateway", 40, "errors"], ["checkout-api", 45, "errors"]], "deploys": [["payments-gateway", 0]],
+  "expect": [{"services": ["checkout-api", "payments-gateway"], "suspect": "payments-gateway"}]},
+ {"id": "H06", "name": "Orders database problem plus unrelated search latency",
+  "alerts": [["orders-db", 0, "latency"], ["checkout-api", 2, "errors"], ["search-api", 3, "latency"]], "deploys": [],
+  "expect": [{"services": ["checkout-api", "orders-db"], "suspect": "orders-db"}, {"services": ["search-api"], "suspect": "search-api"}]}
+]

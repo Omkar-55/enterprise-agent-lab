@@ -92,7 +92,14 @@ python eval_scenarios.py
 
 `eval/scenarios.json` holds 12 labelled alert streams on a nine-service map (checkout, payments, orders database, login, CDN, notifications and more), each with the groups and suspect an experienced on-call engineer would pick. They cover a database slowdown with no deploy, a deploy to a caller while its dependency fails, a deploy too old to blame, two unrelated problems in the same minute, the same services 25 minutes apart, and a caller that alerts before its dependency.
 
-**Result: 11 of 12 scenarios pass (92%).** The miss is S11: when two dependencies of the same caller fail within minutes (orders database, then payments), the agent opens two groups where an engineer would see one incident, possibly a shared cause. Grouping by "connected to the group's first service" keeps unrelated problems apart (S01, S04) at the cost of this case. No model is involved in grouping, so this number doesn't change with a key.
+`eval/heldout.json` holds 6 more, written after the last change to the grouping rules and never used to tune them: login, notifications and CDN failures, a deploy 40 minutes before, and an unrelated slowdown alongside a real incident.
+
+| Set | Scenarios passing |
+|---|---|
+| Development (12) | 12 of 12 |
+| Held out (6) | 6 of 6 |
+
+The first version passed 11 of 12. The miss was S11: when two dependencies of one caller fail within minutes (orders database, then payments, then checkout), it opened two groups where an engineer sees one incident. The fix merges a group into another when a caller in the other group started failing at or after it did; a caller that failed *before* a dependency (the app, then search) stays apart, so S01 and S04 still hold. When two dependencies fail together, the evidence also says to look for a shared cause. A held-out set this small mostly catches regressions; real alert history is the next test. No model is involved in grouping, so these numbers don't change with a key.
 
 ### Tests
 
@@ -101,7 +108,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-9 tests: grouping keeps unrelated alerts apart and finds the deploy, severity escalates without a fix and recovers after rollback, SEV3 goes to a ticket, the full flow from declare to postmortem, escalation shows in the timeline without unrelated alerts, status page stage gates and the promise check on edited text, the impact filter, the LLM paths with a scripted model, and the scenario eval with the caller-deploy edge case.
+9 tests: grouping keeps unrelated alerts apart and finds the deploy, severity escalates without a fix and recovers after rollback, SEV3 goes to a ticket, the full flow from declare to postmortem, escalation shows in the timeline without unrelated alerts, status page stage gates and the promise check on edited text, the impact filter, the LLM paths with a scripted model, and the scenario eval (development and held-out sets) with the caller-deploy edge case.
 
 **Not tested:** none of this has run against a live model yet, so the model's impact sentences, and how often the filter has to replace them, are unmeasured. It has never been connected to a real alerting, metrics or deploy system.
 

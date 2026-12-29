@@ -135,6 +135,7 @@ def correlate(alerts: list[dict], window: int = 10, deps: dict | None = None,
             home = Cluster(id=f"C{len(clusters) + 1}")
             clusters.append(home)
         home.alerts.append(a)
+    clusters = _merge_shared_callers(clusters, window, deps)
     for c in clusters:
         svcs = c.services
         first = min(c.alerts, key=lambda x: x["minute"])
@@ -143,6 +144,10 @@ def correlate(alerts: list[dict], window: int = 10, deps: dict | None = None,
         first_seen = {s: min(a["minute"] for a in c.alerts if a["service"] == s) for s in svcs}
         deepest.sort(key=lambda s: first_seen[s])  # two failing dependencies: the one that failed first
         c.suspect = deepest[0] if deepest else first["service"]
+        siblings = [s for s in deepest[1:] if s != c.suspect]
+        if siblings:
+            c.evidence.append(f"{', '.join(siblings)} also failed, and it shares a caller with {c.suspect}; "
+                              "look for a shared cause (network, host, credentials) as well")
         if c.suspect == first["service"]:
             c.evidence.append(f"{c.suspect} alerted first")
         if deepest:
@@ -159,6 +164,36 @@ def correlate(alerts: list[dict], window: int = 10, deps: dict | None = None,
                     c.evidence.append(f"{d['service']} {d['version']} also deployed {lag} min before, but it calls "
                                       f"{c.suspect}, so it's less likely the cause")
     return clusters
+
+
+def _merge_shared_callers(clusters: list[Cluster], window: int, deps: dict) -> list[Cluster]:
+    """Merge a group into another when a caller in that other group started failing after this one did.
+
+    Grouping by "connected to the group's first service" keeps unrelated problems apart, but two
+    dependencies of one caller (orders database, then payments, then checkout) land in separate groups
+    because they don't call each other. They belong together when the caller failed at or after the
+    dependency did, within the window. A caller that failed before a dependency (the app, then search)
+    stays apart: the dependency can't explain it.
+    """
+    merged = True
+    while merged:
+        merged = False
+        for g in clusters:
+            for h in clusters:
+                if g is h:
+                    continue
+                head = min(h.alerts, key=lambda x: x["minute"])
+                callers = [a for a in g.alerts if head["service"] in _all_deps(a["service"], deps)]
+                if any(0 <= a["minute"] - head["minute"] <= window for a in callers):
+                    g.alerts = sorted(g.alerts + h.alerts, key=lambda x: x["minute"])
+                    clusters = [c for c in clusters if c is not h]
+                    merged = True
+                    break
+            if merged:
+                break
+    for i, c in enumerate(sorted(clusters, key=lambda c: c.alerts[0]["minute"]), 1):
+        c.id = f"C{i}"
+    return sorted(clusters, key=lambda c: c.id)
 
 
 def _all_deps(x: str, deps: dict | None = None) -> set[str]:

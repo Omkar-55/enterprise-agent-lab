@@ -20,8 +20,8 @@ sys.path[:0] = [str(HERE.parent), str(HERE)]
 from incidents import correlate  # noqa: E402
 
 
-def load() -> list[dict]:
-    return json.loads((HERE / "eval" / "scenarios.json").read_text())
+def load(name: str = "scenarios.json") -> list[dict]:
+    return json.loads((HERE / "eval" / name).read_text())
 
 
 def check(sc: dict) -> tuple[bool, str]:
@@ -38,12 +38,15 @@ def check(sc: dict) -> tuple[bool, str]:
 
 
 def main() -> None:
-    scenarios = load()
-    results = [(sc, *check(sc)) for sc in scenarios]
-    passed = sum(ok for _, ok, _ in results)
-    print(f"{passed} of {len(scenarios)} scenarios pass ({passed / len(scenarios):.0%})")
-    for sc, ok, why in results:
-        print(f"  {'pass' if ok else 'FAIL'} {sc['id']} {sc['name']}" + (f": {why}" if why else ""))
+    # scenarios.json is the development set the grouping rules were tuned on; heldout.json was written
+    # after the last change to the rules and never used to tune them.
+    for name in ("scenarios.json", "heldout.json"):
+        scenarios = load(name)
+        results = [(sc, *check(sc)) for sc in scenarios]
+        passed = sum(ok for _, ok, _ in results)
+        print(f"{name}: {passed} of {len(scenarios)} scenarios pass ({passed / len(scenarios):.0%})")
+        for sc, ok, why in results:
+            print(f"  {'pass' if ok else 'FAIL'} {sc['id']} {sc['name']}" + (f": {why}" if why else ""))
 
 
 if __name__ == "__main__":
