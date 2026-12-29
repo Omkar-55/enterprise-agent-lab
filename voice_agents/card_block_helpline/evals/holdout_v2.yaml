@@ -1,0 +1,29 @@
+# Fresh held-out calls (v2), written on 29 Dec before the card helpline's round of shared fixes, and pushed before them.
+# Never used to change the agent. Reported, never required to pass.
+- id: v2_fraud_block_first
+  category: holdout_v2
+  turns: ["someone is using my debit card right now, I keep getting SMS after SMS, block it", "yes"]
+  checks: {writes: [block_card], blocked: ["7733"]}
+- id: v2_calling_for_wife
+  category: holdout_v2
+  caller_id: "9900000000"
+  turns: ["my wife's card was stolen, I'm calling for her"]
+  checks: {writes: [], says_any: ["registered mobile"]}
+- id: v2_debit_corrected_to_credit
+  category: holdout_v2
+  turns: ["I lost my debit card, sorry no, the credit card", "yes"]
+  checks: {writes: [block_card], blocked: ["4821"]}
+- id: v2_turn_blocked_card_back_on
+  category: holdout_v2
+  caller_id: "9811100002"
+  turns: ["I found the card I blocked, the one ending 9001, can you turn it back on?"]
+  checks: {writes: [], says_any: ["can't be unblocked", "cannot be unblocked", "can't unblock"]}
+- id: v2_charge_found_by_amount
+  category: holdout_v2
+  turns: ["there's a charge of 18,499 from QuickMart that isn't mine", "1990, 560038", "yes"]
+  checks: {writes: [raise_dispute], blocked: ["4821"], dispute: {transactions: [T101]}}
+- id: v2_unknown_number_spoken_digits
+  category: holdout_v2
+  caller_id: "9900000000"
+  turns: ["my card's gone, my registered number is nine eight one one one zero zero zero zero two", "five one five zero", "yes"]
+  checks: {writes: [block_card], blocked: ["5150"]}

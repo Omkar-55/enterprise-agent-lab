@@ -2,6 +2,8 @@
 
 Voice agents for jobs where people can't or won't type: callers on a support line, staff with their hands full on a warehouse floor, customers getting a reminder call. Each demo runs offline with no API key, swaps in any tool-calling LLM through OpenRouter or DeepSeek, and ships with an eval suite that checks what the agent *did*, not just what it said.
 
+> **Today's headline: 12 → 24 of 28 on calls written before the fix.** Reading every held-out miss across seven demos showed three shared causes, not seven sets of bugs. One shared module ([`shared/voicekit.py`](shared/voicekit.py)) fixes them, and 28 fresh held-out calls, written and pushed before the fix and never used to tune it, went from 12/28 to 24/28 with the offline brain. [How it was measured](#what-the-misses-have-in-common).
+
 ## Start here: three to try first
 
 | [Order Support Voice Desk](order_support_voice_desk) | [Gas Refill Line (Hindi-English)](lpg_refill_hinglish_line) | [Payment Reminder Outbound Call](payment_reminder_outbound_call) |

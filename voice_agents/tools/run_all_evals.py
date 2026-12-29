@@ -5,6 +5,9 @@
     python tools/run_all_evals.py --mode both     # rules, then the model, and a comparison table
     python tools/run_all_evals.py --only order_support_voice_desk lpg_refill_hinglish_line
 
+Exit code: 0 when every runner finished (failed checks are reported, not fatal), 2 when any runner crashed, timed out
+or couldn't start, 1 when --mode llm has no key. Demo folders with evals that aren't listed below are reported as skipped.
+
 For --mode llm, put OPENROUTER_API_KEY (or DEEPSEEK_API_KEY) in voice_agents/.env or your shell; it is
 passed to every demo, and LLM_MODEL there picks the model for all of them. Results go to
 tools/results/summary_<mode>.json and a markdown table to tools/results/summary.md.
@@ -67,11 +70,17 @@ def load_env() -> dict:
 
 def run_one(demo: str, args: list[str], env: dict, timeout: int) -> dict:
     t0 = time.time()
+    crashed = None
     try:
         p = subprocess.run([sys.executable, *args], cwd=VOICE / demo, env=env, capture_output=True, text=True, timeout=timeout)
         out, code = p.stdout + p.stderr, p.returncode
     except subprocess.TimeoutExpired:
-        out, code = "timed out", -1
+        out, code, crashed = "timed out", -1, f"timed out after {timeout} s"
+    except OSError as e:
+        out, code, crashed = str(e), -1, f"could not start: {e}"
+    if crashed is None and "Traceback (most recent call last)" in out:
+        last = [ln for ln in out.strip().splitlines() if ln.strip()][-1]
+        crashed = last[:300]
     lines = [ln.strip() for ln in out.splitlines() if _KEEP.search(ln)]
     scripted, held, held_v2, extra = [0, 0], [0, 0], [0, 0], []
     for ln in lines:
@@ -94,7 +103,8 @@ def run_one(demo: str, args: list[str], env: dict, timeout: int) -> dict:
     return {"demo": demo, "command": " ".join(args), "exit": code, "seconds": round(time.time() - t0, 1), "summary": lines,
             "scripted": scripted, "held_out": held, "held_out_v2": held_v2, "notes": extra,
             "passed": scripted[0] + held[0] + held_v2[0], "total": scripted[1] + held[1] + held_v2[1],
-            "error": None if lines or code == 0 else out.strip().splitlines()[-1:] or ["no output"]}
+            "crashed": crashed,
+            "error": [crashed] if crashed else (None if lines or code == 0 else out.strip().splitlines()[-1:] or ["no output"])}
 
 
 def run(mode: str, only: list[str] | None, timeout: int) -> list[dict]:
@@ -156,18 +166,38 @@ def table(results: dict[str, list[dict]]) -> str:
     return "\n".join(lines)
 
 
+def check_coverage() -> list[str]:
+    """Every demo folder with an evals/ runner should be in DEMOS, so --mode llm covers all of them."""
+    found = sorted(d.name for d in VOICE.iterdir() if d.is_dir() and ((d / "evals").is_dir() or (d / "calibrate.py").exists()))
+    return [d for d in found if d not in DEMOS]
+
+
 def main() -> None:
+    missing = check_coverage()
+    if missing:
+        print("warning: demos with evals not listed in DEMOS, so they are skipped: " + ", ".join(missing), file=sys.stderr)
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default="mock", choices=["mock", "llm", "both"])
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--timeout", type=int, default=1800, help="seconds per demo")
     a = ap.parse_args()
     modes = ["mock", "llm"] if a.mode == "both" else [a.mode]
-    results = {m: run(m, a.only, a.timeout) for m in modes}
+    results: dict[str, list[dict]] = {}
+    try:
+        for m in modes:
+            results[m] = run(m, a.only, a.timeout)
+    except KeyboardInterrupt:
+        print("\nInterrupted; writing what finished.", file=sys.stderr)
+    if not results:
+        sys.exit(130)
     md = table(results)
     (OUT / "summary.md").write_text(md + "\n\nScripted = core and hard calls, fixed until they passed. Held-out = written after each demo was finished, never tuned on.\n")
     print("\n" + md)
     print(f"\nSaved to {OUT.relative_to(VOICE)}/")
+    crashed = [f"{r['demo']} ({m}): {r['crashed']}" for m, rows in results.items() for r in rows if r.get("crashed")]
+    if crashed:
+        print("\nThese runs crashed or timed out (failed checks are not counted here):\n  " + "\n  ".join(crashed), file=sys.stderr)
+        sys.exit(2)    # 0 = every runner finished (checks may still fail); 2 = a runner crashed, timed out or couldn't start
 
 
 if __name__ == "__main__":
