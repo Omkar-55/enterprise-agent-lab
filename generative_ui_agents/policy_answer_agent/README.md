@@ -84,7 +84,7 @@ It checks the section the answer comes from, whether it asks for the city or rou
 | Set | Rules |
 |---|---|
 | `eval/cases.jsonl`: 12 questions the rules were tuned on | right 12 of 12, wrong and unreviewed 0 |
-| `eval/test.jsonl`: 12 questions written before the rules saw them, never used to change them | right 10 of 12, to a person 3, wrong and unreviewed 1 |
+| `eval/test.jsonl`: 12 questions written after the rules, before they were run on it, and never used to change them; committed with the demo, so the history can't show the order | right 10 of 12, to a person 3, wrong and unreviewed 1 |
 
 The two misses on the unseen set: "work from Lisbon for a month" was answered from the within-India section, because the rules don't know Lisbon is abroad (wrong and not flagged); and "work email on my own iPhone" found no passage, so it went to the owner (safe, but unanswered). Those are the cases the model reader is for. **The model mode hasn't run on a live model yet** (the build sandbox can't reach a provider), so there's no model column here.
 

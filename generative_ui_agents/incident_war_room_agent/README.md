@@ -96,7 +96,7 @@ python eval_scenarios.py
 
 `eval/scenarios.json` holds 12 labelled alert streams on a nine-service map (checkout, payments, orders database, login, CDN, notifications and more), each with the groups and suspect an experienced on-call engineer would pick. They cover a database slowdown with no deploy, a deploy to a caller while its dependency fails, a deploy too old to blame, two unrelated problems in the same minute, the same services 25 minutes apart, and a caller that alerts before its dependency.
 
-`eval/heldout.json` holds 6 more, written after the last change to the grouping rules and never used to tune them: login, notifications and CDN failures, a deploy 40 minutes before, and an unrelated slowdown alongside a real incident.
+`eval/heldout.json` holds 6 more, written after the last change to the grouping rules (committed together with it, so the history can't show the order) and never used to tune them: login, notifications and CDN failures, a deploy 40 minutes before, and an unrelated slowdown alongside a real incident.
 
 | Set | Scenarios passing |
 |---|---|

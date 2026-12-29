@@ -37,7 +37,7 @@ cd generative_ui_agents
 ./run_evals.sh --compare    # rules and your model side by side (put your key in generative_ui_agents/.env)
 ```
 
-Each eval has a development set (what the rules are improved against) and a frozen test set that never changes the rules. Four of them, where a wrong reading could lead to a wrong decision, also have an unseen set written after the last change and run once, and a **fail-safe**: when the reader isn't sure, the case goes to a person instead of being decided. For those four, two numbers matter: how often it's right, and how often it's wrong with nobody asked. Where a result also says how many went "to a person", that counts every case sent back, including ones where sending it back was the right answer (a "thanks" gets "Which one?"), so it can overlap with the right ones and the three numbers can add up to more than the total.
+Each eval has a development set (what the rules are improved against) and a frozen test set that never changes the rules. Four of them, where a wrong reading could lead to a wrong decision, also have an unseen set written after the last change and run once (committed in the same commit as that change, so the history can't show the order), and a **fail-safe**: when the reader isn't sure, the case goes to a person instead of being decided. For those four, two numbers matter: how often it's right, and how often it's wrong with nobody asked. Where a result also says how many went "to a person", that counts every case sent back, including ones where sending it back was the right answer (a "thanks" gets "Which one?"), so it can overlap with the right ones and the three numbers can add up to more than the total.
 
 | Demo | What's measured | Test set (frozen) | Unseen set: right · wrong and unreviewed |
 |---|---|---|---|
@@ -56,10 +56,12 @@ Each eval has a development set (what the rules are improved against) and a froz
 
 **A shared check for words that flip the meaning.** Across the four readers that act on plain words (roadmap changes, A/B test questions, vendor documents, bank corrections), every unreviewed held-out miss had the same shape: the right nouns and verb, and a missed word that changed the meaning ("except", "what if", "don't", "will", a filter the rules don't know). [`a2ui_kit/guard.py`](./a2ui_kit/guard.py) looks for those words before a reading is acted on, in front of the rules and the model reader alike; when it finds one, nothing changes and the person is asked to rephrase. It has its own practice cases (`a2ui_kit/guard_cases.jsonl`). Two fresh rounds were written for it and pushed before being run:
 
+**What the history can and can't show.** Fresh rounds 1 and 2 below were each pushed in a commit of their own, before the shared check was pushed. Most other held-out and unseen sets were committed in the same commit as the rule changes they say they came after, so for those the order rests on the build notes, not on git. From Dec 29 on, a new set is pushed in its own commit before it is run, or the README doesn't claim the order.
+
 | Four readers together | Right, without → with the check | Wrong and unreviewed, without → with |
 |---|---|---|
 | Fresh round 1: 40 cases, written before the check existed (same author, so not blind) | 23 → 34 | 15 → 2 |
-| Fresh round 2: 32 cases, written after the check, before running it; run once | 24 → 25 | 6 → 4 |
+| Fresh round 2: 32 cases, written after the check was written, pushed before the check was pushed or run; run once | 24 → 25 | 6 → 4 |
 | Frozen held-out sets (50 cases, seen before) | 36 → 37 | 7 → 3 |
 
 Round 2 is the honest number: a third fewer wrong changes with nobody asked, for three more questions in 32 (two of them about wordings it could have acted on, like "can't slip again"). The four it still lets through ("in Mumbai", "though it names their old address", "signed by the vendor only", "for NEFT only") are in each demo's README and left as they are.

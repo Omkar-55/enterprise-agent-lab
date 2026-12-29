@@ -99,7 +99,7 @@ How well a product manager's question is placed: which experiment, and whether i
 
 "To a person" counts every question sent back, including "thanks", where asking "Which experiment?" is the right answer; that one is also among the 6 right. So of the 12: 6 right, 3 sent back that could have been answered, and 3 answered wrongly with nobody asked.
 
-The practice set found one gap ("do we have enough data to decide?" wasn't read as an early decision), now fixed. The held-out set was written after that and run once. Three questions about the "reorder" or "home row" test, or "let's just go with it", didn't name the test in the words the rules know, so they went back to the person. Three were answered wrongly with nobody asked: two segment questions ("first-time buyers", "on Android") and "Can we wrap up the pricing test this week?" got the plain readout. In each of those the screen still shows the decision, the checks and the Segments tab, so the person isn't misled about the result, but they don't get the specific answer they asked for. All are left unfixed so the number stays honest. They're the case for the model reader, which picks from the same fixed list of experiments and questions.
+The practice set found one gap ("do we have enough data to decide?" wasn't read as an early decision), now fixed. The held-out set was written after that and run once (it was committed together with that fix, so the history can't show the order). Three questions about the "reorder" or "home row" test, or "let's just go with it", didn't name the test in the words the rules know, so they went back to the person. Three were answered wrongly with nobody asked: two segment questions ("first-time buyers", "on Android") and "Can we wrap up the pricing test this week?" got the plain readout. In each of those the screen still shows the decision, the checks and the Segments tab, so the person isn't misled about the result, but they don't get the specific answer they asked for. All are left unfixed so the number stays honest. They're the case for the model reader, which picks from the same fixed list of experiments and questions.
 
 ### The shared check for words that flip the meaning
 
@@ -108,7 +108,7 @@ Every unreviewed miss above had the same shape: the reader found the right nouns
 | Set | Without the check | With the check |
 |---|---|---|
 | Fresh round 1 (10 cases, written and pushed before the check existed) | 4 right, 5 wrong and unreviewed | 6 right, 1 |
-| Fresh round 2 (8 cases, written and pushed after the check, before it was run; run once) | 7 right, 1 | 6 right, 1 |
+| Fresh round 2 (8 cases, written after the check was written; pushed before the check was pushed or run; run once) | 7 right, 1 | 6 right, 1 |
 
 Round 1 was written by the same author before the check, so it isn't blind: the check's words were chosen knowing the kinds of miss it holds. Round 2 is the honest number. On the frozen held-out set above, with the check: 5 of 12, 1 wrong and unreviewed ("wrap up this week"); "Annual-first pricing: ship or not?" is now asked about instead of answered. What it costs and what it misses: "Is the pricing test still worth running or not?" is now asked about instead of answered, and "How did the checkout test do in Mumbai?" still gets the whole test, because Mumbai isn't a word the check knows. Those are left as they are.
 

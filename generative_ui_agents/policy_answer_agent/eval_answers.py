@@ -4,8 +4,8 @@ owner, and whether a known conflict is resolved to the newer policy.
     python eval_answers.py            # rules, no key needed
     python eval_answers.py --model    # the model writes the answer from the passages, with every check applied
 
-eval/cases.jsonl is what the rules were tuned on; eval/test.jsonl was written before the rules saw it and is never
-used to change them. A case goes "to a person" when the desk says the policies don't cover it or that the owner
+eval/cases.jsonl is what the rules were tuned on; eval/test.jsonl was written after the rules, before they were run on it, and is never
+used to change them (it was committed with the demo, so the history can't show the order). A case goes "to a person" when the desk says the policies don't cover it or that the owner
 decides; those are the answers it hands on rather than gives.
 """
 

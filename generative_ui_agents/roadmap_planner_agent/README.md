@@ -109,7 +109,7 @@ Every unreviewed miss above had the same shape: the reader found the right nouns
 | Set | Without the check | With the check |
 |---|---|---|
 | Fresh round 1 (10 cases, written and pushed before the check existed) | 7 right, 3 wrong and unreviewed | 9 right, 0 |
-| Fresh round 2 (8 cases, written and pushed after the check, before it was run; run once) | 5 right, 1 | 6 right, 0 |
+| Fresh round 2 (8 cases, written after the check was written; pushed before the check was pushed or run; run once) | 5 right, 1 | 6 right, 0 |
 
 Round 1 was written by the same author before the check, so it isn't blind: the check's words were chosen knowing the kinds of miss it holds. Round 2 is the honest number. On the frozen held-out set above, with the check: 6 of 12, 1 wrong and unreviewed ("keep ... out" is still read as a pin). What it costs and what it misses: "Photo proof of work can't slip again" is now asked about instead of pinned. Those are left as they are.
 

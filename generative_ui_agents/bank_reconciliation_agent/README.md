@@ -110,7 +110,7 @@ Every unreviewed miss above had the same shape: the reader found the right nouns
 | Set | Without the check | With the check |
 |---|---|---|
 | Fresh round 1 (10 cases, written and pushed before the check existed) | 5 right, 4 wrong and unreviewed | 9 right, 1 |
-| Fresh round 2 (8 cases, written and pushed after the check, before it was run; run once) | 6 right, 2 | 7 right, 1 |
+| Fresh round 2 (8 cases, written after the check was written; pushed before the check was pushed or run; run once) | 6 right, 2 | 7 right, 1 |
 
 Round 1 was written by the same author before the check, so it isn't blind: the check's words were chosen knowing the kinds of miss it holds. Round 2 is the honest number. On the frozen held-out set above, with the check: 12 of 14, unchanged (its one miss is in matching, not in reading words). What it costs and what it misses: "Allow ₹30 of charges for NEFT only" still becomes a rule for every line, and "Skip the bulk payments" still picks the wrong keyword, a reader bug the check can't see. Those are left as they are.
 
