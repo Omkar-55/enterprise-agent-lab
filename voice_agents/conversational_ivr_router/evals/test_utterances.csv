@@ -1,0 +1,50 @@
+utterance,expected
+my bill is very high this month,billing_query
+why have you charged me 200 extra,billing_query
+i don't understand my latest invoice,billing_query
+what's this late payment fee,billing_query
+bill galat aaya hai,billing_query
+i paid yesterday but the app still says payment due,payment_issue
+the payment failed but money was deducted from my account,payment_issue
+you charged my card two times,payment_issue
+my auto debit didn't go through,payment_issue
+paid the bill but my service got suspended,payment_issue
+internet is super slow tonight,slow_internet
+i'm getting only 20 mbps on a 200 mbps plan,slow_internet
+netflix keeps buffering,slow_internet
+the wifi keeps disconnecting every few minutes,slow_internet
+speed bahut kam hai,slow_internet
+my internet is not working at all,no_internet
+no internet since morning,no_internet
+router has a red light blinking,no_internet
+wi-fi shows connected but no internet,no_internet
+is there an outage in whitefield,no_internet
+i want to upgrade to a faster plan,plan_upgrade
+what are your current plans,plan_upgrade
+can i get a cheaper plan,plan_upgrade
+i need more mobile data,plan_upgrade
+i'd like to change my plan,plan_upgrade
+i want to cancel my broadband,cancel_service
+please close my account,cancel_service
+i'm moving to another provider so cancel it,cancel_service
+disconnect my connection from next month,cancel_service
+i need a new fibre connection,new_connection
+do you have service in electronic city,new_connection
+how can i get broadband at my new office,new_connection
+i'm shifting to a new flat next week and want to take my connection,relocation
+transfer my wifi to my new address,relocation
+we are moving to hyderabad can you shift the connection,relocation
+the technician never came yesterday,technician_visit
+when is the engineer coming,technician_visit
+i want to reschedule the installation visit,technician_visit
+there's a cable hanging low across the road,safety_hazard
+wires are sparking on your pole,safety_hazard
+the junction box near my gate is smoking,safety_hazard
+a pole has fallen on the street,safety_hazard
+let me talk to a real person,speak_to_agent
+agent,speak_to_agent
+customer care executive,speak_to_agent
+i want to speak to someone,speak_to_agent
+what's the weather in bangalore,out_of_scope
+order me some food,out_of_scope
+tell me a joke,out_of_scope

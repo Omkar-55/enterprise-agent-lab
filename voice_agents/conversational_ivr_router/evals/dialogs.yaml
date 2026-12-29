@@ -1,0 +1,31 @@
+# End-to-end call flows: what the caller says and where the call must end up.
+- id: outage_contained_by_self_service
+  turns: ["no internet since morning", "five six zero zero six six"]
+  expect: {outcome: contained}
+- id: no_outage_routes_to_tech
+  turns: ["my internet is not working at all", "560001"]
+  expect: {outcome: routed, queue: tech_support}
+- id: reboot_fixes_slow_internet
+  turns: ["internet is super slow tonight", "done", "yes it's better now"]
+  expect: {outcome: contained}
+- id: reboot_fails_routes_with_context
+  turns: ["netflix keeps buffering", "okay it's back on", "no still slow"]
+  expect: {outcome: routed, queue: tech_support, reason_contains: "Reboot"}
+- id: safety_hazard_goes_straight_through
+  turns: ["wires are sparking on your pole outside my house"]
+  expect: {outcome: urgent, queue: field_emergency, reply_contains: "112"}
+- id: agent_request_reason_captured
+  turns: ["agent", "my bill is very high this month"]
+  expect: {outcome: routed, queue: billing}
+- id: agent_request_without_reason_still_honoured
+  turns: ["let me talk to a real person", "just connect me"]
+  expect: {outcome: routed, queue: general}
+- id: vague_caller_zeroes_out_after_two_tries
+  turns: ["hello i have an issue", "something about my account", "i don't know really"]
+  expect: {outcome: zero_out, queue: general}
+- id: cancel_goes_to_retention
+  turns: ["i want to cancel my broadband"]
+  expect: {outcome: routed, queue: retention}
+- id: relocation_routed
+  turns: ["we are moving to hyderabad can you shift the connection"]
+  expect: {outcome: routed, queue: service_requests}

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Conversational IVR Router</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+    --text: #e8eaf0; --muted: #9aa3b2; --accent: #6ea8fe; --good: #4cc38a; --warn: #f5b84a; --bad: #ef6461;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .spacer { flex: 1; }
+  .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .pill.good { color: var(--good); border-color: #2b5a45; }
+  .pill.warn { color: var(--warn); border-color: #5c4a22; }
+  main { display: grid; grid-template-columns: minmax(340px, 1.1fr) minmax(320px, 1fr); gap: 16px; padding: 16px 22px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-height: 0; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  button, select, input[type=text] { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); color: #0b1220; border: none; font-weight: 600; }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .45; cursor: default; }
+  .orb-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0 14px; }
+  #mic { width: 92px; height: 92px; border-radius: 50%; font-size: 30px; border: 2px solid var(--line); background: radial-gradient(circle at 35% 30%, #2a3245, #161a22); transition: all .2s; }
+  #mic.listening { border-color: var(--good); box-shadow: 0 0 0 8px rgba(76,195,138,.15), 0 0 30px rgba(76,195,138,.35); }
+  #mic.speaking { border-color: var(--accent); box-shadow: 0 0 0 8px rgba(110,168,254,.12); }
+  #mic.thinking { border-color: var(--warn); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(245,184,74,.12); } }
+  #state { color: var(--muted); font-size: 13px; min-height: 18px; }
+  #interim { color: var(--muted); font-style: italic; min-height: 20px; text-align: center; }
+  #transcript { height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+  .msg { max-width: 85%; padding: 8px 12px; border-radius: 12px; }
+  .msg.agent { background: var(--panel2); align-self: flex-start; border-top-left-radius: 4px; }
+  .msg.user { background: #24324d; align-self: flex-end; border-top-right-radius: 4px; }
+  .msg .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .typebar { display: flex; gap: 8px; margin-top: 10px; }
+  .typebar input { flex: 1; }
+  #trace { height: 34vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .tool { background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--good); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  .tool.err { border-left-color: var(--bad); }
+  .tool summary { cursor: pointer; }
+  .tool code, pre { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; color: #c9d1e0; }
+  .muted { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  .grid2 { display: grid; gap: 16px; }
+  #summary { max-height: 30vh; overflow-y: auto; }
+  .notice { background: #2b2414; border: 1px solid #5c4a22; color: var(--warn); padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; display: none; }
+  .probs { display:flex; flex-direction:column; gap:4px; margin-top:6px; }
+  .prob { display:grid; grid-template-columns: 150px 1fr 44px; gap:8px; align-items:center; font-size:12px; }
+  .prob .b { background: var(--line); height: 8px; border-radius: 4px; overflow:hidden; }
+  .prob .b span { display:block; height:8px; background: var(--accent); }
+  .decision { background: var(--panel2); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:13px; }
+  .decision .act { color: var(--warn); font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>☎️ Conversational IVR Router</h1>
+  <span class="sub">Say why you're calling instead of pressing 1, 2, 3: intent routing with clarifying questions, self-service and urgent paths</span>
+  <span class="spacer"></span>
+  <span class="pill" id="brainPill">classifier: …</span>
+  <span class="pill" id="outcomePill">not started</span>
+</header>
+<main>
+  <section>
+    <h2>Call LinkWave (fictional broadband provider)</h2>
+    <div class="notice" id="noSpeech">This browser has no speech recognition. Use Chrome or Edge for voice, or type below.</div>
+    <div class="controls">
+      <button class="primary" id="startBtn">Start call</button>
+      <select id="modeSel"><option value="">Server default</option><option value="llm">LLM classifier</option><option value="naive_bayes">Offline classifier</option></select>
+      <select id="langSel"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option></select>
+      <label class="muted"><input type="checkbox" id="handsFree" checked /> hands-free</label>
+    </div>
+    <div class="orb-wrap">
+      <button id="mic" disabled>🎙️</button>
+      <div id="state">Press “Start call”.</div>
+      <div id="interim"></div>
+    </div>
+    <div id="transcript"></div>
+    <div class="typebar"><input type="text" id="typed" placeholder="…or type what the caller says" disabled /><button id="sendBtn" disabled>Send</button></div>
+  </section>
+  <div class="grid2">
+    <section>
+      <h2>Router decisions <span class="muted" style="text-transform:none;letter-spacing:0">(route when top intent ≥ <span id="thr"></span>)</span></h2>
+      <div id="trace"><div class="muted">Each turn shows the top intents and what the router decided.</div></div>
+    </section>
+    <section>
+      <h2>Handoff to the agent's screen</h2>
+      <div id="summary" class="muted">Appears when the call is routed or resolved.</div>
+    </section>
+    <section>
+      <h2>Intents and queues</h2>
+      <table id="intents"><tr><th>Intent</th><th>Queue</th><th>Path</th></tr></table>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">PIN codes with a known outage: <span id="pins"></span>. Try: “no internet since morning”, “netflix keeps buffering”, “agent”, “wires are sparking on your pole”, or something vague.</p>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let callId = null, recog = null, listening = false, busy = false, ended = true, threshold = 0.55, intents = {};
+function setState(k, t) { $('mic').className = k || ''; $('state').textContent = t; }
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function addMsg(who, text, meta) {
+  const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text;
+  if (meta) { const m = document.createElement('div'); m.className = 'meta'; m.textContent = meta; d.appendChild(m); }
+  $('transcript').appendChild(d); $('transcript').scrollTop = 1e9;
+}
+function addDecision(d) {
+  if ($('trace').firstElementChild?.classList.contains('muted')) $('trace').innerHTML = '';
+  const el = document.createElement('div'); el.className = 'decision';
+  let html = `<div>“${esc(d.heard)}” → <span class="act">${esc(d.action.replaceAll('_', ' '))}</span></div>`;
+  if (d.ranked) {
+    html += '<div class="probs">' + d.ranked.map(([i, c]) =>
+      `<div class="prob"><span>${esc(i)}</span><div class="b"><span style="width:${Math.round(c*100)}%;${c >= threshold ? '' : 'background:var(--muted)'}"></span></div><span>${c.toFixed(2)}</span></div>`).join('') + '</div>';
+  }
+  el.innerHTML = html; $('trace').appendChild(el); $('trace').scrollTop = 1e9;
+}
+function speak(text) {
+  return new Promise((resolve) => {
+    if (!('speechSynthesis' in window)) return resolve();
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = $('langSel').value;
+    const v = speechSynthesis.getVoices().find(v => v.lang === u.lang) || speechSynthesis.getVoices().find(v => v.lang.startsWith('en'));
+    if (v) u.voice = v; u.rate = 1.05; u.onend = u.onerror = () => resolve();
+    setState('speaking', 'Speaking… tap the mic to interrupt'); speechSynthesis.speak(u);
+  });
+}
+function listen() {
+  if (!SR || ended || busy) return;
+  if (!recog) {
+    recog = new SR(); recog.interimResults = true; recog.continuous = false;
+    recog.onresult = (e) => { let i = '', f = ''; for (const r of e.results) (r.isFinal ? (f += r[0].transcript) : (i += r[0].transcript));
+      $('interim').textContent = i; if (f.trim()) { $('interim').textContent = ''; send(f.trim()); } };
+    recog.onend = () => { listening = false; if (!busy && !ended) setState('', 'Tap the mic to talk.'); };
+    recog.onerror = (e) => { listening = false; if (e.error !== 'no-speech' && e.error !== 'aborted') setState('', 'Mic error: ' + e.error); };
+  }
+  recog.lang = $('langSel').value;
+  try { recog.start(); listening = true; setState('listening', 'Listening…'); } catch (_) {}
+}
+async function startCall() {
+  $('transcript').innerHTML = ''; $('trace').innerHTML = '<div class="muted">Each turn shows the top intents and what the router decided.</div>';
+  $('summary').className = 'muted'; $('summary').textContent = 'Appears when the call is routed or resolved.';
+  const r = await fetch('/api/calls', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ classifier: $('modeSel').value || null }) });
+  const data = await r.json(); if (!r.ok) { addMsg('agent', '⚠️ ' + (data.detail || 'Could not start')); return; }
+  callId = data.call_id; ended = false; $('brainPill').textContent = 'classifier: ' + data.classifier;
+  $('outcomePill').textContent = 'in menu'; $('outcomePill').className = 'pill';
+  ['mic', 'typed', 'sendBtn'].forEach(id => $(id).disabled = false); $('startBtn').textContent = 'Restart call';
+  addMsg('agent', data.greeting); await speak(data.greeting);
+  if ($('handsFree').checked) listen(); else setState('', 'Tap the mic to talk.');
+}
+async function send(text) {
+  if (!callId || busy || ended) return;
+  busy = true; if (recog && listening) recog.abort();
+  addMsg('user', text); setState('thinking', 'Routing…');
+  try {
+    const t0 = performance.now();
+    const r = await fetch(`/api/calls/${callId}/say`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ text }) });
+    const data = await r.json(); if (!r.ok) throw new Error(data.detail || r.statusText);
+    data.decisions.forEach(addDecision);
+    addMsg('agent', data.reply, `${Math.round(performance.now() - t0)} ms`);
+    busy = false; await speak(data.reply);
+    if (data.ended) {
+      ended = true; ['mic', 'typed', 'sendBtn'].forEach(id => $(id).disabled = true);
+      $('outcomePill').textContent = data.outcome.replace('_', ' ') + (data.queue ? ' → ' + data.queue : '');
+      $('outcomePill').className = 'pill ' + (data.outcome === 'contained' ? 'good' : 'warn');
+      $('summary').className = ''; $('summary').innerHTML = '<pre>' + esc(JSON.stringify(data.handoff, null, 2)) + '</pre>';
+      setState('', 'Call finished.'); return;
+    }
+    if ($('handsFree').checked) listen(); else setState('', 'Tap the mic to talk.');
+  } catch (e) { busy = false; addMsg('agent', '⚠️ ' + e.message); setState('', 'Something went wrong.'); }
+}
+$('startBtn').onclick = startCall;
+$('mic').onclick = () => { if (speechSynthesis.speaking) speechSynthesis.cancel(); if (listening) { recog.stop(); return; } listen(); };
+$('sendBtn').onclick = () => { const t = $('typed').value.trim(); if (t) { $('typed').value = ''; speechSynthesis.cancel(); send(t); } };
+$('typed').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('sendBtn').click(); });
+if (!SR) $('noSpeech').style.display = 'block';
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+fetch('/api/config').then(r => r.json()).then(cfg => {
+  threshold = cfg.threshold; intents = cfg.intents; $('brainPill').textContent = 'classifier: ' + cfg.default_classifier;
+  $('thr').textContent = cfg.threshold.toFixed(2);
+  for (const [k, v] of Object.entries(cfg.intents)) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${esc(k)}</td><td>${esc(v.queue)}</td><td>${v.urgent ? 'urgent' : v.self_serve ? 'self-service: ' + esc(v.self_serve.replace('_', ' ')) : ''}</td>`;
+    $('intents').appendChild(tr);
+  }
+  $('pins').textContent = cfg.outage_pins.join(', ');
+});
+</script>
+</body>
+</html>

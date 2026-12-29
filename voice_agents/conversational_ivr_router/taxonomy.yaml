@@ -1,0 +1,145 @@
+# Intent taxonomy for a fictional broadband and mobile provider ("LinkWave").
+# Each intent: where it routes, whether the bot can finish it itself, and training examples.
+# The offline classifier learns only from these examples; evals/test_utterances.csv is held out.
+
+company: LinkWave
+confidence_threshold: 0.55     # below this, ask a clarifying question instead of routing
+max_clarifications: 2          # then hand to a person ("zero out") with what we heard
+
+intents:
+  billing_query:
+    label: a question about your bill
+    queue: billing
+    examples:
+      - why is my bill so high this month
+      - there are extra charges on my bill
+      - i want to understand my invoice
+      - what is this charge on my statement
+      - my bill amount is wrong
+      - when is my bill due
+      - can you explain the late fee on my bill
+      - bill zyada aaya hai
+
+  payment_issue:
+    label: a payment problem
+    queue: billing
+    examples:
+      - i paid but it still shows due
+      - my payment failed
+      - money got deducted but payment not updated
+      - autopay did not work
+      - i was charged twice
+      - payment went through but service is suspended
+      - paisa kat gaya par payment nahi hua
+
+  slow_internet:
+    label: slow internet
+    queue: tech_support
+    self_serve: router_reboot
+    examples:
+      - my internet is very slow
+      - speed is much lower than my plan
+      - videos keep buffering
+      - wifi is slow in the evening
+      - internet keeps dropping every few minutes
+      - the connection is unstable
+      - net bahut slow hai
+
+  no_internet:
+    label: no internet at all
+    queue: tech_support
+    self_serve: outage_check
+    examples:
+      - my internet is not working
+      - no internet since morning
+      - the router shows a red light
+      - wifi connected but no internet
+      - internet is completely down
+      - is there an outage in my area
+      - net nahi chal raha
+
+  plan_upgrade:
+    label: changing or upgrading your plan
+    queue: sales
+    examples:
+      - i want a faster plan
+      - upgrade my plan to 300 mbps
+      - what plans do you have
+      - can i change my plan
+      - i need more data on my mobile plan
+      - is there a cheaper plan
+      - plan change karna hai
+
+  cancel_service:
+    label: cancelling your connection
+    queue: retention
+    examples:
+      - i want to cancel my connection
+      - please disconnect my broadband
+      - i want to close my account
+      - i am switching to another provider
+      - terminate my service
+      - connection band karna hai
+
+  new_connection:
+    label: a new connection
+    queue: sales
+    examples:
+      - i want a new broadband connection
+      - do you provide service in my area
+      - how do i get a new connection
+      - i want to apply for fibre at my new flat
+      - is fibre available in whitefield
+
+  relocation:
+    label: moving your connection to a new address
+    queue: service_requests
+    examples:
+      - i am moving house and want to shift my connection
+      - transfer my broadband to a new address
+      - relocate my connection
+      - i am shifting to another city
+      - shift my wifi to my new home
+
+  technician_visit:
+    label: a technician visit
+    queue: service_requests
+    examples:
+      - when will the technician come
+      - my technician did not show up
+      - reschedule my engineer visit
+      - technician appointment status
+      - the installation guy has not come yet
+
+  safety_hazard:
+    label: a damaged cable or safety hazard
+    queue: field_emergency
+    urgent: true
+    examples:
+      - there is a cable hanging on the road
+      - your pole has fallen
+      - wires are sparking near my house
+      - a cable is lying on the street and someone could trip
+      - the junction box is smoking
+      - live wire fallen on the ground
+
+  speak_to_agent:
+    label: talking to a person
+    queue: general
+    examples:
+      - i want to talk to a human
+      - connect me to an agent
+      - customer care executive please
+      - representative
+      - let me speak to someone
+      - operator
+
+  out_of_scope:
+    label: something we can't help with here
+    queue: none
+    examples:
+      - book me a flight to delhi
+      - what is the weather today
+      - order a pizza
+      - tell me a joke
+      - what is the cricket score
