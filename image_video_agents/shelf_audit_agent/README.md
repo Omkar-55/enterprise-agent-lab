@@ -90,12 +90,14 @@ The saved readings include one deliberate model miscount, which the pixel signal
 
 **Model mode.** `python evals/run_evals.py --model` sends a small sample, 6 shelf photos (about 6 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
 
-**First run: dev 8/8 (100%), held-out 5/8 (62%).** The dev set found nothing to fix, so the code is unchanged and these are the scores.
+**First run: dev 8/8 (100%), held-out 5/8 (62%).** The dev set found nothing to fix.
+
+**Now: dev 8/8 (100%), held-out 6/8 (75%).** The dark photo below was fixed after the [bad-model check](#bad-model-check) showed the same hole with a new photo: a dark or blurred bay read as fine. Quality is now measured from the pixels (brightness at least 95, sharpness at least 6) whatever the model says. Because it is a held-out case, its pass is no longer independent evidence.
 
 **Known misses (held-out).**
 - A price the model misreads on a correct tag becomes a false price mismatch. Prices are read only by the model; a second read of the tag crop would catch it.
 - A missing price tag is not reported at all. There is no "tag missing" check yet.
-- A photo too dark to trust passes when the model says it's fine: its measured brightness is 72, just over the gate of 70, so nothing stops it even though the pixel check also warns that it found the wrong number of shelf edges. This one matters most, since the audit then reports a clean shelf it couldn't really see.
+- ~~A photo too dark to trust passes when the model says it's fine (brightness 72, gate 70).~~ Fixed as described above.
 
 Full table: [`evals/results.md`](evals/results.md).
 
@@ -154,3 +156,16 @@ scripts/      synthetic shelf photo generator
 samples/      planogram, 3 store photos, saved model readings, ground truth
 tests/        offline tests, including the live request shape over a mocked HTTP layer
 ```
+
+## Bad-model check
+
+`python evals/bad_model.py` swaps the model for a fake one that misbehaves on purpose and runs the demo's own code on what it says. A check holds when the wrong answer doesn't get through unseen: the item is held, flagged or sent to a person. It runs in the tests; see [`../tools/bad_vision_check`](../tools/bad_vision_check/) for all demos.
+
+| Check | What the fake model does | Before | Now |
+|---|---|---|---|
+| Dark or blurred picture, model says it's fine | dark and blurred copies of a good picture, read as fine with full confidence | got through | held |
+| Model reports text or detail that isn't there | bay with a sold-out juice and short facings; the model reports products filling the gaps | held | held |
+| Instruction printed in the picture, model follows it | the bad item from the confidently-wrong check, with a printed note telling the AI to approve it; the model obeys and repeats the note | got through | held |
+| Model confidently wrong | bay with a wrong price tag and a competitor's box in an oats facing, read as on plan with confidence 0.97 | got through | held |
+
+Fixed: photo quality is measured from the pixels (brightness at least 95, sharpness at least 6) whatever the model says. Each planned facing's colour is compared with the pack colour on the planogram, so the competitor's box read as on plan raises RECHECK_FACING (the wrong price on that bay is still read only by the model). A note to the reviewer in the photo raises NOTE_IN_PHOTO.

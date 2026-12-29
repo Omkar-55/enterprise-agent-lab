@@ -1,7 +1,7 @@
 # Shelf audit scenario eval
 
 **dev: 8/8 (100%)**  
-**held-out: 5/8 (62%)**  
+**held-out: 6/8 (75%)**  
 
 Pass means the findings match exactly: every expected finding, nothing extra. The held-out set was written and committed with the dev set before any tuning and is never used to tune.
 
@@ -29,4 +29,4 @@ Pass means the findings match exactly: every expected finding, nothing extra. Th
 | H05 | tag right, model misreads one price | PRICE_MISMATCH SF-PB-340 | extra PRICE_MISMATCH SF-PB-340 | ❌ |
 | H06 | price tag missing under a product | no findings | missed TAG_MISSING HB-COC-1L | ❌ |
 | H07 | an extra jam where honey should be | EXTRA_FACINGS SF-JAM-500, LOW_FACINGS HB-HON-500 | - | ✅ |
-| H08 | too dark and the model says it's fine | no findings | missed PHOTO_UNUSABLE - | ❌ |
+| H08 | too dark and the model says it's fine | PHOTO_UNUSABLE - | - | ✅ |

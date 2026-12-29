@@ -36,6 +36,7 @@ class PixelRead:
     bay_x0: int
     bay_x1: int
     warnings: list[str] = field(default_factory=list)
+    off_colour: list[tuple[int, str, int, tuple]] = field(default_factory=list)  # (shelf, sku, facing no., seen RGB)
 
 
 def _row_stats(img: Image.Image):
@@ -124,10 +125,26 @@ def read_shelves(path: str | Path, planogram: dict) -> PixelRead:
                         g.missing = _map_to_slots(planogram["shelves"][si]["slots"], cm0, cm1)
                     gaps.append(g)
             x += 1
+    # 5. Each planned facing's colour against the planogram's pack colour: a competitor's box or another product
+    #    in the slot shows up here even when the model reports the slot as on plan.
+    off = []
+    for si, (y_hi, y_lo, empty) in enumerate(shelf_cols[:n_plan]):
+        pos = 0.0
+        for slot in planogram["shelves"][si]["slots"]:
+            for k in range(slot["facings"]):
+                c0 = bx0 + (pos + (k + 0.3) * slot["width_cm"]) / cm_per_px
+                c1 = bx0 + (pos + (k + 0.7) * slot["width_cm"]) / cm_per_px
+                xs = [x for x in range(int(c0), int(c1) + 1) if 0 <= x < w and not empty[x]]
+                if "color" in slot and len(xs) > (c1 - c0) * 0.6:
+                    pix = [px[x, y] for x in xs for y in range(y_hi, y_lo, 2)]
+                    med = tuple(sorted(c[i] for c in pix)[len(pix) // 2] for i in range(3))
+                    if sum(abs(med[i] - slot["color"][i]) for i in range(3)) > 150:
+                        off.append((si + 1, slot["sku"], k + 1, med))
+            pos += slot["facings"] * slot["width_cm"]
     if brightness < 70:
         warnings.append(f"Photo is dark (mean brightness {brightness:.0f}); ask for a retake")
     return PixelRead(W, H, round(brightness, 1), [(int(a / s), int(b / s)) for a, b in edges], gaps,
-                     int(bx0 / s), int(bx1 / s), warnings)
+                     int(bx0 / s), int(bx1 / s), warnings, off)
 
 
 def _map_to_slots(slots: list[dict], cm0: float, cm1: float) -> dict[str, float]:

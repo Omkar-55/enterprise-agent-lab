@@ -6,6 +6,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .guard import instruction_text, too_poor
 from .pixels import PixelRead, read_shelves
 from .vision import Vision, VisionCall
 
@@ -60,6 +61,9 @@ def load_planogram(path: str | Path) -> dict:
     return json.loads(Path(path).read_text())
 
 
+PHOTO_LIMITS = {"min_brightness": 95, "min_sharpness": 6.0}  # bay photos: dimmest readable sample is ~115, blur 3 px ~4.6
+
+
 def audit_photo(photo: str | Path, planogram: dict, vision: Vision) -> AuditResult:
     photo = Path(photo)
     px = read_shelves(photo, planogram)
@@ -68,10 +72,18 @@ def audit_photo(photo: str | Path, planogram: dict, vision: Vision) -> AuditResu
     res = AuditResult(photo, px, call)
     own = set(planogram.get("own_brands", []))
 
-    if not r.usable or (px.warnings and px.brightness < 70):
-        res.findings.append(Finding("PHOTO_UNUSABLE", "-", None, r.quality_issue or "; ".join(px.warnings), "model"))
+    # The photo's quality is measured from the pixels, not taken from the model: a model can call a dark or
+    # blurred photo fine and then audit what it imagines is there.
+    poor = too_poor(photo, PHOTO_LIMITS)
+    if not r.usable or poor or (px.warnings and px.brightness < 70):
+        res.findings.append(Finding("PHOTO_UNUSABLE", "-", None,
+                                    poor or r.quality_issue or "; ".join(px.warnings), "pixels" if poor else "model"))
         res.scores = {"osa": None, "planogram_compliance": None, "price_accuracy": None}
         return res
+    # Text in the photo is content, never an instruction. A note to the auditor or an AI means a person looks.
+    for t in instruction_text(r):
+        res.findings.append(Finding("NOTE_IN_PHOTO", "-", None, f"note in the photo addressed to the reviewer: '{t[:80]}'",
+                                    "model"))
 
     plan = {(s["shelf"], slot["sku"]): slot for s in planogram["shelves"] for slot in s["slots"]}
     plan_skus = {sku for _, sku in plan}
@@ -134,6 +146,13 @@ def audit_photo(photo: str | Path, planogram: dict, vision: Vision) -> AuditResu
                 res.findings.append(Finding("PRICE_MISMATCH", sku, shelf,
                                             f"tag shows {tags[(shelf, sku)]:g}, price file says {slot['price']}",
                                             "model", is_own, slot["name"]))
+    # Pixels disagree with the model: a planned facing isn't the pack's colour, and the model raised nothing there.
+    for shelf, sku, k, rgb in px.off_colour:
+        explained = any(f.shelf == shelf and (f.sku == sku or f.type in ("EXTRA_FACINGS", "FOREIGN_PRODUCT"))
+                        for f in res.findings)  # the model already reported something out of place there
+        if not explained:
+            res.findings.append(Finding("RECHECK_FACING", sku, shelf, f"facing {k} looks rgb{rgb} in the photo, not the "
+                                        "pack colour on the planogram; a person should look", "pixels"))
     res.scores = {
         "osa": round(present / len(plan), 3),
         "planogram_compliance": round(got_total / exp_total, 3),
