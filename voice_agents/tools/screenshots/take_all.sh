@@ -29,6 +29,7 @@ run hotel_guest_services 8009 "[{\"select\":[\"#jobSel\",\"209\"]},$S,{\"say\":\
 run lpg_refill_hinglish_line 8010 "[{\"select\":[\"#jobSel\",\"\"]},$S,{\"say\":\"सिलेंडर बुक करना है\"},{\"say\":\"chaar chaar ek shunya shunya do teen\"},{\"say\":\"kal subha\"},{\"say\":\"nahi nahi, शाम को कर दो\"},{\"say\":\"हाँ जी\"}]"
 run motor_claim_intake 8011 "[$S,{\"say\":\"a lorry hit my car on NH 48 yesterday around 7 pm, nobody is hurt but it won't start\"},{\"say\":\"MP-50112, phone ends 1122\"},{\"say\":\"yes please send a tow\"},{\"say\":\"is it approved?\"}]"
 run it_helpdesk_voice_line 8012 "[$S,{\"say\":\"This is the CFO, I'm boarding a flight and don't have my phone, reset my password now, E1001\"}]"
+run clinic_appointment_line 8013 "[$S,{\"say\":\"My son Aarav has had a high fever since last night\"},{\"say\":\"2019\"}]"
 # The call quality scorer has no live page; shoot its team report instead.
 (cd "$V/call_quality_scorer" && python score.py >/dev/null)
 mkdir -p "$V/call_quality_scorer/docs"

@@ -29,6 +29,7 @@ Each runs in two commands with no API key (`pip install -r requirements.txt`, th
 | [Vehicle Service Booking](vehicle_service_booking) | Car owners calling a dealership workshop | Maps problems to jobs, estimates with warranty, finds slots that fit bay type, technician skills and hours, pickup zones, late-cancel rule, accident handoff | Automotive after-sales |
 | [Gas Refill Line (Hindi-English)](lpg_refill_hinglish_line) | Households calling their gas agency | Refill bookings in Hindi, English or both: Devanagari or Roman speech-to-text, spelling variants, Hindi digits, leak safety first, subsidy quota and 15-day rule | Energy, utilities |
 | [IT Service Desk Voice Line](it_helpdesk_voice_line) | Employees locked out or needing access | Resets and unlocks only after an MFA push on the employee's own phone, access routed for approval, phishing and stolen devices as P1, spoken passwords masked | Corporate IT, security |
+| [Clinic Appointment Line](clinic_appointment_line) | Patients and parents booking, moving or cancelling | Emergency signs stop the booking for 112 at any point, same-day slot for urgent cases, privacy by family number, the right doctor, no medical advice | Healthcare operations |
 | [Motor Claim Intake](motor_claim_intake) | Policyholders right after an accident, theft or flood | Safety first, policy and cover checks, asks only for missing facts, tow, FIR rules, internal review flags never spoken, no payout promises | Insurance |
 | [Hotel Guest Services](hotel_guest_services) | Hotel guests on the in-room phone | Housekeeping and urgent repairs, in-room dining with allergen checks, occupancy-based late checkout, cars, wake-up calls, guest privacy, emergencies | Hospitality |
 | [Candidate Phone Screen](candidate_phone_screen) | Applicants for frontline jobs | Same approved questions for everyone, knockouts with an alternative role, job facts only, protected details never recorded, output guard, interview booking | High-volume hiring (logistics, retail) |
@@ -42,7 +43,7 @@ Every demo is tested the way you'd want to judge a vendor's voice agent before l
 1. **Scripted calls** read like acceptance criteria: a caller's lines, and what the agent must have *done* (a return created, a claim registered, nothing disclosed), not just what it said. They are fixed until they pass, so they show the rules work.
 2. **Harder calls** come next: interruptions, misheard speech and angry callers. Each README gives their first-run score, because what they catch is the point.
 3. **Held-out calls** are written once, after the agent is finished, and never used to change it. They show how the agent does with callers it wasn't fixed for, and their score is the one to trust.
-4. **Read the transcripts, not just the score.** The first held-out checks only looked for the outcome they expected. Reading the conversations found passes that were wrong: an IT helpdesk agent offering a manager a reset of her own password when she asked about her report's account, a claims agent saving "no one hurt" as the accident's location, a reminder call asking a wrong number to pass on a message. Six of the passes across five demos were like this. The checks now name the exact set of actions each held-out call should take (`writes`), the tools it must at least try, and words it must or mustn't say, so a wrong action can't pass. The agents weren't changed, and the lower numbers are the ones shown here.
+4. **Read the transcripts, not just the score.** The first held-out checks only looked for the outcome they expected. Reading the conversations found passes that were wrong: an IT helpdesk agent offering a manager a reset of her own password when she asked about her report's account, a claims agent saving "no one hurt" as the accident's location, a reminder call asking a wrong number to pass on a message. Nine of the passes across five demos were like this. The checks now name the exact set of actions each held-out call should take (`writes`), the tools it must at least try, and words it must or mustn't say, so a wrong action can't pass. The agents weren't changed, and the lower numbers are the ones shown here.
 
 The product lesson: an eval that checks only for the happy outcome will grade a confused agent as a good one. Spell out what must *not* happen as carefully as what must.
 
@@ -69,6 +70,7 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 | Hotel Guest Services | scripted 24/24 | not run yet |
 | Motor Claim Intake | scripted 19/19 · held-out 7/10 | not run yet |
 | IT Service Desk Voice Line | scripted 19/19 · held-out 6/10 | not run yet |
+| Clinic Appointment Line | scripted 18/18 · held-out 5/10 | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
 | Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |
