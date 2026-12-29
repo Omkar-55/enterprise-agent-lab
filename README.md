@@ -15,13 +15,13 @@ You can also **[click through recorded runs in your browser](https://omkar-55.gi
 
 | See it work | Why start with this one |
 |---|---|
-| <a href="voice_agents/lpg_refill_hinglish_line"><img src="voice_agents/lpg_refill_hinglish_line/docs/screenshot.png" width="420" alt="A caller booking a gas refill in mixed Hindi and English, with the agent's actions alongside"></a> | 🎙️ **Voice**<br>**[Gas refill line](voice_agents/lpg_refill_hinglish_line)** books cooking gas for callers who mix Hindi and English in one sentence, and puts leak reports first.<br>**Held-out calls: 8 of 10** |
+| <a href="voice_agents/lpg_refill_hinglish_line"><img src="voice_agents/lpg_refill_hinglish_line/docs/screenshot.png" width="420" alt="A caller booking a gas refill in mixed Hindi and English, with the agent's actions alongside"></a> | 🎙️ **Voice**<br>**[Gas refill line](voice_agents/lpg_refill_hinglish_line)** books cooking gas for callers who mix Hindi and English in one sentence, and puts leak reports first.<br>**Fresh held-out calls: 4 of 4** |
 | <a href="computer_use_agents/invoice_entry_agent"><img src="computer_use_agents/invoice_entry_agent/docs/run.gif" width="420" alt="The agent typing vendor invoices into an old finance portal"></a> | 🖥️ **Computer use**<br>**[Invoice entry agent](computer_use_agents/invoice_entry_agent)** reads vendor PDFs and types them into an old finance portal that has no API. A person approves every submit.<br>**Injected failures recovered: 10 of 11** |
 | *A 97-row bank statement goes in. Out comes: fixed obligations at 67.4% of income with the new loan, against a 55% limit, so refer to a credit officer.* | 🧰 **Agent skills**<br>**[Bank statement underwriting](agent_skills/skills/bank-statement-underwriting)** shows the split that makes skills useful: a script gets every number right, and the model writes the credit memo. |
 | <a href="generative_ui_agents/roadmap_planner_agent"><img src="generative_ui_agents/roadmap_planner_agent/docs/demo.gif" width="420" alt="Pinning a feature on a quarterly roadmap and seeing what gets bumped"></a> | 🧩 **Generative UI**<br>**[Roadmap planner](generative_ui_agents/roadmap_planner_agent)** fits customer requests to what each team can build this quarter. Pin a feature or lose an engineer, and it shows what gets bumped and why. |
 | <a href="image_video_agents/claim_photo_triage"><img src="image_video_agents/claim_photo_triage/example_output/contact_sheet.png" width="420" alt="Six motor claims, each routed to fast-track, adjuster review or investigation"></a> | 🖼️ **Image and video**<br>**[Claim photo triage](image_video_agents/claim_photo_triage)** fast-tracks clean motor claims and sends reused or edited photos to an investigator, with the reason. |
 
-*Held-out cases were written after the rules were finished and never used to improve them. Injected failures include an expired session, a popup and a changed layout. All scores are for offline mode, without a model.*
+*Held-out cases are never used to improve the demo they test. Injected failures include an expired session, a popup and a changed layout. All scores are for offline mode, without a model.*
 
 *Every picture comes from an offline run on synthetic sample data. The voice, generative UI, image and computer use demos have pictures or recordings in their own READMEs.*
 
@@ -32,14 +32,22 @@ You can also **[click through recorded runs in your browser](https://omkar-55.gi
 - **Rules can't be talked around.** Identity checks, calling hours, refund caps and allowed actions are enforced outside the prompt.
 - **Evals come with the product.** Demos ship with scenarios, golden outputs or ground truth, so you can compare models instead of guessing.
 
+## What testing taught us
+
+- **Shared causes beat separate bugs.** Missed calls across seven voice demos came down to three causes. One shared fix took them from 12 to 24 of 28 on calls written before the fix. [How it was done](voice_agents#what-the-misses-have-in-common)
+- **A lost session can hide a finished payment.** If the login expires right at Submit, trying again could post the invoice twice. The agent now checks the register first, so it is posted once. [Failure tests](computer_use_agents/invoice_entry_agent/docs/fault_report.md)
+- **One small word can flip a request.** "Except", "don't" and "what if" were being missed. A shared check now asks instead of acting, which cut wrong changes nobody was asked about from 6 to 4 in 32 fresh cases. [The numbers](generative_ui_agents#evals)
+
+All of this is offline testing. Nothing here has run on a live model yet.
+
 ## Gallery
 
-97 demos and skills: 16 voice, 12 computer use, 31 agent skills, 23 generative UI and 15 image and video.
+103 demos and skills: 17 voice, 13 computer use, 31 agent skills, 25 generative UI and 17 image and video.
 
 ### 🎙️ [Voice agents](voice_agents)
 
 <details>
-<summary><b>See all 16 demos</b></summary>
+<summary><b>See all 17 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -59,15 +67,16 @@ You can also **[click through recorded runs in your browser](https://omkar-55.gi
 | [IT service desk line](voice_agents/it_helpdesk_voice_line) | Password and access calls are a target for impersonators. Changes nothing until the employee approves it on their own registered phone. |
 | [Clinic appointment line](voice_agents/clinic_appointment_line) | Clinic phones mix bookings with emergencies. Checks for warning signs first, then books with the right doctor and never gives medical advice. |
 | [Courier pickup line](voice_agents/courier_pickup_line) | Pickup calls go wrong on weight, address and banned items. Refuses prohibited goods, prices the parcel and reads everything back before booking. |
+| [Card block helpline](voice_agents/card_block_helpline) | A lost card needs blocking in seconds. Blocks or locks it, raises disputes after full checks and never asks for a card number, PIN or code. |
 
 </details>
 
 ### 🖥️ [Computer use agents](computer_use_agents)
 
-Agents that work through real screens. Four are tested with things going wrong: sessions that expire, popups, slow pages and planted instructions. Recovery from those failures: supplier certificates 11 of 12, invoice entry 10 of 11, access provisioning 9 of 10, supplier prices 9 of 10.
+Agents that work through real screens. Eight are also tested with things going wrong: sessions that expire, popups, slow pages and planted instructions. Each recovered from all but one of its 10 to 12 planted failures.
 
 <details>
-<summary><b>See all 12 demos</b></summary>
+<summary><b>See all 13 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -83,6 +92,7 @@ Agents that work through real screens. Four are tested with things going wrong: 
 | [Shipment exceptions agent](computer_use_agents/shipment_exceptions_agent) | Customers report late deliveries first. Tracks every open order across two carrier portals and says who has to act. |
 | [Job posting agent](computer_use_agents/job_posting_agent) | Copying one opening into several job boards invites slips. Fills each board from the approved spec and checks the preview before a person publishes. |
 | [Supplier certificate agent](computer_use_agents/supplier_certificate_agent) | A lapsed certificate can block a supplier from new orders. Uploads renewed documents to each customer portal and chases missing ones. |
+| [Marketplace sync agent](computer_use_agents/marketplace_sync_agent) | Re-keying prices into seller portals invites costly slips. Keeps two marketplaces in step with the master list and holds suspicious prices. |
 
 </details>
 
@@ -134,7 +144,7 @@ Folders in the open [Agent Skills](https://agentskills.io/specification) format 
 Agents that answer with working screens instead of paragraphs, built on the [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/) protocol. [Bank reconciliation](generative_ui_agents/bank_reconciliation_agent) updates its screen live while a long job runs. The [incident war room](generative_ui_agents/incident_war_room_agent) found the right cause in 6 of 6 held-out alert scenarios. Three demos also run as [MCP servers](generative_ui_agents#use-as-mcp-servers) that you can add to your own MCP client.
 
 <details>
-<summary><b>See all 23 demos</b></summary>
+<summary><b>See all 25 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -161,13 +171,15 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Bank reconciliation](generative_ui_agents/bank_reconciliation_agent) | Month-end matching runs for hours with no visibility. Updates one screen live; the controller can pause it, correct a rule in plain words and resume. |
 | [Roadmap planner](generative_ui_agents/roadmap_planner_agent) | Saying yes to one feature quietly bumps another. Fits scored customer requests to team capacity and shows what each change pushes out. |
 | [Vendor due diligence](generative_ui_agents/vendor_due_diligence_agent) | Vendor checks sit in ten different places. Gathers the evidence on one live screen and stops for a person on a possible sanctions match. |
+| [Experiment readout](generative_ui_agents/experiment_readout_agent) | Teams ship on test results they read too early. Checks the experiment first, then recommends ship, keep running or stop on one screen. |
+| [Privacy request desk](generative_ui_agents/privacy_request_agent) | Requests to see or delete personal data have legal deadlines. Shows what each system holds, what happens to it and why, for a person to approve. |
 
 </details>
 
 ### 🖼️ [Image and video agents](image_video_agents)
 
 <details>
-<summary><b>See all 15 demos</b></summary>
+<summary><b>See all 17 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -186,6 +198,8 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Whiteboard to action items](image_video_agents/whiteboard_actions_agent) | Workshop actions stay on the board. Reads every note and turns it into tickets with owners and working-day dates. |
 | [Packaging artwork proofing](image_video_agents/packaging_artwork_proofing) | A misprinted pack means a reprint or a recall. Checks each proof against the approved copy and finds changes nobody asked for. |
 | [Packing-line downtime](image_video_agents/line_downtime_agent) | Short stops on a packing line rarely get logged. Finds every stop in camera footage, works out why and drafts the maintenance tickets. |
+| [Solar drone inspection](image_video_agents/solar_drone_inspection) | Faulty solar panels hide in hours of thermal video. Names each faulty panel by row and position and drafts the work orders. |
+| [Webinar publish check](image_video_agents/webinar_publish_check) | Recorded webinars can leak confidential slides and names. Cuts and crops what must not go out and renders a version that is ready to publish. |
 
 </details>
 
