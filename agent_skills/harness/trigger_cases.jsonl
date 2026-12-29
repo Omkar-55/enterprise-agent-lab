@@ -116,3 +116,11 @@
 {"id": "ai-build-buy-wait-1", "request": "Should we build our own document extraction with an LLM or pay for the vendor's tool? Here are both quotes and our volumes.", "expect": "ai-build-buy-wait"}
 {"id": "ai-build-buy-wait-2", "request": "Vendor prices for AI transcription keep dropping. Is it worth holding off six months before we commit, or just buy now?", "expect": "ai-build-buy-wait"}
 {"id": "ai-build-buy-wait-3", "request": "I need the build vs buy part of the business case for our support copilot, with payback and which option meets the data residency rule.", "expect": "ai-build-buy-wait"}
+{"id": "confusable-1", "request": "Our AI support assistant had a bad incident yesterday. Here are its chat logs with the tool calls; write up what went wrong.", "expect": "ai-incident-review"}
+{"id": "confusable-2", "request": "The payments API was down for 40 minutes last night. Here are the alerts, the pager log and the deploy times; draft the postmortem.", "expect": "incident-postmortem"}
+{"id": "confusable-3", "request": "Our product spec for the AI copilot needs a section on which of its actions need a human to approve them. Here's the tool list.", "expect": "agent-autonomy-policy"}
+{"id": "confusable-4", "request": "For the PRD's options section: compare building our own AI summariser with the vendor quote, with payback for each.", "expect": "ai-build-buy-wait"}
+{"id": "confusable-5", "request": "Before Monday's forecast call, go through the open deals in this CRM export and flag the ones that look shaky.", "expect": "pipeline-review"}
+{"id": "confusable-6", "request": "Work out what each rep earns this quarter from these closed deals and the accelerator tiers in our plan.", "expect": "sales-commission-calc"}
+{"id": "confusable-7", "request": "We're sending this vendor a file of our customers' orders for a delivery pilot. Does it contain personal data we should mask first?", "expect": "pii-exposure-check"}
+{"id": "confusable-8", "request": "A new supplier sent their PAN, GSTIN and bank details for onboarding. Check them against our vendor master before we add them.", "expect": "vendor-onboarding-checks"}

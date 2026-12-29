@@ -727,9 +727,10 @@ They were pushed before any script ran on them, and the first run is recorded as
 | [sales-commission-calc](skills/sales-commission-calc/heldout/RESULTS.md) | 4 of 5 | A deal closed before the period dropped without a word |
 | **All eight** | **28 of 39** | |
 
-Eight of the eleven misses were one documentation gap: the two scripts exit 1 when they find something serious, and
-their SKILL.md did not say so. The SKILL.md files now state their exit codes, and those eight checks were corrected,
-which each RESULTS.md records. The other four were real and are fixed: the masked quote, the close call, whole dozens,
+Eight of the eleven failed cases failed on one documentation gap: the two scripts exit 1 when they find something
+serious, and their SKILL.md did not say so. The SKILL.md files now state their exit codes, and those eight checks were
+corrected, which each RESULTS.md records. Four real bugs were also found (one in a case that also failed on the exit
+code), and all four are fixed: the masked quote, the close call, whole dozens,
 and the pre-period deal, which now shows as an exception to check against an earlier statement.
 
 **Limits.** Round 2 was written by the same person who then wrote the fixes, before writing them. They are new files,
@@ -819,12 +820,12 @@ Model IDs follow OpenRouter's naming; check their model list if one is refused.
 
 A skill helps only if the agent loads it for the right request and leaves it
 alone otherwise, and the agent decides from the description alone.
-`harness/trigger_cases.jsonl` holds 109 held-out requests, written in users'
+`harness/trigger_cases.jsonl` holds 126 held-out requests, written in users'
 own words after the descriptions and never used to tune them:
 
-- **93 that should fire a skill:** three for each skill. Some sit between two
-  neighbouring skills, such as cloud cost vs LLM cost, or vendor invoices vs
-  employee expenses.
+- **110 that should fire a skill:** three for each skill, plus eight written to
+  sit between two neighbouring skills, such as an AI assistant's bad week against
+  a system outage, or a PRD section on agent approvals against the PRD itself.
 - **16 near misses that should fire none:** for example, "What does SOC 2
   stand for?" or "Explain the difference between a P&L and a balance sheet".
 
@@ -841,9 +842,17 @@ The report gives:
 - recall and precision per skill;
 - the most common confusions.
 
+**Overlaps.** With 34 skills, the descriptions that share the most words were
+compared pair by pair (access review and SOC 2 evidence, cloud cost and LLM
+cost, incident postmortem and AI incident review, PRD and the three AI PM
+skills, pipeline and commissions, personal data and vendor checks). Each
+description now ends by naming its neighbour and when to use it instead.
+
 **Baseline without a model:** plain keyword matching between request and
-description scores 76% accuracy. It fires a skill on 56% of the near misses,
-which is the gap a model should close. No live model has been run on this set
+description scores 77% accuracy. It fires a skill on 44% of the near misses,
+which is the gap a model should close. It cannot read "use the other skill
+for this", so the new pointers to neighbours moved it from 78% to 77%: they add
+the neighbour's words. Whether they help a model is for the live run to show. No live model has been run on this set
 yet. Once a run is used to change a description, the set is no longer held
 out, so add fresh requests before you measure again.
 

@@ -1,6 +1,6 @@
 ---
 name: eval-case-writer
-description: Turns a product spec or PRD for an LLM feature into a golden evaluation set - test cases in JSONL with requirement coverage, edge, adversarial and out-of-scope cases, deterministic checks where possible and short rubric criteria otherwise - then checks the set for gaps and scores a system's outputs against it with pass rates by category and requirement and a launch pass bar. Use when a user asks for evals, test cases, a golden set, a quality bar, red-team prompts or regression tests for an AI assistant, chatbot, agent or prompt, or wants to score model outputs against expected behaviour. Not for writing the PRD itself (prd-launch-brief).
+description: Turns a product spec or PRD for an LLM feature into a golden evaluation set - test cases in JSONL with requirement coverage, edge, adversarial and out-of-scope cases, deterministic checks where possible and short rubric criteria otherwise - then checks the set for gaps and scores a system's outputs against it with pass rates by category and requirement and a launch pass bar. Use when a user asks for evals, test cases, a golden set, a quality bar, red-team prompts or regression tests for an AI assistant, chatbot, agent or prompt, or wants to score model outputs against expected behaviour. Not for writing the PRD itself (prd-launch-brief). For finding what went wrong in an assistant's past conversations, use ai-incident-review.
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only).
 metadata:

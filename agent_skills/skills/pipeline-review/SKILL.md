@@ -1,6 +1,6 @@
 ---
 name: pipeline-review
-description: Prepares the weekly sales forecast call from a CRM export - flags deal hygiene problems (close dates in the past, deals committed too early, no recent activity, no next step, stuck in stage, close date pushed repeatedly, zero amounts, deals big enough to swing the quarter), and rolls up closed won, commit, best case, weighted pipeline, gap to quota, coverage and a risk-adjusted call per rep and for the team, with the questions to ask each rep. Use when a user shares opportunities or deals from Salesforce, HubSpot or another CRM and asks for a pipeline review, forecast, deal inspection, commit vs quota, coverage, or which deals are at risk this quarter.
+description: Prepares the weekly sales forecast call from a CRM export - flags deal hygiene problems (close dates in the past, deals committed too early, no recent activity, no next step, stuck in stage, close date pushed repeatedly, zero amounts, deals big enough to swing the quarter), and rolls up closed won, commit, best case, weighted pipeline, gap to quota, coverage and a risk-adjusted call per rep and for the team, with the questions to ask each rep. Use when a user shares opportunities or deals from Salesforce, HubSpot or another CRM and asks for a pipeline review, forecast, deal inspection, commit vs quota, coverage, or which deals are at risk this quarter. For calculating what reps earn on deals already closed, use sales-commission-calc.
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only).
 metadata:

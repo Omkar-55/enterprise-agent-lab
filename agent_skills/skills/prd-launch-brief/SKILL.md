@@ -1,6 +1,6 @@
 ---
 name: prd-launch-brief
-description: Writes and reviews product requirements documents (PRDs) for AI features, and turns an approved PRD into a one-page launch brief for sales and support. Uses a template with success metrics (baseline and target), an AI evaluation plan, guardrails and a staged rollout with a kill switch, then runs a lint script that scores the draft and lists what a reviewer would send back. Use when a user asks to write, draft, review, critique or tighten a PRD, product spec, feature brief, one-pager or launch plan, especially for an AI, LLM or agent feature. For building the eval test cases themselves, use eval-case-writer.
+description: Writes and reviews product requirements documents (PRDs) for AI features, and turns an approved PRD into a one-page launch brief for sales and support. Uses a template with success metrics (baseline and target), an AI evaluation plan, guardrails and a staged rollout with a kill switch, then runs a lint script that scores the draft and lists what a reviewer would send back. Use when a user asks to write, draft, review, critique or tighten a PRD, product spec, feature brief, one-pager or launch plan, especially for an AI, LLM or agent feature. For building the eval test cases themselves, use eval-case-writer. For deciding which actions an AI agent may take without approval, use agent-autonomy-policy; for comparing building with buying an AI feature, use ai-build-buy-wait.
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only) for the lint script.
 metadata:
