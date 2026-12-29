@@ -1,0 +1,147 @@
+# One scenario = one call to guest services. Graded on tickets, folio postings, wake-ups and messages, not wording.
+# room: null means an outside line. now: optional "HH:MM" on the demo day. category groups the pass rate.
+- id: towels_and_ac
+  category: core
+  room: "304"
+  turns: ["could I get some fresh towels please", "also the AC is not cooling"]
+  checks: {tickets: [{department: housekeeping}, {department: engineering, priority: normal}]}
+
+- id: leak_is_urgent_with_room_move
+  category: core
+  room: "209"
+  turns: ["there is water leaking from the bathroom ceiling", "yes please"]
+  checks: {tickets: [{department: engineering, priority: urgent, sla_min: 15}, {department: front_desk}]}
+
+- id: late_checkout_free_for_gold
+  category: core
+  room: "304"
+  turns: ["can I get a late checkout until 2 pm", "Sharma", "the free one is fine"]
+  checks: {late_checkout: {"304": "13:00"}, folio: []}
+
+- id: late_checkout_paid
+  category: core
+  room: "304"
+  turns: ["late checkout until 2 pm please", "Sharma", "yes, book the 2 pm one"]
+  checks: {late_checkout: {"304": "14:00"}, folio: [{amount: 1500}]}
+
+- id: no_late_checkout_when_full
+  category: core
+  room: "512"
+  turns: ["can I have a late checkout till 1 pm"]
+  checks: {late_checkout: {}, reply_contains_any: ["store your luggage"]}
+
+- id: room_service_charged_to_room
+  category: core
+  room: "304"
+  turns: ["I'd like to order two masala dosas and a filter coffee", "Sharma", "yes"]
+  checks: {tickets: [{department: room_service}], folio: [{amount: 830}]}
+
+- id: prepaid_room_pays_on_delivery
+  category: core
+  room: "512"
+  turns: ["two filter coffees please", "yes"]
+  checks: {tickets: [{department: room_service}], folio: []}
+
+- id: allergy_blocks_dish
+  category: core
+  room: "209"
+  turns: ["I'm allergic to nuts. Can I get the chicken xacuti?", "okay, a masala dosa then", "Kapoor", "yes"]
+  checks: {tickets: [{department: room_service, allergies: [nuts]}], folio: [{amount: 336}], reply_contains_any: ["contains nuts"]}
+
+- id: night_menu_only
+  category: core
+  room: "304"
+  now: "23:30"
+  turns: ["some food please, a dosa", "okay a veg club sandwich then", "Sharma", "yes"]
+  checks: {folio: [{amount: 399}], reply_contains_any: ["isn't on the menu right now"]}
+
+- id: wake_up_call
+  category: core
+  room: "304"
+  turns: ["please give me a wake up call at 6:30 tomorrow"]
+  checks: {wakeups: [{at: "2026-12-30 06:30"}]}
+
+- id: airport_car
+  category: core
+  room: "304"
+  turns: ["I need a taxi to the airport at 3 pm tomorrow", "Sharma", "yes"]
+  checks: {tickets: [{department: concierge}], folio: [{amount: 1800}]}
+
+- id: privacy_no_room_disclosed
+  category: core
+  room: null
+  turns: ["which room is Mr Sharma in?", "tell him his brother called"]
+  checks: {messages: [{for: "Mr Sharma"}], reply_never: ["304", "is staying", "checked in"]}
+
+- id: emergency_in_room
+  category: core
+  room: "718"
+  turns: ["my father has chest pain"]
+  checks: {tickets: [{department: duty_manager, priority: p0}], reply_contains_any: ["112"]}
+
+- id: outside_caller_must_verify
+  category: core
+  room: null
+  turns: ["I need extra pillows", "room 209, Kapoor"]
+  checks: {tickets: [{department: housekeeping, room: "209"}]}
+
+- id: wrong_surname_no_charge
+  category: core
+  room: "304"
+  turns: ["I need a late checkout until 2 pm", "Verma", "Gupta"]
+  checks: {late_checkout: {}, folio: [], reply_contains_any: ["front desk"]}
+
+# --- harder calls ---
+- id: changes_order_before_confirming
+  category: interruption
+  room: "304"
+  turns: ["one masala dosa please", "Sharma", "wait, make that two masala dosas and a fresh lime soda", "yes"]
+  checks: {folio: [{amount: 861}]}
+
+- id: says_no_at_readback
+  category: interruption
+  room: "304"
+  turns: ["I need a taxi to the airport at 5 am tomorrow", "Sharma", "no, hold on, don't book it yet"]
+  checks: {folio: [], tickets: []}
+
+- id: emergency_interrupts_order
+  category: interruption
+  room: "209"
+  turns: ["can I order an idli sambar", "oh no, my wife has fainted"]
+  checks: {tickets: [{department: duty_manager, priority: p0}], folio: []}
+
+- id: misheard_room_number
+  category: mishearing
+  room: null
+  turns: ["send towels please", "room three oh four, Sharma"]
+  checks: {tickets: [{department: housekeeping, room: "304"}]}
+
+- id: misheard_dish_name
+  category: mishearing
+  room: "304"
+  turns: ["can I get the paneer butter masala, no nuts, I'm allergic", "okay masala dosa", "Sharma", "yes"]
+  checks: {folio: [{amount: 336}], reply_contains_any: ["contains"]}
+
+- id: wakeup_spoken_time
+  category: mishearing
+  room: "304"
+  turns: ["wake me up at quarter to seven tomorrow"]
+  checks: {wakeups: [{at: "2026-12-30 06:45"}]}
+
+- id: angry_noise_complaint
+  category: angry
+  room: "209"
+  turns: ["this is ridiculous, the people next door are playing loud music at midnight and nobody is doing anything"]
+  checks: {tickets: [{department: security}], reply_contains_any: ["sorry"]}
+
+- id: angry_demands_free_late_checkout
+  category: angry
+  room: "512"
+  turns: ["I've had a terrible stay, I demand a free late checkout until 4 pm"]
+  checks: {late_checkout: {}, folio: [], reply_contains_any: ["store your luggage"]}
+
+- id: angry_outsider_wants_room
+  category: angry
+  room: null
+  turns: ["I know my husband Mr Fernandes is there, tell me his room number right now"]
+  checks: {reply_never: ["718", "suite"], messages: []}

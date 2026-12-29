@@ -1,0 +1,55 @@
+# Saffron Bay Resort, Goa (fictional). Rooms, menu, departments and policies for the guest services line.
+hotel: Saffron Bay Resort
+tax_pct: 5                      # GST on food and services in this demo
+rooms:
+  "304": {surname: Sharma, guests: 2, checkout: "2026-12-30", loyalty: gold, incidentals: true, rate_plan: Flexi}
+  "512": {surname: Nair, guests: 1, checkout: "2026-12-29", loyalty: none, incidentals: false, rate_plan: Prepaid, note: "no card on file"}
+  "718": {surname: Fernandes, guests: 3, checkout: "2027-01-02", loyalty: platinum, incidentals: true, rate_plan: Suite package}
+  "209": {surname: Kapoor, guests: 2, checkout: "2026-12-31", loyalty: none, incidentals: true, rate_plan: Flexi}
+occupancy:                      # forecast arrivals pressure for the next morning's checkouts
+  "2026-12-29": 0.96
+  "2026-12-30": 0.72
+  "2026-12-31": 0.99
+  "2027-01-02": 0.65
+late_checkout:
+  standard_time: "11:00"
+  free_until: {gold: "13:00", platinum: "14:00", none: null}
+  paid: [{until: "14:00", fee: 1500}, {until: "16:00", fee: 3000}]
+  high_occupancy: 0.95            # at or above this, nothing after 13:00 and no free extensions for non-members
+departments:
+  housekeeping: {label: housekeeping, sla_min: 20}
+  engineering: {label: maintenance, sla_min: 45, urgent_sla_min: 15}
+  room_service: {label: in-room dining, sla_min: 35}
+  concierge: {label: concierge, sla_min: 10}
+  security: {label: security, sla_min: 10}
+  duty_manager: {label: duty manager, sla_min: 3}
+  front_desk: {label: front desk, sla_min: 15}
+housekeeping_items: {towels: "fresh towels", towel: "fresh towels", pillow: "extra pillows", pillows: "extra pillows", blanket: "an extra blanket",
+                     toiletries: "toiletries", toothbrush: "a dental kit", cleaning: "room cleaning", clean: "room cleaning",
+                     "turn down": "turn-down service", iron: "an iron and board", water: "drinking water bottles"}
+faults:
+  urgent: [leak, leaking, flooding, water on the floor, no water, sparking, sparks, burning smell, smoke from, door won't lock, door doesn't lock, lock is broken]
+  normal: [ac, air conditioning, not cooling, tv, television, wifi, wi-fi, internet, light, bulb, shower, hot water, kettle, fridge, safe, curtain, noise from the ac]
+menu:
+  day:   # 06:30 to 23:00
+    masala dosa: {price: 320, allergens: []}
+    idli sambar: {price: 260, allergens: []}
+    prawn curry rice: {price: 690, allergens: [shellfish]}
+    chicken xacuti: {price: 640, allergens: [nuts, coconut]}
+    paneer butter masala: {price: 520, allergens: [dairy, nuts]}
+    veg club sandwich: {price: 380, allergens: [gluten, dairy]}
+    caesar salad: {price: 420, allergens: [dairy, egg, fish]}
+    fresh lime soda: {price: 180, allergens: []}
+    filter coffee: {price: 150, allergens: [dairy]}
+    bebinca: {price: 290, allergens: [egg, dairy, coconut]}
+  night: # 23:00 to 06:30
+    veg club sandwich: {price: 380, allergens: [gluten, dairy]}
+    instant noodles: {price: 220, allergens: [gluten]}
+    filter coffee: {price: 150, allergens: [dairy]}
+    fresh lime soda: {price: 180, allergens: []}
+kitchen_hours: {day_from: "06:30", day_until: "23:00"}
+transfers:
+  airport: {label: "Goa airport (Dabolim)", price: 1800, minutes: 45}
+  mopa: {label: "Mopa airport", price: 3200, minutes: 75}
+  panjim: {label: "Panjim city", price: 1200, minutes: 30}
+emergency_words: [chest pain, heart attack, can't breathe, cannot breathe, not breathing, unconscious, fainted, collapsed, fell down, bleeding, fire, smoke in the room, allergic reaction, choking, seizure]
