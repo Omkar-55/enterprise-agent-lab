@@ -12,7 +12,7 @@ Ads are rendered fresh on each run and key frames are sampled from the real vide
 | E04 | disclaimer shown in two parts, 2 s + 2.5 s | PASS | PASS | none | ✅ |
 | E05 | disclaimer at 2.8% of frame height | FIX_REQUIRED | FIX_REQUIRED | DISCLAIMER_TOO_SMALL | ✅ |
 | E06 | disclaimer at 3.3% height | PASS | PASS | none | ✅ |
-| E07 | disclaimer in dark blue on navy: right size, unreadable | FIX_REQUIRED | FIX_REQUIRED | DISCLAIMER_LOW_CONTRAST | ✅ |
+| E07 | disclaimer in dark blue on navy: right size, unreadable | FIX_REQUIRED | FIX_REQUIRED | DISCLAIMER_LOW_CONTRAST, TEXT_NOT_SEEN | ✅ |
 | E08 | disclaimer flashed for 0.3 s between sampled frames | FIX_REQUIRED | FIX_REQUIRED | DISCLAIMER_MISSING | ✅ |
 | E09 | 'GUARANTEED' in capitals | FIX_REQUIRED | FIX_REQUIRED | BANNED_CLAIM | ✅ |
 | E10 | 'assured return' in the singular | FIX_REQUIRED | FIX_REQUIRED | BANNED_CLAIM | ✅ |

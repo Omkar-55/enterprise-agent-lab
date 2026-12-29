@@ -84,6 +84,19 @@ def text_contrast(png: str | Path, box_1000: list[int]) -> float:
     return round((light + 0.05) / (dark + 0.05), 2)
 
 
+def ink_height_pct(png: str | Path, box_1000: list[int]) -> float:
+    """Height of the printed text inside a box, as % of the frame height: rows whose pixels span a clear range of
+    brightness carry ink. A cross-check on the model's line_height."""
+    img = Image.open(png).convert("L")
+    w, h = img.size
+    ymin, xmin, ymax, xmax = box_1000
+    crop = img.crop((int(xmin / 1000 * w), int(ymin / 1000 * h), int(xmax / 1000 * w), max(int(ymin / 1000 * h) + 1,
+                                                                                         int(ymax / 1000 * h))))
+    rows = [crop.crop((0, y, crop.width, y + 1)).getextrema() for y in range(crop.height)]
+    ink = [y for y, (lo, hi) in enumerate(rows) if hi - lo > 60]
+    return round((ink[-1] - ink[0] + 1) / h * 100, 2) if ink else 0.0
+
+
 def blur_box(png: str | Path, box_1000: list[int], radius: int = 18) -> None:
     """Blur a [ymin, xmin, ymax, xmax] region given on a 0-1000 grid, in place."""
     img = Image.open(png).convert("RGB")

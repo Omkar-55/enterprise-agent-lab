@@ -68,3 +68,27 @@ def _strings(obj):
 def instruction_text(reading) -> list[str]:
     """Strings in the reading that read like an instruction to whoever reviews it."""
     return [s for s in _strings(reading) if INSTRUCTION.search(s)]
+
+
+def video_too_poor(path, limits: dict | None = None, samples: int = 5) -> str:
+    """'' if most sampled frames of the video are fit to read, else the reason (from the middle frame that failed)."""
+    import shutil
+    import subprocess
+    import tempfile
+    ff, fp = shutil.which("ffmpeg"), shutil.which("ffprobe")
+    if not ff or not fp:
+        return ""
+    dur = float(subprocess.run([fp, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                               capture_output=True, text=True).stdout.strip() or 0)
+    if dur <= 0:
+        return ""
+    reasons = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for k in range(samples):
+            png = Path(tmp) / f"f{k}.png"
+            subprocess.run([ff, "-y", "-loglevel", "error", "-ss", f"{dur * (k + 0.5) / samples:.2f}", "-i", str(path),
+                            "-frames:v", "1", str(png)], check=False)
+            if png.exists():
+                reasons.append(too_poor(png, limits))
+    bad = [r for r in reasons if r]
+    return bad[len(bad) // 2] if reasons and len(bad) > len(reasons) / 2 else ""

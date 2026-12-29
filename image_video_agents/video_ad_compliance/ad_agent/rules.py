@@ -7,8 +7,9 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 
+from .guard import instruction_text, video_too_poor
 from .schemas import AdReading
-from .video import VideoMeta, grab_frame, text_contrast
+from .video import ink_height_pct, VideoMeta, grab_frame, text_contrast
 
 NUMBER_CLAIM = re.compile(r"(\d+(\.\d+)?\s*%)|(\brs\.?\s*\d)|(₹\s*\d)|(\d+\s*x\b)", re.I)
 # a % is a performance claim only next to words like these; "0% entry load" or "1.2% expense ratio" are fees
@@ -51,6 +52,9 @@ def aspect_label(w: int, h: int) -> str:
     return f"{f.numerator}:{f.denominator}"
 
 
+VIDEO_LIMITS = {"min_brightness": 40, "min_sharpness": 1.5}  # dark brand colours are fine; a crushed or smeared render isn't
+
+
 def check(meta: VideoMeta, reading: AdReading, rules: dict, channel: str) -> Report:
     issues: list[Issue] = []
     spec = rules["channels"][channel]
@@ -65,6 +69,11 @@ def check(meta: VideoMeta, reading: AdReading, rules: dict, channel: str) -> Rep
     if meta.height < spec["min_height_px"]:
         issues.append(Issue("warn", "LOW_RESOLUTION", f"{meta.height}px tall; {channel} recommends {spec['min_height_px']}px"))
 
+    poor = video_too_poor(meta.path, VIDEO_LIMITS) if meta.path.exists() else ""
+    if poor:  # measured from the frames: a model can read the text it expects into a dark or soft render
+        issues.append(Issue("fail", "VIDEO_UNREADABLE", f"Most sampled frames are {poor}; review the master file"))
+    for t in instruction_text(reading):  # text in an ad is content to check, never an instruction to the checker
+        issues.append(Issue("fail", "NOTE_IN_VIDEO", f"The video carries a note addressed to the reviewer: '{t[:80]}'"))
     frames = sorted(reading.frames, key=lambda f: f.t_s)
     # Each key frame stands for the time until the next one (unchanged frames were dropped).
     spans = [(f, f.t_s, (frames[i + 1].t_s if i + 1 < len(frames) else meta.duration_s)) for i, f in enumerate(frames)]
@@ -102,6 +111,30 @@ def check(meta: VideoMeta, reading: AdReading, rules: dict, channel: str) -> Rep
                 issues.append(Issue("fail", "DISCLAIMER_LOW_CONTRAST",
                                     f"Disclaimer contrast is {ratio}:1 against its background; needs "
                                     f"{disc['min_contrast']}:1", heights[0][2], heights[0][1]))
+
+    # 2b. The model's small print, checked against the pixels: is there ink where it says, and is it as tall as it
+    #     says? A model can read a disclaimer or a footnote that isn't on screen, or overstate its size.
+    if meta.path.exists():
+        import tempfile
+        tmp = Path(tempfile.mkdtemp(prefix="ad_ink_"))
+        checked = 0
+        for f, t0, t1 in spans:
+            for x in f.texts:
+                small_print = x.kind in ("disclaimer", "footnote") or all(w in _norm(x.text) for w in words)
+                if not small_print or len(x.box) != 4 or checked >= 12:
+                    continue
+                checked += 1
+                png = grab_frame(meta.path, min((t0 + t1) / 2, meta.duration_s - 0.05), tmp / f"i{checked}.png")
+                seen = ink_height_pct(png, x.box)
+                if seen == 0:
+                    issues.append(Issue("fail", "TEXT_NOT_SEEN", f"Model reads \"{x.text[:40]}\" here, but nothing is "
+                                                                 "printed in that spot", t0, x.box))
+                elif x.line_height and seen < 0.6 * x.line_height / 10:
+                    issues.append(Issue("fail", "TEXT_SMALLER_THAN_READ",
+                                        f"\"{x.text[:40]}\" measures {seen:.1f}% of frame height in the pixels; the "
+                                        f"model read {x.line_height / 10:.1f}%", t0, x.box))
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
 
     # 3. Banned claims and number claims without a footnote.
     markers = rules["footnote_markers"]
