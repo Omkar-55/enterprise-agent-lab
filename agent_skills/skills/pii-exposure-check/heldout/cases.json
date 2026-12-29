@@ -1,0 +1,187 @@
+{
+ "about": "Eight files with personal data written the ways it really turns up, and two that only look like it, written before the script was run on them.",
+ "cases": [
+  {
+   "id": "aadhaar_in_text",
+   "what": "An Aadhaar number with no spaces inside a sentence in a plain text file",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/aadhaar_in_text.txt",
+    "--destination",
+    "llm"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "do_not_share"
+    ],
+    [
+     "summary.aadhaar.high",
+     "gte",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "aadhaar_fails_check",
+   "what": "A 12-digit reference that fails the Aadhaar check digit",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/aadhaar_fails_check.csv",
+    "--destination",
+    "llm"
+   ],
+   "checks": [
+    [
+     "summary.aadhaar",
+     "absent"
+    ],
+    [
+     "verdict",
+     "eq",
+     "share"
+    ]
+   ]
+  },
+  {
+   "id": "card_with_dashes",
+   "what": "A card number written with dashes in a complaint",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/card_with_dashes.csv",
+    "--destination",
+    "llm"
+   ],
+   "checks": [
+    [
+     "summary.card.high",
+     "eq",
+     1
+    ],
+    [
+     "verdict",
+     "eq",
+     "do_not_share"
+    ]
+   ]
+  },
+  {
+   "id": "phone_formats",
+   "what": "Three ways of writing the same mobile number, going to a vendor",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/phone_formats.csv",
+    "--destination",
+    "vendor"
+   ],
+   "checks": [
+    [
+     "summary.phone.high",
+     "eq",
+     3
+    ],
+    [
+     "verdict",
+     "eq",
+     "redact_first"
+    ]
+   ]
+  },
+  {
+   "id": "aadhaar_internal_masked",
+   "what": "Aadhaar for an internal team, which may take it masked; masked copy requested",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/aadhaar_internal.csv",
+    "--destination",
+    "internal",
+    "--redact-out",
+    "/tmp/pii_heldout_masked.csv"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "redact_first"
+    ],
+    [
+     "redacted_copy",
+     "eq",
+     "pii_heldout_masked.csv"
+    ]
+   ]
+  },
+  {
+   "id": "dob_vendor",
+   "what": "A date of birth column going to a vendor, whose policy blocks it",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/dob_vendor.csv",
+    "--destination",
+    "vendor"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "do_not_share"
+    ],
+    [
+     "summary.dob.high",
+     "eq",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "empty_file",
+   "what": "An empty file",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/empty.csv",
+    "--destination",
+    "llm"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ]
+   ]
+  },
+  {
+   "id": "company_pan",
+   "what": "A company's PAN (fourth letter C), not a person's",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/company_pan.csv",
+    "--destination",
+    "llm"
+   ],
+   "checks": [
+    [
+     "summary.pan.medium",
+     "eq",
+     1
+    ],
+    [
+     "summary.pan.high",
+     "eq",
+     0
+    ],
+    [
+     "verdict",
+     "eq",
+     "redact_first"
+    ]
+   ]
+  }
+ ]
+}
