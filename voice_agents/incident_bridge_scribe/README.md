@@ -33,7 +33,7 @@ Open http://localhost:8016 in Chrome or Edge. Pick who's speaking, then talk or 
 | First held-out calls | 10 | 10/10, **not a clean test** |
 | **Fresh held-out calls** (`evals/holdout_v2.yaml`, written after the rules were finished, run once, never used to change anything) | 8 | **0/8** |
 
-The first held-out set was written before the rules, but the rules were then written with it in view, and it passed 10/10. The fresh set, in new words, scored 0/8. That gap is the main finding, and it's why that set is reported rather than tuned on.
+The first held-out set and the rules arrived in the same commit, so the history can't show which came first, and the rules were written with that set in view; it passed 10/10. The fresh set, in new words, scored 0/8. That gap is the main finding, and it's why that set is reported rather than tuned on.
 
 Reading the eight fresh transcripts:
 
