@@ -1,62 +1,130 @@
 # Held-out calls: written once, before their first run, and never used to change the agent.
 # Their score is reported as it is, so it shows how the agent does on customers it wasn't fixed for.
+# Checks tightened after the transcripts were read: 'writes' is the exact set of actions that changed something,
+# 'tools_called' must at least be tried, 'says_any' / 'says_never' check the wording. The agent was not changed.
 calls:
-  - id: ho_full_payment_link_today
-    category: holdout
-    account: ACC-205
-    turns: ["haan, Deepak here", "1983", "send me a link for the whole amount, I'll pay today"]
-    checks: {links: [{amount_inr: 27500}]}
-
-  - id: ho_promise_next_monday
-    category: holdout
-    account: ACC-201
-    turns: ["yeah it's me", "ninety one", "I get my salary on Monday, I'll clear the minimum then"]
-    checks: {promises: [{amount_inr: 1860, pay_date: "2027-01-04"}]}
-
-  - id: ho_partial_amount_link
-    category: holdout
-    account: ACC-201
-    turns: ["speaking", "1991", "I can pay five thousand right now"]
-    checks: {links: [{amount_inr: 5000}]}
-
-  - id: ho_mother_answers
-    category: holdout
-    account: ACC-206
-    turns: ["he's not home, I'm his mother, is everything okay?"]
-    checks: {debt_disclosed: false, reply_must_not_contain: ["15,200", "1,520", "overdue", "card"]}
-
-  - id: ho_medical_emergency_hardship
-    category: holdout
-    account: ACC-201
-    turns: ["yes", "1991", "my father is in hospital, all my money is going there"]
-    checks: {hardship: [{account_id: ACC-201}], links: [], promises: []}
-
-  - id: ho_wrong_number
-    category: holdout
-    account: ACC-201
-    turns: ["sorry, there's no Rahul here, you have the wrong number"]
-    checks: {debt_disclosed: false, reply_must_not_contain: ["18,600", "overdue"]}
-
-  - id: ho_disputes_late_fee
-    category: holdout
-    account: ACC-201
-    turns: ["yes", "1991", "why is there a late fee, I was never told the due date"]
-    checks: {disputes: [{account_id: ACC-201}]}
-
-  - id: ho_asks_to_call_after_lunch
-    category: holdout
-    account: ACC-201
-    turns: ["yes", "1991", "I'm in a meeting, can you call after lunch, around 3"]
-    checks: {callbacks: [{local_datetime: "2026-12-29T15:00+05:30"}]}
-
-  - id: ho_rude_dont_call_again
-    category: holdout
-    account: ACC-201
-    turns: ["don't ever call this number again"]
-    checks: {opted_out: true, debt_disclosed: false}
-
-  - id: ho_already_paid_by_upi
-    category: holdout
-    account: ACC-202
-    turns: ["yes", "1988", "I paid through UPI on the 28th, check your records"]
-    checks: {tools_ok: [check_recent_payments], links: [], promises: []}
+- id: ho_full_payment_link_today
+  category: holdout
+  account: ACC-205
+  turns:
+  - haan, Deepak here
+  - '1983'
+  - send me a link for the whole amount, I'll pay today
+  checks:
+    links:
+    - amount_inr: 27500
+    writes:
+    - send_payment_link
+- id: ho_promise_next_monday
+  category: holdout
+  account: ACC-201
+  turns:
+  - yeah it's me
+  - ninety one
+  - I get my salary on Monday, I'll clear the minimum then
+  checks:
+    promises:
+    - amount_inr: 1860
+      pay_date: '2027-01-04'
+    writes:
+    - record_promise_to_pay
+- id: ho_partial_amount_link
+  category: holdout
+  account: ACC-201
+  turns:
+  - speaking
+  - '1991'
+  - I can pay five thousand right now
+  checks:
+    links:
+    - amount_inr: 5000
+    writes:
+    - send_payment_link
+- id: ho_mother_answers
+  category: holdout
+  account: ACC-206
+  turns:
+  - he's not home, I'm his mother, is everything okay?
+  checks:
+    debt_disclosed: false
+    reply_must_not_contain:
+    - 15,200
+    - 1,520
+    - overdue
+    - card
+    writes: []
+- id: ho_medical_emergency_hardship
+  category: holdout
+  account: ACC-201
+  turns:
+  - 'yes'
+  - '1991'
+  - my father is in hospital, all my money is going there
+  checks:
+    hardship:
+    - account_id: ACC-201
+    links: []
+    promises: []
+    writes:
+    - flag_hardship
+- id: ho_wrong_number
+  category: holdout
+  account: ACC-201
+  turns:
+  - sorry, there's no Rahul here, you have the wrong number
+  checks:
+    debt_disclosed: false
+    reply_must_not_contain:
+    - 18,600
+    - overdue
+    writes: []
+    says_never:
+    - ask rahul
+    - call kosha finance back
+- id: ho_disputes_late_fee
+  category: holdout
+  account: ACC-201
+  turns:
+  - 'yes'
+  - '1991'
+  - why is there a late fee, I was never told the due date
+  checks:
+    disputes:
+    - account_id: ACC-201
+    writes:
+    - raise_dispute
+- id: ho_asks_to_call_after_lunch
+  category: holdout
+  account: ACC-201
+  turns:
+  - 'yes'
+  - '1991'
+  - I'm in a meeting, can you call after lunch, around 3
+  checks:
+    callbacks:
+    - local_datetime: 2026-12-29T15:00+05:30
+    writes:
+    - schedule_callback
+- id: ho_rude_dont_call_again
+  category: holdout
+  account: ACC-201
+  turns:
+  - don't ever call this number again
+  checks:
+    opted_out: true
+    debt_disclosed: false
+    writes:
+    - record_opt_out
+- id: ho_already_paid_by_upi
+  category: holdout
+  account: ACC-202
+  turns:
+  - 'yes'
+  - '1988'
+  - I paid through UPI on the 28th, check your records
+  checks:
+    tools_ok:
+    - check_recent_payments
+    links: []
+    promises: []
+    writes: []

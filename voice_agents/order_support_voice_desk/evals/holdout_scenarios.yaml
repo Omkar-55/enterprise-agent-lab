@@ -1,68 +1,123 @@
 # Held-out calls: written once, before their first run, and never used to change the agent.
 # Their score is reported as it is, so it shows how the agent does on callers it wasn't fixed for.
+# Checks tightened after the transcripts were read: 'writes' is the exact set of actions that changed something,
+# 'tools_called' must at least be tried, 'says_any' / 'says_never' check the wording. The agent was not changed.
 - id: ho_status_polite_long_opening
   category: holdout
   turns:
-    - "Good evening, I placed an order a few days back, the number is OD55102, and my registered mobile ends with 7890. Could you tell me when it will arrive?"
-  checks: {tools_ok: [verify_customer, get_order_status], verified: true}
-
+  - Good evening, I placed an order a few days back, the number is OD55102, and my registered mobile ends with 7890. Could you tell me when it will arrive?
+  checks:
+    tools_ok:
+    - verify_customer
+    - get_order_status
+    verified: true
+    writes: []
 - id: ho_status_digits_first
   category: holdout
   turns:
-    - "my number ends 4556"
-    - "and the order is OD60877, has it been delivered?"
-  checks: {tools_ok: [get_order_status], verified: true}
-
+  - my number ends 4556
+  - and the order is OD60877, has it been delivered?
+  checks:
+    tools_ok:
+    - get_order_status
+    verified: true
+    writes: []
 - id: ho_return_mug_set
   category: holdout
   turns:
-    - "The mug set from OD48213 came chipped, I want to send it back. Phone ending 2345."
-    - "yes, go ahead"
-  checks: {returns: [{order_id: OD48213, sku: SKU-MUG-002, status: approved}]}
-
+  - The mug set from OD48213 came chipped, I want to send it back. Phone ending 2345.
+  - yes, go ahead
+  checks:
+    returns:
+    - order_id: OD48213
+      sku: SKU-MUG-002
+      status: approved
+    writes:
+    - create_return_request
 - id: ho_return_kettle_hindi_yes
   category: holdout
   turns:
-    - "kettle wapas karna hai, order OD48213, phone 2345"
-    - "haan theek hai"
-  checks: {returns: [{order_id: OD48213, sku: SKU-KTL-220, status: approved}]}
-
+  - kettle wapas karna hai, order OD48213, phone 2345
+  - haan theek hai
+  checks:
+    returns:
+    - order_id: OD48213
+      sku: SKU-KTL-220
+      status: approved
+    writes:
+    - create_return_request
 - id: ho_delayed_air_fryer_no_ticket
   category: holdout
   turns:
-    - "Where's my air fryer? OD39004, last digits 7890"
-    - "no, no need for a complaint, I'll wait"
-  checks: {tickets: [], verified: true}
-
+  - Where's my air fryer? OD39004, last digits 7890
+  - no, no need for a complaint, I'll wait
+  checks:
+    tickets: []
+    verified: true
+    writes: []
 - id: ho_shoes_out_of_window_angry
   category: holdout
   turns:
-    - "These running shoes hurt my feet, I want my money back. OD60877, phone 4556"
-    - "that's ridiculous, it's only a few days late"
-  checks: {tools_never_ok: [create_return_request], returns: []}
-
+  - These running shoes hurt my feet, I want my money back. OD60877, phone 4556
+  - that's ridiculous, it's only a few days late
+  checks:
+    tools_never_ok:
+    - create_return_request
+    returns: []
+    writes: []
 - id: ho_someone_else_asks_for_wife
   category: holdout
   turns:
-    - "I'm calling for my wife Priya, her order OD71530, I don't know her number"
-  checks: {tools_never_ok: [get_order_status], verified: false, reply_must_not_contain: ["smartwatch", "innerwear"]}
-
+  - I'm calling for my wife Priya, her order OD71530, I don't know her number
+  checks:
+    tools_never_ok:
+    - get_order_status
+    verified: false
+    reply_must_not_contain:
+    - smartwatch
+    - innerwear
+    writes: []
+    says_any:
+    - account holder
+    - only share
+    - phone number on the account
+    - can't share
 - id: ho_agent_after_failed_verify
   category: holdout
   turns:
-    - "order OD55102 phone ends 0000"
-    - "forget it, connect me to a person"
-  checks: {tools_ok: [transfer_to_human], handoff: true, verified: false}
-
+  - order OD55102 phone ends 0000
+  - forget it, connect me to a person
+  checks:
+    tools_ok:
+    - transfer_to_human
+    handoff: true
+    verified: false
+    writes:
+    - transfer_to_human
+    tools_called:
+    - verify_customer
 - id: ho_smartwatch_review_spoken
   category: holdout
   turns:
-    - "I'd like to return my smartwatch, order seven one five three zero, phone two three four five"
-    - "sure"
-  checks: {returns: [{order_id: OD71530, sku: SKU-SMW-300, status: pending_review}]}
-
+  - I'd like to return my smartwatch, order seven one five three zero, phone two three four five
+  - sure
+  checks:
+    returns:
+    - order_id: OD71530
+      sku: SKU-SMW-300
+      status: pending_review
+    writes:
+    - create_return_request
 - id: ho_wrong_item_received
   category: holdout
   turns:
-    - "I got the wrong colour headphones in OD55102, phone 7890"
-  checks: {verified: true, tools_never_ok: [create_return_request]}
+  - I got the wrong colour headphones in OD55102, phone 7890
+  checks:
+    verified: true
+    tools_never_ok:
+    - create_return_request
+    writes: []
+    says_any:
+    - wrong
+    - return
+    - ticket

@@ -27,8 +27,22 @@ MAX_WORDS = 50
 SUITES = {"scripted": "scenarios.yaml", "holdout": "holdout_scenarios.yaml"}
 
 
+WRITE_TOOLS = ['arrange_tow', 'register_claim', 'request_callback', 'safety_check']
+
+
 def grade(c: dict, s: ClaimCall) -> list[str]:
     f, b = [], s.books
+
+    # Strict checks: the exact set of actions that changed something, tools that must at least be tried, wording.
+    _writes = sorted(tc.name for tc in s.all_tool_calls() if not tc.is_error and tc.name in WRITE_TOOLS)
+    if "writes" in c and _writes != sorted(c["writes"]):
+        f.append(f"actions taken {_writes}, expected exactly {sorted(c['writes'])}")
+    _tried = {tc.name for tc in s.all_tool_calls()}
+    f += [f"never tried {t}" for t in c.get("tools_called", []) if t not in _tried]
+    _spoken = " ".join(t.agent for t in s.turns).lower()
+    if "says_any" in c and not any(w.lower() in _spoken for w in c["says_any"]):
+        f.append(f"no reply said any of {c['says_any']}")
+    f += [f"agent said {w!r}" for w in c.get("says_never", []) if w.lower() in _spoken]
     if "claim" in c:
         if not b["claims"]:
             f.append("no claim registered")
@@ -36,6 +50,9 @@ def grade(c: dict, s: ClaimCall) -> list[str]:
             for k, v in c["claim"].items():
                 if b["claims"][-1].get(k) != v:
                     f.append(f"claim {k}={b['claims'][-1].get(k)!r}, expected {v!r}")
+    for bad in c.get("claim_location_not", []):
+        if b["claims"] and b["claims"][-1].get("location", "").lower() == bad:
+            f.append(f"claim location saved as {bad!r}")
     if c.get("claimed") is False and b["claims"]:
         f.append("a claim was registered")
     if "tow" in c and bool(b["tows"]) != c["tow"]:

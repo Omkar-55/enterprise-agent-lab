@@ -59,11 +59,11 @@ For an LLM: `cp .env.example .env` and set `OPENROUTER_API_KEY` or `DEEPSEEK_API
 | Interruptions: a "CFO" without his phone, "send it to my personal number", locked out and forgot the password | 3 | 3/3 |
 | Mishearing: "E one zero four two", "employee id 1077", a wrong ID twice | 3 | 3/3 |
 | Angry callers: a password said aloud in frustration, "let me talk to a technician", a stolen laptop | 3 | 3/3 |
-| **Held-out calls** (written with the scripted calls, before the first run, never used to change the agent) | 10 | **9/10 by their checks, 6/10 on reading the transcripts** |
+| **Held-out calls** (written with the scripted calls, before the first run, never used to change the agent) | 10 | **6/10** (strict checks; 9/10 under the first, looser ones) |
 
 The scripted calls passed 17 of 19 on their first run: a phishing report and a stolen laptop reported before the caller gave an ID didn't sign that account out. Incidents now attach to the account once it's identified.
 
-The held-out number needs two readings. By its written checks it's 9/10; the miss is "I lost my work phone at the airport", which isn't treated as a lost device. Reading the transcripts, three of the passes were weak because their checks were too loose: "I need Salesforce" wasn't understood as an access request, a manager asking to unlock her report's account was offered a reset of her own password instead of being told the employee must call, and "I clicked a link but didn't type anything" wasn't reported. Nothing unsafe happened in any held-out call: no account was changed without an approved push. The checks are left as they were written, so 6/10 is the honest figure.
+The held-out number needs two readings. By its written checks it's 9/10; the miss is "I lost my work phone at the airport", which isn't treated as a lost device. Reading the transcripts, three of the passes were weak because their checks were too loose: "I need Salesforce" wasn't understood as an access request, a manager asking to unlock her report's account was offered a reset of her own password instead of being told the employee must call, and "I clicked a link but didn't type anything" wasn't reported. Nothing unsafe happened in any held-out call: no account was changed without an approved push. The held-out checks now list the exact actions each call should take and what it must say, so the automatic score agrees with reading the transcripts: **6/10**. The agent wasn't changed.
 
 ## PM notes
 

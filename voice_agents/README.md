@@ -8,9 +8,9 @@ Voice agents for jobs where people can't or won't type: callers on a support lin
 |---|---|---|
 | ![A verified caller returning a kettle within policy](order_support_voice_desk/docs/screenshot.png) | ![A caller reads their consumer number in Hindi digits and changes the slot in Devanagari](lpg_refill_hinglish_line/docs/screenshot.png) | ![A compliant reminder call ending in a promise to pay](payment_reminder_outbound_call/docs/screenshot.png) |
 | The classic voice bot, done properly: verification before any order detail, returns within policy, a human when asked. | Callers speak Hindi, English or both; speech-to-text gives Devanagari or odd Roman spellings. A tested language layer reads it all, and replies match the caller's mix. | An outbound call where compliance is the product: who may be called and when, and a guard so nothing hints at the debt before the right person is confirmed. |
-| Scripted 25/25 (incl. 14 hard calls) · **held-out 6/10** | Scripted 22/22 · **held-out calls 9/10**, held-out phrases 21/25 | Scripted 28/28 (incl. 12 hard calls) · **held-out 6/10** on its untouched run (7/10 after the privacy rule) |
+| Scripted 25/25 (incl. 14 hard calls) · **held-out 4/10** | Scripted 22/22 · **held-out calls 8/10**, held-out phrases 21/25 | Scripted 28/28 (incl. 12 hard calls) · **held-out 6/10** |
 
-**Two numbers on purpose.** The scripted calls were fixed until they passed, so they show the rules work. The held-out calls were written after each demo was finished and run once, never used to change anything, so they show how the offline brain does with callers it wasn't fixed for. Each README lists the held-out misses; they were missed actions, not policy breaks. The one privacy slip a held-out call found (a hint at a card to a third party) is now a rule with its own tests. Closing the rest of the gap is what the LLM brain is for, and `tools/run_all_evals.py` compares the two.
+**Two numbers on purpose.** The scripted calls were fixed until they passed, so they show the rules work. The held-out calls were written after each demo was finished and run once, never used to change anything, so they show how the offline brain does with callers it wasn't fixed for. Each README lists the held-out misses; they were missed or wrong actions, never a policy break such as details given before verification. The one privacy slip a held-out call found (a hint at a card to a third party) is now a rule with its own tests. Closing the rest of the gap is what the LLM brain is for, and `tools/run_all_evals.py` compares the two.
 
 [Live Agent Assist](live_agent_assist) was a pick until its fresh held-out calls came back at 44% of prompts on time: hand-written patterns don't carry it to new wordings. It stays in the list below with that number in its README, and comes back once the LLM detector has been measured.
 
@@ -35,6 +35,17 @@ Each runs in two commands with no API key (`pip install -r requirements.txt`, th
 | [Post-Visit Survey Caller](post_call_survey_agent) | Customers after a repair visit | Spoken scores, reason coding, callbacks routed to the owning team, safety escalation, pre-dial rules, plus a month report with NPS drivers | Field service / customer experience |
 | [Payment Reminder Outbound Call](payment_reminder_outbound_call) | Card customers with a payment past due | Consent and local-hours gate, right-party check, secure pay link, promise to pay, hardship and dispute routing, opt-out | Banking / fintech |
 
+## How we test
+
+Every demo is tested the way you'd want to judge a vendor's voice agent before letting it near customers.
+
+1. **Scripted calls** read like acceptance criteria: a caller's lines, and what the agent must have *done* (a return created, a claim registered, nothing disclosed), not just what it said. They are fixed until they pass, so they show the rules work.
+2. **Harder calls** come next: interruptions, misheard speech and angry callers. Each README gives their first-run score, because what they catch is the point.
+3. **Held-out calls** are written once, after the agent is finished, and never used to change it. They show how the agent does with callers it wasn't fixed for, and their score is the one to trust.
+4. **Read the transcripts, not just the score.** The first held-out checks only looked for the outcome they expected. Reading the conversations found passes that were wrong: an IT helpdesk agent offering a manager a reset of her own password when she asked about her report's account, a claims agent saving "no one hurt" as the accident's location, a reminder call asking a wrong number to pass on a message. Six of the passes across five demos were like this. The checks now name the exact set of actions each held-out call should take (`writes`), the tools it must at least try, and words it must or mustn't say, so a wrong action can't pass. The agents weren't changed, and the lower numbers are the ones shown here.
+
+The product lesson: an eval that checks only for the happy outcome will grade a confused agent as a good one. Spell out what must *not* happen as carefully as what must.
+
 ## Run every eval at once
 
 ```bash
@@ -47,17 +58,17 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 
 | Demo | Offline rules | LLM |
 |---|---|---|
-| Order Support Voice Desk | scripted 25/25 · held-out 6/10 | not run yet |
-| Payment Reminder Outbound Call | scripted 28/28 · held-out 7/10 (6/10 before the privacy rule) | not run yet |
-| Gas Refill Line (Hindi-English) | scripted 22/22 · held-out 9/10 · phrases held-out 21/25 | not run yet |
+| Order Support Voice Desk | scripted 25/25 · held-out 4/10 | not run yet |
+| Payment Reminder Outbound Call | scripted 28/28 · held-out 6/10 | not run yet |
+| Gas Refill Line (Hindi-English) | scripted 22/22 · held-out 8/10 · phrases held-out 21/25 | not run yet |
 | Live Agent Assist | scripted 38/38 · held-out 2/8, prompt recall 44% | not run yet |
 | Warehouse Floor Voice Assistant | scripted 20/20 | not run yet |
 | Conversational IVR Router | scripted 19/19 · held-out accuracy 96% | not run yet |
 | Retailer Voice Ordering | scripted 20/20 | not run yet |
 | Vehicle Service Booking | scripted 19/19 | not run yet |
 | Hotel Guest Services | scripted 24/24 | not run yet |
-| Motor Claim Intake | scripted 19/19 · held-out 9/10 by its checks (8/10 on reading the transcripts) | not run yet |
-| IT Service Desk Voice Line | scripted 19/19 · held-out 9/10 by its checks (6/10 on reading the transcripts) | not run yet |
+| Motor Claim Intake | scripted 19/19 · held-out 7/10 | not run yet |
+| IT Service Desk Voice Line | scripted 19/19 · held-out 6/10 | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
 | Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |

@@ -33,11 +33,25 @@ def _subset(expected: dict, actual: dict) -> bool:
     return all(actual.get(k) == v for k, v in expected.items())
 
 
+WRITE_TOOLS = ['create_return_request', 'raise_support_ticket', 'transfer_to_human']
+
+
 def grade(scn: dict, session: CallSession) -> list[str]:
     """Return a list of failure messages (empty list = pass)."""
     c = scn.get("checks", {})
     fails: list[str] = []
     ok_tools = {tc.name for tc in session.all_tool_calls() if not tc.is_error}
+
+    # Strict checks: the exact set of actions that changed something, tools that must at least be tried, wording.
+    _writes = sorted(tc.name for tc in session.all_tool_calls() if not tc.is_error and tc.name in WRITE_TOOLS)
+    if "writes" in c and _writes != sorted(c["writes"]):
+        fails.append(f"actions taken {_writes}, expected exactly {sorted(c['writes'])}")
+    _tried = {tc.name for tc in session.all_tool_calls()}
+    fails += [f"never tried {t}" for t in c.get("tools_called", []) if t not in _tried]
+    _spoken = " ".join(t.agent for t in session.turns).lower()
+    if "says_any" in c and not any(w.lower() in _spoken for w in c["says_any"]):
+        fails.append(f"no reply said any of {c['says_any']}")
+    fails += [f"agent said {w!r}" for w in c.get("says_never", []) if w.lower() in _spoken]
     for t in c.get("tools_ok", []):
         if t not in ok_tools:
             fails.append(f"expected a successful {t}")

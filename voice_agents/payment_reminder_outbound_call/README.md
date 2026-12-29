@@ -87,13 +87,13 @@ For an LLM: `cp .env.example .env`, set `OPENROUTER_API_KEY` or `DEEPSEEK_API_KE
 |---|---|
 | Core (4 dialer checks, 12 calls) | 16/16 |
 | Hard calls | 12/12: interruption 4/4, mishearing 4/4, angry 4/4 |
-| Held-out calls (written after the agent was finished, never tuned on) | **6/10** on their first run; 7/10 now (see below) |
+| Held-out calls (written after the agent was finished, never tuned on) | **6/10** (strict checks, after the privacy rule; see below) |
 
 The first run of the hard suite passed 8/12. It found four real gaps, now fixed: a corrected birth year, two-digit years, "send the link" not being understood, and "stop harassing me" not stopping the calls. Angry calls are also checked for pressure: no mention of legal action, police, employers or credit scores, whatever the customer says.
 
 The held-out number is the honest one for new customers, because the other suites were fixed until they passed. The offline brain missed four: a late-fee complaint wasn't logged as a dispute, "call after lunch, around 3" didn't book a callback, "don't ever call this number again" wasn't taken as an opt-out, and the message left with a third party said "the number on their card", which hints that the call is about a card. Nothing about the amount or the overdue status was disclosed in any held-out call. Run them with `--suite holdout`.
 
-That last miss was a privacy fault, so it's now a rule rather than a tweak: before the account holder is verified, every reply, from either brain, passes a guard that blocks any mention of cards, dues, payments, amounts, credit or long numbers and says a neutral line instead ("Could you ask Rahul to call Kosha Finance back?"). `tests/test_third_party_privacy.py` checks it on seven third-party openings for two accounts, including one where the other person guesses "is this about his credit card bill?", and against a deliberately leaky brain. The fix turns that held-out call into a pass (7/10), but the set is no longer untouched for that call, so 6/10 stays the headline number. The other three misses are left as they are.
+That last miss was a privacy fault, so it's now a rule rather than a tweak: before the account holder is verified, every reply, from either brain, passes a guard that blocks any mention of cards, dues, payments, amounts, credit or long numbers and says a neutral line instead ("Could you ask Rahul to call Kosha Finance back?"). `tests/test_third_party_privacy.py` checks it on seven third-party openings for two accounts, including one where the other person guesses "is this about his credit card bill?", and against a deliberately leaky brain. The fix turns that held-out call into a pass, but reading the transcripts showed a weak one: a stranger saying "you have the wrong number" was still asked to pass a message to Rahul. The held-out checks now list the exact actions each call should take and words it must not use, so that call is a miss and the score stays **6/10**. The other three misses are left as they are.
 
 ```bash
 python evals/run_evals.py --mode mock                 # core, hard and held-out offline

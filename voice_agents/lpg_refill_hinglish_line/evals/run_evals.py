@@ -32,8 +32,22 @@ def style_of(reply: str) -> str:
     return "hi" if len(_HI_WORDS.findall(reply)) >= 2 else "en"
 
 
+WRITE_TOOLS = ['book_refill', 'cancel_booking', 'log_complaint', 'report_leak', 'request_agency_callback']
+
+
 def grade(c: dict, s: RefillCall) -> list[str]:
     f, b = [], s.books
+
+    # Strict checks: the exact set of actions that changed something, tools that must at least be tried, wording.
+    _writes = sorted(tc.name for tc in s.all_tool_calls() if not tc.is_error and tc.name in WRITE_TOOLS)
+    if "writes" in c and _writes != sorted(c["writes"]):
+        f.append(f"actions taken {_writes}, expected exactly {sorted(c['writes'])}")
+    _tried = {tc.name for tc in s.all_tool_calls()}
+    f += [f"never tried {t}" for t in c.get("tools_called", []) if t not in _tried]
+    _spoken = " ".join(t.agent for t in s.turns).lower()
+    if "says_any" in c and not any(w.lower() in _spoken for w in c["says_any"]):
+        f.append(f"no reply said any of {c['says_any']}")
+    f += [f"agent said {w!r}" for w in c.get("says_never", []) if w.lower() in _spoken]
     mine = [x for x in b["bookings"] if x["status"] == "booked"]
     if "booked" in c:
         if c["booked"] is False and mine:

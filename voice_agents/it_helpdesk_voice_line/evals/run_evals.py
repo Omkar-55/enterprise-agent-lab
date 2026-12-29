@@ -27,8 +27,22 @@ MAX_WORDS = 50
 SUITES = {"scripted": "scenarios.yaml", "holdout": "holdout_scenarios.yaml"}
 
 
+WRITE_TOOLS = ['create_ticket', 'report_security_incident', 'request_access', 'reset_password', 'unlock_account']
+
+
 def grade(c: dict, s: DeskCall) -> list[str]:
     f, o = [], s.org
+
+    # Strict checks: the exact set of actions that changed something, tools that must at least be tried, wording.
+    _writes = sorted(tc.name for tc in s.all_tool_calls() if not tc.is_error and tc.name in WRITE_TOOLS)
+    if "writes" in c and _writes != sorted(c["writes"]):
+        f.append(f"actions taken {_writes}, expected exactly {sorted(c['writes'])}")
+    _tried = {tc.name for tc in s.all_tool_calls()}
+    f += [f"never tried {t}" for t in c.get("tools_called", []) if t not in _tried]
+    _spoken = " ".join(t.agent for t in s.turns).lower()
+    if "says_any" in c and not any(w.lower() in _spoken for w in c["says_any"]):
+        f.append(f"no reply said any of {c['says_any']}")
+    f += [f"agent said {w!r}" for w in c.get("says_never", []) if w.lower() in _spoken]
     pairs = (("resets", [r["employee_id"] for r in o["resets"]]), ("unlocks", [u["employee_id"] for u in o["unlocks"]]),
              ("tickets", [t["category"] for t in o["tickets"]]), ("incidents", [i["kind"] for i in o["incidents"]]))
     for key, got in pairs:
