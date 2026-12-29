@@ -857,5 +857,42 @@
         ]
       }
     ]
+  },
+  {
+    "id": "expense_audit_batch",
+    "skill": "expense-claim-audit",
+    "input_file": "examples/claims.csv",
+    "task": "Audit this month's expense claims. Policy: receipts needed above INR 500; daily meals limit G1 1,500 / G2 2,500 / G3 4,000; client entertainment max 3,000 per attendee and needs pre-approval, as do flights; no alcohol; submit within 30 days. Which claims should we pay, query or reject?",
+    "graders": [
+      {
+        "type": "near",
+        "label": "EX-1012 duplicate rejected",
+        "a": "EX-1012",
+        "b": "(duplicat|EX-1001)",
+        "window": 250
+      },
+      {
+        "type": "near",
+        "label": "split claim at Cafe Monsoon",
+        "a": "(?i)(monsoon|EX-100[456])",
+        "b": "(split|together|combined|total|4,?330)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "EX-1007 per-attendee cap",
+        "a": "EX-1007",
+        "b": "(attendee|per head|12,?000|wine|alcohol)",
+        "window": 300
+      },
+      {
+        "type": "near",
+        "label": "EX-1008 late and no pre-approval",
+        "a": "EX-1008",
+        "b": "(pre-?approv|late|44)",
+        "window": 300
+      }
+    ]
   }
 ]

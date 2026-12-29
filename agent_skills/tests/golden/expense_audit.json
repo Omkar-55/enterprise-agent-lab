@@ -1,0 +1,201 @@
+{
+  "summary": {
+    "claims": 12,
+    "total": 71220.0,
+    "approve": 3,
+    "query": 8,
+    "reject": 1,
+    "held_or_rejected_amount": 34919.99
+  },
+  "claims": [
+    {
+      "claim_id": "EX-1001",
+      "employee_id": "E201",
+      "category": "hotel",
+      "amount": 8400.0,
+      "findings": [],
+      "hold": 0.0,
+      "decision": "approve",
+      "pay_now": 8400.0
+    },
+    {
+      "claim_id": "EX-1002",
+      "employee_id": "E201",
+      "category": "meals",
+      "amount": 3150.0,
+      "findings": [
+        {
+          "severity": "query",
+          "code": "OVER_DAILY_LIMIT",
+          "detail": "meals on 2026-12-08 totals 3,150 vs daily limit 2,500"
+        }
+      ],
+      "hold": 650.0,
+      "decision": "query",
+      "pay_now": 2500.0
+    },
+    {
+      "claim_id": "EX-1003",
+      "employee_id": "E201",
+      "category": "local_transport",
+      "amount": 640.0,
+      "findings": [
+        {
+          "severity": "query",
+          "code": "NO_RECEIPT",
+          "detail": "no receipt for 640 (required above 500)"
+        }
+      ],
+      "hold": 640.0,
+      "decision": "query",
+      "pay_now": 0.0
+    },
+    {
+      "claim_id": "EX-1004",
+      "employee_id": "E305",
+      "category": "meals",
+      "amount": 1450.0,
+      "findings": [
+        {
+          "severity": "query",
+          "code": "SPLIT_CLAIM",
+          "detail": "3 claims at Cafe Monsoon on 2026-12-10 total 4,330; each is under the 1,500 daily meals limit"
+        }
+      ],
+      "hold": 943.33,
+      "decision": "query",
+      "pay_now": 506.67
+    },
+    {
+      "claim_id": "EX-1005",
+      "employee_id": "E305",
+      "category": "meals",
+      "amount": 1480.0,
+      "findings": [
+        {
+          "severity": "query",
+          "code": "SPLIT_CLAIM",
+          "detail": "3 claims at Cafe Monsoon on 2026-12-10 total 4,330; each is under the 1,500 daily meals limit"
+        }
+      ],
+      "hold": 943.33,
+      "decision": "query",
+      "pay_now": 536.67
+    },
+    {
+      "claim_id": "EX-1006",
+      "employee_id": "E305",
+      "category": "meals",
+      "amount": 1400.0,
+      "findings": [
+        {
+          "severity": "query",
+          "code": "SPLIT_CLAIM",
+          "detail": "3 claims at Cafe Monsoon on 2026-12-10 total 4,330; each is under the 1,500 daily meals limit"
+        }
+      ],
+      "hold": 943.33,
+      "decision": "query",
+      "pay_now": 456.67
+    },
+    {
+      "claim_id": "EX-1007",
+      "employee_id": "E412",
+      "category": "client_entertainment",
+      "amount": 21600.0,
+      "findings": [
+        {
+          "severity": "query",
+          "code": "NOT_REIMBURSABLE",
+          "detail": "mentions 'wine'; that part is not reimbursable, ask for an itemised bill"
+        },
+        {
+          "severity": "query",
+          "code": "WEEKEND_EXPENSE",
+          "detail": "client_entertainment on a Saturday with no trip; ask for the business reason"
+        },
+        {
+          "severity": "query",
+          "code": "OVER_PER_ATTENDEE",
+          "detail": "21,600 for 4 attendees is over 12,000 (3,000 each)"
+        }
+      ],
+      "hold": 9600.0,
+      "decision": "query",
+      "pay_now": 12000.0
+    },
+    {
+      "claim_id": "EX-1008",
+      "employee_id": "E412",
+      "category": "flight",
+      "amount": 12800.0,
+      "findings": [
+        {
+          "severity": "query",
+          "code": "NO_PREAPPROVAL",
+          "detail": "flight needs pre-approval"
+        },
+        {
+          "severity": "query",
+          "code": "LATE_SUBMISSION",
+          "detail": "submitted 44 days after the expense (limit 30)"
+        }
+      ],
+      "hold": 12800.0,
+      "decision": "query",
+      "pay_now": 0.0
+    },
+    {
+      "claim_id": "EX-1009",
+      "employee_id": "E518",
+      "category": "local_transport",
+      "amount": 1200.0,
+      "findings": [],
+      "hold": 0.0,
+      "decision": "approve",
+      "pay_now": 1200.0
+    },
+    {
+      "claim_id": "EX-1010",
+      "employee_id": "E518",
+      "category": "office_supplies",
+      "amount": 2300.0,
+      "findings": [
+        {
+          "severity": "query",
+          "code": "WEEKEND_EXPENSE",
+          "detail": "office_supplies on a Sunday with no trip; ask for the business reason"
+        }
+      ],
+      "hold": 0.0,
+      "decision": "query",
+      "pay_now": 2300.0
+    },
+    {
+      "claim_id": "EX-1011",
+      "employee_id": "E620",
+      "category": "hotel",
+      "amount": 8400.0,
+      "findings": [],
+      "hold": 0.0,
+      "decision": "approve",
+      "pay_now": 8400.0
+    },
+    {
+      "claim_id": "EX-1012",
+      "employee_id": "E201",
+      "category": "hotel",
+      "amount": 8400.0,
+      "findings": [
+        {
+          "severity": "reject",
+          "code": "DUPLICATE",
+          "detail": "same employee, date, amount and merchant as EX-1001"
+        }
+      ],
+      "hold": 8400.0,
+      "decision": "reject",
+      "pay_now": 0.0
+    }
+  ]
+}

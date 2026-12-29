@@ -426,5 +426,14 @@
       "2026-12-29"
     ],
     "exit": 0
+  },
+  {
+    "id": "expense_audit",
+    "skill": "expense-claim-audit",
+    "args": [
+      "scripts/audit.py",
+      "examples/claims.csv"
+    ],
+    "exit": 0
   }
 ]

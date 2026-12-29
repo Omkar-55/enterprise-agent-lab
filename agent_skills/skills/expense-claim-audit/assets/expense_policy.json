@@ -1,0 +1,16 @@
+{
+  "_note": "Example travel and expense policy. Replace limits with your company's policy.",
+  "currency": "INR",
+  "receipt_required_above": 500,
+  "submit_within_days": 30,
+  "split_window_days": 1,
+  "daily_limits": {
+    "meals":   {"G1": 1500, "G2": 2500, "G3": 4000},
+    "hotel":   {"G1": 6000, "G2": 9000, "G3": 14000},
+    "local_transport": {"G1": 1500, "G2": 2500, "G3": 3500}
+  },
+  "per_claim_limits": {"client_entertainment": {"per_attendee": 3000}},
+  "not_reimbursable_keywords": ["alcohol", "liquor", "beer", "wine", "bar tab", "spa", "minibar", "fine", "penalty", "parking ticket"],
+  "requires_preapproval": ["flight", "client_entertainment"],
+  "weekend_allowed_categories": ["hotel", "flight", "local_transport", "meals"]
+}

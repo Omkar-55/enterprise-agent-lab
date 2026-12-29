@@ -891,3 +891,45 @@ def test_ky_beneficial_owner_threshold():
          "documents": [{"type": t, "verified": True} for t in ["certificate_of_incorporation", "moa_aoa", "pan", "board_resolution", "beneficial_owner_declaration"]]}
     codes = [f["code"] for f in _kyc(c)["findings"]]
     assert codes == ["BO_WITHOUT_KYC"]  # 10% is at the threshold
+
+
+# ---------- expense claim audit ----------
+ea = load("expense-claim-audit", "audit.py")
+EA_POL = json.loads((SKILLS / "expense-claim-audit/assets/expense_policy.json").read_text())
+
+
+def _cl(cid, **kw):
+    base = dict(claim_id=cid, employee_id="E", grade="G1", expense_date="2026-12-09", submitted_date="2026-12-10",
+                category="meals", amount="400", merchant="M", receipt="yes", description="", trip_id="", attendees="", preapproval_id="")
+    base.update(kw)
+    return base
+
+
+def _dec(claims):
+    return {c["claim_id"]: (c["decision"], [f["code"] for f in c["findings"]]) for c in ea.audit(claims, EA_POL)["claims"]}
+
+
+def test_ea_clean_claim_approved():
+    assert _dec([_cl("A")]) == {"A": ("approve", [])}
+
+
+def test_ea_split_vs_over_limit():
+    split = _dec([_cl("A", amount="1000"), _cl("B", amount="900")])
+    assert split["A"][1] == ["SPLIT_CLAIM"]
+    over = _dec([_cl("A", amount="1000"), _cl("B", amount="900", merchant="Other")])
+    assert over["A"][1] == ["OVER_DAILY_LIMIT"]
+
+
+def test_ea_duplicate_rejected_and_not_counted_in_limit():
+    d = _dec([_cl("A", amount="1000"), _cl("B", amount="1000")])
+    assert d["B"][0] == "reject" and d["A"] == ("approve", [])
+
+
+def test_ea_receipt_and_keywords():
+    d = _dec([_cl("A", amount="600", receipt="no", description="dinner with beer")])
+    assert set(d["A"][1]) == {"NO_RECEIPT", "NOT_REIMBURSABLE"}
+
+
+def test_ea_weekend_rule():
+    d = _dec([_cl("A", category="office_supplies", expense_date="2026-12-12"), _cl("B", category="office_supplies", expense_date="2026-12-12", trip_id="T1", merchant="N")])
+    assert d["A"][1] == ["WEEKEND_EXPENSE"] and d["B"][1] == []

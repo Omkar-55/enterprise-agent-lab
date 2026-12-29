@@ -1,0 +1,13 @@
+claim_id,employee_id,grade,expense_date,submitted_date,category,amount,merchant,receipt,description,trip_id,attendees,preapproval_id
+EX-1001,E201,G2,2026-12-08,2026-12-12,hotel,8400,Lakeview Residency Pune,yes,Hotel 1 night client visit,T-77,,
+EX-1002,E201,G2,2026-12-08,2026-12-12,meals,3150,Spice Route Restaurant,yes,Dinner during client visit,T-77,,
+EX-1003,E201,G2,2026-12-09,2026-12-12,local_transport,640,City Cabs,no,Cab to client office,T-77,,
+EX-1004,E305,G1,2026-12-10,2026-12-15,meals,1450,Cafe Monsoon,yes,Lunch,,,
+EX-1005,E305,G1,2026-12-10,2026-12-15,meals,1480,Cafe Monsoon,yes,Team snacks,,,
+EX-1006,E305,G1,2026-12-10,2026-12-15,meals,1400,Cafe Monsoon,yes,Lunch with intern,,,
+EX-1007,E412,G3,2026-12-05,2026-12-28,client_entertainment,21600,The Oak Room,yes,Client dinner incl. wine,,4,PA-310
+EX-1008,E412,G3,2026-11-14,2026-12-28,flight,12800,SkyJet,yes,Flight BLR-DEL,T-81,,
+EX-1009,E518,G2,2026-12-13,2026-12-16,local_transport,1200,Metro Taxi,yes,Saturday cab,,,
+EX-1010,E518,G2,2026-12-13,2026-12-16,office_supplies,2300,Paper Mart,yes,Stationery on Saturday,,,
+EX-1011,E620,G2,2026-12-11,2026-12-14,hotel,8400,Lakeview Residency Pune,yes,Hotel 1 night,T-90,,
+EX-1012,E201,G2,2026-12-08,2026-12-20,hotel,8400,Lakeview Residency Pune,yes,Hotel Pune,T-77,,
