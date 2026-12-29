@@ -19,7 +19,7 @@ First run, before any fix: 2 of 4.
 
 Round 1 was used for fixes (period labels like Q3 2026 read; day-first collected dates read; a bad date now stops with a one-line error instead of a crash), so it now counts as seen.
 
-## Round 2: 0 of 3 pass
+## Round 2: 3 of 3 pass
 
 Round 2: three new logs, written and pushed with round 1, before any fix.
 
@@ -27,13 +27,15 @@ First run, before any fix: 0 of 3.
 
 | Case | What is messy about it | Result |
 |---|---|---|
-| control_id_lower | Control id written cc6.2-ar | fail: `summary.readiness_pct eq 100.0` got `0.0` |
-| approver_spaces | Approver is the owner with an extra space | fail: `findings contains "segregation"` got `[]` |
-| approved_word_approved | Approved written Approved | fail: `summary.readiness_pct eq 100.0` got `0.0` |
+| control_id_lower | Control id written cc6.2-ar | pass |
+| approver_spaces | Approver is the owner with an extra space | pass |
+| approved_word_approved | Approved written Approved | pass |
 
 All three missed on new files after the round 1 fixes: a control id in lower case is not matched, an approver written with an extra space is not seen as the owner, and Approved is not read as approved. Round 2 is now used for fixes, and round 3 measures them.
 
-## Round 3: 0 of 3 pass
+Round 2 has since been used to make fixes, so it now counts as seen. Round 3 is the honest number.
+
+## Round 3: 2 of 3 pass
 
 Round 3: three new logs, written and pushed before the round 2 fixes.
 
@@ -41,6 +43,8 @@ First run, before any fix: 0 of 3.
 
 | Case | What is messy about it | Result |
 |---|---|---|
-| control_id_spacing | Control id written 'CC7.2 - VULN' with spaces | fail: `summary.readiness_pct eq 100.0` got `0.0` |
-| approver_trailing_dot | Approver is the owner, written 'Sara Lim.' | fail: `findings contains "segregation"` got `[]` |
+| control_id_spacing | Control id written 'CC7.2 - VULN' with spaces | pass |
+| approver_trailing_dot | Approver is the owner, written 'Sara Lim.' | pass |
 | approved_signed_off | Approved written Signed off | fail: `summary.readiness_pct eq 100.0` got `0.0` |
+
+2 of 3 after the fixes from round 2 (0 of 3 before): control ids match ignoring case and spaces, and names are compared ignoring case, punctuation and extra spaces. The one miss fails safe: Signed off is not on the list of approval words, so the evidence is reported as not approved rather than passed.

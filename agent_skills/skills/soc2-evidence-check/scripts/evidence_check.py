@@ -92,7 +92,15 @@ def d(s):
 
 
 def norm(s):
-    return (s or "").strip().lower()
+    """Names and words compared ignoring case, punctuation and extra spaces: 'Priya  Nair' and 'Priya Nair.' are Priya Nair."""
+    return " ".join(re.sub(r"[^\w\s]", " ", (s or "").lower()).split())
+
+
+def ctrl_key(s):
+    return re.sub(r"\s+", "", (s or "").upper())
+
+
+APPROVED_WORDS = {"yes", "y", "true", "1", "approved", "ok"}
 
 
 _MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), start=1)}
@@ -146,8 +154,10 @@ def check(evidence, cfg, start, end, as_of=None, terminations=None, removals=Non
     by_ctrl = {}
     findings = []
     known = {c["id"] for c in cfg["controls"]}
+    by_key = {ctrl_key(k): k for k in known}
     for r in evidence:
         cid = (r.get("control_id") or "").strip()
+        cid = by_key.get(ctrl_key(cid), cid)  # cc6.2-ar is CC6.2-AR
         if cid not in known:
             findings.append({"severity": "low", "control": cid or "?", "issue": "evidence for a control not in the control set",
                              "detail": r.get("file", "")})
@@ -193,7 +203,7 @@ def check(evidence, cfg, start, end, as_of=None, terminations=None, removals=Non
                                          "issue": "approver is the control owner (segregation of duties)",
                                          "detail": f"{r.get('owner')} approved own evidence"})
                         st = "issue"
-                    elif norm(r.get("approved")) not in ("yes", "y", "true", "1"):
+                    elif norm(r.get("approved")) not in APPROVED_WORDS:
                         findings.append({"severity": "high", "control": c["id"], "period": label,
                                          "issue": "evidence not marked approved", "detail": r.get("file", "")})
                         st = "issue"

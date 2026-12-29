@@ -79,42 +79,50 @@
     {
       "id": "control_id_lower",
       "what": "Control id written cc6.2-ar",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "summary.readiness_pct eq 100.0",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 100.0
         }
       ]
     },
     {
       "id": "approver_spaces",
       "what": "Approver is the owner with an extra space",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 0,
+      "exit": 1,
       "checks": [
         {
           "check": "findings contains \"segregation\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "control": "CC6.2-AR",
+              "period": "2026-Q3",
+              "issue": "approver is the control owner (segregation of duties)",
+              "detail": "Priya Nair approved own evidence"
+            }
+          ]
         }
       ]
     },
     {
       "id": "approved_word_approved",
       "what": "Approved written Approved",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "summary.readiness_pct eq 100.0",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 100.0
         }
       ]
     }
@@ -123,28 +131,36 @@
     {
       "id": "control_id_spacing",
       "what": "Control id written 'CC7.2 - VULN' with spaces",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "summary.readiness_pct eq 100.0",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 100.0
         }
       ]
     },
     {
       "id": "approver_trailing_dot",
       "what": "Approver is the owner, written 'Sara Lim.'",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 0,
+      "exit": 1,
       "checks": [
         {
           "check": "findings contains \"segregation\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "control": "CC7.2-VULN",
+              "period": "2026-Q3",
+              "issue": "approver is the control owner (segregation of duties)",
+              "detail": "Sara Lim approved own evidence"
+            }
+          ]
         }
       ]
     },

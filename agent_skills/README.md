@@ -149,7 +149,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 471 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 472 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -648,6 +648,26 @@ instead of skipping the limit. Its one miss fails safe: Grade 2 is queried as an
 Bank statements now skip a block of totals below the transactions, and still stop on a transaction with an
 impossible date, because skipping it could change the income.
 
+**The skills inside the chained workflows.** Customer health, access review, commissions, incident postmortem and
+SOC 2 evidence went through the same steps: rounds 1 and 2 pushed before any fix, fixes from round 1, then a round 3
+pushed before the fixes from round 2.
+
+| Skill | Round 1, before | Round 2, before | Round 2, after round 1 fixes | Round 3, before | Round 3, after round 2 fixes |
+|---|---|---|---|---|---|
+| [customer-health-score](skills/customer-health-score/heldout/RESULTS.md) | 3 of 4 | 1 of 3 | 1 of 3 | 0 of 2 | 2 of 2 |
+| [access-review](skills/access-review/heldout/RESULTS.md) | 1 of 4 | 1 of 3 | 1 of 3 | 0 of 2 | 2 of 2 |
+| [sales-commission-calc](skills/sales-commission-calc/heldout/RESULTS.md) | 2 of 4 | 1 of 3 | 1 of 3 | 0 of 2 | 2 of 2 |
+| [incident-postmortem](skills/incident-postmortem/heldout/RESULTS.md) | 2 of 4 | 1 of 3 | 1 of 3 | 1 of 2 | 2 of 2 |
+| [soc2-evidence-check](skills/soc2-evidence-check/heldout/RESULTS.md) | 2 of 4 | 0 of 3 | 0 of 3 | 0 of 3 | 2 of 3 |
+| **All five** | **10 of 20** | **4 of 15** | **4 of 15** | **1 of 11** | **10 of 11** |
+
+Round 2 did not move at all after the round 1 fixes, because its slips were different ones: fixes made for one
+spelling did not cover the next. The round 2 fixes were broader (word lists for leavers and deploys, names compared
+ignoring case, punctuation and spacing, amounts like 48 lakh stopped with a clear error), and round 3 shows them
+holding. Those word lists were written by the same person who wrote round 3, so round 3 is new files rather than a
+blind test. The SOC 2 check had one crash (a day-first date), now a one-line error. Its remaining miss fails safe:
+"Signed off" is reported as not approved.
+
 **Limits.** Round 2 was written by the same person who then wrote the fixes, before writing them. They are new files,
 not a blind test. Seven expected results were corrected because the case itself was wrong (an invoice above the
 auto-approve limit expected to approve, a mistyped total, checks that matched a run's name), and each RESULTS.md says
@@ -767,7 +787,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (471 tests, no network):** every script on every example
+- **Tested here (472 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates

@@ -71,5 +71,6 @@
    ]
   }
  ],
- "first_run": "0 of 3"
+ "first_run": "0 of 3",
+ "notes": "2 of 3 after the fixes from round 2 (0 of 3 before): control ids match ignoring case and spaces, and names are compared ignoring case, punctuation and extra spaces. The one miss fails safe: Signed off is not on the list of approval words, so the evidence is reported as not approved rather than passed."
 }

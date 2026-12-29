@@ -1591,3 +1591,14 @@ def test_expense_merchant_key_and_unknown_grade():
     ea = load("expense-claim-audit", "audit.py")
     assert ea.merchant_key("The Harbour Inn") == ea.merchant_key("Harbour Inn.") == ea.merchant_key("Harbour Inn Pvt Ltd")
     assert ea.merchant_key("Orchid Residency") != ea.merchant_key("Orchid Suites")
+
+
+def test_workflow_skill_fixes_from_held_out_rounds():
+    sc = load("soc2-evidence-check", "evidence_check.py")
+    assert [sc.period_label(p) for p in ("Q3 2026", "q4-2026", "2026 Q1", "Jul 2026", "07/2026", "2026-Q3")] == \
+        ["2026-Q3", "2026-Q4", "2026-Q1", "2026-07", "2026-07", "2026-Q3"]
+    assert sc.norm("Priya  Nair.") == sc.norm("priya nair")
+    ar = load("access-review", "access_review.py")
+    assert ar.d("Never") is None and ar.d("20/12/2026").isoformat() == "2026-12-20"
+    cm = load("sales-commission-calc", "commissions.py")
+    assert cm.num("₹10,00,000") == 1000000 and cm.num("50%") == 50
