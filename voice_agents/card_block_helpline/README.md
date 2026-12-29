@@ -57,7 +57,8 @@ Every check names the exact set of actions a call should take (blocks, locks, di
 | Mishearing: a full card number read out, a wrong last four then the right one | 2 | 2/2 |
 | Angry caller: a third call about a stolen card | 1 | 1/1 |
 | Interruption: "four eight two one, no sorry, seven seven three three" | 1 | 1/1 |
-| **Held-out calls** (written with the scripted calls, before the first run, never used to change the agent) | 10 | **4/10 by checks, 5/10 on reading** |
+| **Held-out calls** (written with the scripted calls, before the first run) | 10 | 4/10 on the first run; 9/10 after the fix below, no longer a clean test |
+| **Fresh held-out calls** (`holdout_v2.yaml`, pushed before the fix, never used to change the agent) | 6 | **2/6 before the fix, 5/6 after** |
 
 The scripted calls passed 13 of 16 on their first run: after a block, "yes" to a replacement was caught by the "already blocked" reply, and "someone took money from my debit card" was read as a stolen card rather than fraud. A long list of transactions also ran past the length limit, so repeated ones are now grouped ("3 at ATM withdrawal Pune, ₹20,000 each"). Two scripts had one "yes" too many, which was my error.
 
@@ -70,6 +71,15 @@ The held-out calls, read in full:
 - **One check was mine and wrong:** the caller who asked for a replacement at the office then said "fine, home", so ordering it to the registered address was right. The reply before it used the wording for transactions, which is a small bug left in place.
 
 No held-out call blocked the wrong person's card, repeated a card number or OTP, or sent a card anywhere but the registered address.
+
+**The fix, 29 December.** A wrong or late block costs the customer money, so this was the first demo to get a second round. Six fresh held-out calls were written and pushed before any change (2/6). Then, tuned only on five new practice calls:
+
+- **Block first, verify after.** "Someone is using my card right now", "being misused" or "block it" with a fraud report now blocks the card before asking for year of birth and pincode; the dispute follows.
+- **A charge named by its amount finds the card and the transaction**, so the caller isn't asked which card.
+- **"Reactivate", "turn it back on"** get a clear "a blocked card can't be unblocked", even when the caller says they found it.
+- **Shared fixes in `voicekit`:** "my father lost his debit card" is recognised as a call for someone else, and corrections now cover words like credit and debit ("debit card, sorry no, the credit card").
+
+Fresh calls after the fix: **5/6**, every transcript read. The miss: a registered mobile said in the caller's first sentence wasn't used, so the agent asked for it again and then took the last four digits as the phone number. The fix also briefly broke a dispute flow ("all three" after the read-back was taken as a no); the first held-out set caught it and it's fixed, which is why that set is no longer a clean test. Its one remaining miss is my check being wrong (see above).
 
 ## PM notes
 

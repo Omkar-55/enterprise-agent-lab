@@ -27,8 +27,8 @@ _WORDNUM = "|".join(list(_UNITS) + list(_TEENS) + list(_TENS))
 _UNIT_AFTER = (r"(kg|kgs|kilo|kilos|kilograms?|grams?|thousand|hundred|lakh|lakhs|rupees|boxes|parcels|packets|cylinders|days|minutes|hours|"
                r"years|pm|am|o'?clock)")
 _DAYS = "monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|yesterday|tomorrow|tonight"
-_VALUE = rf"(?:\b\d[\d.:/-]*\b|\b(?:{_DAYS}|subah|shaam|dopahar|morning|afternoon|evening|night)\b)"
-_MARK = r"\b(?:no,? sorry|sorry,? i mean|i mean|no wait|wait,? no|actually,? no|correction|nahi,? nahi|no,? no)\b"
+_VALUE = rf"(?:\b\d[\d.:/-]*\b|\b(?:{_DAYS}|subah|shaam|dopahar|morning|afternoon|evening|night|credit|debit|home|office)\b)"
+_MARK = r"\b(?:no,? sorry|sorry,? no|sorry,? i mean|i mean|no wait|wait,? no|actually,? no|correction|nahi,? nahi|no,? no)\b"
 
 
 def _num_words(tokens: list[str]) -> int | None:
@@ -132,7 +132,7 @@ def apply_corrections(text: str) -> str:
         m = re.search(_MARK, text, flags=re.I)
         if not m:
             break
-        before, after = text[: m.start()], text[m.end():]
+        before, after = text[: m.start()], re.sub(r"^[\s,]*(?:i mean|sorry|actually)\b[\s,]*", " ", text[m.end():], flags=re.I)
         if not re.search(_VALUE, after[:40], flags=re.I):
             break
         window = before[-45:]
@@ -198,8 +198,10 @@ _THIRD = [
     ("manager", r"\b\w+'s (manager|boss|team lead)\b|\b(my|our) (report|team member|teammate|colleague) [a-z]+\b|\b(his|her) manager\b"),
     ("family", r"\b(calling|ringing|here) (for|on behalf of) (my )?(wife|husband|mother|father|mom|dad|son|daughter|brother|sister|grandmother|grandfather|aunt|uncle)\b"
                r"|\b(i'?m|this is) (his|her|their) (wife|husband|mother|father|mom|dad|son|daughter|brother|sister)\b"
-               r"|\bmy (wife|husband|mother|father|son|daughter|brother|sister)('s)? (order|account|appointment|claim|car|policy)\b"
-               r"|\bmy (wife|husband) (ordered|asked|booked|has|had)\b"),
+               r"|\bmy (wife|husband|mother|father|son|daughter|brother|sister)('s)? (\w+ )?(order|account|appointment|claim|car|policy|card)\b"
+               r"|\bmy (wife|husband) (ordered|asked|booked|has|had)\b"
+               r"|\bmy (wife|husband|mother|father|mom|dad|son|daughter|brother|sister)('s)? .{0,25}\b(his|her|their) (\w+ )?(card|account|password|order|policy)\b"
+               r"|\b(for|on) (him|her)\b.{0,20}\b(block|reset|cancel|unlock)\b|\b(block|reset|cancel|unlock) it for (him|her)\b"),
     ("friend", r"\b(i'?m|this is) (his|her|their) (friend|colleague|neighbour|neighbor)\b|\bleft (his|her) phone with me\b|\bon behalf of\b"),
 ]
 

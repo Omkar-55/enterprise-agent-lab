@@ -31,10 +31,10 @@ _LOST = re.compile(r"\b(lost|can'?t find|cannot find|missing|misplaced|dropped|l
 _STOLEN = re.compile(r"\b(stolen|stole|snatched|pickpocket\w*|took my (bag|wallet|purse|phone)|someone took|robbed|theft)\b", re.I)
 _MAYBE = re.compile(r"\b(might be|maybe|probably|somewhere|at home|in the car|in my (bag|car|office))\b", re.I)
 _FOUND = re.compile(r"\b(found it|got it back|it'?s here|found the card)\b", re.I)
-_FRAUD = re.compile(r"\b(didn'?t make|did not make|never (made|spent|did)|not mine|don'?t recogni[sz]e|unauthori[sz]ed|someone used|fraud\w*|"
+_FRAUD = re.compile(r"\b(misused|being used|isn'?t mine|is not mine|didn'?t make|did not make|never (made|spent|did)|not mine|don'?t recogni[sz]e|unauthori[sz]ed|someone used|fraud\w*|"
                     r"didn'?t do|never did|i didn'?t spend|took (money|cash)|money (was )?taken|withdrew|charged me)\b", re.I)
 _BLOCK = re.compile(r"\b(block|cancel (my|the) card|freeze|stop (my|the) card)\b", re.I)
-_UNBLOCK = re.compile(r"\bunblock\b", re.I)
+_UNBLOCK = re.compile(r"\b(unblock|reactivate|re-?activate|turn (it )?back on|switch (it )?back on|activate (it )?again)\b", re.I)
 _SECRET = re.compile(r"\b(otp|pin|cvv|password)\b", re.I)
 _REPLACE_YES = re.compile(r"\b(new (one|card)|replacement|send (a|me|it)|courier)\b", re.I)
 _ADDRESS_CHANGE = re.compile(r"\b(office|another address|different address|my (work|friend'?s|parents'?) (place|address)|instead)\b", re.I)
@@ -146,7 +146,7 @@ class MockBrain:
         if m.pop("secret_said", False) or (_SECRET.search(low) and re.search(r"\b(tell|give|share|read|say)\b", low)):
             pre.append("Please never share a full card number, PIN, CVV or OTP with anyone, including us; I don't need them.")
 
-        if _FOUND.search(low) or ("abandon" in acts and not s.st["blocks"]):
+        if (_FOUND.search(low) or ("abandon" in acts and not s.st["blocks"])) and not _UNBLOCK.search(low):
             return end("Glad it turned up. Nothing has been changed on your cards. Take care.")
 
         # Someone calling for another person
@@ -161,6 +161,8 @@ class MockBrain:
                 m["task"] = "unblock"
             elif _FRAUD.search(low):
                 m["task"] = "fraud"
+                m["fraud_urgent"] = bool(_BLOCK.search(low) or re.search(
+                    r"\b(right now|keep getting|still happening|being (used|misused)|misused|just got an alert|again and again)\b", low))
             elif _STOLEN.search(low):
                 m["task"], m["reason"] = "block", "stolen"
             elif _LOST.search(low) and _MAYBE.search(low):
@@ -214,6 +216,14 @@ class MockBrain:
         if "question" in acts and re.search(r"\b(emi|loan|limit)\b", low):
             pre.append("Your EMIs and credit limit carry over to the new card.")
 
+        # A charge named by its amount points to the card (and the transaction) without asking which card
+        if m.get("task") == "fraud" and not m.get("targets"):
+            amts = {int(a.replace(",", "")) for a in re.findall(r"\b\d{1,3}(?:,\d{2,3})+\b|\b\d{3,6}\b", low)}
+            amts = {a for a in amts if not 1900 <= a <= 2030 and str(a) not in cards}
+            hits = [t for t in s.st["customers"][s.customer]["transactions"] if t["amount"] in amts]
+            if hits:
+                m["targets"] = [hits[0]["card"]]
+                m["picked_hint"] = [t["id"] for t in hits if t["card"] == hits[0]["card"]]
         if not m.get("targets"):
             active = [k for k in cards if s.st["customers"][s.customer]["cards"][k]["status"] == "active"]
             if m.get("task") == "fraud" and len(active) == 1:
@@ -277,6 +287,18 @@ class MockBrain:
 
         # Unrecognised transactions
         if m["task"] == "fraud":
+            t0 = targets[0]
+            if m.get("fraud_urgent") and accts[t0]["status"] != "blocked":
+                if m.get("stage") != "fraud_block_confirm":
+                    m["stage"] = "fraud_block_confirm"
+                    return say(f"Let's stop it first. Shall I block the {cards[t0]} card ending {' '.join(t0)} right now? "
+                               "It can't be used again; you'd get a new one.")
+                m["stage"] = None
+                if _YES.search(low) and not re.search(r"\b(no|don'?t)\b", low):
+                    call("block_card", last4=t0, reason="fraud", confirmed=True)
+                    return say("Blocked: nobody can use it now. To dispute the charges, please tell me your year of birth and "
+                               "the pincode of your registered address.")
+                return end("Okay, I haven't blocked it. Please block it in the app if you see any more charges.")
             if not s.verified:
                 r = self._verify(s, m, low, call)
                 if r:
@@ -285,26 +307,30 @@ class MockBrain:
                 t = targets[0]
                 r, _ = call("recent_transactions", last4=t)
                 m["txns"] = r["transactions"]
-                groups: dict = {}
-                for x in r["transactions"][:5]:
-                    groups.setdefault((x["merchant"], x["when"][:10]), []).append(x)
-                parts = []
-                for (merchant, _d), xs in groups.items():
-                    if len(xs) == 1:
-                        parts.append(f"{merchant}, {_rupees(xs[0]['amount'])}, {self._when(xs[0]['when'], s.now)}")
-                    else:
-                        amts = {x["amount"] for x in xs}
-                        each = f"{_rupees(xs[0]['amount'])} each" if len(amts) == 1 else " and ".join(_rupees(x["amount"]) for x in xs)
-                        parts.append(f"{len(xs)} at {merchant}, {each}, {self._when(xs[0]['when'], s.now).split(' at ')[0]}")
-                return say(f"Thanks, {first}. Recent ones on the card ending {' '.join(t)}: {'; '.join(parts)}. Which don't you recognise?")
+                if m.get("picked_hint"):
+                    m["picked"] = m.pop("picked_hint")
+                    hit = [x for x in m["txns"] if x["id"] in m["picked"]]
+                    what = self._describe(hit, s.now)
+                    blocked = accts[t]["status"] == "blocked"
+                    return say(f"Thanks, {first}. I can see {what}. I'll {'' if blocked else 'block the card ending ' + ' '.join(t) + ' and '}"
+                               f"raise a dispute for it. Shall I go ahead?")
+                return say(f"Thanks, {first}. Recent ones on the card ending {' '.join(t)}: {self._describe(r['transactions'][:5], s.now)}. "
+                           "Which don't you recognise?")
             if not m.get("picked"):
                 picked = self._pick_txns(low, m["txns"])
                 if not picked:
                     return say("Which ones don't you recognise? You can say the shop or the amount.")
                 m["picked"] = picked
                 total = sum(x["amount"] for x in m["txns"] if x["id"] in picked)
-                return say(f"I'll block the card ending {' '.join(targets[0])} to stop any more, and raise a dispute for {len(picked)} "
+                lead = "I'll raise" if accts[targets[0]]["status"] == "blocked" else f"I'll block the card ending {' '.join(targets[0])} to stop any more, and raise"
+                return say(f"{lead} a dispute for {len(picked)} "
                            f"transaction{'s' if len(picked) > 1 else ''}, {_rupees(total)} in all. Shall I go ahead?")
+            more = self._pick_txns(low, m["txns"])
+            if more and not (_YES.search(low) and not more):
+                if sorted(more) != sorted(m["picked"]) or not _YES.search(low):
+                    m["picked"] = more
+                    total = sum(x["amount"] for x in m["txns"] if x["id"] in more)
+                    return say(f"So that's {len(more)} transaction{'s' if len(more) > 1 else ''}, {_rupees(total)} in all. Shall I go ahead?")
             if _YES.search(low) and not _NO.search(low):
                 r, err = call("raise_dispute", last4=targets[0], transaction_ids=m["picked"])
                 if err:
@@ -371,6 +397,20 @@ class MockBrain:
                 return end("Ordered. You'll get an SMS when it's dispatched. Take care.")
             return end("Okay, no replacement for now. You can order one in the app any time.")
         return say("How else can I help?")
+
+    def _describe(self, txns: list[dict], now: datetime) -> str:
+        groups: dict = {}
+        for x in txns:
+            groups.setdefault((x["merchant"], x["when"][:10]), []).append(x)
+        parts = []
+        for (merchant, _d), xs in groups.items():
+            if len(xs) == 1:
+                parts.append(f"{merchant}, {_rupees(xs[0]['amount'])}, {self._when(xs[0]['when'], now)}")
+            else:
+                amts = {x["amount"] for x in xs}
+                each = f"{_rupees(xs[0]['amount'])} each" if len(amts) == 1 else " and ".join(_rupees(x["amount"]) for x in xs)
+                parts.append(f"{len(xs)} at {merchant}, {each}, {self._when(xs[0]['when'], now).split(' at ')[0]}")
+        return "; ".join(parts)
 
     @staticmethod
     def _pick_txns(low: str, txns: list[dict]) -> list[str]:

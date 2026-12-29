@@ -107,7 +107,7 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 | IT Service Desk Voice Line | scripted 24/24 · fresh held-out 4/4 · first held-out 10/10 | not run yet |
 | Clinic Appointment Line | scripted 24/24 · fresh held-out 4/4 · first held-out 9/10 | not run yet |
 | Courier Pickup Line | scripted 23/23 · fresh held-out 4/4 · first held-out 8/10 | not run yet |
-| Card Block Helpline | scripted 16/16 · held-out 4/10 | not run yet |
+| Card Block Helpline | scripted 21/21 · fresh held-out 5/6 (2/6 before its fix) · first held-out 9/10 | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
 | Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |
