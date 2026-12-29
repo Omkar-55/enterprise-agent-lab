@@ -1,0 +1,192 @@
+{
+ "JOB-201_old_meter.jpg": {
+  "shot_type": "old_meter_reading",
+  "legible": true,
+  "meter_reading_kwh": 4821.6,
+  "serial": "",
+  "seal_present": false,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-201_serial.jpg": {
+  "shot_type": "new_meter_serial",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "MTR48213K",
+  "seal_present": false,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-201_seal.jpg": {
+  "shot_type": "seal_installed",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "",
+  "seal_present": true,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-201_site.jpg": {
+  "shot_type": "site_wide",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "",
+  "seal_present": false,
+  "site_id": "BLR-0412",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-202_old_meter.jpg": {
+  "shot_type": "old_meter_reading",
+  "legible": true,
+  "meter_reading_kwh": 10392.4,
+  "serial": "",
+  "seal_present": false,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-202_serial.jpg": {
+  "shot_type": "new_meter_serial",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "MTR51102A",
+  "seal_present": false,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-202_site.jpg": {
+  "shot_type": "site_wide",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "",
+  "seal_present": false,
+  "site_id": "BLR-0518",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-203_old_meter.jpg": {
+  "shot_type": "old_meter_reading",
+  "legible": true,
+  "meter_reading_kwh": 7315.2,
+  "serial": "",
+  "seal_present": false,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-203_serial.jpg": {
+  "shot_type": "new_meter_serial",
+  "legible": false,
+  "meter_reading_kwh": null,
+  "serial": "",
+  "seal_present": false,
+  "site_id": "",
+  "note": "serial plate is blurred",
+  "confidence": 0.4
+ },
+ "JOB-203_seal.jpg": {
+  "shot_type": "seal_installed",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "",
+  "seal_present": true,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-203_site.jpg": {
+  "shot_type": "site_wide",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "",
+  "seal_present": false,
+  "site_id": "BLR-0633",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-204_old_meter.jpg": {
+  "shot_type": "old_meter_reading",
+  "legible": true,
+  "meter_reading_kwh": 2210.9,
+  "serial": "",
+  "seal_present": false,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-204_serial.jpg": {
+  "shot_type": "new_meter_serial",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "MTR70031B",
+  "seal_present": false,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-204_seal.jpg": {
+  "shot_type": "seal_installed",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "",
+  "seal_present": true,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-204_site.jpg": {
+  "shot_type": "site_wide",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "",
+  "seal_present": false,
+  "site_id": "BLR-0701",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-205_old_meter.jpg": {
+  "shot_type": "old_meter_reading",
+  "legible": true,
+  "meter_reading_kwh": 658.0,
+  "serial": "",
+  "seal_present": false,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-205_serial.jpg": {
+  "shot_type": "new_meter_serial",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "MTR48213K",
+  "seal_present": false,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-205_seal.jpg": {
+  "shot_type": "seal_installed",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "",
+  "seal_present": true,
+  "site_id": "",
+  "note": "",
+  "confidence": 0.9
+ },
+ "JOB-205_site.jpg": {
+  "shot_type": "site_wide",
+  "legible": true,
+  "meter_reading_kwh": null,
+  "serial": "",
+  "seal_present": false,
+  "site_id": "BLR-0815",
+  "note": "",
+  "confidence": 0.9
+ }
+}

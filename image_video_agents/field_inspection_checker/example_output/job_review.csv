@@ -1,0 +1,6 @@
+job_id,site_id,technician,verdict,findings,message_to_technician,model_cost_usd
+JOB-201,BLR-0412,TECH-01,ACCEPT,,,0.00208
+JOB-202,BLR-0518,TECH-02,RETURN_TO_TECH,MISSING_SHOT: missing photo: tamper seal fitted on the new meter terminal cover,JOB-202 at BLR-0518: please fix before the job can close: missing photo: tamper seal fitted on the new meter terminal cover,0.00156
+JOB-203,BLR-0633,TECH-03,RETURN_TO_TECH,UNREADABLE_SHOT: JOB-203_serial.jpg is not readable; retake the new meter serial photo | READING_MISMATCH: final reading on the job sheet is 7351.2 kWh but the photo shows 7315.2 kWh; correct the sheet (this is what the customer is billed on),JOB-203 at BLR-0633: please fix before the job can close: JOB-203_serial.jpg is not readable; retake the new meter serial photo; final reading on the job sheet is 7351.2 kWh but the photo shows 7315.2 kWh; correct the sheet (this is what the customer is billed on),0.00208
+JOB-204,BLR-0701,TECH-04,AUDIT,OUTSIDE_GEOFENCE: JOB-204_old_meter.jpg taken 32.9 km from BLR-0701 (and 3 more photos) | OUTSIDE_TIME_WINDOW: JOB-204_old_meter.jpg taken 22 h before the job was closed (and 3 more photos),,0.00208
+JOB-205,BLR-0815,TECH-05,AUDIT,"PHOTO_REUSED: JOB-205_serial.jpg is the same photo as JOB-201_serial.jpg from JOB-201 | SERIAL_MISMATCH: serial plate shows MTR48213K, job sheet says MTR81554D",,0.00208

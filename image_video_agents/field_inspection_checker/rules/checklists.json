@@ -1,0 +1,19 @@
+{
+  "_note": "Illustrative photo checklists for field jobs at a fictional electricity distributor.",
+  "job_types": {
+    "meter_replacement": {
+      "required_shots": {
+        "old_meter_reading": "Display of the removed meter, final reading legible",
+        "new_meter_serial": "Serial plate of the new meter, serial legible",
+        "seal_installed": "Tamper seal fitted on the new meter terminal cover",
+        "site_wide": "Wide shot of the installation showing the site ID board"
+      }
+    }
+  },
+  "limits": {
+    "photo_window_hours": 3,
+    "geofence_m": 250,
+    "reading_tolerance_kwh": 0.5,
+    "min_confidence": 0.6
+  }
+}

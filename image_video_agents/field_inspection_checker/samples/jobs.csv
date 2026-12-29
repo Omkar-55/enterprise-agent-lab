@@ -1,0 +1,6 @@
+job_id,site_id,job_type,technician,completed_at,reported_final_reading,new_meter_serial,site_lat,site_lon,photos
+JOB-201,BLR-0412,meter_replacement,TECH-01,2026-12-22T10:40:00,4821.6,MTR48213K,12.9716,77.5946,JOB-201_old_meter.jpg;JOB-201_serial.jpg;JOB-201_seal.jpg;JOB-201_site.jpg
+JOB-202,BLR-0518,meter_replacement,TECH-02,2026-12-22T12:45:00,10392.4,MTR51102A,12.9352,77.6245,JOB-202_old_meter.jpg;JOB-202_serial.jpg;JOB-202_site.jpg
+JOB-203,BLR-0633,meter_replacement,TECH-03,2026-12-23T09:40:00,7351.2,MTR60077C,13.0358,77.597,JOB-203_old_meter.jpg;JOB-203_serial.jpg;JOB-203_seal.jpg;JOB-203_site.jpg
+JOB-204,BLR-0701,meter_replacement,TECH-04,2026-12-23T16:30:00,2210.9,MTR70031B,12.9081,77.6476,JOB-204_old_meter.jpg;JOB-204_serial.jpg;JOB-204_seal.jpg;JOB-204_site.jpg
+JOB-205,BLR-0815,meter_replacement,TECH-05,2026-12-23T14:35:00,658.0,MTR81554D,12.9592,77.6974,JOB-205_old_meter.jpg;JOB-205_serial.jpg;JOB-205_seal.jpg;JOB-205_site.jpg

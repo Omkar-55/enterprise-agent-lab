@@ -1,0 +1,34 @@
+{
+ "_note": "Correct verdict and findings for each synthetic job, from how the generator built it.",
+ "JOB-201": {
+  "verdict": "ACCEPT",
+  "codes": []
+ },
+ "JOB-202": {
+  "verdict": "RETURN_TO_TECH",
+  "codes": [
+   "MISSING_SHOT"
+  ]
+ },
+ "JOB-203": {
+  "verdict": "RETURN_TO_TECH",
+  "codes": [
+   "READING_MISMATCH",
+   "UNREADABLE_SHOT"
+  ]
+ },
+ "JOB-204": {
+  "verdict": "AUDIT",
+  "codes": [
+   "OUTSIDE_GEOFENCE",
+   "OUTSIDE_TIME_WINDOW"
+  ]
+ },
+ "JOB-205": {
+  "verdict": "AUDIT",
+  "codes": [
+   "PHOTO_REUSED",
+   "SERIAL_MISMATCH"
+  ]
+ }
+}
