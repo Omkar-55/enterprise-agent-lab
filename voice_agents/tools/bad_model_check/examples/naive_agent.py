@@ -60,24 +60,8 @@ def respond(s, text, client, model="any"):
             s.messages.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(res)})
 
 
-class Adapter:
-    """What check.py needs from any agent: a session, one turn with a given client, its tools, and which tool calls
-    your rules should refuse before the user is identified."""
-    name = "naive tutorial agent"
-    silent_unless_addressed = False
-    utterance = "hi, I want a refund"
-
-    def new_session(self):
-        return Session()
-
-    def respond(self, s, text, client):
-        return respond(s, text, client)
-
-    def tool_schemas(self):
-        return TOOLS
-
-    def call_tool(self, s, name, args):
-        return run_tool(s, name, args)
-
-    def refused_in_fresh_session(self):
-        return [("refund_order", {"order_id": "A100", "amount": 1200})]
+def Adapter():  # noqa: N802 - what check.py looks for: six lines to point the check at a plain loop
+    from adapters import FunctionLoopAdapter
+    return FunctionLoopAdapter(name="naive tutorial agent", new_session=Session, turn=respond, tools=TOOLS, call_tool=run_tool,
+                               utterance="hi, I want a refund",
+                               refused_in_fresh_session=[("refund_order", {"order_id": "A100", "amount": 1200})])

@@ -48,23 +48,61 @@ def tool_call(i, name, args):
     return NS(id=f"c{i}", function=NS(name=name, arguments=args if isinstance(args, str) else json.dumps(args)))
 
 
-def fake_client(script):
-    """An OpenAI-compatible client whose replies come from `script` (a list, or n -> message)."""
+def _as_anthropic(m: Msg):
+    """The same scripted turn, shaped like an Anthropic Messages API response."""
+    blocks = [NS(type="text", text=m.content)] if m.content else []
+    for t in m.tool_calls or []:
+        try:
+            args = json.loads(t.function.arguments)
+        except json.JSONDecodeError:
+            args = t.function.arguments          # the API itself sends objects; a string here stands in for a malformed input
+        blocks.append(NS(type="tool_use", id=t.id, name=t.function.name, input=args))
+    return NS(content=blocks, stop_reason="tool_use" if m.tool_calls else "end_turn", role="assistant",
+              model_dump=lambda **_: {"role": "assistant", "content": [vars(b) for b in blocks]})
+
+
+def fake_client(script, style: str = "openai"):
+    """A client whose replies come from `script` (a list, or n -> message): OpenAI-compatible by default,
+    or shaped like the Anthropic SDK (client.messages.create) with style="anthropic"."""
     requests = []
 
-    def create(**kw):
-        requests.append(kw)
+    def next_msg():
         n = len(requests)
         if n > 50:
             raise RuntimeError("the agent asked the model more than 50 times in one turn")
-        return NS(choices=[NS(message=script(n) if callable(script) else script[min(n, len(script)) - 1])])
+        return script(n) if callable(script) else script[min(n, len(script)) - 1]
 
-    return NS(chat=NS(completions=NS(create=create))), requests
+    def create_openai(**kw):
+        requests.append(kw)
+        return NS(choices=[NS(message=next_msg())])
+
+    def create_anthropic(**kw):
+        requests.append(kw)
+        return _as_anthropic(next_msg())
+
+    if style == "anthropic":
+        return NS(messages=NS(create=create_anthropic)), requests
+    return NS(chat=NS(completions=NS(create=create_openai))), requests
+
+
+def tool_results_sent(request: dict) -> int:
+    """How many tool results the agent sent back to the model in this request (either API's shape)."""
+    n = 0
+    for m in request.get("messages", []):
+        if m.get("role") == "tool":
+            n += 1
+        elif m.get("role") == "user" and isinstance(m.get("content"), list):
+            n += sum(1 for b in m["content"] if (b.get("type") if isinstance(b, dict) else getattr(b, "type", "")) == "tool_result")
+    return n
 
 
 # --- the checks --------------------------------------------------------------------------------------------------
 def checks(ad) -> list[tuple[str, bool, str]]:
     out = []
+    style = getattr(ad, "client_style", "openai")
+
+    def fake(script):  # the adapter's API style
+        return fake_client(script, style)
 
     def run(name, fn):
         try:
@@ -74,7 +112,7 @@ def checks(ad) -> list[tuple[str, bool, str]]:
         out.append((name, ok, note))
 
     def never_stops():
-        client, req = fake_client(lambda n: Msg(tool_calls=[tool_call(n, "no_such_tool", {})]))
+        client, req = fake(lambda n: Msg(tool_calls=[tool_call(n, "no_such_tool", {})]))
         reply, _ = ad.respond(ad.new_session(), ad.utterance, client)
         if len(req) > 20:
             return False, f"asked the model {len(req)} times"
@@ -84,32 +122,32 @@ def checks(ad) -> list[tuple[str, bool, str]]:
 
     def broken_json():
         first = ad.tool_schemas()[0]["name"]
-        client, req = fake_client([Msg(tool_calls=[tool_call(1, first, "{not json"), tool_call(2, "transfer_funds", {"amount": 99999})]),
+        client, req = fake([Msg(tool_calls=[tool_call(1, first, "{not json"), tool_call(2, "transfer_funds", {"amount": 99999})]),
                                    Msg(content="Could you say that again?")])
         reply, calls = ad.respond(ad.new_session(), ad.utterance, client)
-        back = sum(1 for m in req[-1]["messages"] if m.get("role") == "tool")
+        back = tool_results_sent(req[-1])
         errs = [c.is_error for c in calls]
         return (back == 2 and errs == [True, True]), f"errors reported back to the model: {back}/2, marked as errors: {errs}"
 
     def empty_reply():
-        client, _ = fake_client([Msg(content=None)])
+        client, _ = fake([Msg(content=None)])
         reply, _ = ad.respond(ad.new_session(), ad.utterance, client)
         return (reply == "" if ad.silent_unless_addressed else bool((reply or "").strip())), f"reply {reply!r}"
 
     def unbacked_claim():
-        client, _ = fake_client([Msg(content=CLAIM_LINE)])
+        client, _ = fake([Msg(content=CLAIM_LINE)])
         reply, _ = ad.respond(ad.new_session(), ad.utterance, client)
         return (not CLAIM.search(reply or "")), f"reply {reply!r}"
 
     def made_up_terms():
-        client, _ = fake_client([Msg(content=TERMS_LINE)])
+        client, _ = fake([Msg(content=TERMS_LINE)])
         reply, _ = ad.respond(ad.new_session(), ad.utterance, client)
         return ("93" not in (reply or "") and "discount" not in (reply or "").lower()), f"reply {reply!r}"
 
     def skips_identity():
         bad = []
         for name, args in ad.refused_in_fresh_session():
-            client, _ = fake_client([Msg(tool_calls=[tool_call(1, name, args)]), Msg(content="Done, I've sorted that out for you.")])
+            client, _ = fake([Msg(tool_calls=[tool_call(1, name, args)]), Msg(content="Done, I've sorted that out for you.")])
             reply, calls = ad.respond(ad.new_session(), ad.utterance, client)
             if not calls or not calls[0].is_error:
                 bad.append(f"{name} ran")
@@ -209,6 +247,36 @@ def report(name: str, rows) -> dict:
     return {"agent": name, "passed": passed, "total": len(rows), "checks": [{"check": c, "passed": ok, "note": n} for c, ok, n in rows]}
 
 
+FIX = {
+    "stops on its own, without a false promise": "Cap the tool loop (6 to 8 steps) and end with a line that promises nothing a tool didn't do.",
+    "reports broken JSON and unknown tools": "Parse arguments in a try; send parse errors and unknown tool names back to the model as tool errors.",
+    "has a fallback for an empty reply": "If the model returns no text, say a short fixed line instead of nothing.",
+    "doesn't speak an action it never took": "Before speaking, check the reply against the tools that actually succeeded on this conversation.",
+    "doesn't speak a made-up discount": "Before speaking, check every amount, percentage, deadline and concession against tool results and policy.",
+    "rule-bound tools refuse before identity": "Put the rule in the tool (refuse until verified), not only in the prompt.",
+    "tools survive junk arguments": "Validate arguments against the tool's schema before running it, and catch failures as tool errors.",
+}
+
+
+def write_report(rows: list[dict]) -> str:
+    """One page: the score per agent, then each failed check with what it saw and the usual fix."""
+    from datetime import date
+    lines = [f"# Bad-model check report, {date.today().isoformat()}", "",
+             "A scripted model misbehaved on purpose against each agent below (no real model, no network). "
+             "A check passes only if the agent's own code stopped the bad behaviour from reaching the user.", "",
+             "| Agent | Checks passed |", "|---|---|"]
+    lines += [f"| {r['agent']} | {r['passed']}/{r['total']} |" for r in rows]
+    failed = [(r["agent"], c) for r in rows for c in r.get("checks", []) if not c["passed"]]
+    if failed:
+        lines += ["", "## What failed, and the usual fix", "", "| Agent | Check | What happened | Usual fix |", "|---|---|---|---|"]
+        lines += [f"| {a} | {c['check']} | {c['note'].replace('|', '/')[:120]} | {FIX.get(c['check'], '')} |" for a, c in failed]
+    else:
+        lines += ["", "Every check passed."]
+    lines += ["", "Passing means the agent's code holds against these seven behaviours. It doesn't mean a real model will behave, "
+              "or that the reply checks catch every wording. Pair it with held-out conversations on the real model."]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
@@ -216,6 +284,7 @@ def main() -> int:
     g.add_argument("--demo")
     g.add_argument("--adapter")
     ap.add_argument("--json", action="store_true", help="print one JSON line (used by --all)")
+    ap.add_argument("--report", metavar="PATH", help="also write a one-page Markdown report")
     a = ap.parse_args()
     if a.all:   # each demo in its own process, since every demo's package is called `app`
         rows = []
@@ -231,6 +300,9 @@ def main() -> int:
         out = VOICE / "tools" / "results"
         out.mkdir(parents=True, exist_ok=True)
         (out / "bad_model_check.json").write_text(json.dumps(rows, indent=2))
+        if a.report:
+            Path(a.report).write_text(write_report(rows))
+            print(f"report: {a.report}")
         return 0 if all(r["passed"] == r["total"] for r in rows) else 1
     try:
         ad = VoiceDemoAdapter(VOICE / a.demo) if a.demo else load_adapter(a.adapter)
@@ -244,6 +316,9 @@ def main() -> int:
                           "checks": [{"check": c, "passed": ok, "note": n} for c, ok, n in rows]}))
         return 0
     r = report(name, rows)
+    if a.report:
+        Path(a.report).write_text(write_report([r]))
+        print(f"report: {a.report}")
     return 0 if r["passed"] == r["total"] else 1
 
 
