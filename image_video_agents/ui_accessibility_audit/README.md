@@ -76,6 +76,12 @@ signin_B.png: 0 failure(s), 0 warning(s)
 Eval: precision 1.0, recall 1.0
 ```
 
+## Scenario eval: colours and sizes near the line
+
+`python evals/run_evals.py` draws 17 one-element screens whose contrast ratio or tap size sits close to a WCAG threshold, with colours computed to hit an exact ratio, and checks that exactly the right checks fire. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
+
+**First run: dev 9/9 (100%), held-out 7/8 (88%).** Full table: [`evals/results.md`](evals/results.md).
+
 ## PM notes
 
 ### Success metrics
