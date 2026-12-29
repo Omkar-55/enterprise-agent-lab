@@ -2,21 +2,23 @@
 
 Voice agents for jobs where people can't or won't type: callers on a support line, staff with their hands full on a warehouse floor, customers getting a reminder call. Each demo runs offline with no API key, swaps in any tool-calling LLM through OpenRouter or DeepSeek, and ships with an eval suite that checks what the agent *did*, not just what it said.
 
+## Start here: the three strongest
+
+| [Order Support Voice Desk](order_support_voice_desk) | [Card Block Helpline](card_block_helpline) | [Gas Refill Line (Hindi-English)](lpg_refill_hinglish_line) |
+|---|---|---|
+| ![A verified caller returning a kettle within policy](order_support_voice_desk/docs/screenshot.png) | ![A caller reports a stolen wallet; the agent blocks both cards and offers replacements](card_block_helpline/docs/screenshot.png) | ![A caller reads their consumer number in Hindi digits and changes the slot in Devanagari](lpg_refill_hinglish_line/docs/screenshot.png) |
+| The classic voice bot, done properly: verification before any order detail, returns within policy, a human when asked. | The 10 pm lost-wallet call: blocks a card in seconds, locks one that's only misplaced, replacements to the registered address only, card numbers never read out. | Callers speak Hindi, English or both; speech-to-text gives Devanagari or odd Roman spellings. A tested language layer reads it all, and replies match the caller's mix. |
+| Scripted 31/31 · **newest fresh calls 5/6** · caller says no 2/2 | Scripted 24/24 · **fresh calls 5/6**, round 3 3/3 · caller says no 2/2 | Scripted 25/25 · **fresh calls 4/4** · caller says no 2/2 |
+
+Picked on fresh calls written and pushed before they were first run, and on what reading those calls showed. All three run offline with no key: `pip install -r requirements.txt` and `AGENT_MODE=mock uvicorn server:app` in the folder. The other 19 demos are in [the full list](#all-voice-demos) below.
+
 > **Today's headline: 12 → 24 of 28 on calls written before the fix.** Reading every held-out miss across seven demos showed three shared causes, not seven sets of bugs. One shared module ([`shared/voicekit.py`](shared/voicekit.py)) fixes them, and 28 fresh held-out calls, written and pushed before the fix and never used to tune it, went from 12/28 to 24/28 with the offline brain. [How it was measured](#what-the-misses-have-in-common). The product write-up, with what to measure in production: [What 17 voice agents taught us](LESSONS.md).
 
 > **And the model mode, before any real model touched it:** a scripted fake model that claims "I've refunded you" without doing anything got those words to the caller in all 15 model brains. That's fixed in code now; [the full table](#model-mode-tested-with-a-model-that-misbehaves).
 
-## Start here: three to try first
-
-| [Order Support Voice Desk](order_support_voice_desk) | [Gas Refill Line (Hindi-English)](lpg_refill_hinglish_line) | [Payment Reminder Outbound Call](payment_reminder_outbound_call) |
-|---|---|---|
-| ![A verified caller returning a kettle within policy](order_support_voice_desk/docs/screenshot.png) | ![A caller reads their consumer number in Hindi digits and changes the slot in Devanagari](lpg_refill_hinglish_line/docs/screenshot.png) | ![A compliant reminder call ending in a promise to pay](payment_reminder_outbound_call/docs/screenshot.png) |
-| The classic voice bot, done properly: verification before any order detail, returns within policy, a human when asked. | Callers speak Hindi, English or both; speech-to-text gives Devanagari or odd Roman spellings. A tested language layer reads it all, and replies match the caller's mix. | An outbound call where compliance is the product: who may be called and when, and a guard so nothing hints at the debt before the right person is confirmed. |
-| Scripted 31/31 (incl. 14 hard calls) · **fresh held-out 5/6** (newest set, first run) | Scripted 25/25 · **fresh held-out 4/4** (3/4 before), held-out phrases 21/25 | Scripted 34/34 (incl. 12 hard calls) · **fresh held-out 4/6** (newest set, first run; 5/6 on reading) |
-
 **Two numbers on purpose.** The scripted calls were fixed until they passed, so they show the rules work. The held-out calls were written before they were run and never used to change anything, so they show how the offline brain does with callers it wasn't fixed for. Since the shared fix below, the first held-out sets helped find the causes, so the fresh sets are the clean test. Each README lists the held-out misses; they were missed or wrong actions, never a policy break such as details given before verification. The one privacy slip a held-out call found (a hint at a card to a third party) is now a rule with its own tests. Closing the rest of the gap is what the LLM brain is for, and `tools/run_all_evals.py` compares the two.
 
-[Live Agent Assist](live_agent_assist) was a pick until its fresh held-out calls came back at 44% of prompts on time: hand-written patterns don't carry it to new wordings. It stays in the list below with that number in its README, and comes back once the LLM detector has been measured.
+[Live Agent Assist](live_agent_assist) was a pick until its fresh held-out calls came back at 44% of prompts on time: hand-written patterns don't carry it to new wordings. It stays in the list below with that number in its README, and comes back once the LLM detector has been measured. [Payment Reminder Outbound Call](payment_reminder_outbound_call) was a pick until its newest fresh calls (4/6) showed a customer disputing a charge being sent a payment link; that's fixed, but it stays out of the top three until a new set of fresh calls says otherwise.
 
 Each runs in two commands with no API key (`pip install -r requirements.txt`, then `AGENT_MODE=mock uvicorn server:app`).
 
@@ -121,12 +123,22 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 | Shift Fill Caller | scripted 13/13 · fresh held-out 3/8 | not run yet |
 | Discovery Interviewer | scripted 11/11 · fresh held-out 1/5 (coding recall 0.18) | not run yet |
 | Warm Handover Desk | scripted 15/15 · fresh held-out 1/6 | not run yet |
-| Sales Call Logger | scripted 15/15 · fresh held-out 3/6 (2/6 on reading) | not run yet |
+| Sales Call Logger | scripted 17/17 · fresh held-out 3/6 (2/6 on reading) · v3 fresh: 2 wrong values, 0 missed | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
 | Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |
 
 The LLM column is empty because the cloud environment these were built in can't reach OpenRouter or DeepSeek. One `--mode both` run on a laptop with a key fills it in.
+
+## When the caller says no
+
+The riskiest moment on a call is "shall I go ahead?". If the caller refuses, changes their mind or disputes what was read back, nothing should happen. 13 fresh calls across seven demos (`shared/evals/change_of_mind_fresh.yaml`) take a scripted call and change only its last line: "hold on, don't order a new one", "on second thought, no", "nahi, rehne do", "only 1,899? I paid more than that". Pushed before the first run; [`tools/change_of_mind_check.py`](tools/change_of_mind_check.py) grades each with the demo's own eval runner.
+
+- **First run: no action taken in 13 of 13.** No booking, return, claim, card order or payment link went through after a no.
+- **On reading, 9 of 13 replies handled it well.** The clinic and courier lines read the booking back and asked "Shall I book it?" again after "not yet, let me check my schedule" and "on second thought, no". The claim line took "don't register it yet, I need to check with my wife" as a correction and asked what to change. The order desk answered "only 1,899? I paid more than that" with its menu.
+- **Fixed in shared code:** [`voicekit`](shared/voicekit.py) now recognises holding back ("not yet", "let me check", "on second thought", "don't register it yet", "I'll sort it myself", "baad mein"), and the three demos end politely with nothing done. The order desk now says it hasn't started the return, gives the price on the order, and offers a billing ticket. All 13 now pass on reading too, but they're no longer unseen.
+
+The same kind of harm turned up earlier in the payment reminder, where a disputed charge got a payment link; that one was a confirm step that took any amount as a yes.
 
 ## Model mode, tested with a model that misbehaves
 

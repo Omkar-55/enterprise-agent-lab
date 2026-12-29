@@ -32,6 +32,7 @@ done
 python tools/sync_shared.py --check || bad=1
 python tools/run_policy_check.py | grep correct
 python tools/bad_model_check/check.py --all >/dev/null && echo "bad-model check: all demos 7/7" || { echo "bad-model check: failures"; bad=1; }
+python tools/change_of_mind_check.py | tail -1
 (cd call_quality_scorer && python -m app.convert ../order_support_voice_desk/evals/results_mock_core.json samples/from_demos >/dev/null && python score.py samples/from_demos | tail -1) || bad=1
 untracked=$(cd .. && git status --short | grep -v "^??.*\.venv" )
 [ -n "$untracked" ] && { echo "files changed or left untracked by the run:"; echo "$untracked"; bad=1; }

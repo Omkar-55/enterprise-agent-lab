@@ -41,6 +41,12 @@ Reading the six fresh transcripts:
 - **"The meeting went well"** was taken as a next step, because the pattern for "we'll" also matched "well", and "he's the one who signs off" made the decision maker "one who".
 - **"They picked Oakline"** wasn't read as a lost deal, so the reason the rep gave next was dropped.
 
-**Fixed after reading,** in code: the quote check now matches whole words, so "5 lakh" isn't found in "9.5 lakh"; decimals stay whole; a competitor the rep says they've dropped isn't saved; "we'll" needs its apostrophe; names must start with capitals; "picked", "is gone" and "awarded to" mean a lost deal. Three became scripted checks (now 15/15). Re-running the same six gives 6/6, but they're no longer unseen.
+**Fixed after reading,** in code: the quote check now matches whole words, so "5 lakh" isn't found in "9.5 lakh"; decimals stay whole; a competitor the rep says they've dropped isn't saved; "we'll" needs its apostrophe; names must start with capitals; "picked", "is gone" and "awarded to" mean a lost deal. Three became scripted checks. Re-running the same six gives 6/6, but they're no longer unseen.
 
 The LLM mode hasn't been run live yet (this repo's cloud sandbox can't reach the model providers), so it isn't scored here.
+
+### Wrong values versus missed ones
+
+A blank field costs a follow-up question; a wrong one costs a forecast. So the scorecard counts, per field, values that are right, **wrong** (saved but not what the rep meant, or saved where the rep left it unclear) and **missed**. A second fresh set (`evals/holdout_v3.yaml`: hedged amounts, a vague close date, an unsure competitor, two numbers in one sentence, a budget next to the deal value, a clear win) was pushed before its first run: **4/6, 2 wrong values, 0 missed**. "Could be 12 or maybe 14 lakh" was saved as 14 lakh, and the rep's "leave the value blank" was ignored; "I think they might be talking to Fleetora, but I'm not sure" saved Fleetora as a competitor.
+
+**Changed after reading:** a value said with a hedge ("could be", "maybe", "might", "I think", "12 or 14") is no longer written. The agent quotes it back and asks what to put down, or whether to leave it blank; "leave the competitor blank" at the read-back takes it out; and with no value it says it can't move the deal to proposal rather than saving half an update. Re-running the same six: **0 wrong, 1 missed**. The missed one is the Fleetora call: the script's next line was a "yes" meant for the read-back, and the agent now asks about Fleetora first, so the "yes" noted it and the call ran out of lines before saving. They're no longer unseen. Scripted checks: 17/17.

@@ -238,6 +238,10 @@ _ACTS = {
     "human": r"\b(real person|human|someone real|talk to (a|some)one|connect me to (a|some)one|a person)\b",
     "yes": r"\b(yes|yeah|yep|yup|sure|okay|ok|go ahead|please do|correct|right|haan|theek hai|bilkul|done)\b",
     "no": r"\b(no|nope|nah|not now|nahi|mat)\b",
+    # Holding back at the moment of "shall I go ahead?": not a correction to make, so nothing should be done or re-asked.
+    "decline": r"\b(not yet|let me (check|think)|on second thought|changed my mind|change of mind|hold off|"
+               r"don'?t (book|do|register|file|send|order|go ahead|lock|block|cancel|submit|raise)\w*( (it|anything|that))?( yet)?|"
+               r"i'?ll (keep it|sort it|handle it|think about it|do it (later|myself))|leave it|rehne do|baad mein|abhi nahi|not now|maybe later)\b",
 }
 _QUESTION_START = r"^\s*(is|are|can|could|will|would|do|does|did|should|what|when|where|why|how|which|who|kya|kab|kaise|kitna)\b"
 

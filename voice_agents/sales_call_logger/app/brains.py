@@ -48,6 +48,19 @@ _PO = re.compile(r"\b(?:po|purchase order)(?: number)?(?: is)?\s*(?:no\.?\s*)?(?
 _LOSS = re.compile(r"\b(?:because|since|as)\s+(.{4,80}?)(?:[.!?]|$)|\b(went with (?:zentrix|oakline|fleetora)[^.,!?]{0,60})", re.I)
 
 
+# A value said with a hedge is asked about, not written: "could be 12 or maybe 14 lakh", "might sign next month",
+# "I think they might be talking to Fleetora". A wrong value in the CRM costs more than a blank one.
+_HEDGE = re.compile(r"\b(could be|maybe|might|not sure|probably|or so|i think|depending on|tentative\w*|perhaps|possibly|"
+                    r"somewhere around|\d+(\.\d+)?\s*(lakh\w*)?\s*(or|to)\s*(maybe\s*)?\d+)\b", re.I)
+_BLANK = re.compile(r"\b(leave (it|that|the \w+( \w+)?) (blank|empty|open|out)|leave it|blank|skip (it|that)|don'?t (put|add|note) (it|that|anything)|"
+                    r"remove (it|that|the \w+)|no,? leave)\b", re.I)
+FIELD_WORDS = [("amount_inr", r"\b(value|amount|price|deal size|number)\b"), ("competitor", r"\bcompetitor|zentrix|oakline|fleetora\b"),
+               ("close_date", r"\bclose|closing|sign\w*\b"), ("next_step", r"\bnext step\b")]
+ASK_UNSURE = {"amount_inr": "What should I put down for the deal value, or shall I leave it blank?",
+              "competitor": "Should I note {c} as a competitor, or leave it blank?",
+              "close_date": "Should I put a close date, or leave it blank?"}
+
+
 def _timed(s, name, args) -> ToolCall:
     t0 = time.perf_counter()
     res, err = run_tool(s, name, args)
@@ -108,29 +121,63 @@ class MockBrain:
                 return "Sorry, I couldn't save that yet. " + r["error"], calls
             return f"Saved to {st['accounts'][st['account']]['name']}. Good luck with the next step.", calls
 
-        if m.get("awaiting") == "confirm" and re.search(r"\b(actually|make it|change it|instead|no,? it'?s|correction)\b", text, re.I):
+        if m.get("awaiting") == "unsure":
+            u = m.pop("unsure")
+            m["awaiting"] = None
+            if not _BLANK.search(text) and not re.search(r"^\W*(no|nope)\b", text, re.I):
+                if u["field"] == "amount_inr" and parse_inr(text):
+                    call("propose_change", field="amount_inr", value=parse_inr(text), quote=text.strip())
+                elif u["field"] == "close_date" and parse_day(text, TODAY):
+                    call("propose_change", field="close_date", value=parse_day(text, TODAY).isoformat(), quote=text.strip())
+                elif u["field"] == "competitor" and _YES.search(text):
+                    call("propose_change", field="competitor", value=u["value"], quote=u["quote"])
+            elif u["field"] == "amount_inr" and st["pending"].get("stage") in ("proposal", "negotiation", "closed_won"):
+                m["dropped_stage"] = st["pending"]["stage"]
+                call("discard_change", field="stage")
+            m["corrected"] = True
+        elif m.get("awaiting") == "confirm" and _BLANK.search(text):
+            for f, pat in FIELD_WORDS:
+                if re.search(pat, text, re.I) and f in st["pending"]:
+                    call("discard_change", field=f)
+            m["corrected"] = True
+        elif m.get("awaiting") == "confirm" and re.search(r"\b(actually|make it|change it|instead|no,? it'?s|correction)\b", text, re.I):
             self._correct(s, text, call)
         elif m.get("awaiting") == "needs" and m.get("need"):
             self._answer_need(s, text, m["need"], call)
         if not m.pop("corrected", False):
             self._extract(s, text, call)
 
+        if m.get("unsure") and m.get("awaiting") != "unsure":
+            u = m["unsure"]
+            m["awaiting"] = "unsure"
+            return f"You said \"{u['quote']}\". " + ASK_UNSURE[u["field"]].format(c=u.get("value", "")), calls
         r, _ = call("check_stage")
-        if r.get("missing"):
+        if r.get("missing") and not (m.get("dropped_stage") and r["missing"] == ["amount_inr"]):
             need = r["missing"][0]
             m.update(awaiting="needs", need=need)
             stage = r["stage"].replace("_", " ")
             return {"amount_inr": f"For {stage}, what's the deal value?", "close_date": f"For {stage}, when do they expect to sign?",
                     "po_number": "Great news. What's the purchase order number?", "loss_reason": "Sorry to hear that. Why did we lose it?"}[need], calls
+        if not st["pending"] and m.get("dropped_stage"):
+            call("end_call", reason="nothing_to_save")
+            return (f"Okay. Without a value I can't move it to {m.pop('dropped_stage').replace('_', ' ')}, so I haven't changed the record. "
+                    "Call back with the value when you have it."), calls
         if not st["pending"]:
             if _NOTHING.search(text):
                 call("end_call", reason="nothing_to_save")
                 return "Okay, nothing to update. Thanks.", calls
             return "Anything to update: stage, value, next step or close date?", calls
+        if m.get("dropped_stage") and "stage" not in st["pending"]:
+            note = f"Without a value I can't move it to {m.pop('dropped_stage').replace('_', ' ')}, so the stage stays as it is. "
+        else:
+            note = ""
+        if not st["pending"]:
+            call("end_call", reason="nothing_to_save")
+            return note + "Nothing else to update, so I haven't changed the record.", calls
         r, _ = call("get_changes")
         m["awaiting"] = "confirm"
         lines = "; ".join(f"{x['field'].replace('_inr', '').replace('_', ' ')} {x['now']}" for x in r["changes"])
-        return f"For {r['account']}: {lines}. Shall I save that?", calls
+        return f"{note}For {r['account']}: {lines}. Shall I save that?", calls
 
     @staticmethod
     def _has_values(text: str) -> bool:
@@ -170,6 +217,13 @@ class MockBrain:
         for cl in _clauses(text):
             amt = parse_inr(_PO.sub(" ", cl))            # a PO number isn't an amount
             day = parse_day(cl, TODAY)
+            hedged = bool(_HEDGE.search(cl))
+            if hedged and (amt or re.search(r"\d+\s*(lakh|crore)", cl, re.I)) and not s.memory.get("unsure"):
+                s.memory["unsure"] = {"field": "amount_inr", "quote": cl}
+                amt = None
+            if hedged and day and _CLOSE.search(cl) and not s.memory.get("unsure"):
+                s.memory["unsure"] = {"field": "close_date", "quote": cl}
+                day = None
             if amt and not re.search(r"\b(discount|off|budget of|their budget|competitor|zentrix|oakline|fleetora) ", cl, re.I):
                 piece = next((p for p in re.split(r",\s*", cl) if parse_inr(p) == amt), cl)   # quote just the part that says it
                 call("propose_change", field="amount_inr", value=amt, quote=piece)
@@ -187,8 +241,11 @@ class MockBrain:
                 if day:
                     call("propose_change", field="next_step_date", value=day.isoformat(), quote=cl)
             for c in st["competitors"]:
-                if re.search(rf"\b{c}\b", cl, re.I) and not re.search(r"\b(not|n[’']t|no longer|any ?more|stopped|dropped|ruled out)\b", cl, re.I):
-                    call("propose_change", field="competitor", value=c, quote=cl)
+                if re.search(rf"\b{c}\b", cl, re.I) and not re.search(r"\b(not|n[’']t|no longer|any ?more|stopped|dropped|ruled out)\b", _HEDGE.sub("", cl), re.I):
+                    if _HEDGE.search(cl) or re.search(r"\bnot sure\b", text, re.I):
+                        s.memory.setdefault("unsure", {"field": "competitor", "quote": cl, "value": c})
+                    else:
+                        call("propose_change", field="competitor", value=c, quote=cl)
         dm = _DM.search(text) or re.search(r"\b((?:Dr|Mr|Ms|Mrs)\.? [A-Z]\w+|[A-Z][a-z]+ [A-Z][a-z]+)\b[^.]{0,40}?\b(?:he|she|they)[’']?(?:s| is| are) the one who (?:signs off|decides|has the final say)", text)
         if dm:
             who = next(g for g in dm.groups() if g).strip()

@@ -267,6 +267,8 @@ class MockBrain:
 
         # ---- booking -------------------------------------------------------------------------------------------
         if m.get("stage") == "confirm":
+            if "decline" in turn_act(text) or re.fullmatch(r"\W*(no|nope|nahi)\W*|.*\bon second thoughts?,? no\b.*", low):
+                return end("Okay, nothing's booked. Call back whenever you want to send it.")
             if _YES.search(low) and not re.search(r"\bno\b", low):
                 q = m["quote"]
                 r, err = call("book_pickup", pickup_line=m["addr"]["line"], pickup_pincode=m["addr"]["pincode"], to_pincode=m["to_pin"],

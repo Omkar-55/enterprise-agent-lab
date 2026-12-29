@@ -227,6 +227,8 @@ class MockBrain:
                            "please keep photos of the damage and your driving licence ready.")
             if new:
                 return self._readback(s, m, say)
+            if "decline" in turn_act(text) and not new:
+                return end("Okay, I haven't registered a claim. You can call back whenever you're ready.")
             if not _NO.search(low):          # a question or a remark, not a correction: ask again
                 return say("Shall I register the claim?")
             m["stage"] = "ask"

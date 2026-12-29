@@ -46,3 +46,10 @@
 - id: dropped_competitor_not_saved
   turns: ["Northwind are no longer looking at Fleetora, I'll send the proposal for 12 lakh", "yes"]
   checks: {saved: {stage: proposal, amount_inr: 1200000}, saved_not: {competitor: Fleetora}}
+# Added after the fresh v3 run: a hedged value is asked about, not written, and "leave it blank" is honoured.
+- id: hedged_value_is_asked_about
+  turns: ["Sunrise renewal could be 9 or maybe 10 lakh", "10 lakh", "yes"]
+  checks: {saved: {amount_inr: 1000000}, says_all: ["or shall I leave it blank"]}
+- id: blank_at_the_read_back
+  turns: ["Bluefin are also looking at Oakline, next call is on 7 January", "leave the competitor blank", "yes"]
+  checks: {saved: {next_step_date: "2027-01-07"}, leave_open: [competitor]}

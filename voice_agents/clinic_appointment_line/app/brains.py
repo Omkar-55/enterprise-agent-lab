@@ -277,6 +277,8 @@ class MockBrain:
 
         if m.get("stage") == "confirm":
             new_t = pick_time(text)
+            if "decline" in turn_act(text) and not new_t:
+                return end("Okay, nothing's booked. Call back whenever you're ready.")
             if new_t or re.search(r"\b(first|second|third)\b", low) or (_NO.search(low) and not _YES.search(low)):
                 m["stage"] = "offer"
             elif _YES.search(low):
