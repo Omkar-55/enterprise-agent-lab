@@ -1,6 +1,26 @@
 # 🖼️ Image and video agents
 
-Agents that read images and video the way an operations analyst would, then hand back something a business can use: a reviewed SOP, a clean catalog, a review queue. Each one runs end to end with **no API key** in mock mode, and live on **DeepSeek Flash** (vision), with OpenRouter or the Gemini API as alternatives.
+Agents that read images and video the way an operations analyst would, then hand back something a business can use: a routed claims queue, a blocked report, a safety log. Each one runs end to end with **no API key** in mock mode, and live on **DeepSeek Flash** (vision), with OpenRouter or the Gemini API as alternatives. In every demo the model only reads the picture; the decision is made by rules in code that you can read, and checked against the pixels where it matters.
+
+## Start with these three
+
+Each has a scenario eval with harder inputs than its samples, generated on every run and checked in CI. The pass rate and the known misses are in its README.
+
+| Demo | Try it in a minute | Scenario eval |
+|---|---|---|
+| [🚗 **Claim photo triage**](claim_photo_triage/): routes motor claims to fast-track, adjuster or fraud investigation; catches reused photos even when cropped, rotated, mirrored or screenshotted | `cd claim_photo_triage && pip install -r requirements.txt && python -m claim_agent samples/claims.csv --photos samples/photos --mock` | **30/32 (94%)**, no risky claim fast-tracked |
+| [📊 **Dashboard screenshot QA**](dashboard_qa_agent/): blocks a leadership dashboard with last week's data, a filter left on or a typed-over label, by checking every number against the source and measuring bars from the pixels | `cd dashboard_qa_agent && pip install -r requirements.txt && python -m dash_agent samples/dashboards.csv --screens samples/screens --mock` | **27/29 (93%)** |
+| [🦺 **Site safety check**](site_safety_video/): finds forklift near misses and PPE lapses in warehouse camera clips, zone by zone, with every head pixelated | `cd site_safety_video && pip install -r requirements.txt && python -m ppe_agent samples/clips/*.mp4 --mock` | **14/15 (93%)** |
+
+<p>
+<img src="claim_photo_triage/evals/attack_examples.png" width="32%" alt="Reused-photo attacks in the claim triage eval">
+<img src="dashboard_qa_agent/example_output/contact_sheet.png" width="32%" alt="Dashboard QA results">
+<img src="site_safety_video/example_output/contact_sheet.png" width="32%" alt="Site safety results">
+</p>
+
+Every eval found real bugs on its first run, and each is fixed and noted in that demo's README.
+
+## All demos
 
 | Agent | Enterprise problem | What it produces | Live cost |
 |---|---|---|---|
