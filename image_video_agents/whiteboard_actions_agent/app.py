@@ -54,6 +54,8 @@ if st.button("Read the board", type="primary"):
     with st.spinner("Reading notes…"):
         res = process_board(photo, load_team(team_csv), meeting, vision, load_rules(ROOT / "rules" / "board_rules.json"))
         paths = write_reports(res, photo, meeting, tempfile.mkdtemp())
+    for fl in res.flags:
+        st.error(f"Check before sending: {fl}")
     if res.unread:
         st.warning(f"{len(res.unread)} note(s) on the board were not read. They are marked NOT READ on the photo.")
     m = st.columns(3)

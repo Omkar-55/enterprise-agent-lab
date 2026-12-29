@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from .report import write_review
-from .review import review, risk_score, score_against_truth
+from .review import review, review_image, risk_score, score_against_truth
 from .vision import MockVision, default_live_vision
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
         all_risks = {}
         for d in a.diagrams:
             call = vision.read(Path(d))
-            risks = review(call.diagram)
+            risks = review_image(Path(d), call.diagram)
             write_review(Path(d), call.diagram, risks, {"model": call.model, "cost_usd": call.cost_usd}, Path(a.out))
             all_risks[Path(d).name] = risks
             print(f"{Path(d).name}: risk score {risk_score(risks)} · {len(call.diagram.nodes)} components, "

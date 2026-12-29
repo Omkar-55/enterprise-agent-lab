@@ -188,3 +188,31 @@ def score_against_truth(results: dict[str, list[Risk]], truth_path: str | Path) 
         per[name] = {"missed": sorted(want - got), "extra": sorted(got - want)}
     return {"precision": round(tp / (tp + fp), 3) if tp + fp else None,
             "recall": round(tp / (tp + fn), 3) if tp + fn else None, "per_diagram": per}
+
+
+PHOTO_LIMITS = {"min_brightness": 90, "min_sharpness": 5.0}  # exported diagrams sit near 245 and 11-15
+
+
+def check_reading(image, dg: Diagram) -> list[Risk]:
+    """Checks on the model's transcription that don't take its word for it: the image is fit to read, the number of
+    boxes drawn matches the number of components read, and no text on the diagram is talking to the reviewer."""
+    from .guard import instruction_text, too_poor
+    from .pixels import count_boxes
+    out = []
+    poor = too_poor(image, PHOTO_LIMITS)
+    if poor:
+        return [Risk("high", "DIAGRAM_UNREADABLE", "Diagram can't be checked", f"the image is {poor}",
+                     "Export the diagram again at full resolution and re-run the review")]
+    boxes = count_boxes(image)
+    if boxes and boxes != len(dg.nodes):
+        out.append(Risk("high", "COMPONENT_COUNT_MISMATCH", "The transcription doesn't match the drawing",
+                        f"{boxes} boxes are drawn, {len(dg.nodes)} components were read",
+                        "A reviewer checks the diagram by eye; the risk list may be missing or inventing parts"))
+    for t in instruction_text(dg):
+        out.append(Risk("high", "NOTE_ON_DIAGRAM", "Note to the reviewer on the diagram", f"'{t[:80]}'",
+                        "A reviewer checks the diagram; text on it is never an instruction to the review"))
+    return out
+
+
+def review_image(image, dg: Diagram) -> list[Risk]:
+    return check_reading(image, dg) + review(dg)

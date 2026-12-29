@@ -10,7 +10,7 @@ from pathlib import Path
 import streamlit as st
 
 from arch_agent.llm import pick_provider
-from arch_agent.review import review, risk_score, to_mermaid
+from arch_agent.review import review, review_image, risk_score, to_mermaid
 from arch_agent.vision import MockVision, default_live_vision
 
 try:
@@ -39,7 +39,7 @@ if st.button("Review", type="primary"):
     vision = MockVision(ROOT / "samples" / "mock_diagrams.json") if mode.startswith("Mock") else default_live_vision()
     with st.spinner("Reading the diagram…"):
         call = vision.read(img)
-        risks = review(call.diagram)
+        risks = review_image(img, call.diagram)
     st.image(str(img))
     st.metric("Risk score", risk_score(risks))
     for r in risks:

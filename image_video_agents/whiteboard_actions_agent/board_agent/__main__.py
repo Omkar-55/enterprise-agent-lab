@@ -44,6 +44,8 @@ def main(argv: list[str] | None = None) -> int:
         who = it.owner.name if it.owner else "-"
         due = it.due.isoformat() if it.due else "-"
         print(f"{it.item_id}  {it.status:<16} {who:<14} {due:<11} {it.summary}  {ask(it)}")
+    for fl in res.flags:
+        print(f"\n⚠ Check before sending: {fl}")
     if res.unread:
         print(f"\n⚠ {len(res.unread)} note(s) not read: " + ", ".join(f"{c} at {b.box[:2]}" for c, b in res.unread))
     print(f"\nCoverage (read / on the board): " + ", ".join(f"{c} {r}/{s}" for c, (r, s) in res.coverage.items()))

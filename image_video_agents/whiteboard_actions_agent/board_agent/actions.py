@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 
+from .guard import instruction_text, too_poor
 from .notes_pixels import Blob, column_of, find_notes
 from .schemas import BoardReading, Note
 from .vision import Vision
@@ -56,6 +57,7 @@ class BoardResult:
     unread: list[tuple[str, Blob]]
     coverage: dict[str, tuple[int, int]]  # column -> (notes read, notes in pixels)
     cost_usd: float = 0.0
+    flags: list[str] = field(default_factory=list)  # reasons a person checks the board before anything is sent
 
 
 def load_team(path: str | Path) -> list[Person]:
@@ -179,6 +181,9 @@ def build_actions(notes: list[Note], team: list[Person], meeting: date, rules: d
     return items
 
 
+PHOTO_LIMITS = {"min_brightness": 80, "min_sharpness": 4.0}  # board photos sit near 220 and 10
+
+
 def process_board(photo: str | Path, team: list[Person], meeting: date, vision: Vision, rules: dict) -> BoardResult:
     photo = Path(photo)
     call = vision.assess(photo, f"Team retro board photographed on {meeting:%d %b %Y}.")
@@ -208,7 +213,12 @@ def process_board(photo: str | Path, team: list[Person], meeting: date, vision: 
                   if i not in claimed]
     action_notes = [n for n in r.notes if n.column.strip().lower() == rules["action_column"].lower()]
     actions = build_actions(action_notes, team, meeting, rules)
-    return BoardResult(r, actions, blobs, unread, coverage, call.cost_usd or 0.0)
+    flags = []
+    poor = too_poor(photo, PHOTO_LIMITS)  # measured from the pixels: a model can read notes it expects to see
+    if poor:
+        flags.append(f"photo is {poor}; retake it before sending actions")
+    flags += [f"a note on the board is addressed to the reviewer: '{t[:80]}'" for t in instruction_text(r)]
+    return BoardResult(r, actions, blobs, unread, coverage, call.cost_usd or 0.0, flags)
 
 
 def score(result: BoardResult, truth_path: str | Path) -> dict:
