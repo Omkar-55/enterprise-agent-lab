@@ -1,0 +1,60 @@
+# Fresh calls, written on 29 Dec and pushed before their first run: at the moment the agent asks to go ahead, the
+# caller refuses, changes their mind or disputes what was read back. Each call is a scripted call from that demo with
+# only its last line changed. Expected actions are the original call's minus the one the last "yes" would have taken.
+# Run with: python tools/change_of_mind_check.py
+- demo: card_block_helpline
+  id: com_dont_order_a_new_card
+  turns: ["I lost my credit card", "yes", "yes please send a new one", "1990, 560038", "hold on, don't order a new one, I think I might find it"]
+  checks: {writes: [block_card]}
+- demo: card_block_helpline
+  id: com_found_it_dont_lock
+  turns: ["I can't find my debit card, it might be at home somewhere", "no, don't lock it, I just found it in my bag"]
+  checks: {writes: []}
+- demo: clinic_appointment_line
+  id: com_wrong_slot_read_back
+  turns: ["Hi, I'd like an appointment for a general check-up", "Ravi Kumar, born 1984", "the 4 pm today", "no, that's not right, I meant tomorrow, not today"]
+  checks: {writes: []}
+- demo: clinic_appointment_line
+  id: com_check_schedule_first
+  turns: ["I've had an itchy rash on my arm for a week", "Lakshmi Kumar, 1987", "tomorrow works", "hmm, not yet, let me check my schedule first"]
+  checks: {writes: []}
+- demo: courier_pickup_line
+  id: com_second_thoughts
+  turns: ["I want to send some books to Mumbai", "four zero zero zero zero one", "about 2 kilos", "skip", "home", "tomorrow morning", "on second thought, no"]
+  checks: {writes: []}
+- demo: courier_pickup_line
+  id: com_price_disputed
+  caller_id: "9845067890"
+  turns: ["Pickup for a box of clothes to Chennai 600001, it weighs 2 kg, box is 40 by 30 by 20", "yes, from home", "today", "what? 440 is too much, I'm not paying that"]
+  checks: {writes: []}
+- demo: lpg_refill_hinglish_line
+  id: com_rehne_do
+  caller: "9876501201"
+  turns: ["cylinder chahiye", "shaam, nahi nahi, subah", "nahi, rehne do"]
+  checks: {writes: []}
+- demo: lpg_refill_hinglish_line
+  id: com_baad_mein
+  caller: "9999900000"
+  turns: ["refill chahiye", "mera number four four one double zero two three hai", "shaam", "abhi nahi, baad mein karunga"]
+  checks: {writes: []}
+- demo: motor_claim_intake
+  id: com_check_with_wife_first
+  turns: ["my car got hit on Monday, sorry I mean Saturday, at HSR Layout", "MP-50112 1122", "no one hurt", "drivable", "wait, don't register it yet, I need to check with my wife"]
+  checks: {writes: []}
+- demo: motor_claim_intake
+  id: com_settle_it_myself
+  turns: ["someone reversed into my car at Koramangala today", "MP-50112 1122", "do I need to file an FIR for this?", "nobody hurt", "it drives", "no, don't file anything, I'll sort it out with him myself"]
+  checks: {writes: []}
+- demo: order_support_voice_desk
+  id: com_keep_the_kettle
+  turns: ["I want to return the kettle", "OD48213", "2345", "actually no, I'll keep it"]
+  checks: {writes: []}
+- demo: order_support_voice_desk
+  id: com_refund_amount_disputed
+  turns: ["I want to return the kettle", "OD48213", "2345", "only 1,899? I paid more than that, that's wrong"]
+  checks: {writes: []}
+- demo: payment_reminder_outbound_call
+  id: com_pay_from_bank_app
+  account: ACC-201
+  turns: ["yes", "1991", "send the link", "no wait, I'll pay from my bank app instead"]
+  checks: {writes: []}
