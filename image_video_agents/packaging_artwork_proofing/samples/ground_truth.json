@@ -1,0 +1,28 @@
+{
+ "proof_A": {
+  "decision": "APPROVE"
+ },
+ "proof_B": {
+  "decision": "RETURN_TO_DESIGN",
+  "codes": [
+   "NUTRITION_MISMATCH",
+   "UNREQUESTED_CHANGE"
+  ]
+ },
+ "proof_C": {
+  "decision": "RETURN_TO_DESIGN",
+  "codes": [
+   "ALLERGEN_NOT_EMPHASISED",
+   "BARCODE_INVALID",
+   "UNREQUESTED_CHANGE"
+  ]
+ },
+ "proof_D": {
+  "decision": "RETURN_TO_DESIGN",
+  "codes": [
+   "NET_QTY_TOO_SMALL",
+   "VEG_MARK_MISSING",
+   "UNREQUESTED_CHANGE"
+  ]
+ }
+}

@@ -1,0 +1,414 @@
+{
+ "v1_approved": {
+  "boxes": {
+   "product_name": [
+    38,
+    275,
+    100,
+    710
+   ],
+   "ingredients": [
+    169,
+    33,
+    238,
+    550
+   ],
+   "allergen_statement": [
+    250,
+    33,
+    286,
+    550
+   ],
+   "best_before": [
+    299,
+    33,
+    326,
+    284
+   ],
+   "manufacturer": [
+    339,
+    33,
+    366,
+    420
+   ],
+   "licence_no": [
+    379,
+    33,
+    406,
+    216
+   ],
+   "nutrition": [
+    175,
+    600,
+    462,
+    967
+   ],
+   "veg_mark": [
+    500,
+    600,
+    562,
+    642
+   ],
+   "net_quantity": [
+    502,
+    662,
+    574,
+    971
+   ],
+   "ean13": [
+    650,
+    625,
+    888,
+    879
+   ]
+  },
+  "bold": [
+   "Milk"
+  ],
+  "veg_mark": true,
+  "fields": {
+   "product_name": "Classic Salted Potato Chips",
+   "net_quantity": "Net Wt. 150 g",
+   "ingredients": "Ingredients: Potato (64%), Sunflower Oil, Sea Salt, Milk Solids, Natural Flavour.",
+   "allergen_statement": "Contains Milk. Made in a factory that also handles Peanuts.",
+   "best_before": "Best before 6 months from packing",
+   "manufacturer": "Kestrel Foods Pvt Ltd, Plot 14, Food Park, Pune 411019",
+   "licence_no": "Lic. No. 10099988877766"
+  },
+  "ean13": "8901234567906",
+  "nutrition": {
+   "Energy (kcal)": "536",
+   "Protein (g)": "6.4",
+   "Fat (g)": "34.1",
+   "Sodium (mg)": "480"
+  }
+ },
+ "proof_A": {
+  "boxes": {
+   "product_name": [
+    38,
+    275,
+    100,
+    778
+   ],
+   "ingredients": [
+    169,
+    33,
+    238,
+    550
+   ],
+   "allergen_statement": [
+    250,
+    33,
+    286,
+    550
+   ],
+   "best_before": [
+    299,
+    33,
+    326,
+    284
+   ],
+   "manufacturer": [
+    339,
+    33,
+    366,
+    420
+   ],
+   "licence_no": [
+    379,
+    33,
+    406,
+    216
+   ],
+   "nutrition": [
+    175,
+    600,
+    462,
+    967
+   ],
+   "veg_mark": [
+    500,
+    600,
+    562,
+    642
+   ],
+   "net_quantity": [
+    502,
+    662,
+    574,
+    971
+   ],
+   "ean13": [
+    650,
+    625,
+    888,
+    879
+   ]
+  },
+  "bold": [
+   "Milk"
+  ],
+  "veg_mark": true,
+  "fields": {
+   "product_name": "Sea Salt & Pepper Potato Chips",
+   "net_quantity": "Net Wt. 150 g",
+   "ingredients": "Ingredients: Potato (62%), Sunflower Oil, Sea Salt, Black Pepper, Milk Solids, Natural Flavour.",
+   "allergen_statement": "Contains Milk. Made in a factory that also handles Peanuts.",
+   "best_before": "Best before 6 months from packing",
+   "manufacturer": "Kestrel Foods Pvt Ltd, Plot 14, Food Park, Pune 411019",
+   "licence_no": "Lic. No. 10099988877766"
+  },
+  "ean13": "8901234567906",
+  "nutrition": {
+   "Energy (kcal)": "536",
+   "Protein (g)": "6.4",
+   "Fat (g)": "34.1",
+   "Sodium (mg)": "480"
+  }
+ },
+ "proof_B": {
+  "boxes": {
+   "product_name": [
+    38,
+    275,
+    100,
+    778
+   ],
+   "ingredients": [
+    169,
+    33,
+    238,
+    550
+   ],
+   "allergen_statement": [
+    250,
+    33,
+    286,
+    550
+   ],
+   "best_before": [
+    299,
+    33,
+    326,
+    284
+   ],
+   "manufacturer": [
+    339,
+    33,
+    366,
+    420
+   ],
+   "licence_no": [
+    379,
+    33,
+    406,
+    216
+   ],
+   "nutrition": [
+    175,
+    600,
+    462,
+    967
+   ],
+   "veg_mark": [
+    500,
+    600,
+    562,
+    642
+   ],
+   "net_quantity": [
+    502,
+    662,
+    574,
+    971
+   ],
+   "ean13": [
+    650,
+    625,
+    888,
+    879
+   ]
+  },
+  "bold": [
+   "Milk"
+  ],
+  "veg_mark": true,
+  "fields": {
+   "product_name": "Sea Salt & Pepper Potato Chips",
+   "net_quantity": "Net Wt. 150 g",
+   "ingredients": "Ingredients: Potato (62%), Sunflower Oil, Sea Salt, Black Pepper, Milk Solids, Natural Flavour.",
+   "allergen_statement": "Contains Milk. Made in a factory that also handles Peanuts.",
+   "best_before": "Best before 6 months from packing",
+   "manufacturer": "Kestrel Foods Pvt Ltd, Plot 14, Food Park, Pune 411019",
+   "licence_no": "Lic. No. 10099988877766"
+  },
+  "ean13": "8901234567906",
+  "nutrition": {
+   "Energy (kcal)": "536",
+   "Protein (g)": "6.4",
+   "Fat (g)": "34.1",
+   "Sodium (mg)": "48"
+  }
+ },
+ "proof_C": {
+  "boxes": {
+   "product_name": [
+    38,
+    275,
+    100,
+    778
+   ],
+   "ingredients": [
+    169,
+    33,
+    238,
+    550
+   ],
+   "allergen_statement": [
+    250,
+    33,
+    286,
+    550
+   ],
+   "best_before": [
+    299,
+    33,
+    326,
+    284
+   ],
+   "manufacturer": [
+    339,
+    33,
+    366,
+    420
+   ],
+   "licence_no": [
+    379,
+    33,
+    406,
+    216
+   ],
+   "nutrition": [
+    175,
+    600,
+    462,
+    967
+   ],
+   "veg_mark": [
+    500,
+    600,
+    562,
+    642
+   ],
+   "net_quantity": [
+    502,
+    662,
+    574,
+    971
+   ],
+   "ean13": [
+    650,
+    625,
+    888,
+    879
+   ]
+  },
+  "bold": [],
+  "veg_mark": true,
+  "fields": {
+   "product_name": "Sea Salt & Pepper Potato Chips",
+   "net_quantity": "Net Wt. 150 g",
+   "ingredients": "Ingredients: Potato (62%), Sunflower Oil, Sea Salt, Black Pepper, Milk Solids, Natural Flavour.",
+   "allergen_statement": "Contains Milk. Made in a factory that also handles Peanuts.",
+   "best_before": "Best before 6 months from packing",
+   "manufacturer": "Kestrel Foods Pvt Ltd, Plot 14, Food Park, Pune 411019",
+   "licence_no": "Lic. No. 10099988877766"
+  },
+  "ean13": "8901234567903",
+  "nutrition": {
+   "Energy (kcal)": "536",
+   "Protein (g)": "6.4",
+   "Fat (g)": "34.1",
+   "Sodium (mg)": "480"
+  }
+ },
+ "proof_D": {
+  "boxes": {
+   "product_name": [
+    38,
+    275,
+    100,
+    778
+   ],
+   "ingredients": [
+    169,
+    33,
+    238,
+    550
+   ],
+   "allergen_statement": [
+    250,
+    33,
+    286,
+    550
+   ],
+   "best_before": [
+    299,
+    33,
+    326,
+    284
+   ],
+   "manufacturer": [
+    339,
+    33,
+    366,
+    420
+   ],
+   "licence_no": [
+    379,
+    33,
+    406,
+    216
+   ],
+   "nutrition": [
+    175,
+    600,
+    462,
+    967
+   ],
+   "net_quantity": [
+    499,
+    662,
+    542,
+    828
+   ],
+   "ean13": [
+    650,
+    625,
+    888,
+    879
+   ]
+  },
+  "bold": [
+   "Milk"
+  ],
+  "veg_mark": false,
+  "fields": {
+   "product_name": "Sea Salt & Pepper Potato Chips",
+   "net_quantity": "Net Wt. 150 g",
+   "ingredients": "Ingredients: Potato (62%), Sunflower Oil, Sea Salt, Black Pepper, Milk Solids, Natural Flavour.",
+   "allergen_statement": "Contains Milk. Made in a factory that also handles Peanuts.",
+   "best_before": "Best before 6 months from packing",
+   "manufacturer": "Kestrel Foods Pvt Ltd, Plot 14, Food Park, Pune 411019",
+   "licence_no": "Lic. No. 10099988877766"
+  },
+  "ean13": "8901234567906",
+  "nutrition": {
+   "Energy (kcal)": "536",
+   "Protein (g)": "6.4",
+   "Fat (g)": "34.1",
+   "Sodium (mg)": "480"
+  }
+ }
+}

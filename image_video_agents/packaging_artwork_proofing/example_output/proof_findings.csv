@@ -1,0 +1,11 @@
+artwork,decision,kind,code,message
+proof_A,APPROVE,,,matches the copy deck; only approved areas changed
+proof_B,RETURN_TO_DESIGN,legal,NUTRITION_MISMATCH,"Sodium (mg) shows '48', approved 480"
+proof_B,RETURN_TO_DESIGN,unrequested,UNREQUESTED_CHANGE,"changed since the approved artwork, in nutrition; change request CR-2041 only approves ingredients, product name"
+proof_C,RETURN_TO_DESIGN,legal,ALLERGEN_NOT_EMPHASISED,'Milk' is in the ingredients but not in bold
+proof_C,RETURN_TO_DESIGN,legal,BARCODE_INVALID,barcode 8901234567903 fails its check digit (should end in 6)
+proof_C,RETURN_TO_DESIGN,unrequested,UNREQUESTED_CHANGE,"changed since the approved artwork, in barcode; change request CR-2041 only approves ingredients, product name"
+proof_D,RETURN_TO_DESIGN,legal,NET_QTY_TOO_SMALL,"net quantity is 2.3 mm tall, minimum 4.0 mm"
+proof_D,RETURN_TO_DESIGN,legal,VEG_MARK_MISSING,vegetarian mark missing
+proof_D,RETURN_TO_DESIGN,unrequested,UNREQUESTED_CHANGE,"changed since the approved artwork, in 3 areas with no named field; change request CR-2041 only approves ingredients, product name"
+proof_D,RETURN_TO_DESIGN,unrequested,UNREQUESTED_CHANGE,"changed since the approved artwork, in net quantity; change request CR-2041 only approves ingredients, product name"

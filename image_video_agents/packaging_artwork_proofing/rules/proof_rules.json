@@ -1,0 +1,8 @@
+{
+  "_note": "Illustrative proofing rules. Real labelling law depends on the market and pack size; check it before relying on these.",
+  "px_per_mm": 10,
+  "net_quantity_min_height_mm": 4.0,
+  "net_quantity_pattern": "^Net (Wt|Weight|Vol|Qty)\\.? \\d+(\\.\\d+)? (g|kg|ml|l)$",
+  "diff_threshold": 40,
+  "diff_min_area_px": 60
+}

@@ -1,0 +1,19 @@
+{
+  "_note": "Approved copy for a fictional snack pack. Brand, product and numbers are made up.",
+  "sku": "KF-CHIPS-150",
+  "fields": {
+    "product_name": "Sea Salt & Pepper Potato Chips",
+    "net_quantity": "Net Wt. 150 g",
+    "ingredients": "Ingredients: Potato (62%), Sunflower Oil, Sea Salt, Black Pepper, Milk Solids, Natural Flavour.",
+    "allergen_statement": "Contains Milk. Made in a factory that also handles Peanuts.",
+    "best_before": "Best before 6 months from packing",
+    "manufacturer": "Kestrel Foods Pvt Ltd, Plot 14, Food Park, Pune 411019",
+    "licence_no": "Lic. No. 10099988877766"
+  },
+  "allergens": ["Milk", "Peanuts"],
+  "vegetarian": true,
+  "ean13": "8901234567906",
+  "nutrition_per_100g": {"Energy (kcal)": "536", "Protein (g)": "6.4", "Fat (g)": "34.1", "Sodium (mg)": "480"},
+  "change_request": {"id": "CR-2041", "approved_changes": ["product_name", "ingredients"],
+                     "summary": "New flavour: Classic Salted becomes Sea Salt & Pepper; add black pepper"}
+}
