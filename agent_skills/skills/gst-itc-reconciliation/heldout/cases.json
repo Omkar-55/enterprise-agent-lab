@@ -157,5 +157,7 @@
     ]
    ]
   }
- ]
+ ],
+ "first_run": "7 of 7",
+ "notes": "All seven passed on the first run. The same person wrote the script and these files, so this shows the script handles the slips it was designed for; it is not a blind test. The next round should come from a real portal download and a real purchase register."
 }

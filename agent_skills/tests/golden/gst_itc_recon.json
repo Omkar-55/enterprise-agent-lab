@@ -1,0 +1,155 @@
+{
+  "as_of": "2026-12-29",
+  "summary": {
+    "itc_in_books": 111050.0,
+    "itc_in_2b": 79550.0,
+    "itc_claimable_now": 32400.0,
+    "itc_at_risk_supplier_action": 25200.0,
+    "itc_needs_review": 37250.0,
+    "itc_window_passed": 16200.0,
+    "counts": {
+      "CLAIM_WINDOW_PASSED": 1,
+      "INVALID_GSTIN": 1,
+      "MATCHED": 2,
+      "MISSING_IN_2B": 1,
+      "NOT_IN_BOOKS": 1,
+      "PROBABLE_MATCH": 1,
+      "TAX_HEAD_MISMATCH": 1,
+      "VALUE_MISMATCH": 1
+    }
+  },
+  "chase_suppliers": [
+    {
+      "supplier_gstin": "27AAZFO0002B1ZL",
+      "supplier": "Orbit Logistics LLP",
+      "invoices": 2,
+      "itc_at_risk": 18000.0
+    },
+    {
+      "supplier_gstin": "29AAZPK0003C1ZX",
+      "supplier": "Kiran Electricals",
+      "invoices": 1,
+      "itc_at_risk": 7200.0
+    }
+  ],
+  "rows": [
+    {
+      "status": "INVALID_GSTIN",
+      "supplier_gstin": "29AAZFS0005E1ZA",
+      "supplier": "Saffron Caterers",
+      "invoice_no": "SC-55",
+      "invoice_date": "2026-12-05",
+      "tax_in_books": 1250.0,
+      "tax_in_2b": 1250.0,
+      "itc_claimable_now": 0,
+      "itc_at_risk": 1250.0,
+      "action": "Correct the supplier GSTIN in the books; ITC cannot be matched until it is right",
+      "detail": "fails the GSTIN format or check digit; 2B has this invoice under 29AAZFS0005E1Z4, so the books likely have a typo"
+    },
+    {
+      "status": "CLAIM_WINDOW_PASSED",
+      "supplier_gstin": "33AAZCV0004D1ZL",
+      "supplier": "Vertex IT Services",
+      "invoice_no": "VIT-2026-014",
+      "invoice_date": "2026-02-10",
+      "tax_in_books": 16200.0,
+      "tax_in_2b": 0.0,
+      "itc_claimable_now": 0,
+      "itc_at_risk": 16200.0,
+      "action": "Not in 2B and the claim window has passed; ask your tax adviser before writing it off",
+      "detail": "claim window closes 2026-11-30 (passed)"
+    },
+    {
+      "status": "MISSING_IN_2B",
+      "supplier_gstin": "27AAZFO0002B1ZL",
+      "supplier": "Orbit Logistics LLP",
+      "invoice_no": "OL-7840",
+      "invoice_date": "2026-11-25",
+      "tax_in_books": 14400.0,
+      "tax_in_2b": 0.0,
+      "itc_claimable_now": 0,
+      "itc_at_risk": 14400.0,
+      "action": "Chase the supplier to file; do not claim until it shows in 2B",
+      "detail": "claim window closes 2027-11-30 (336 days)"
+    },
+    {
+      "status": "VALUE_MISMATCH",
+      "supplier_gstin": "27AAZFO0002B1ZL",
+      "supplier": "Orbit Logistics LLP",
+      "invoice_no": "OL-7781",
+      "invoice_date": "2026-10-20",
+      "tax_in_books": 21600.0,
+      "tax_in_2b": 18000.0,
+      "itc_claimable_now": 18000.0,
+      "itc_at_risk": 3600.0,
+      "action": "Claim the lower amount; ask the supplier to amend or issue a note",
+      "detail": "books 21,600.00 vs 2B 18,000.00"
+    },
+    {
+      "status": "TAX_HEAD_MISMATCH",
+      "supplier_gstin": "29AAZPK0003C1ZX",
+      "supplier": "Kiran Electricals",
+      "invoice_no": "KE/118",
+      "invoice_date": "2026-11-03",
+      "tax_in_books": 7200.0,
+      "tax_in_2b": 7200.0,
+      "itc_claimable_now": 0,
+      "itc_at_risk": 7200.0,
+      "action": "Supplier charged a different tax head; ask for a corrected invoice or amendment",
+      "detail": "books cgst+sgst, 2B igst"
+    },
+    {
+      "status": "PROBABLE_MATCH",
+      "supplier_gstin": "33AAZCV0004D1ZL",
+      "supplier": "Vertex IT Services",
+      "invoice_no": "VIT-2026-091",
+      "invoice_date": "2026-12-01",
+      "tax_in_books": 36000.0,
+      "tax_in_2b": 36000.0,
+      "itc_claimable_now": 0,
+      "itc_at_risk": 36000.0,
+      "action": "Check the invoice number; same supplier, tax and date but a different number",
+      "detail": "2B has VIT-2026-901"
+    },
+    {
+      "status": "NOT_IN_BOOKS",
+      "supplier_gstin": "29AAZPK0003C1ZX",
+      "supplier": "Kiran Electricals",
+      "invoice_no": "KE/131",
+      "invoice_date": "2026-12-10",
+      "tax_in_books": 0.0,
+      "tax_in_2b": 2700.0,
+      "itc_claimable_now": 0,
+      "itc_at_risk": 0,
+      "action": "Find the invoice; book it if it is genuine, or report it to the supplier if not",
+      "detail": "in GSTR-2B but not in the purchase register"
+    },
+    {
+      "status": "MATCHED",
+      "supplier_gstin": "29AAZCN0001A1ZR",
+      "supplier": "Nimbus Office Supplies",
+      "invoice_no": "NOS/2026/0412",
+      "invoice_date": "2026-10-08",
+      "tax_in_books": 9000.0,
+      "tax_in_2b": 9000.0,
+      "itc_claimable_now": 9000.0,
+      "itc_at_risk": 0,
+      "action": "Claim",
+      "detail": ""
+    },
+    {
+      "status": "MATCHED",
+      "supplier_gstin": "29AAZCN0001A1ZR",
+      "supplier": "Nimbus Office Supplies",
+      "invoice_no": "NOS/2026/0498",
+      "invoice_date": "2026-11-12",
+      "tax_in_books": 5400.0,
+      "tax_in_2b": 5400.0,
+      "itc_claimable_now": 5400.0,
+      "itc_at_risk": 0,
+      "action": "Claim",
+      "detail": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,6 @@
+{
+  "_about": "Reconciliation settings. The claim deadline is the day after a financial year's end by which its ITC must be claimed; check the current rule with your tax adviser before relying on it.",
+  "tolerance_inr": 1.0,
+  "probable_match_days": 3,
+  "itc_claim_deadline": {"month": 11, "day": 30}
+}

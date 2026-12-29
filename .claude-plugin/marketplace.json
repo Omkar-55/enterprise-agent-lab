@@ -22,7 +22,8 @@
         "./vendor-onboarding-checks",
         "./kyc-file-review",
         "./expense-claim-audit",
-        "./collections-prioritiser"
+        "./collections-prioritiser",
+        "./gst-itc-reconciliation"
       ]
     },
     {
@@ -101,7 +102,7 @@
     {
       "name": "enterprise-skills-all",
       "source": "./agent_skills/skills",
-      "description": "All 28 skills in one plugin",
+      "description": "All 29 skills in one plugin",
       "version": "0.1.0",
       "license": "MIT",
       "keywords": [
@@ -122,6 +123,7 @@
         "./expense-claim-audit",
         "./feedback-theme-coding",
         "./financial-ratio-review",
+        "./gst-itc-reconciliation",
         "./incident-postmortem",
         "./invoice-three-way-match",
         "./kyc-file-review",

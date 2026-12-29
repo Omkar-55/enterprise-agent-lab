@@ -81,7 +81,7 @@ quarter close, and an outage with SLA credits and renewal calls.
 
 ## All skills
 
-28 skills so far, grouped by the team that would use them.
+35 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -94,6 +94,7 @@ quarter close, and an outage with SLA credits and renewal calls.
 | [kyc-file-review](skills/kyc-file-review) | Which KYC files are incomplete, stale or inconsistent? | Required document categories per segment, expiry, verification, name and DOB mismatches, periodic update by risk, beneficial owners above threshold | Judging spelling variants vs identity issues, the request list per customer |
 | [expense-claim-audit](skills/expense-claim-audit) | Which expense claims to pay, query or reject | Daily limits by grade, per-attendee caps, receipts, non-reimbursable items, pre-approval, late and weekend claims, duplicates and split claims, amount to hold | Wording queries to colleagues, spotting patterns for the controller |
 | [collections-prioritiser](skills/collections-prioritiser) | Who to chase for payment today, and how | Aging buckets, priority by amount x age x risk, broken promises, credit-limit breaches, dispute queue, do-not-contact window, next dunning action | Drafting courteous, factual messages; resolving disputes |
+| [gst-itc-reconciliation](skills/gst-itc-reconciliation) | Input tax credit safe to claim, and suppliers to chase | Match books to GSTR-2B by GSTIN and normalised invoice number, tax-head and value mismatches, GSTIN check digit, claim-window dates | Supplier notes, judging probable matches, when to ask a tax adviser |
 
 **Customer and revenue**
 
@@ -146,7 +147,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 437 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 445 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -610,6 +611,14 @@ not a blind test. Seven expected results were corrected because the case itself 
 auto-approve limit expected to approve, a mistyped total, checks that matched a run's name), and each RESULTS.md says
 which. Run them with `python3 harness/heldout_eval.py`.
 
+### gst-itc-reconciliation
+
+**Before:** the books show 1,11,050 of input tax credit and the portal's GSTR-2B shows 79,550. Someone matches invoice numbers by eye in a spreadsheet and claims what looks close.
+
+**After:** one command sorts every invoice. On the example, 32,400 is claimable now (including the lower amount on an invoice billed at 21,600 but filed at 18,000), 25,200 needs a supplier to file or correct, 37,250 needs review and is not claimed (a transposed invoice number, a GSTIN that fails its check digit), and 16,200 is past the claim window in the policy file. It never counts a probable match as claimable.
+
+**Held-out messy inputs:** 7 of 7 on the first run, written before the script was run on them; the same person wrote both, so it is not a blind test. See [heldout/RESULTS.md](skills/gst-itc-reconciliation/heldout/RESULTS.md).
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -700,7 +709,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (437 tests, no network):** every script on every example
+- **Tested here (445 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
@@ -747,6 +756,7 @@ agent_skills/
 │   ├── access-review/                SKILL.md, scripts/access_review.py, references/review_guide.md, assets/access_policy.json, examples/
 │   ├── feedback-theme-coding/        SKILL.md, scripts/themes.py, references/coding_guide.md, examples/
 │   ├── eval-case-writer/             SKILL.md, scripts/check_eval_set.py, scripts/score_outputs.py, references/, examples/, heldout/
+│   ├── gst-itc-reconciliation/       SKILL.md, scripts/itc_recon.py, references/reading_the_recon.md, assets/recon_policy.json, examples/, heldout/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
 ├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, audit-readiness, sales-quarter-close, outage-follow-up
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, trigger_eval.py, trigger_cases.jsonl, heldout_eval.py, examples.json, make_fixtures.py

@@ -1,0 +1,135 @@
+{
+  "round1": [
+    {
+      "id": "number_formats",
+      "what": "Books INV/26-27/0007, 2B inv 26-27 7 for the same invoice",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "rows[0].status eq \"MATCHED\"",
+          "ok": true,
+          "got": "MATCHED"
+        },
+        {
+          "check": "summary.itc_claimable_now eq 1800",
+          "ok": true,
+          "got": 1800.0
+        }
+      ]
+    },
+    {
+      "id": "portal_headers",
+      "what": "The 2B saved with the portal's own column names (GSTIN of supplier, Integrated Tax)",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"supplier_gstin\"",
+          "ok": true,
+          "got": "error: portal_headers_2b.csv: missing column(s) supplier_gstin, invoice_no, taxable_value, igst, cgst, sgst\n"
+        },
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: portal_headers_2b.csv: missing column(s) supplier_gstin, invoice_no, taxable_value, igst, cgst, sgst\n"
+        }
+      ]
+    },
+    {
+      "id": "lowercase_gstin",
+      "what": "GSTIN in the books in lower case with spaces around it",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "rows[0].status eq \"MATCHED\"",
+          "ok": true,
+          "got": "MATCHED"
+        }
+      ]
+    },
+    {
+      "id": "rupee_and_credit_note",
+      "what": "Rupee signs, grouping and a credit note in brackets in the books; minus signs and day-first dates in 2B",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "summary.counts.MATCHED eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "summary.itc_claimable_now eq 7200",
+          "ok": true,
+          "got": 7200.0
+        }
+      ]
+    },
+    {
+      "id": "paise_rounding",
+      "what": "Tax differs by 80 paise between books and 2B",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "rows[0].status eq \"MATCHED\"",
+          "ok": true,
+          "got": "MATCHED"
+        }
+      ]
+    },
+    {
+      "id": "booked_twice",
+      "what": "The same invoice booked twice, once as OL-9002 and once as OL/9002",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "notes contains \"booked 2 times\"",
+          "ok": true,
+          "got": [
+            "invoice OL-9002 from 27AAZFO0002B1ZL is booked 2 times; only one can be claimed",
+            "invoice OL/9002 from 27AAZFO0002B1ZL is booked 2 times; only one can be claimed"
+          ]
+        },
+        {
+          "check": "summary.itc_claimable_now eq 1800",
+          "ok": true,
+          "got": 1800.0
+        }
+      ]
+    },
+    {
+      "id": "transposed_number",
+      "what": "Books KE/181 dated 12/10/2026, 2B KE/118 dated 10 Oct, same tax",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "rows[status=PROBABLE_MATCH].invoice_no eq \"KE/181\"",
+          "ok": true,
+          "got": "KE/181"
+        },
+        {
+          "check": "summary.itc_claimable_now eq 0",
+          "ok": true,
+          "got": 0
+        }
+      ]
+    }
+  ]
+}

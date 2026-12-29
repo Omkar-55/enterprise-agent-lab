@@ -1423,3 +1423,34 @@ def test_prd_bold_line_headings():
     pl = load("prd-launch-brief", "prd_lint.py")
     secs = [h for h, _, _ in pl.split_sections("**Problem**\nText here\n\n**Success metrics:**\nmore")]
     assert "Problem" in secs and "Success metrics" in secs
+
+
+# ---- gst-itc-reconciliation ----
+gst = load("gst-itc-reconciliation", "itc_recon.py")
+
+
+def test_gst_invoice_numbers_and_gstin():
+    assert gst.inv_key("NOS/2026/0412") == gst.inv_key("nos-2026-412") == gst.inv_key("NOS 2026 412")
+    assert gst.gstin_ok("29AAZCN0001A1ZR") and not gst.gstin_ok("29AAZCN0001A1ZS")
+
+
+def test_gst_claim_deadline_follows_the_financial_year():
+    from datetime import date
+    pol = {"itc_claim_deadline": {"month": 11, "day": 30}}
+    assert gst.fy_deadline(date(2026, 3, 31), pol) == date(2026, 11, 30)
+    assert gst.fy_deadline(date(2026, 4, 1), pol) == date(2027, 11, 30)
+
+
+def test_gst_example_totals_add_up_to_the_books():
+    r = subprocess.run([sys.executable, "scripts/itc_recon.py", "examples/purchase_register.csv", "examples/gstr2b.csv",
+                        "--as-of", "2026-12-29"], cwd=SKILLS / "gst-itc-reconciliation", capture_output=True, text=True)
+    s = json.loads(r.stdout)["summary"]
+    parts = s["itc_claimable_now"] + s["itc_at_risk_supplier_action"] + s["itc_needs_review"] + s["itc_window_passed"]
+    assert abs(parts - s["itc_in_books"]) < 0.01
+    assert s["itc_claimable_now"] == 32400 and r.returncode == 1
+
+
+def test_gst_probable_match_is_never_claimable():
+    rows = json.loads(subprocess.run([sys.executable, "scripts/itc_recon.py", "examples/purchase_register.csv", "examples/gstr2b.csv",
+                                      "--as-of", "2026-12-29"], cwd=SKILLS / "gst-itc-reconciliation", capture_output=True, text=True).stdout)["rows"]
+    assert all(r["itc_claimable_now"] == 0 for r in rows if r["status"] in ("PROBABLE_MATCH", "INVALID_GSTIN", "ITC_NOT_AVAILABLE"))

@@ -98,3 +98,6 @@
 {"id": "none-14", "request": "How does compound interest work?", "expect": "none"}
 {"id": "none-15", "request": "Make a packing list for a business trip to Singapore.", "expect": "none"}
 {"id": "none-16", "request": "What is retrieval-augmented generation, in one paragraph?", "expect": "none"}
+{"id": "gst-itc-reconciliation-1", "request": "Our books show 11 lakh of input credit for November but the portal statement only has 8 lakh. Which vendors haven't filed?", "expect": "gst-itc-reconciliation"}
+{"id": "gst-itc-reconciliation-2", "request": "Can you match this purchase register against the 2B download and tell me what credit is safe to take this month?", "expect": "gst-itc-reconciliation"}
+{"id": "gst-itc-reconciliation-3", "request": "A supplier charged IGST but we booked CGST and SGST. How many more invoices like that are in this month's GST data?", "expect": "gst-itc-reconciliation"}

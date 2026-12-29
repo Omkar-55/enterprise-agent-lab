@@ -536,5 +536,17 @@
       "segment"
     ],
     "exit": 1
+  },
+  {
+    "id": "gst_itc_recon",
+    "skill": "gst-itc-reconciliation",
+    "args": [
+      "scripts/itc_recon.py",
+      "examples/purchase_register.csv",
+      "examples/gstr2b.csv",
+      "--as-of",
+      "2026-12-29"
+    ],
+    "exit": 1
   }
 ]
