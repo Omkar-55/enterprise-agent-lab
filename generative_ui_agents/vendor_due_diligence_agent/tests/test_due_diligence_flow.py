@@ -122,6 +122,8 @@ def test_kestrel_end_to_end_with_a_match_and_documents():
     assert out["stream"] is True and c.data["kpi"]["evidence"] == "0 of 18"
     # A document before its check has reported is held and applied later
     assert "hasn't reported yet" in c.say("SOC 2 Type II report received, valid until Sep 2027")["reply"]
+    held = c.say("Signed DPA received, but the annex on data transfers is blank")["reply"]
+    assert held.startswith("I haven't changed anything") and '"but"' in held
 
     events = c.listen(pause_after=5)
     paused = next(e for e in events if e.get("reply", "").startswith("Paused with"))

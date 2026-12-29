@@ -45,10 +45,20 @@ Each eval has a development set (what the rules are improved against) and a froz
 | [Incident war room](./incident_war_room_agent) | Alert grouping and the suspect service | 12 of 12, held out 6 of 6 | |
 | [Procurement quote comparison](./procurement_quote_agent) | Reading vendor quotes | 1 of 6 quotes, 87% of fields | |
 | [Claims intake](./claims_intake_agent) | Claim type and pre-filled fields | 5 of 8 messages, 92% of fields; the customer confirms every field | |
-| [Bank reconciliation](./bank_reconciliation_agent) | Matching statement lines and reading corrections | Dev 20 of 20; held out 12 of 14, 1 wrong and unreviewed (an ambiguous split) | |
-| [Vendor due diligence](./vendor_due_diligence_agent) | Recommendation from findings, what a document resolves | First held out 10 of 13 (a promise read as signed; Type 1 as Type II), both fixed; fresh held out 13 of 14, 1 wrong and unreviewed ("They'll send the signed DPA") | |
-| [Roadmap planner](./roadmap_planner_agent) | Reading changes to the plan in plain words | Practice 16 of 16; held out 5 of 12, 6 to a person, 2 wrong and unreviewed (a "what if" read as a defer; "keep ... out" read as a pin) | |
-| [Experiment readout](./experiment_readout_agent) | Reading questions about A/B tests (which test; readout, ship early, segment) | Practice 18 of 18; held out 6 of 12, 4 to a person, 3 wrong and unreviewed (two segment questions and "wrap up this week" got the plain readout) | |
+| [Bank reconciliation](./bank_reconciliation_agent) | Matching statement lines and reading corrections | Dev 20 of 20; held out 12 of 14, 1 wrong and unreviewed (an ambiguous split); fresh rounds with the shared check below | |
+| [Vendor due diligence](./vendor_due_diligence_agent) | Recommendation from findings, what a document resolves | First held out 10 of 13 (a promise read as signed; Type 1 as Type II), both fixed; fresh held out 13 of 14, 1 wrong and unreviewed ("They'll send the signed DPA"), 0 with the shared check below | |
+| [Roadmap planner](./roadmap_planner_agent) | Reading changes to the plan in plain words | Practice 16 of 16; held out 5 of 12, 6 to a person, 2 wrong and unreviewed (a "what if" read as a defer; "keep ... out" read as a pin), 1 with the shared check below | |
+| [Experiment readout](./experiment_readout_agent) | Reading questions about A/B tests (which test; readout, ship early, segment) | Practice 18 of 18; held out 6 of 12, 4 to a person, 3 wrong and unreviewed (two segment questions and "wrap up this week" got the plain readout), 1 with the shared check below | |
+
+**A shared check for words that flip the meaning.** Across the four readers that act on plain words (roadmap changes, A/B test questions, vendor documents, bank corrections), every unreviewed held-out miss had the same shape: the right nouns and verb, and a missed word that changed the meaning ("except", "what if", "don't", "will", a filter the rules don't know). [`a2ui_kit/guard.py`](./a2ui_kit/guard.py) looks for those words before a reading is acted on, in front of the rules and the model reader alike; when it finds one, nothing changes and the person is asked to rephrase. It has its own practice cases (`a2ui_kit/guard_cases.jsonl`). Two fresh rounds were written for it and pushed before being run:
+
+| Four readers together | Right, without → with the check | Wrong and unreviewed, without → with |
+|---|---|---|
+| Fresh round 1: 40 cases, written before the check existed (same author, so not blind) | 23 → 34 | 15 → 2 |
+| Fresh round 2: 32 cases, written after the check, before running it; run once | 24 → 25 | 6 → 4 |
+| Frozen held-out sets (50 cases, seen before) | 36 → 37 | 7 → 3 |
+
+Round 2 is the honest number: a third fewer wrong changes with nobody asked, for three more questions in 32 (two of them about wordings it could have acted on, like "can't slip again"). The four it still lets through ("in Mumbai", "though it names their old address", "signed by the vendor only", "for NEFT only") are in each demo's README and left as they are.
 
 The test sets were seen once before this round's changes, so treat their numbers as optimistic; the unseen numbers are the honest ones. None of these has been run with a model yet. `--compare` is there so rules and model can be judged on the same cases before anyone relies on the model.
 
@@ -120,7 +130,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 197 Python tests across the twenty-four demos and the recorded-runs site (mock mode plus scripted fake models for the LLM paths), 27 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and four MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-four servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium. On Dec 29 every demo was walked as a first-time visitor at desktop and phone width (390 px): no horizontal scrolling, example chips send on one click, a greeting that matches no case gets a hint instead of an empty screen, and the open tab stays open when the screen updates.
+- **Tested in a sandbox:** 198 Python tests across the twenty-four demos and the recorded-runs site (mock mode plus scripted fake models for the LLM paths), 27 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and four MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-four servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium. On Dec 29 every demo was walked as a first-time visitor at desktop and phone width (390 px): no horizontal scrolling, example chips send on one click, a greeting that matches no case gets a hint instead of an empty screen, and the open tab stays open when the screen updates.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

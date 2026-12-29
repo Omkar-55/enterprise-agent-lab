@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 
 from a2ui_kit.llm import LLM
+from a2ui_kit import guard
 
 KINDS = {
     "security": ("SOC 2 or ISO 27001 report", [r"soc ?2", r"iso(?:\s*/\s*iec)?\s*27001"]),
@@ -85,3 +86,12 @@ def llm_document(llm: LLM, text: str) -> Document:
     d = rule_document(text)  # amount and type checks stay in code
     d.source = "model"
     return d if d.check == check else Document(source="model")
+
+# Words that mean the document isn't in hand, or not all of it ("will", "draft", "quote", "expired",
+# "except", "not"): ask instead of resolving a finding.
+GUARD_KINDS = ("negation", "exception", "condition", "not_done")
+EXAMPLE = "Signed DPA received today"
+
+
+def hold(text: str) -> guard.Hold | None:
+    return guard.check(text, GUARD_KINDS)

@@ -15,6 +15,7 @@ import re
 from dataclasses import dataclass
 
 from a2ui_kit.llm import LLM
+from a2ui_kit import guard
 
 from roadmap import BACKLOG, BY_ID, TEAMS
 
@@ -101,3 +102,14 @@ def llm_change(llm: LLM, text: str) -> Change:
     elif c.action == "mode":
         c.mode = raw.get("mode") or ""
     return c
+
+# Words that can flip a change ("don't pin", "everything except", "unless", "what if"): ask instead of acting.
+# The phrases in HANDLED are ones rule_change already reads correctly.
+GUARD_KINDS = ("negation", "exception", "condition", "hypothetical")
+HANDLED = (r"\b(?:no longer (?:need|must)|don't need)\b(?:.*\banymore\b)?", r"\blet's not\b", r"\bnot this quarter\b",
+           r"\bnot do\b", r"\bwon't do\b")
+EXAMPLE = "Defer the dashboard redesign"
+
+
+def hold(text: str) -> guard.Hold | None:
+    return guard.check(text, GUARD_KINDS, HANDLED)

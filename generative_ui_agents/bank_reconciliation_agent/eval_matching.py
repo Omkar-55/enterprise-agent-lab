@@ -23,7 +23,7 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv(HERE / ".env")
 
 from a2ui_kit import evals  # noqa: E402
-from intake import llm_correction, rule_correction  # noqa: E402
+from intake import llm_correction, rule_correction, hold  # noqa: E402
 from recon import Bank, Ledger, Rules, data, match_line  # noqa: E402
 
 NARR = [b.narration for b in data()[1]]
@@ -39,7 +39,11 @@ def _match(c):
 
 
 def _corr(c, read):
-    r = asdict(read(c))
+    corr = read(c)
+    if corr.kind and hold(c["correction"]):
+        # The agent asks instead of changing a rule when the shared check finds a word that could flip it.
+        return {"kind": "", "review": True}
+    r = asdict(corr)
     # The agent asks the controller again whenever a correction is incomplete, so those go back to a person.
     r["review"] = (not r["kind"] or (r["kind"] == "tolerance" and r["amount"] is None)
                    or (r["kind"] == "exclude" and not r["keyword"])
@@ -58,4 +62,4 @@ def model(llm):
 
 
 if __name__ == "__main__":
-    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl") if (HERE / "eval" / s).exists()))
+    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl", "fresh2.jsonl") if (HERE / "eval" / s).exists()))

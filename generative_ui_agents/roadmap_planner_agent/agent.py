@@ -14,7 +14,8 @@ from a2ui_kit import builder as b
 from a2ui_kit.llm import LLM, LLMError
 from a2ui_kit.server import Session, Turn
 
-from intake import llm_change, rule_change
+from a2ui_kit import guard
+from intake import EXAMPLE, hold, llm_change, rule_change
 from roadmap import BACKLOG, BY_ID, QUARTER, SIGNALS, TEAMS, Settings, diff, plan, score
 
 
@@ -57,6 +58,8 @@ class RoadmapPlannerAgent:
             except LLMError as exc:
                 notes.append(f"Model failed, used rules instead: {exc}")
                 c = rule_change(text)
+        if c.action and (h := hold(text)):
+            return Turn(reply=guard.question(h, EXAMPLE), notes=notes)
         if c.ambiguous:
             return Turn(reply="That could mean " + " or ".join(BY_ID[i].title for i in c.ambiguous) + ". Which one?",
                         notes=notes)

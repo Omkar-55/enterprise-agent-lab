@@ -96,6 +96,8 @@ def test_full_session():
     assert c.data["chart"]["data"]["values"][0]["slice"] == "All users"
     assert "isn't peeking" in c.say("can we stop the checkout test now")["reply"]
     assert "clues, not results" in c.say("Is it better on mobile?")["reply"]
+    held = c.say("Show the checkout test for enterprise accounts")["reply"]  # a filter it doesn't have
+    assert held.startswith("I haven't answered yet") and '"enterprise"' in held
     out = c.press("open", key="pricing")
     assert "Sample ratio mismatch" in out["reply"] and "mismatch" in c.data["checks"][0]["line"]
     assert c.say("Can we ship the 'buy it again' row now?")["reply"].startswith("I'd wait. It's day 4 of 14")

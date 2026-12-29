@@ -102,6 +102,17 @@ How well plain words are turned into a change to the plan: pins, defers, bringin
 
 The practice set found five wordings the rules missed ("push offline mode out", "has to be in", "let's not do", "two people are leaving the mobile team", "is getting a new engineer"), now fixed. The held-out set shows the limit of keyword rules on this kind of language: most misses went back to the person, which is safe, but two were applied wrongly. "What happens if we drop everything except SLA alerts?" was read as deferring SLA alerts, and "**Keep** live technician location out of this quarter" was read as a pin. Both are left unfixed so the number stays honest. They're the case for running the model reader (which has to name the item from the message, and whose engineer counts must be written in it), and for the Changes tab, which lists every change so a wrong one is visible and can be reversed with the buttons on the plan.
 
+### The shared check for words that flip the meaning
+
+Every unreviewed miss above had the same shape: the reader found the right nouns and a verb, and missed a word that changed what was meant ("except", "what if", "don't", "will", a filter it doesn't know). [`a2ui_kit/guard.py`](../a2ui_kit/guard.py) now looks for those words before a reading is acted on, in front of both the rules and the model reader; when it finds one, nothing changes and the person is asked to say it as one plain instruction. The aim is fewer wrong changes with nobody asked, at the cost of a few more questions.
+
+| Set | Without the check | With the check |
+|---|---|---|
+| Fresh round 1 (10 cases, written and pushed before the check existed) | 7 right, 3 wrong and unreviewed | 9 right, 0 |
+| Fresh round 2 (8 cases, written and pushed after the check, before it was run; run once) | 5 right, 1 | 6 right, 0 |
+
+Round 1 was written by the same author before the check, so it isn't blind: the check's words were chosen knowing the kinds of miss it holds. Round 2 is the honest number. On the frozen held-out set above, with the check: 6 of 12, 1 wrong and unreviewed ("keep ... out" is still read as a pin). What it costs and what it misses: "Photo proof of work can't slip again" is now asked about instead of pinned. Those are left as they are.
+
 ## PM notes
 
 **Success metrics**

@@ -20,7 +20,8 @@ from a2ui_kit.llm import LLM, LLMError
 from a2ui_kit.server import Session, Turn
 
 from checks import CHECKS, SEV, TITLE, VENDORS, assess, schedule
-from intake import llm_document, rule_document
+from a2ui_kit import guard
+from intake import EXAMPLE, hold, llm_document, rule_document
 
 MARK = {"queued": "○ Queued", "running": "… Running", "done": "✓ Done", "needs": "⚑ Needs you"}
 
@@ -275,6 +276,8 @@ class VendorDueDiligenceAgent:
             except LLMError as exc:
                 notes.append(f"Model failed, used rules instead: {exc}")
                 d = rule_document(text)
+        if d.check and not d.problem and (h := hold(text)):
+            return Turn(reply=guard.question(h, EXAMPLE), notes=notes)
         if not d.check:
             return Turn(reply="I can record a SOC 2 or ISO 27001 report, a signed data processing agreement, higher "
                               "cyber cover, or a pollution board clearance. Which did you receive?", notes=notes)

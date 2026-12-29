@@ -20,20 +20,25 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv(HERE / ".env")
 
 from a2ui_kit import evals  # noqa: E402
-from intake import llm_ask, rule_ask  # noqa: E402
+from intake import hold, llm_ask, rule_ask  # noqa: E402
 
 
 def _flat(a):
     return {"experiment": a.experiment, "intent": a.intent, "review": not a.intent}
 
 
+def _guarded(text, a):
+    # The agent asks instead of answering when the shared check finds a word that changes the question.
+    return {"experiment": "", "intent": "", "review": True} if a.intent and hold(text) else _flat(a)
+
+
 def rules(c):
-    return _flat(rule_ask(c["text"]))
+    return _guarded(c["text"], rule_ask(c["text"]))
 
 
 def model(llm):
-    return lambda c: _flat(llm_ask(llm, c["text"]))
+    return lambda c: _guarded(c["text"], llm_ask(llm, c["text"]))
 
 
 if __name__ == "__main__":
-    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl") if (HERE / "eval" / s).exists()))
+    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl", "fresh2.jsonl") if (HERE / "eval" / s).exists()))

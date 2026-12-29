@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass
 
 from a2ui_kit.llm import LLM
+from a2ui_kit import guard
 
 from stats import EXPERIMENTS
 
@@ -56,3 +57,13 @@ def llm_ask(llm: LLM, text: str) -> Ask:
     exp = raw.get("experiment") if raw.get("experiment") in EXPERIMENTS else ""
     intent = raw.get("intent") if raw.get("intent") in INTENTS else ""
     return Ask(exp, intent, "model")
+
+# Words that change the question ("excluding bots", "iOS only", "what would happen if", "shouldn't"): ask
+# instead of answering a different question. Filters it knows are the checkout test's segments.
+GUARD_KINDS = ("negation", "exception", "hypothetical", "filter")
+KNOWN_FILTERS = tuple(sorted({s.lower() for e in EXPERIMENTS.values() for s in e.segments} | {"segment", "segments"}))
+EXAMPLE = "Can we ship the checkout test now?"
+
+
+def hold(text: str) -> guard.Hold | None:
+    return guard.check(text, GUARD_KINDS, known_filters=KNOWN_FILTERS)

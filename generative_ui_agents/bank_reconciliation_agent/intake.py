@@ -15,6 +15,7 @@ import re
 from dataclasses import dataclass
 
 from a2ui_kit.llm import LLM
+from a2ui_kit import guard
 
 from recon import VENDORS
 
@@ -75,3 +76,12 @@ def llm_correction(llm: LLM, text: str, narrations: list[str]) -> Correction:
         k = str(raw.get("keyword") or "").upper()
         c.keyword = k if k and any(k in n for n in narrations) else ""
     return c
+
+# Words that can flip a rule ("don't skip", "everything except", "but not for", "what if"): ask instead
+# of changing how the rest of the statement is matched.
+GUARD_KINDS = ("negation", "exception", "condition", "hypothetical")
+EXAMPLE = "Allow up to ₹50 short as bank charges"
+
+
+def hold(text: str) -> guard.Hold | None:
+    return guard.check(text, GUARD_KINDS)

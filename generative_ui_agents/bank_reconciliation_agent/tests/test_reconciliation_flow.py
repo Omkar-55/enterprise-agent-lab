@@ -142,6 +142,8 @@ def test_stream_pause_correct_resume_end_to_end():
     assert c.data["log"][0]["line"].startswith("**B12**")
 
     assert c.say("Can we check B13 again?")["reply"].startswith("I can take three kinds of correction")
+    held = c.say("Never skip the cheque line")["reply"]
+    assert held.startswith("I haven't changed anything") and '"never"' in held
     assert "₹500" in c.say("Allow up to ₹900 short as bank charges")["reply"]
     reply = c.say("Allow up to ₹50 short as bank charges")["reply"]
     assert reply.startswith("Rule added: shortfalls up to ₹50") and "2 earlier exceptions" in reply and "1 now clears" in reply

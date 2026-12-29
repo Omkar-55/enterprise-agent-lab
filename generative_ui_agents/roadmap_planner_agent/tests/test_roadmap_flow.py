@@ -130,3 +130,20 @@ def test_a_pinned_item_that_cannot_fit_blocks_approval_and_stale_screens():
     c.say("start over")
     c.surface = old
     assert c.press("approve")["reply"] == "That roadmap screen is out of date."
+
+
+def test_the_shared_check_asks_instead_of_acting():
+    import json
+    from a2ui_kit.guard import check
+    for line in (HERE.parent / "a2ui_kit" / "guard_cases.jsonl").read_text(encoding="utf-8").splitlines():
+        g = json.loads(line)
+        h = check(g["text"], tuple(g["kinds"]), tuple(g.get("allow", ())), tuple(g.get("known", ())))
+        assert (h.kind if h else "") == g["expect"], g["id"]
+    c = Client()
+    c.say("Plan next quarter")
+    before = json.dumps(c.data, sort_keys=True)
+    out = c.say("Please don't defer offline mode")
+    assert out["reply"].startswith("I haven't changed anything") and '"don\'t"' in out["reply"]
+    assert json.dumps(c.data, sort_keys=True) == before
+    assert "Defer the dashboard redesign" in out["reply"]
+    assert "I haven't changed" not in c.say("We no longer need SSO, the deal slipped")["reply"]  # a phrase the reader handles

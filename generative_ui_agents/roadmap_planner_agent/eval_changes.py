@@ -20,7 +20,7 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv(HERE / ".env")
 
 from a2ui_kit import evals  # noqa: E402
-from intake import llm_change, rule_change  # noqa: E402
+from intake import hold, llm_change, rule_change  # noqa: E402
 
 
 def _flat(c):
@@ -34,13 +34,18 @@ def _flat(c):
     return out
 
 
+def _guarded(text, ch):
+    # The agent asks instead of acting when the shared check finds a word that could flip the change.
+    return {"action": "", "review": True} if ch.action and hold(text) else _flat(ch)
+
+
 def rules(c):
-    return _flat(rule_change(c["text"]))
+    return _guarded(c["text"], rule_change(c["text"]))
 
 
 def model(llm):
-    return lambda c: _flat(llm_change(llm, c["text"]))
+    return lambda c: _guarded(c["text"], llm_change(llm, c["text"]))
 
 
 if __name__ == "__main__":
-    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl") if (HERE / "eval" / s).exists()))
+    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl", "fresh2.jsonl") if (HERE / "eval" / s).exists()))

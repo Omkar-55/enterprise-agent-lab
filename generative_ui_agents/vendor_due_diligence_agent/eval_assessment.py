@@ -24,7 +24,7 @@ load_dotenv(HERE / ".env")
 
 from a2ui_kit import evals  # noqa: E402
 from checks import Evidence, Vendor, assess  # noqa: E402
-from intake import llm_document, rule_document  # noqa: E402
+from intake import hold, llm_document, rule_document  # noqa: E402
 
 
 def _assess(c):
@@ -42,13 +42,20 @@ def _doc(d):
     return {"resolves": resolves, "review": not resolves}
 
 
+def _guarded(text, d):
+    # The agent asks instead of resolving a finding when the shared check finds a word like "will" or "except".
+    if d.check and not d.problem and hold(text):
+        return {"resolves": "", "review": True}
+    return _doc(d)
+
+
 def rules(c):
-    return _assess(c) if "findings" in c else _doc(rule_document(c["document"]))
+    return _assess(c) if "findings" in c else _guarded(c["document"], rule_document(c["document"]))
 
 
 def model(llm):
-    return lambda c: _assess(c) if "findings" in c else _doc(llm_document(llm, c["document"]))
+    return lambda c: _assess(c) if "findings" in c else _guarded(c["document"], llm_document(llm, c["document"]))
 
 
 if __name__ == "__main__":
-    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl") if (HERE / "eval" / s).exists()))
+    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl", "fresh2.jsonl") if (HERE / "eval" / s).exists()))

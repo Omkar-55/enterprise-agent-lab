@@ -14,7 +14,8 @@ from a2ui_kit import builder as b
 from a2ui_kit.llm import LLM, LLMError
 from a2ui_kit.server import Session, Turn
 
-from intake import llm_ask, rule_ask
+from a2ui_kit import guard
+from intake import EXAMPLE, hold, llm_ask, rule_ask
 from stats import EXPERIMENTS, decide, full_size_halfwidth, guardrail_checks, mean_diff, prop_diff, srm
 
 
@@ -57,6 +58,8 @@ class ExperimentReadoutAgent:
             except LLMError as exc:
                 notes.append(f"Model failed, used rules instead: {exc}")
                 ask = rule_ask(text)
+        if ask.intent and (h := hold(text)):
+            return Turn(reply=guard.question(h, EXAMPLE, "I haven't answered yet"), notes=notes)
         exp = ask.experiment or st.get("exp", "")
         if ask.intent == "list" or not ask.intent:
             listing = "; ".join(f"**{e.name}** ({e.owner}, day {e.days_run} of {e.days_planned})" for e in EXPERIMENTS.values())

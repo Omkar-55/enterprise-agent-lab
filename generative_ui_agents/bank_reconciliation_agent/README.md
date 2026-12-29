@@ -103,6 +103,17 @@ Single statement lines against small ledgers (exact, name, split, bank charges a
 
 The development set found three gaps, now fixed: two open invoices with the same vendor and amount (it picked one silently; now it asks), a narration quoting another vendor's invoice number (it matched; now it asks), and "ignore the UPI refunds" (the keyword wasn't found). The held-out set found one wrong automatic match: a payment that two different pairs of invoices add up to was matched to the first pair. A cheque line ("leave out the cheque lines") wasn't understood and went back to the controller. Neither has been fixed, so the held-out numbers stay honest. After the first held-out run, incomplete corrections were counted as going back to the controller, because that's what the agent does.
 
+### The shared check for words that flip the meaning
+
+Every unreviewed miss above had the same shape: the reader found the right nouns and a verb, and missed a word that changed what was meant ("except", "what if", "don't", "will", a filter it doesn't know). [`a2ui_kit/guard.py`](../a2ui_kit/guard.py) now looks for those words before a reading is acted on, in front of both the rules and the model reader; when it finds one, nothing changes and the person is asked to say it as one plain instruction. The aim is fewer wrong changes with nobody asked, at the cost of a few more questions.
+
+| Set | Without the check | With the check |
+|---|---|---|
+| Fresh round 1 (10 cases, written and pushed before the check existed) | 5 right, 4 wrong and unreviewed | 9 right, 1 |
+| Fresh round 2 (8 cases, written and pushed after the check, before it was run; run once) | 6 right, 2 | 7 right, 1 |
+
+Round 1 was written by the same author before the check, so it isn't blind: the check's words were chosen knowing the kinds of miss it holds. Round 2 is the honest number. On the frozen held-out set above, with the check: 12 of 14, unchanged (its one miss is in matching, not in reading words). What it costs and what it misses: "Allow ₹30 of charges for NEFT only" still becomes a rule for every line, and "Skip the bulk payments" still picks the wrong keyword, a reader bug the check can't see. Those are left as they are.
+
 ## PM notes
 
 **Success metrics**

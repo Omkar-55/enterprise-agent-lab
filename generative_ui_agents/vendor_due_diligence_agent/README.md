@@ -103,6 +103,17 @@ Two parts: the recommendation from a set of findings (tiers, open and resolved f
 
 The first held-out set found two misreads: "the DPA **will be** signed next week" was taken as signed, and "SOC2 type 1" (with a digit) as a full report. The fix: a document that isn't in hand yet (a promise, a plan, a draft, "awaiting", "not received", "hasn't") never resolves a finding, and the agent says it will resolve it once the document arrives; "Type 1", "Type I" and "type one" are all refused; "ISO/IEC 27001" is recognised. Twelve new practice cases cover those wordings and the opposite cases that must still pass. The fresh held-out set found one more: "**They'll** send the signed DPA tomorrow" was taken as signed, because the contraction wasn't on the list. It's left unfixed so the number stays honest, and it's the case for a model with these checks around it.
 
+### The shared check for words that flip the meaning
+
+Every unreviewed miss above had the same shape: the reader found the right nouns and a verb, and missed a word that changed what was meant ("except", "what if", "don't", "will", a filter it doesn't know). [`a2ui_kit/guard.py`](../a2ui_kit/guard.py) now looks for those words before a reading is acted on, in front of both the rules and the model reader; when it finds one, nothing changes and the person is asked to say it as one plain instruction. The aim is fewer wrong changes with nobody asked, at the cost of a few more questions.
+
+| Set | Without the check | With the check |
+|---|---|---|
+| Fresh round 1 (10 cases, written and pushed before the check existed) | 7 right, 3 wrong and unreviewed | 10 right, 0 |
+| Fresh round 2 (8 cases, written and pushed after the check, before it was run; run once) | 6 right, 2 | 6 right, 2 |
+
+Round 1 was written by the same author before the check, so it isn't blind: the check's words were chosen knowing the kinds of miss it holds. Round 2 is the honest number. On the frozen held-out set above, with the check: 14 of 14, 0 wrong and unreviewed ("They'll send the signed DPA tomorrow" is now held). What it costs and what it misses: "clearance received, though it names their old address" and "DPA signed by the vendor only" still resolve their findings: "though" and "only" aren't cues here. Those are left as they are.
+
 ## PM notes
 
 **Success metrics**

@@ -20,7 +20,8 @@ from a2ui_kit import builder as b
 from a2ui_kit.llm import LLM, LLMError
 from a2ui_kit.server import Session, Turn
 
-from intake import MAX_TOLERANCE, llm_correction, rule_correction
+from a2ui_kit import guard
+from intake import EXAMPLE, MAX_TOLERANCE, hold, llm_correction, rule_correction
 from recon import ACCOUNT, PERIOD, Rules, data, inr, match_line
 
 BATCH = 4
@@ -240,6 +241,8 @@ class BankReconciliationAgent:
             except LLMError as exc:
                 notes.append(f"Model failed, used rules instead: {exc}")
                 c = rule_correction(text, narrations)
+        if c.kind and (h := hold(text)):
+            return Turn(reply=guard.question(h, EXAMPLE), notes=notes)
         r: Rules = run["rules"]
         if c.kind == "tolerance":
             if c.amount is None:
