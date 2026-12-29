@@ -93,7 +93,7 @@ The saved readings include one deliberate model miscount, which the pixel signal
 **Known misses (held-out).**
 - A price the model misreads on a correct tag becomes a false price mismatch. Prices are read only by the model; a second read of the tag crop would catch it.
 - A missing price tag is not reported at all. There is no "tag missing" check yet.
-- A photo too dark to trust passes when the model says it's fine: the brightness gate (70) sits below this photo (about 90), so nothing stops it. This one matters most, since the audit then reports a clean shelf it couldn't really see.
+- A photo too dark to trust passes when the model says it's fine: its measured brightness is 72, just over the gate of 70, so nothing stops it even though the pixel check also warns that it found the wrong number of shelf edges. This one matters most, since the audit then reports a clean shelf it couldn't really see.
 
 Full table: [`evals/results.md`](evals/results.md).
 
