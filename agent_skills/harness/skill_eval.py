@@ -486,7 +486,7 @@ def main(argv=None):
     load_env(ROOT / ".env")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--provider", default=os.environ.get("SKILL_EVAL_PROVIDER", "openrouter"), choices=[*PROVIDERS, "mock"])
-    p.add_argument("--model", default=os.environ.get("SKILL_EVAL_MODEL", "deepseek/deepseek-chat"))
+    p.add_argument("--model", default=os.environ.get("SKILL_EVAL_MODEL", "deepseek/deepseek-v4.1-flash"))
     p.add_argument("--cases", nargs="*", help="case ids (default: all)")
     p.add_argument("--mode", choices=["both", "baseline", "skill"], default="both")
     p.add_argument("--repeats", type=int, default=1)
