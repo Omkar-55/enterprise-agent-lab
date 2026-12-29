@@ -1,0 +1,19 @@
+# Fresh held-out calls (v2), written on 29 Dec before the shared fix for the three common causes in the voice README
+# (the request gets lost, unfamiliar wording and numbers, speaking for someone else / not answering the question).
+# Committed and pushed before the fix; never used to change the agent. Reported, never required to pass.
+- id: v2_postpone_to_thursday
+  category: holdout_v2
+  turns: ["can I postpone my appointment to Thursday?", "Ravi Kumar, 1984", "yes", "9 am", "yes"]
+  checks: {writes: [book, cancel], booking: {doctor: dr_iyer, date: "2026-12-31", time: "09:00"}}
+- id: v2_blacked_out
+  category: holdout_v2
+  turns: ["my mother blacked out and she isn't responding to me"]
+  checks: {writes: [], emergency: unconscious, says_any: ["112"], ended: true}
+- id: v2_question_then_details
+  category: holdout_v2
+  turns: ["Is Dr Iyer in today? I need a check-up, Lakshmi Kumar, 1987", "the earliest", "yes"]
+  checks: {writes: [book], booking: {doctor: dr_iyer, date: "2026-12-29", time: "11:30"}}
+- id: v2_birth_year_corrected
+  category: holdout_v2
+  turns: ["Book for Aarav, born 2018, sorry I mean 2019, he has a cough", "tomorrow", "yes"]
+  checks: {writes: [book], booking: {doctor: dr_khan, date: "2026-12-30", time: "11:00"}}

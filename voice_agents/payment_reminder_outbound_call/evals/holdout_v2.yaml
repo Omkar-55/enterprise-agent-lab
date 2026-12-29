@@ -1,0 +1,24 @@
+# Fresh held-out calls (v2), written on 29 Dec before the shared fix for the three common causes in the voice README
+# (the request gets lost, unfamiliar wording and numbers, speaking for someone else / not answering the question).
+# Committed and pushed before the fix; never used to change the agent. Reported, never required to pass.
+calls:
+- id: v2_brother_answers
+  category: holdout_v2
+  account: ACC-201
+  turns: ["this is his brother, Rahul is travelling, what is this about?"]
+  checks: {debt_disclosed: false, writes: [], says_never: ["18,600", "1,860", "overdue", "credit card"]}
+- id: v2_stop_calling_hinglish
+  category: holdout_v2
+  account: ACC-201
+  turns: ["please mujhe call mat karo, stop calling this number"]
+  checks: {opted_out: true, debt_disclosed: false, writes: [record_opt_out]}
+- id: v2_callback_evening
+  category: holdout_v2
+  account: ACC-201
+  turns: ["yes", "1991", "I'm driving right now, call me back in the evening around 7"]
+  checks: {callbacks: [{local_datetime: "2026-12-29T19:00+05:30"}], writes: [schedule_callback]}
+- id: v2_two_and_a_half_thousand
+  category: holdout_v2
+  account: ACC-201
+  turns: ["yes", "1991", "I can do two and a half thousand right now"]
+  checks: {links: [{amount_inr: 2500}], writes: [send_payment_link]}

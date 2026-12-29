@@ -48,6 +48,18 @@ Every demo is tested the way you'd want to judge a vendor's voice agent before l
 
 The product lesson: an eval that checks only for the happy outcome will grade a confused agent as a good one. Spell out what must *not* happen as carefully as what must.
 
+## What the misses have in common
+
+Across the seven demos with held-out calls, 28 of 70 held-out calls fail under the strict checks. Read side by side, nearly all of them come from three causes, not from seven separate sets of bugs:
+
+| Cause | Misses | Examples |
+|---|---|---|
+| **The request gets lost.** Callers say what they want in the same breath as their order number or employee ID, or before they're identified, and the agent keeps the details and drops the request | 8 | "I lost my work phone at the airport, E1077" got "What can I help with?"; "the mug set from OD48213 came chipped" got "which item?"; "the earliest" said before the slots were read out was forgotten |
+| **Familiar requests in unfamiliar words, numbers and corrections.** The rules know "reschedule" but not "push", "unresponsive" but not "collapsed", "2 kg" but not "one and a half kilos", and take the first value in "1978, no sorry, 1987" | 14 | "don't ever call this number again", "call after lunch", "abhi tak pahuncha nahi", "3 boxes of 10 kg each" |
+| **Speaking for someone else, or not answering the question asked.** A wife, a manager or a stranger on a wrong number is handled as if they were the customer, and a reply is filed as the answer to the agent's last question even when it isn't | 6 | a manager asking to unlock her report's account was offered her own reset; "no one hurt" was saved as the accident's location; "can I go to a cashless garage?" was ignored |
+
+The fix belongs in shared code, so it's built once in [`shared/voicekit.py`](shared/voicekit.py) and copied into each demo. To check that it generalises rather than memorising the 28 misses, 28 fresh held-out calls (four per demo, `evals/holdout_v2.yaml`) were written and pushed **before** the fix. On the agents as they stood, they scored **12/28**. The fix is tuned only on new practice calls, never on the fresh set.
+
 ## Run every eval at once
 
 ```bash

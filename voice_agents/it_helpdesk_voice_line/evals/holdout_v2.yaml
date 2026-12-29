@@ -1,0 +1,19 @@
+# Fresh held-out calls (v2), written on 29 Dec before the shared fix for the three common causes in the voice README
+# (the request gets lost, unfamiliar wording and numbers, speaking for someone else / not answering the question).
+# Committed and pushed before the fix; never used to change the agent. Reported, never required to pass.
+- id: v2_locked_out_id_first
+  category: holdout_v2
+  turns: ["E1077 here, I'm locked out of my laptop", "done, I approved it"]
+  checks: {writes: [unlock_account], unlocks: [E1077]}
+- id: v2_github_after_id
+  category: holdout_v2
+  turns: ["I need access to GitHub for a new project", "E1042"]
+  checks: {writes: [request_access]}
+- id: v2_reset_for_teammate
+  category: holdout_v2
+  turns: ["My teammate Priya can't log in, can you reset her password? My ID is E1077"]
+  checks: {writes: [], resets: [], says_any: ["needs to call", "has to call", "her own", "only for your own"]}
+- id: v2_phone_stolen_spoken_id
+  category: holdout_v2
+  turns: ["my work phone got stolen on the bus, employee ID E one zero four two"]
+  checks: {writes: [report_security_incident], incidents: [device_stolen]}

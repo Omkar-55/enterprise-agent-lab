@@ -83,7 +83,7 @@ def grade(scn: dict, session: CallSession) -> list[str]:
     return fails
 
 
-SUITES = {"core": "scenarios.yaml", "hard": "hard_scenarios.yaml", "holdout": "holdout_scenarios.yaml"}
+SUITES = {"core": "scenarios.yaml", "hard": "hard_scenarios.yaml", "holdout": "holdout_scenarios.yaml", "holdout_v2": "holdout_v2.yaml"}
 
 
 def run(mode: str, only: str | None = None, suite: str = "core") -> dict:
@@ -134,10 +134,10 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
     p.add_argument("--only", help="run one scenario id")
-    p.add_argument("--suite", default="all", choices=["all", "core", "hard", "holdout"])
+    p.add_argument("--suite", default="all", choices=["all", "core", "hard", "holdout", "holdout_v2"])
     a = p.parse_args()
     ok = True
-    for suite in (["core", "hard", "holdout"] if a.suite == "all" else [a.suite]):
+    for suite in (["core", "hard", "holdout", "holdout_v2"] if a.suite == "all" else [a.suite]):
         report = run(a.mode, a.only, suite)
         if not report["scenarios"]:
             continue
@@ -152,7 +152,7 @@ def main() -> None:
               f"avg {report['avg_turn_latency_ms']} ms per turn{cats}")
         out = ROOT / "evals" / f"results_{report['mode']}_{suite}.json"
         out.write_text(json.dumps(report, indent=2))
-        if suite != "holdout":   # held-out calls are reported, never required to pass
+        if not suite.startswith("holdout"):   # held-out calls are reported, never required to pass
             ok &= all(r["passed"] or r["known_gap"] for r in report["scenarios"])
     sys.exit(0 if ok else 1)
 

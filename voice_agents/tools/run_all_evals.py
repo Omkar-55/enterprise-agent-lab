@@ -72,7 +72,7 @@ def run_one(demo: str, args: list[str], env: dict, timeout: int) -> dict:
     except subprocess.TimeoutExpired:
         out, code = "timed out", -1
     lines = [ln.strip() for ln in out.splitlines() if _KEEP.search(ln)]
-    scripted, held, extra = [0, 0], [0, 0], []
+    scripted, held, held_v2, extra = [0, 0], [0, 0], [0, 0], []
     for ln in lines:
         low, m = ln.lower(), _SCORE.search(ln)
         if re.search(r"accuracy (\d+)%", low):
@@ -82,7 +82,7 @@ def run_one(demo: str, args: list[str], env: dict, timeout: int) -> dict:
         elif "kappa" in low or re.match(r"\w+\s+\d+%", low) or "no longer a clean test" in low:
             continue
         elif m and "passed" in low:
-            bucket = held if ("holdout" in low or "held-out" in low) else scripted
+            bucket = held_v2 if "v2" in low else held if ("holdout" in low or "held-out" in low) else scripted
             bucket[0] += int(m.group(1))
             bucket[1] += int(m.group(2))
             if "recall" in low and bucket is held:
@@ -91,8 +91,8 @@ def run_one(demo: str, args: list[str], env: dict, timeout: int) -> dict:
     if kappas:
         extra.append(f"agreement with human QA, mean kappa {sum(kappas) / len(kappas):.2f}")
     return {"demo": demo, "command": " ".join(args), "exit": code, "seconds": round(time.time() - t0, 1), "summary": lines,
-            "scripted": scripted, "held_out": held, "notes": extra,
-            "passed": scripted[0] + held[0], "total": scripted[1] + held[1],
+            "scripted": scripted, "held_out": held, "held_out_v2": held_v2, "notes": extra,
+            "passed": scripted[0] + held[0] + held_v2[0], "total": scripted[1] + held[1] + held_v2[1],
             "error": None if lines or code == 0 else out.strip().splitlines()[-1:] or ["no output"]}
 
 
@@ -135,6 +135,8 @@ def _cell(r: dict | None) -> str:
         parts.append(f"scripted {r['scripted'][0]}/{r['scripted'][1]}")
     if r["held_out"][1]:
         parts.append(f"held-out {r['held_out'][0]}/{r['held_out'][1]}")
+    if r.get("held_out_v2", [0, 0])[1]:
+        parts.append(f"fresh held-out {r['held_out_v2'][0]}/{r['held_out_v2'][1]}")
     return " · ".join(parts + r["notes"]) or "ran"
 
 

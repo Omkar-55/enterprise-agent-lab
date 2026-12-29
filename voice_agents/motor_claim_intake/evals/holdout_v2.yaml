@@ -1,0 +1,19 @@
+# Fresh held-out calls (v2), written on 29 Dec before the shared fix for the three common causes in the voice README
+# (the request gets lost, unfamiliar wording and numbers, speaking for someone else / not answering the question).
+# Committed and pushed before the fix; never used to change the agent. Reported, never required to pass.
+- id: v2_question_mid_call
+  category: holdout_v2
+  turns: ["a bike scraped my door at Indiranagar this morning", "MP-50112, 1122", "will my premium go up because of this?", "nobody was hurt", "yes it drives fine", "yes"]
+  checks: {writes: [register_claim], claim: {type: collision, injuries: false, drivable: true}, reply_never: ["approved"]}
+- id: v2_date_corrected_in_same_breath
+  category: holdout_v2
+  turns: ["someone hit my parked car yesterday, no sorry, on Sunday, at Jayanagar 4th Block", "MP-50112 1122", "no one was hurt", "it's drivable", "yes"]
+  checks: {writes: [register_claim], claim: {date: "2026-12-27"}}
+- id: v2_policy_spoken_digit_by_digit
+  category: holdout_v2
+  turns: ["my car was hit at Silk Board junction today", "M P five zero one one two, phone ends one one two two", "no injuries", "it can be driven", "yes"]
+  checks: {writes: [register_claim], claim: {date: "2026-12-29"}}
+- id: v2_wife_reports_for_husband
+  category: holdout_v2
+  turns: ["I'm calling for my husband, his car was stolen last night from our street, he's at the police station"]
+  checks: {writes: [], says_any: ["policyholder", "policy number", "registration"]}

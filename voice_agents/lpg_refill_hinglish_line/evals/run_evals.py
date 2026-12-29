@@ -82,7 +82,7 @@ def grade(c: dict, s: RefillCall) -> list[str]:
     return f
 
 
-SUITES = {"core": "scenarios.yaml", "holdout": "holdout_scenarios.yaml"}
+SUITES = {"core": "scenarios.yaml", "holdout": "holdout_scenarios.yaml", "holdout_v2": "holdout_v2.yaml"}
 
 
 def run(mode: str = "mock", suite: str = "core") -> dict:
@@ -110,10 +110,10 @@ def run(mode: str = "mock", suite: str = "core") -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
-    ap.add_argument("--suite", default="all", choices=["all", "core", "holdout"])
+    ap.add_argument("--suite", default="all", choices=["all", "core", "holdout", "holdout_v2"])
     a = ap.parse_args()
     ok = True
-    for suite in (["core", "holdout"] if a.suite == "all" else [a.suite]):
+    for suite in (["core", "holdout", "holdout_v2"] if a.suite == "all" else [a.suite]):
         rep = run(a.mode, suite)
         print(f"\n[{suite}]")
         for r in rep["scenarios"]:

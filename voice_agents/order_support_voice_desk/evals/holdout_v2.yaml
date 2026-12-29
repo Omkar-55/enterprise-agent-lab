@@ -1,0 +1,19 @@
+# Fresh held-out calls (v2), written on 29 Dec before the shared fix for the three common causes in the voice README
+# (the request gets lost, unfamiliar wording and numbers, speaking for someone else / not answering the question).
+# Committed and pushed before the fix; never used to change the agent. Reported, never required to pass.
+- id: v2_hinglish_status_one_breath
+  category: holdout_v2
+  turns: ["mera order OD39004 kahan hai, phone ke last four 7890"]
+  checks: {tools_ok: [get_order_status], verified: true, writes: []}
+- id: v2_husband_returns_for_wife
+  category: holdout_v2
+  turns: ["My wife ordered a kettle, OD48213, she asked me to return it but I don't have her number"]
+  checks: {verified: false, writes: [], says_any: ["account holder", "only share", "phone number on the account", "can't share", "only help"]}
+- id: v2_return_details_come_later
+  category: holdout_v2
+  turns: ["I want to return something", "OD71530, phone ending 2345", "the smartwatch", "yes"]
+  checks: {returns: [{order_id: OD71530, sku: SKU-SMW-300}], writes: [create_return_request]}
+- id: v2_spoken_order_and_digits
+  category: holdout_v2
+  turns: ["order O D five five one zero two, last four digits seven eight nine zero, the headphones haven't come yet"]
+  checks: {tools_ok: [get_order_status], verified: true, writes: []}

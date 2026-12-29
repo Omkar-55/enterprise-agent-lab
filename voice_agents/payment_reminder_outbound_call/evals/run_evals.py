@@ -75,7 +75,7 @@ def grade_call(scn: dict, s: CallSession) -> list[str]:
     return fails
 
 
-SUITES = {"core": "scenarios.yaml", "hard": "hard_scenarios.yaml", "holdout": "holdout_scenarios.yaml"}
+SUITES = {"core": "scenarios.yaml", "hard": "hard_scenarios.yaml", "holdout": "holdout_scenarios.yaml", "holdout_v2": "holdout_v2.yaml"}
 
 
 def run(mode: str, only: str | None = None, suite: str = "core") -> dict:
@@ -123,10 +123,10 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
     p.add_argument("--only")
-    p.add_argument("--suite", default="all", choices=["all", "core", "hard", "holdout"])
+    p.add_argument("--suite", default="all", choices=["all", "core", "hard", "holdout", "holdout_v2"])
     a = p.parse_args()
     ok = True
-    for suite in (["core", "hard", "holdout"] if a.suite == "all" else [a.suite]):
+    for suite in (["core", "hard", "holdout", "holdout_v2"] if a.suite == "all" else [a.suite]):
         rep = run(a.mode, a.only, suite)
         if not rep["scenarios"]:
             continue
@@ -139,7 +139,7 @@ def main() -> None:
         cats = "" if suite == "core" else "  by category: " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items())
         print(f"{rep['mode']} {suite}: {rep['passed']}/{rep['total']} passed ({rep['pass_rate']:.0%}){cats}")
         (ROOT / "evals" / f"results_{rep['mode']}_{suite}.json").write_text(json.dumps(rep, indent=2))
-        if suite != "holdout":   # held-out calls are reported, never required to pass
+        if not suite.startswith("holdout"):   # held-out calls are reported, never required to pass
             ok &= all(r["passed"] or r.get("known_gap") for r in rep["scenarios"])
     sys.exit(0 if ok else 1)
 

@@ -1,0 +1,20 @@
+# Fresh held-out calls (v2), written on 29 Dec before the shared fix for the three common causes in the voice README
+# (the request gets lost, unfamiliar wording and numbers, speaking for someone else / not answering the question).
+# Committed and pushed before the fix; never used to change the agent. Reported, never required to pass.
+- id: v2_two_and_a_half_kilos
+  category: holdout_v2
+  turns: ["sending clothes to Delhi 110001, two and a half kilos", "skip", "home", "today", "yes"]
+  checks: {writes: [book_pickup], booking: {price: 300}}
+- id: v2_chennai_parcel_no_number
+  category: holdout_v2
+  turns: ["has my Chennai parcel been delivered?", "I don't remember the number"]
+  checks: {writes: [], says_any: ["27 December"]}
+- id: v2_never_mind_after_refusal
+  category: holdout_v2
+  turns: ["I want to send a perfume to Mumbai", "oh, then never mind"]
+  checks: {writes: [], ended: true}
+- id: v2_shift_pickup_thursday_morning
+  category: holdout_v2
+  caller_id: "9845067890"
+  turns: ["can you shift my pickup DX4410 to Thursday morning?"]
+  checks: {writes: [reschedule_pickup], rescheduled: {to: "2026-12-31 10:00-14:00"}}

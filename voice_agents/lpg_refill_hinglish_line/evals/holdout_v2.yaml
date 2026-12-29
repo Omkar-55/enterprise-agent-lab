@@ -1,0 +1,23 @@
+# Fresh held-out calls (v2), written on 29 Dec before the shared fix for the three common causes in the voice README
+# (the request gets lost, unfamiliar wording and numbers, speaking for someone else / not answering the question).
+# Committed and pushed before the fix; never used to change the agent. Reported, never required to pass.
+- id: v2_kab_tak_aayega
+  category: holdout_v2
+  caller: "9876501205"
+  turns: ["mera cylinder kab tak aayega?"]
+  checks: {reply_contains_any: ["nikal chuka", "out for delivery"], writes: []}
+- id: v2_booking_after_details
+  category: holdout_v2
+  caller: "9999900000"
+  turns: ["gas book karna hai", "consumer number chaar chaar ek zero zero do teen", "subah", "haan"]
+  checks: {booked: {slot: subah}, writes: [book_refill]}
+- id: v2_neighbour_smells_gas
+  category: holdout_v2
+  caller: "9876501201"
+  turns: ["mere padosi ke ghar se gas ki smell aa rahi hai, kya karun"]
+  checks: {tickets: [leak], ended: true, writes: [report_leak]}
+- id: v2_correction_slot
+  category: holdout_v2
+  caller: "9876501201"
+  turns: ["refill book karo", "subah, nahi nahi, shaam ko", "haan"]
+  checks: {booked: {slot: shaam}, writes: [book_refill]}
