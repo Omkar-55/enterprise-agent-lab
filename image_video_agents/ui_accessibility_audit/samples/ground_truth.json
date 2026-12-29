@@ -1,0 +1,7 @@
+{
+  "_note": "Failures the generator built into each screen, as [check, element id].",
+  "signin_A.png": [["COLOR_ONLY_STATE", 5], ["CONTRAST_CONTROL", 3], ["CONTRAST_TEXT", 4], ["CONTRAST_TEXT", 6],
+                   ["CONTRAST_TEXT", 7], ["CONTRAST_TEXT", 9], ["NO_VISIBLE_LABEL", 3], ["NO_VISIBLE_LABEL", 5],
+                   ["TARGET_TOO_SMALL", 2], ["TARGET_TOO_SMALL", 7]],
+  "signin_B.png": []
+}

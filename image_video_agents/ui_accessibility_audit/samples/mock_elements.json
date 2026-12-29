@@ -1,0 +1,307 @@
+{
+ "_note": "What a vision model would report for each screen, written by the generator from what it drew.",
+ "signin_A.png": {
+  "screen": "Sign in",
+  "elements": [
+   {
+    "id": 1,
+    "kind": "heading",
+    "label": "Sign in to Northwind Bank",
+    "box": [
+     38,
+     44,
+     71,
+     743
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 2,
+    "kind": "button",
+    "label": "",
+    "box": [
+     41,
+     926,
+     65,
+     977
+    ],
+    "has_visible_label": true,
+    "icon_only": true,
+    "state_by_color_only": false
+   },
+   {
+    "id": 3,
+    "kind": "input",
+    "label": "e.g. 1029384756",
+    "box": [
+     142,
+     51,
+     207,
+     949
+    ],
+    "has_visible_label": false,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 4,
+    "kind": "placeholder",
+    "label": "e.g. 1029384756",
+    "box": [
+     160,
+     82,
+     190,
+     449
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 5,
+    "kind": "input",
+    "label": "Password",
+    "box": [
+     237,
+     51,
+     302,
+     949
+    ],
+    "has_visible_label": false,
+    "icon_only": false,
+    "state_by_color_only": true
+   },
+   {
+    "id": 6,
+    "kind": "placeholder",
+    "label": "Password",
+    "box": [
+     255,
+     82,
+     284,
+     289
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 7,
+    "kind": "link",
+    "label": "Forgot password?",
+    "box": [
+     334,
+     56,
+     357,
+     319
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 8,
+    "kind": "button",
+    "label": "Sign in",
+    "box": [
+     403,
+     51,
+     448,
+     949
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 9,
+    "kind": "text",
+    "label": "Need help? Call 1800 000 0000",
+    "box": [
+     480,
+     56,
+     505,
+     597
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   }
+  ]
+ },
+ "signin_B.png": {
+  "screen": "Sign in",
+  "elements": [
+   {
+    "id": 1,
+    "kind": "heading",
+    "label": "Sign in to Northwind Bank",
+    "box": [
+     38,
+     44,
+     71,
+     743
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 2,
+    "kind": "button",
+    "label": "Close",
+    "box": [
+     30,
+     885,
+     82,
+     997
+    ],
+    "has_visible_label": true,
+    "icon_only": true,
+    "state_by_color_only": false
+   },
+   {
+    "id": 3,
+    "kind": "label",
+    "label": "Customer ID",
+    "box": [
+     139,
+     56,
+     167,
+     340
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 4,
+    "kind": "input",
+    "label": "Customer ID",
+    "box": [
+     175,
+     51,
+     241,
+     949
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 5,
+    "kind": "placeholder",
+    "label": "e.g. 1029384756",
+    "box": [
+     193,
+     82,
+     223,
+     449
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 6,
+    "kind": "label",
+    "label": "Password",
+    "box": [
+     267,
+     56,
+     295,
+     279
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 7,
+    "kind": "input",
+    "label": "Password",
+    "box": [
+     303,
+     51,
+     368,
+     949
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 8,
+    "kind": "placeholder",
+    "label": "Password",
+    "box": [
+     321,
+     82,
+     351,
+     289
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 9,
+    "kind": "error",
+    "label": "⚠ Password is incorrect. 2 tries left.",
+    "box": [
+     377,
+     56,
+     404,
+     711
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 10,
+    "kind": "link",
+    "label": "Forgot password?",
+    "box": [
+     410,
+     26,
+     465,
+     418
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 11,
+    "kind": "button",
+    "label": "Sign in",
+    "box": [
+     493,
+     51,
+     564,
+     949
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   },
+   {
+    "id": 12,
+    "kind": "text",
+    "label": "Need help? Call 1800 000 0000",
+    "box": [
+     596,
+     56,
+     622,
+     597
+    ],
+    "has_visible_label": true,
+    "icon_only": false,
+    "state_by_color_only": false
+   }
+  ]
+ }
+}
