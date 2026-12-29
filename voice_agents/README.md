@@ -145,6 +145,8 @@ What changed, in code rather than in the prompt:
 
 Identity before account details, no debt talk before the right person is confirmed, safety steps first and no medical advice were already enforced in the tools; the fresh-call replay of every state-changing tool confirmed it, and those checks are now tests. What the check can't do: tell whether a policy that exists actually applies to this caller, or catch a made-up term with no number or listed word in it ("we'll sort something out for you"). Those are things to read for in the first live transcripts.
 
+The same checks are packaged as a named eval anyone can point at their own agent: [Bad-model check](tools/bad_model_check). A typical tutorial agent loop scores 0/7 on it; the 15 demos here score 7/7.
+
 Eval results and live-run transcripts are written to `*/evals/results_*.json` and `tools/results/`, which `voice_agents/.gitignore` keeps out of git, along with `.env` files.
 
 ## Shared design choices
