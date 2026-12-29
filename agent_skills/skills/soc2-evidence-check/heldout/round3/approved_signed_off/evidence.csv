@@ -1,0 +1,3 @@
+control_id,period,collected_date,owner,approver,approved,file
+CC7.2-VULN,2026-Q3,2026-10-05,Sara Lim,Arjun Patel,Signed off,scan_q3.pdf
+CC7.2-VULN,2026-Q4,2027-01-06,Sara Lim,Arjun Patel,Signed off,scan_q4.pdf

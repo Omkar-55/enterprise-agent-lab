@@ -17,9 +17,9 @@
     {
       "id": "period_words",
       "what": "Quarter written Q3 2026 and Q4-2026",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
@@ -28,27 +28,27 @@
         },
         {
           "check": "summary.readiness_pct eq 100.0",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 100.0
         }
       ]
     },
     {
       "id": "collected_day_first",
       "what": "Collected dates written 08/10/2026 and 09/01/2027",
-      "passed": false,
-      "crashed": true,
-      "exit": 1,
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
-          "ok": false,
-          "got": "Traceback (most recent call last):\n  File \"/home/claude/enterprise-agent-lab/agent_skills/skills/soc2-evidence-check/scripts/evidence_check.py\", line 248, in <m..."
+          "ok": true,
+          "got": ""
         },
         {
           "check": "summary.readiness_pct eq 100.0",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 100.0
         }
       ]
     },
@@ -107,6 +107,50 @@
     {
       "id": "approved_word_approved",
       "what": "Approved written Approved",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "summary.readiness_pct eq 100.0",
+          "ok": false,
+          "got": 0.0
+        }
+      ]
+    }
+  ],
+  "round3": [
+    {
+      "id": "control_id_spacing",
+      "what": "Control id written 'CC7.2 - VULN' with spaces",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "summary.readiness_pct eq 100.0",
+          "ok": false,
+          "got": 0.0
+        }
+      ]
+    },
+    {
+      "id": "approver_trailing_dot",
+      "what": "Approver is the owner, written 'Sara Lim.'",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "findings contains \"segregation\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "approved_signed_off",
+      "what": "Approved written Signed off",
       "passed": false,
       "crashed": false,
       "exit": 1,

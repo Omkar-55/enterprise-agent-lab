@@ -104,5 +104,6 @@
    ]
   }
  ],
- "first_run": "2 of 4"
+ "first_run": "2 of 4",
+ "notes": "Round 1 was used for fixes (period labels like Q3 2026 read; day-first collected dates read; a bad date now stops with a one-line error instead of a crash), so it now counts as seen."
 }

@@ -1,0 +1,75 @@
+{
+ "about": "Round 3: three new logs, written and pushed before the round 2 fixes.",
+ "cases": [
+  {
+   "id": "control_id_spacing",
+   "what": "Control id written 'CC7.2 - VULN' with spaces",
+   "args": [
+    "scripts/evidence_check.py",
+    "heldout/round3/control_id_spacing/evidence.csv",
+    "--start",
+    "2026-07-01",
+    "--end",
+    "2026-12-31",
+    "--as-of",
+    "2027-01-15",
+    "--controls",
+    "heldout/round3/control_id_spacing/controls.json"
+   ],
+   "checks": [
+    [
+     "summary.readiness_pct",
+     "eq",
+     100.0
+    ]
+   ]
+  },
+  {
+   "id": "approver_trailing_dot",
+   "what": "Approver is the owner, written 'Sara Lim.'",
+   "args": [
+    "scripts/evidence_check.py",
+    "heldout/round3/approver_trailing_dot/evidence.csv",
+    "--start",
+    "2026-07-01",
+    "--end",
+    "2026-12-31",
+    "--as-of",
+    "2027-01-15",
+    "--controls",
+    "heldout/round3/approver_trailing_dot/controls.json"
+   ],
+   "checks": [
+    [
+     "findings",
+     "contains",
+     "segregation"
+    ]
+   ]
+  },
+  {
+   "id": "approved_signed_off",
+   "what": "Approved written Signed off",
+   "args": [
+    "scripts/evidence_check.py",
+    "heldout/round3/approved_signed_off/evidence.csv",
+    "--start",
+    "2026-07-01",
+    "--end",
+    "2026-12-31",
+    "--as-of",
+    "2027-01-15",
+    "--controls",
+    "heldout/round3/approved_signed_off/controls.json"
+   ],
+   "checks": [
+    [
+     "summary.readiness_pct",
+     "eq",
+     100.0
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 3"
+}

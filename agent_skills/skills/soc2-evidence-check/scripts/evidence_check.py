@@ -19,7 +19,7 @@ import csv
 import json
 import re
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 
@@ -73,12 +73,46 @@ class CleanDictReader(csv.DictReader):
 HERE = Path(__file__).resolve().parent.parent
 
 
+_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d-%b-%Y", "%d %b %Y")
+
+
 def d(s):
-    return date.fromisoformat(s.strip()[:10]) if s and s.strip() else None
+    """ISO dates (with or without a time) or day first (08/10/2026, 08-Oct-2026). Month-first dates are not guessed."""
+    t = (s or "").strip()
+    if not t:
+        return None
+    if len(t) > 10 and t[4:5] == "-":
+        t = t[:10]
+    for fmt in _DATE_FORMATS:
+        try:
+            return datetime.strptime(t, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"date {t!r} is not one this script reads; use YYYY-MM-DD or DD/MM/YYYY")
 
 
 def norm(s):
     return (s or "").strip().lower()
+
+
+_MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), start=1)}
+
+
+def period_label(p):
+    """Period labels as trackers write them: Q3 2026, Q3-2026 and 2026 Q3 are 2026-Q3; Jul 2026, July 2026 and
+    07/2026 are 2026-07. Anything else is kept as written and will not match a due period."""
+    t = (p or "").strip()
+    m = re.fullmatch(r"(?i)q([1-4])[\s\-/]*(\d{4})|(\d{4})[\s\-/]*q([1-4])", t)
+    if m:
+        q, y = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
+        return f"{y}-Q{q}"
+    m = re.fullmatch(r"(?i)([a-z]{3})[a-z]*[\s\-/]+(\d{4})", t)
+    if m and m.group(1).lower() in _MONTHS:
+        return f"{m.group(2)}-{_MONTHS[m.group(1).lower()]:02d}"
+    m = re.fullmatch(r"(\d{1,2})[/\-](\d{4})", t)
+    if m and 1 <= int(m.group(1)) <= 12:
+        return f"{m.group(2)}-{int(m.group(1)):02d}"
+    return t
 
 
 def periods(freq, start, end):
@@ -118,7 +152,7 @@ def check(evidence, cfg, start, end, as_of=None, terminations=None, removals=Non
             findings.append({"severity": "low", "control": cid or "?", "issue": "evidence for a control not in the control set",
                              "detail": r.get("file", "")})
             continue
-        by_ctrl.setdefault(cid, {}).setdefault((r.get("period") or "").strip(), []).append(r)
+        by_ctrl.setdefault(cid, {}).setdefault(period_label(r.get("period")), []).append(r)
 
     controls_out = []
     for c in cfg["controls"]:
@@ -237,9 +271,13 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if bool(a.terminations) != bool(a.removals):
         ap.error("--terminations and --removals go together")
-    cfg = json.loads(Path(a.controls).read_text())
-    res = check(read_csv(a.evidence), cfg, d(a.start), d(a.end), d(a.as_of) if a.as_of else None,
-                read_csv(a.terminations) if a.terminations else None, read_csv(a.removals) if a.removals else None)
+    try:
+        cfg = json.loads(Path(a.controls).read_text())
+        res = check(read_csv(a.evidence), cfg, d(a.start), d(a.end), d(a.as_of) if a.as_of else None,
+                    read_csv(a.terminations) if a.terminations else None, read_csv(a.removals) if a.removals else None)
+    except (OSError, KeyError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
     print(json.dumps(res, indent=2) if a.format == "json" else to_md(res))
     return 1 if res["summary"]["high"] else 0
 

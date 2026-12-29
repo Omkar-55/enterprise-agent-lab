@@ -71,5 +71,6 @@
    ]
   }
  ],
- "first_run": "0 of 3"
+ "first_run": "0 of 3",
+ "notes": "All three missed on new files after the round 1 fixes: a control id in lower case is not matched, an approver written with an extra space is not seen as the owner, and Approved is not read as approved. Round 2 is now used for fixes, and round 3 measures them."
 }

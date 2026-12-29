@@ -4,7 +4,7 @@ Each round's expected results were written, and committed, before the script was
 is held out only until a fix is made using it; after that it counts as seen, and the next round is the honest
 number. Regenerate with `python3 harness/heldout_eval.py --skill soc2-evidence-check --write`.
 
-## Round 1: 2 of 4 pass
+## Round 1: 4 of 4 pass
 
 Four evidence logs with the slips real audit trackers have, written and pushed before any fix.
 
@@ -13,9 +13,11 @@ First run, before any fix: 2 of 4.
 | Case | What is messy about it | Result |
 |---|---|---|
 | approved_Y | Approved written Y and TRUE | pass |
-| period_words | Quarter written Q3 2026 and Q4-2026 | fail: `summary.readiness_pct eq 100.0` got `0.0` |
-| collected_day_first | Collected dates written 08/10/2026 and 09/01/2027 | crash |
+| period_words | Quarter written Q3 2026 and Q4-2026 | pass |
+| collected_day_first | Collected dates written 08/10/2026 and 09/01/2027 | pass |
 | owner_approver_case | Approver is the owner, written in a different case | pass |
+
+Round 1 was used for fixes (period labels like Q3 2026 read; day-first collected dates read; a bad date now stops with a one-line error instead of a crash), so it now counts as seen.
 
 ## Round 2: 0 of 3 pass
 
@@ -28,3 +30,17 @@ First run, before any fix: 0 of 3.
 | control_id_lower | Control id written cc6.2-ar | fail: `summary.readiness_pct eq 100.0` got `0.0` |
 | approver_spaces | Approver is the owner with an extra space | fail: `findings contains "segregation"` got `[]` |
 | approved_word_approved | Approved written Approved | fail: `summary.readiness_pct eq 100.0` got `0.0` |
+
+All three missed on new files after the round 1 fixes: a control id in lower case is not matched, an approver written with an extra space is not seen as the owner, and Approved is not read as approved. Round 2 is now used for fixes, and round 3 measures them.
+
+## Round 3: 0 of 3 pass
+
+Round 3: three new logs, written and pushed before the round 2 fixes.
+
+First run, before any fix: 0 of 3.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| control_id_spacing | Control id written 'CC7.2 - VULN' with spaces | fail: `summary.readiness_pct eq 100.0` got `0.0` |
+| approver_trailing_dot | Approver is the owner, written 'Sara Lim.' | fail: `findings contains "segregation"` got `[]` |
+| approved_signed_off | Approved written Signed off | fail: `summary.readiness_pct eq 100.0` got `0.0` |

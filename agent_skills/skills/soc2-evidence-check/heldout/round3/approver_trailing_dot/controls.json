@@ -1,0 +1,16 @@
+{
+ "grace_days_after_period": 15,
+ "deprovision_max_days": 1,
+ "deprovision_systems": [
+  "sso"
+ ],
+ "controls": [
+  {
+   "id": "CC7.2-VULN",
+   "title": "Vulnerability scan",
+   "frequency": "quarterly",
+   "requires_approval": true,
+   "criteria": "CC7.2"
+  }
+ ]
+}
