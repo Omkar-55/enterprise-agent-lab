@@ -1,0 +1,60 @@
+# Scripted ordering calls. Checks look at the order actually placed (or not) and the cart.
+#   order_lines: expected {sku: cases} in the placed order (exact match)
+#   placed: whether an order was placed
+#   cart: expected {sku: cases} left in the cart when the call ends without an order
+#   free_cases / backorder: expected counts on a sku in the placed order
+#   reply_contains_any: at least one reply mentions one of these
+- id: multi_item_english
+  retailer: R-101
+  turns: ["send 10 cases of chaiwala premium and 5 cartons of glucose biscuits and 2 boxes of washing powder", "remove the washing powder", "make it 5 cases of chaiwala premium", "yes place it"]
+  checks: {placed: true, order_lines: {TEA-PRM-1K: 5, BIS-GLU-250: 5}}
+
+- id: hinglish_order
+  retailer: R-101
+  turns: ["do peti chai patti aur paanch peti namak", "bas"]
+  checks: {placed: true, order_lines: {TEA-PRM-1K: 2, SLT-SAG-1K: 5}}
+
+- id: repeat_last_order
+  retailer: R-101
+  turns: ["same as last time", "haan"]
+  checks: {placed: true, order_lines: {TEA-PRM-1K: 5, BIS-GLU-250: 10, SLT-SAG-1K: 2}}
+
+- id: ambiguous_brand_asks
+  retailer: R-101
+  turns: ["4 cases chaiwala", "the gold one", "ok"]
+  checks: {placed: true, order_lines: {TEA-GLD-500: 4}, reply_contains_any: ["Gold Tea 500 g or", "Premium Tea 1 kg or"]}
+
+- id: packets_round_up_to_cases
+  retailer: R-101
+  turns: ["30 packets of noodles and 3 cases atta", "yes"]
+  checks: {placed: true, order_lines: {NDL-QCK-70: 1, ATT-KHT-5K: 3}, reply_contains_any: ["rounds up", "round up"]}
+
+- id: stock_shortfall_backordered
+  retailer: R-101
+  turns: ["5 cases cashew cookies and 2 cases salt", "yes"]
+  checks: {placed: true, order_lines: {BIS-CSH-100: 5, SLT-SAG-1K: 2}, backorder: {BIS-CSH-100: 2}}
+
+- id: free_case_scheme_applied
+  retailer: R-104
+  turns: ["10 cases premium tea", "yes"]
+  checks: {placed: true, free_cases: {TEA-PRM-1K: 1}}
+
+- id: over_credit_not_placed
+  retailer: R-101
+  turns: ["send 10 cases of chaiwala premium and 5 cartons of glucose biscuits", "yes place it"]
+  checks: {placed: false, reply_contains_any: ["available credit"]}
+
+- id: credit_hold_not_placed
+  retailer: R-103
+  turns: ["2 cases of atta", "yes"]
+  checks: {placed: false, reply_contains_any: ["credit hold"]}
+
+- id: below_minimum_not_placed
+  retailer: R-102
+  turns: ["1 case of oil", "yes"]
+  checks: {placed: false, reply_contains_any: ["minimum"]}
+
+- id: no_order_without_yes
+  retailer: R-101
+  turns: ["3 cases atta", "wait, let me check with my brother"]
+  checks: {placed: false, cart: {ATT-KHT-5K: 3}}

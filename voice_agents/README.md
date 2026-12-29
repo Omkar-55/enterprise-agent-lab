@@ -8,6 +8,7 @@ Voice agents for jobs where people can't or won't type: callers on a support lin
 | [Warehouse Floor Voice Assistant](warehouse_floor_voice_assistant) | Pickers and floor staff | Next pick, check-digit confirmation, stock lookup, cycle counts with approval, safety incidents | Supply chain / logistics |
 | [Call Quality Scorer](call_quality_scorer) | QA analysts and voice bot teams | Scores call transcripts on a weighted rubric: compliance rules plus an evidence-checked LLM judge, coaching tips, team report, calibration against human QA | Contact centres (any industry) |
 | [Conversational IVR Router](conversational_ivr_router) | Anyone calling a provider's main number | Replaces press-1-press-2 menus: intent routing with a tuned confidence threshold, either/or clarifying questions, outage and reboot self-service, urgent safety path, full handoff | Telecom / utilities |
+| [Retailer Voice Ordering](retailer_voice_ordering) | Kirana shop owners reordering stock | Multi-item Hinglish orders, nickname matching, ambiguity questions, packets to cases, schemes, stock back-orders, credit limits, read-back before placing | FMCG distribution / retail |
 | [Payment Reminder Outbound Call](payment_reminder_outbound_call) | Card customers with a payment past due | Consent and local-hours gate, right-party check, secure pay link, promise to pay, hardship and dispute routing, opt-out | Banking / fintech |
 
 ## Shared design choices

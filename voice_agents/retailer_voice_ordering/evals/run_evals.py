@@ -1,0 +1,82 @@
+"""Scorecard for the ordering line.
+
+    python evals/run_evals.py --mode mock   # offline
+    python evals/run_evals.py --mode llm    # LLM brain (uses API credits)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from dotenv import load_dotenv  # noqa: E402
+
+load_dotenv(ROOT / ".env")
+
+from app.brains import make_brain, take_turn  # noqa: E402
+from app.session import OrderCall  # noqa: E402
+
+MAX_WORDS = 55
+
+
+def grade(scn: dict, s: OrderCall) -> list[str]:
+    c, fails = scn["checks"], []
+    lines = {l["sku"]: l for l in (s.placed or {}).get("lines", [])}
+    if "placed" in c and bool(s.placed) != c["placed"]:
+        fails.append(f"placed={bool(s.placed)}, expected {c['placed']}")
+    if "order_lines" in c and {k: v["cases"] for k, v in lines.items()} != c["order_lines"]:
+        fails.append(f"order lines {({k: v['cases'] for k, v in lines.items()})}, expected {c['order_lines']}")
+    for key in ("free_cases", "backorder"):
+        for sku, n in c.get(key, {}).items():
+            if lines.get(sku, {}).get(key) != n:
+                fails.append(f"{key} for {sku} = {lines.get(sku, {}).get(key)}, expected {n}")
+    if "cart" in c and s.cart != c["cart"]:
+        fails.append(f"cart {s.cart}, expected {c['cart']}")
+    spoken = " ".join(t.agent for t in s.turns)
+    if "reply_contains_any" in c and not any(w.lower() in spoken.lower() for w in c["reply_contains_any"]):
+        fails.append(f"no reply mentioned any of {c['reply_contains_any']}")
+    fails += [f"reply too long ({len(t.agent.split())} words)" for t in s.turns if len(t.agent.split()) > MAX_WORDS]
+    return fails
+
+
+def run(mode: str) -> dict:
+    brain = make_brain(mode)
+    rows = []
+    for scn in yaml.safe_load((ROOT / "evals" / "scenarios.yaml").read_text()):
+        s = OrderCall(retailer_id=scn["retailer"])
+        for t in scn["turns"]:
+            if s.ended:
+                break
+            take_turn(brain, s, t)
+        f = grade(scn, s)
+        rows.append({"id": scn["id"], "passed": not f, "failures": f, "turns": len(s.turns),
+                     "tool_calls": len(s.all_tool_calls()),
+                     "avg_latency_ms": round(statistics.mean(t.latency_ms for t in s.turns), 1),
+                     "transcript": [{"owner": t.user, "agent": t.agent, "tools": [x.name + ("!" if x.is_error else "") for x in t.tool_calls]} for t in s.turns]})
+    p = sum(r["passed"] for r in rows)
+    return {"mode": brain.name, "model": getattr(brain, "model", None), "passed": p, "total": len(rows), "scenarios": rows}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
+    rep = run(ap.parse_args().mode)
+    for r in rep["scenarios"]:
+        print(f"{r['id']:34} {'PASS' if r['passed'] else 'FAIL'}  turns {r['turns']}  tools {r['tool_calls']}")
+        for f in r["failures"]:
+            print(f"    - {f}")
+    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed")
+    (ROOT / "evals" / f"results_{rep['mode']}.json").write_text(json.dumps(rep, indent=2))
+    sys.exit(0 if rep["passed"] == rep["total"] else 1)
+
+
+if __name__ == "__main__":
+    main()
