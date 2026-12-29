@@ -79,6 +79,12 @@ proof_D  RETURN_TO_DESIGN  net quantity is 2.3 mm tall, minimum 4.0 mm   + veget
 Eval: decision accuracy 1.0, finding recall 1.0, nothing approved in error
 ```
 
+## Scenario eval: harder proofs
+
+`python evals/run_evals.py` draws 17 proofs in two sets. The **held-out set was written and pushed together with the dev set before any tuning** and is never used to tune.
+
+**First run, before any fixes: dev 6/9 (67%), held-out 6/8 (75%).** Full table: [`evals/results.md`](evals/results.md).
+
 ## PM notes
 
 ### Success metrics
