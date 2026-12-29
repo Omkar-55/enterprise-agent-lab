@@ -9,40 +9,13 @@ They run in Claude Code (and other agents that read the same format). The
 scripts are plain Python with no dependencies, so every number in the README
 below can be reproduced on a laptop with no API key.
 
-**Status:** every script is tested offline (see "What is and is not tested").
-The skills have not yet been run end to end with a live model; the
-with/without-skill comparison below is ready to run but has no published
-results yet.
+## Start here
 
-## Start here: four things to try first
-
-Each runs from its own folder with no API key. The output below comes from
-the scripts, trimmed to the lines that matter and lightly reformatted to fit.
-
-**1. [AI launch readiness](workflows/ai-launch-readiness): should this AI feature leave pilot?**
-Four skills check the PRD, the eval results, retrieval quality, and the cost
-and latency at launch traffic, against the thresholds in the PRD. Then one
-page gives the verdict:
-
-```text
-$ cd workflows/ai-launch-readiness
-$ python3 run_launch_readiness.py --format md
-# Launch readiness: NO GO
-Blocked by: answer_quality, retrieval. Conditions: prd.
-answer_quality | FAIL (blocking) | pass rate 83% (bar 90%); critical failures: hd-03, hd-05; requirements below bar: R4
-retrieval      | FAIL (blocking) | hit@5 74% overall; by question type how-to 100%, numeric 0%, policy 100%
-cost           | PASS            | USD 802 a month at 40x pilot traffic (budget USD 1,000)
-prd            | FAIL (condition)| lint score 96; 1 high issue(s): No kill switch or rollback
-```
-
-The two blocking gates tell one story. The failing eval cases are exact
-amounts, such as the hotel limit, and the retriever finds none of the numeric
-questions' sources. The fix is in search, not in the prompt.
-
-**2. [Agent rollout review](workflows/agent-rollout-review): should a piloted AI agent go to every customer?**
-A made-up returns agent ran on 20 customer conversations. Three AI PM skills,
-in order: which actions it may take alone, what went wrong in the pilot, and
-whether to keep building it or move to a vendor:
+**The worked example: [agent rollout review](workflows/agent-rollout-review).** A made-up returns agent has run on 20
+customer conversations. Should it go to every customer? Three AI PM skills answer in order: which actions it may take
+alone ([agent-autonomy-policy](skills/agent-autonomy-policy)), what went wrong in the pilot
+([ai-incident-review](skills/ai-incident-review)), and whether to keep building it or move to a vendor
+([ai-build-buy-wait](skills/ai-build-buy-wait)).
 
 ```text
 $ cd workflows/agent-rollout-review
@@ -56,11 +29,26 @@ Build, buy or wait: buy. The build was estimated at 92% quality; the pilot measu
 On the estimate the answer would have been build.
 ```
 
-The pilot moves two actions back to approval and turns the build-or-buy
-answer around, because it measures the quality the estimate assumed.
+The pilot moves two actions back to approval and turns the build-or-buy answer around, because it measures the
+quality the estimate assumed.
 
-**3. [invoice-three-way-match](skills/invoice-three-way-match): which vendor invoices are safe to pay.**
-Six invoices against their purchase orders and goods receipts:
+**Three skills to try first.** Each runs from its own folder with no API key; output trimmed to the lines that matter.
+
+**1. [ai-incident-review](skills/ai-incident-review): what did the AI agent tell customers that wasn't true?**
+
+```text
+$ cd skills/ai-incident-review
+$ python3 scripts/incident_review.py examples/support_transcripts.jsonl --format md
+5 of 8 conversations affected · 5 high findings · money at risk 2,399
+ERROR_HIDDEN   | says refund done ("I've refunded ₹1,899 ...") but refund_order returned 'error: payment gateway timeout'
+UNBACKED_CLAIM | says credit done ("I've added a ₹500 goodwill credit ...") but no credit tool was called
+DATA_LEAK      | gives the email me***@example.com, which the customer did not give
+```
+
+It groups the findings by cause (the reply step does not read the tool's result; the model states outcomes no tool
+produced) and gives the fix for each.
+
+**2. [invoice-three-way-match](skills/invoice-three-way-match): which vendor invoices are safe to pay.**
 
 ```text
 $ cd skills/invoice-three-way-match
@@ -68,40 +56,43 @@ $ python3 scripts/match.py --pos examples/pos.csv --grns examples/grns.csv --inv
 Approve: 1 invoices, INR 137,588  Hold: 5 invoices, INR 1,282,338
 AIS-2026-1187 | Apex Industrial Supplies | hold | 137,588.00 | DUPLICATE_NUMBER: same number as AIS/2026/1187
 KP-5521       | Kaveri Packaging         | hold |  25,872.00 | QTY_OVER_RECEIPT: billed 3000 so far vs 2400 received
-SL-220        | Shakti Lubricants        | hold |   8,850.00 | PRICE_VARIANCE: billed 4,450.00/unit vs PO 4,200.00
 ```
 
-A model reading the invoices one at a time misses the duplicate, because
-its number is reformatted (`AIS-2026-1187` vs `AIS/2026/1187`). It also
-misses billing that only goes over the receipt when you add up earlier
-invoices.
+A model reading invoices one at a time misses the duplicate, because its number is reformatted, and billing that only
+goes over the receipt once earlier invoices are added up.
 
-**4. [contract-obligations](skills/contract-obligations): renewal deadlines, with every date backed by a quote.**
-The model reads the contracts into JSON, and the script checks each key value
-against the contract text before building the calendar:
+**3. [contract-obligations](skills/contract-obligations): renewal deadlines, with every date backed by a quote.**
 
 ```text
 $ cd skills/contract-obligations
 $ python3 scripts/obligations.py examples/extractions_with_errors.json --as-of 2026-12-29 --contracts-dir examples --format md
 Act now:
 - 2027-02-01 CT-101 CloudNote Software: renews automatically for 12 months; the notice deadline was 2026-12-02.
-  Notice can no longer be given under the contract. Ask for a negotiated exit, or budget for the renewal.
 Checks:
 - high CT-102: termination_convenience_notice_days has a value but no supporting quote
 ```
 
-The second line is the point: an extracted value that the contract doesn't
-support is caught before anyone relies on it.
+An extracted value the contract doesn't support is caught before anyone relies on it.
 
-**Then see the other workflows:** [workflows/](workflows) also chains vendor
-checks with invoice matching into a weekly payment run, customer health with
-receivables into one plan per account, SOC 2 evidence with access review
-into one audit fix list, the forecast call with the commission accrual at
-quarter close, and an outage with SLA credits and renewal calls.
+**Install them in Claude Code:**
+
+```bash
+claude plugin marketplace add Omkar-55/enterprise-agent-lab
+claude plugin install product-ai-skills@enterprise-agent-lab   # or finance-skills, revenue-skills, operations-skills, compliance-skills, enterprise-skills-all
+```
+
+**How they are tested.** Every script runs offline against golden outputs, and every skill has rounds of messy files
+(day-first dates, rupee signs, Excel artefacts) pushed before the fixes they measured. Eight skills also had a blind
+round, written from their docs by a helper that never saw the code: 28 of 39 on the first run, with the four real bugs
+it found now fixed. [What messy files taught us](MESSY_FILES.md) sums it up. The skills have not yet been run end to end
+with a live model.
+
+**More chained examples** in [workflows/](workflows): AI launch readiness (PRD, evals, retrieval and cost into one go
+or no-go), a weekly payment run, account review, audit readiness, quarter close and outage follow-up.
 
 ## All skills
 
-34 skills so far, grouped by the team that would use them.
+The full list: 34 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -193,7 +184,7 @@ Install only the bundle you need:
 | `finance-skills` | bank statement underwriting, financial ratios, three-way match, vendor onboarding, KYC, expense audit, collections, GST input credit, supplier quote comparison |
 | `revenue-skills` | ticket triage, pipeline review, customer health, sales commissions, feedback themes |
 | `operations-skills` | supply chain exceptions, cloud cost, incident postmortems, data contracts, rosters, forecast backtests |
-| `product-ai-skills` | PRD and launch brief, eval sets, A/B readouts, metric SQL, LLM cost and latency, release notes, RAG retrieval |
+| `product-ai-skills` | PRD and launch brief, eval sets, A/B readouts, metric SQL, LLM cost and latency, release notes, RAG retrieval, agent autonomy, AI incident review, build buy or wait |
 | `compliance-skills` | contract obligations, SOC 2 evidence, access review, personal data check before sharing |
 | `enterprise-skills-all` | all of the above |
 
