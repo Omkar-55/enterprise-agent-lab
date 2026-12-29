@@ -149,7 +149,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 469 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 470 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -765,7 +765,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (469 tests, no network):** every script on every example
+- **Tested here (470 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
@@ -791,9 +791,10 @@ identifiers a checker has to recognise:
 | Email | Addresses at `example.com`, `example.org` and `example.net`, reserved for documentation (RFC 2606) | No |
 | Payment card | 4111 1111 1111 1111 and 5555 5555 5555 4444, widely published test numbers that are not issued to cardholders | No |
 | Aadhaar | UIDAI's published test numbers (999941057058, 999971658847); the "fails the check" cases use numbers that fail the Verhoeff check digit | No |
-| GSTIN | Made-up PANs inside a GSTIN with a correct check digit, so the checks can be tested; the "invalid" cases fail the check digit | Not guaranteed: India has no reserved test range |
-| PAN, Udyam number | Made-up values in the right format | Not guaranteed, for the same reason |
-| Mobile number | Made-up 10-digit numbers | Not guaranteed: no range is reserved for fiction |
+| PAN | Obviously patterned: the ZZZ series with counter digits and a final Z (ZZZCN0002Z), keeping the holder-type and name letters the checks test | Very unlikely; India has no reserved test range, so not guaranteed |
+| GSTIN | Those PANs inside a GSTIN with a correct check digit where a valid one is needed; the "invalid" cases fail the check digit, so they cannot be issued | Valid ones: very unlikely, not guaranteed. Invalid ones: no |
+| Udyam number | District code 00 and serial numbers 0000001 to 0000004 | Very unlikely, not guaranteed |
+| Mobile number | Patterned numbers 90000 00001 and 90000 00002, used only where the check needs a valid mobile format | Not guaranteed: no range is reserved for fiction |
 | IFSC | Real-format branch codes; branch codes are public and identify a bank branch, not a person | Branch codes may be real; the account numbers next to them are made up |
 
 None of the values was copied from a real record, and none of the "not guaranteed" ones should be looked up or

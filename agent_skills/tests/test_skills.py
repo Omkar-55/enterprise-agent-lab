@@ -497,8 +497,8 @@ def _gst(state, pan):
 
 
 def _vendor(**kw):
-    base = dict(request_id="R", legal_name="Nilgiri Packaging Pvt Ltd", constitution="company", pan="XQKCN4821C",
-                gstin=_gst("29", "XQKCN4821C"), state="Karnataka", ifsc="HDFC0001234", bank_account="50200012345678",
+    base = dict(request_id="R", legal_name="Nilgiri Packaging Pvt Ltd", constitution="company", pan="ZZZCN0022Z",
+                gstin=_gst("29", "ZZZCN0022Z"), state="Karnataka", ifsc="HDFC0001234", bank_account="50200012345678",
                 bank_account_name="Nilgiri Packaging Pvt Ltd", udyam="", payment_terms_days="30", directors="")
     base.update(kw)
     return base
@@ -509,7 +509,10 @@ def _codes(v, master=(), wl=()):
 
 
 def test_vc_gstin_checksum_known_valid():
-    assert vc.gstin_check_digit("27AAPFU0939F1Z") == "V"
+    # the two skills' check-digit code was written separately; they must agree on a patterned sample GSTIN
+    g14 = "29ZZZCN0002Z1Z"
+    assert gst.gstin_ok(g14 + vc.gstin_check_digit(g14))
+    assert not gst.gstin_ok(g14 + ("A" if vc.gstin_check_digit(g14) != "A" else "B"))
 
 
 def test_vc_clean_vendor_is_ready():
@@ -517,7 +520,7 @@ def test_vc_clean_vendor_is_ready():
 
 
 def test_vc_single_typo_in_gstin_caught():
-    good = _gst("29", "XQKCN4821C")
+    good = _gst("29", "ZZZCN0022Z")
     typo = good[:14] + ("0" if good[14] != "0" else "1")
     assert "GSTIN_CHECKSUM" in _codes(_vendor(gstin=typo))
 
@@ -1431,7 +1434,7 @@ gst = load("gst-itc-reconciliation", "itc_recon.py")
 
 def test_gst_invoice_numbers_and_gstin():
     assert gst.inv_key("NOS/2026/0412") == gst.inv_key("nos-2026-412") == gst.inv_key("NOS 2026 412")
-    assert gst.gstin_ok("29AAZCN0001A1ZR") and not gst.gstin_ok("29AAZCN0001A1ZS")
+    assert gst.gstin_ok("29ZZZCN0002Z1Z7") and not gst.gstin_ok("29ZZZCN0002Z1ZS")
 
 
 def test_gst_claim_deadline_follows_the_financial_year():
@@ -1561,7 +1564,7 @@ def test_rag_conflicting_labels_are_reported(tmp_path):
 def test_vendor_names_match_in_any_word_order_and_ids_ignore_separators():
     vc = load("vendor-onboarding-checks", "check_vendors.py")
     assert vc.similar("Lokande, Arvind", "Arvind Lokande") > 0.95
-    assert vc.ident(" 29-xkfck1111a-1z1 ") == "29XKFCK1111A1Z1"
+    assert vc.ident(" 29-zzzck0012z-1z8 ") == "29ZZZCK0012Z1Z8"
 
 
 def test_collections_dispute_words():
@@ -1569,3 +1572,16 @@ def test_collections_dispute_words():
     assert [ar.is_disputed(v, "I") for v in ("Disputed", "In dispute", "y", "", "no")] == [True, True, True, False, False]
     with pytest.raises(ValueError, match="cannot tell"):
         ar.is_disputed("maybe", "I-1")
+
+
+def test_sample_pans_and_mobiles_are_patterned():
+    sample = [f for f in ROOT.rglob("*") if f.suffix.lower() in (".csv", ".json", ".jsonl", ".txt")
+              and "eval_results" not in f.parts]
+    pan = re.compile(r"(?<![0-9A-Za-z])(?:\d{2})?([A-Za-z]{3}[ABCFGHLJPTKabcfghljptk][A-Za-z]\d{4}[A-Za-z])")
+    for f in sample:
+        t = f.read_text(errors="replace")
+        for m in pan.finditer(t):
+            assert m.group(1).upper().startswith("ZZZ"), f"{f}: PAN-like {m.group(1)} is not in the patterned ZZZ series"
+        for m in re.finditer(r"(?<![\d-])(?:\+91[\s-]?|0)?([6-9]\d{4})[\s-]?(\d{5})(?![\d-])", t):
+            if f.parent.name in ("examples", "heldout") or "heldout" in f.parts:
+                assert m.group(1) == "90000", f"{f}: mobile-like {m.group(0)} is not a patterned sample number"

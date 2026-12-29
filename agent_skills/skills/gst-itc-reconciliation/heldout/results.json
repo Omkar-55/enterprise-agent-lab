@@ -101,8 +101,8 @@
           "check": "notes contains \"booked 2 times\"",
           "ok": true,
           "got": [
-            "invoice OL-9002 from 27AAZFO0002B1ZL is booked 2 times; only one can be claimed",
-            "invoice OL/9002 from 27AAZFO0002B1ZL is booked 2 times; only one can be claimed"
+            "invoice OL-9002 from 27ZZZFO0004Z1Z2 is booked 2 times; only one can be claimed",
+            "invoice OL/9002 from 27ZZZFO0004Z1Z2 is booked 2 times; only one can be claimed"
           ]
         },
         {

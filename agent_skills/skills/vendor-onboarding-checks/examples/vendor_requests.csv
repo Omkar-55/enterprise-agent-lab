@@ -1,7 +1,7 @@
 request_id,legal_name,constitution,pan,gstin,gst_registered,state,ifsc,bank_account,bank_account_name,udyam,payment_terms_days,directors
-VR-01,Nilgiri Packaging Pvt Ltd,company,XQKCN4821C,29XQKCN4821C1ZY,yes,Karnataka,HDFC0001234,50200012345678,Nilgiri Packaging Private Limited,,45,Kavya Iyer; Suresh Gowda
-VR-02,Rathore Steel Traders,firm,XRTFR7310F,27XRTFR7310F1ZD,yes,Gujarat,SBIN0004567,38211122233,Rathore Steel Traders,UDYAM-GJ-01-0012345,60,Vikram Rathore
-VR-03,Meridian Facility Cleaning LLP,firm,XMQFM5562J,29XMQFM5562J1ZA,yes,Karnataka,ICIC0006789,012345678901,Meridian Facility Cleaning LLP,,30,Neha Kulkarni
-VR-04,Kestrel IT Solutions Pvt Ltd,company,XHDCK9021A,36XHDCK9021A1ZY,yes,Telangana,UTIB0000999,917020045678123,Rohan Mehta,,30,Rohan Mehta
-VR-05,Vistara Office Supplies Pvt Ltd,company,XPVCV3318K,29XPVCV3319K1Z1,yes,Karnataka,KKBK0000811,7712345678,Vistara Office Supplies Pvt Ltd,,30,Imran Shaikh
-VR-06,Glacier Cold Chain Pvt Ltd,company,XQRCG2201B,24XQRCG2201B1ZO,yes,Gujarat,BARB0VADODA,29870100012345,Glacier Cold Chain Pvt Ltd,,30,Arvind Lokhande; Meera Shah
+VR-01,Nilgiri Packaging Pvt Ltd,company,ZZZCN0022Z,29ZZZCN0022Z1Z3,yes,Karnataka,HDFC0001234,50200012345678,Nilgiri Packaging Private Limited,,45,Kavya Iyer; Suresh Gowda
+VR-02,Rathore Steel Traders,firm,ZZZFR0024Z,27ZZZFR0024Z1ZV,yes,Gujarat,SBIN0004567,38211122233,Rathore Steel Traders,UDYAM-GJ-00-0000001,60,Vikram Rathore
+VR-03,Meridian Facility Cleaning LLP,firm,ZZZFM0015Z,29ZZZFM0015Z1ZA,yes,Karnataka,ICIC0006789,012345678901,Meridian Facility Cleaning LLP,,30,Neha Kulkarni
+VR-04,Kestrel IT Solutions Pvt Ltd,company,ZZZCK0011Z,36ZZZCK0011Z1ZE,yes,Telangana,UTIB0000999,917020045678123,Rohan Mehta,,30,Rohan Mehta
+VR-05,Vistara Office Supplies Pvt Ltd,company,ZZZCV0019Z,29ZZZCV0020Z1ZX,yes,Karnataka,KKBK0000811,1012345678,Vistara Office Supplies Pvt Ltd,,30,Imran Shaikh
+VR-06,Glacier Cold Chain Pvt Ltd,company,ZZZCG0023Z,24ZZZCG0023Z1ZJ,yes,Gujarat,BARB0VADODA,29870100012345,Glacier Cold Chain Pvt Ltd,,30,Arvind Lokhande; Meera Shah

@@ -71,7 +71,7 @@
       "kind": "phone",
       "confidence": "high",
       "why": "Indian mobile number",
-      "sample": "+9***********45"
+      "sample": "+9***********01"
     },
     {
       "line": 2,
@@ -95,7 +95,7 @@
       "kind": "phone",
       "confidence": "high",
       "why": "Indian mobile number",
-      "sample": "98******45"
+      "sample": "90******02"
     },
     {
       "line": 3,
@@ -119,7 +119,7 @@
       "kind": "pan",
       "confidence": "high",
       "why": "PAN format",
-      "sample": "AB******4K"
+      "sample": "ZZ******7Z"
     }
   ],
   "findings_total": 9

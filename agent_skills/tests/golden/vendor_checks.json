@@ -36,7 +36,7 @@
         {
           "severity": "high",
           "code": "GSTIN_CHECKSUM",
-          "detail": "GSTIN 29XMQFM5562J1ZA fails the check digit (expected 8); likely a typo."
+          "detail": "GSTIN 29ZZZFM0015Z1ZA fails the check digit (expected X); likely a typo."
         },
         {
           "severity": "medium",
@@ -70,7 +70,7 @@
         {
           "severity": "high",
           "code": "GSTIN_PAN_MISMATCH",
-          "detail": "PAN inside GSTIN is XPVCV3319K, PAN given is XPVCV3318K."
+          "detail": "PAN inside GSTIN is ZZZCV0020Z, PAN given is ZZZCV0019Z."
         }
       ]
     },
