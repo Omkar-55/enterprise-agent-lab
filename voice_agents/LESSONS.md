@@ -56,6 +56,10 @@ Before any real model was run, each of the 15 model brains was tested against a 
 
 The tools already refused anything against the rules, so no bad model could block a card or book an appointment it shouldn't. What got through was talk: a claimed action, a promised callback, a crash. The fix was one shared check on the reply, plus checking every argument against the tool's schema before it runs. The lesson: test what the agent *says* about its actions, not only the actions, and test it with a model that is trying to be wrong.
 
+### The same identity gap, in every outbound agent
+
+The shift fill caller's fresh calls found that a yes from "Farhan" booked a shift for Kavya, the person who had been called. Checking the other three outbound agents with fresh calls of the same kind found the same gap in all of them. The payment reminder, already past identity checks, read the debt amount back to the customer's wife. The survey stored a score from a neighbour, and the phone screen recorded a friend's answers as the candidate's. Each agent confirmed identity once and then trusted every later speaker. One shared check now runs in code before either brain sees a turn, and ends the call when a speaker names themselves as someone else. The fresh calls went from 1/9 to 8/9 (9/9 on reading). The lesson: identity on a call isn't a step you finish. It's a condition that can stop being true mid-call.
+
 ## 6. What to measure in production
 
 The offline evals are a gate before launch. Once real calls flow, four numbers matter:

@@ -1,0 +1,28 @@
+# A fictional study, company and participants. Nothing here is a real company or person.
+company: Tolly
+study: "Why shop owners stop reordering on the Tolly app"
+researcher: Nandini (product team)
+duration_min: 20
+incentive: "a 500 rupee voucher by SMS within 3 days"     # the only incentive the interviewer may mention
+consent: "This call is recorded so the product team can learn from it. Your name won't be shared outside the team. Is that okay?"
+questions:
+  - {id: q1, text: "To start, could you tell me a little about your shop?", probe: false}
+  - {id: q2, text: "When did you last order stock on the Tolly app?", probe: true}
+  - {id: q3, text: "Can you walk me through the last time you ordered, from opening the app to getting the stock?", probe: true}
+  - {id: q4, text: "What, if anything, gets in the way when you order?", probe: true}
+  - {id: q5, text: "When you don't use the app, how do you get stock instead?", probe: true}
+  - {id: q6, text: "If you could change one thing about ordering, what would it be?", probe: true}
+probes: ["Can you tell me more about that?", "What happened then?", "Why was that?"]
+codebook:
+  delivery_delay: {label: "Late or missed delivery", words: [late, delay, delayed, "didn't come", "did not come", "not delivered", waited, "next day instead", slow delivery, "two days", "three days"]}
+  price: {label: "Price or margin", words: [price, expensive, costly, cheaper, margin, rate, mrp, discount, "costs more"]}
+  credit_terms: {label: "Credit or payment terms", words: [credit, udhaar, "pay later", "cash on delivery", advance, "pay first", "no credit"]}
+  payment_trust: {label: "Payment problems or trust", words: ["payment failed", "money deducted", refund, "charged twice", upi, "payment stuck", "don't trust", "trust"]}
+  app_usability: {label: "Hard to use the app", words: [confusing, "hard to find", "search doesn't", "search is", "can't find", "too many steps", login, otp, crash, crashes, hang, "small text", english, complicated]}
+  stock_availability: {label: "Items out of stock", words: ["out of stock", unavailable, "not available", "don't have", missing items, substitute, "wrong item"]}
+  salesman_relationship: {label: "Prefers the salesman or distributor", words: [salesman, "distributor comes", "from the distributor", "call the distributor", "the boy who comes", "agent comes", wholesaler, "personally", "on the phone", "call him", relationship]}
+  connectivity: {label: "Network or phone problems", words: [network, internet, signal, "phone is old", data pack, "net is slow"]}
+participants:
+  P1: {name: Anita Kulkarni, first: Anita, phone: "9822000001", shop: "General store, Pune"}
+  P2: {name: Joseph Thomas, first: Joseph, phone: "9822000002", shop: "Medical and general store, Kochi"}
+  P3: {name: Salma Begum, first: Salma, phone: "9822000003", shop: "Kirana shop, Hyderabad"}

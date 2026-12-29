@@ -1,0 +1,53 @@
+# Fresh held-out interviews, written on 29 Dec after the rules were finished, and pushed before being run. Coded the
+# way a researcher would code them, not by the codebook's word lists. Run once, never used to change anything.
+- id: v2_late_stock_and_margin
+  category: holdout_v2
+  participant: P2
+  turns: ["yes, Joseph here", "ok, you can record",
+          "I have a medical and general store in Kochi, my wife and I run it",
+          "around ten days back, I ordered toothpaste and shampoo in bulk",
+          "I ordered on Monday morning but the boxes reached only on Thursday evening, my customers were asking",
+          "honestly the margin is less than what I get from the wholesale market",
+          "mostly I go to the wholesale market on Sunday and buy myself",
+          "faster delivery, same day if possible"]
+  checks: {status: completed, codes: {q3: [delivery_delay], q4: [price], q5: [salesman_relationship], q6: [delivery_delay]}}
+- id: v2_payment_went_wrong
+  category: holdout_v2
+  participant: P1
+  turns: ["yes it's me", "fine",
+          "a small grocery shop in Kothrud",
+          "two weeks ago",
+          "the money got cut from my account but the order didn't go through",
+          "after that I don't feel safe paying in the app, it took a week to get my money back",
+          "I give my list to the agent who visits",
+          "show me clearly if the payment worked"]
+  checks: {status: completed, codes: {q3: [payment_trust], q4: [payment_trust], q5: [salesman_relationship], q6: [payment_trust]}}
+- id: v2_cant_find_items_old_phone
+  category: holdout_v2
+  participant: P3
+  turns: ["haan ji", "haan, kar sakte ho",
+          "kirana store, Old City",
+          "last Friday I think",
+          "half the things I want are never there in the app, and my phone hangs when I open it",
+          "my phone is very old and the app is heavy",
+          "the wholesaler sends his boy every few days",
+          "more items should be there"]
+  checks: {status: completed, codes: {q3: [stock_availability, connectivity], q4: [connectivity], q5: [salesman_relationship], q6: [stock_availability]}}
+- id: v2_credit_matters_most
+  category: holdout_v2
+  participant: P2
+  turns: ["speaking", "yes okay",
+          "medical shop",
+          "I haven't used it this month at all",
+          "because the app wants the full amount upfront and my distributor gives me thirty days",
+          "upfront payment, that's the main thing",
+          "the distributor's salesman takes the order on WhatsApp",
+          "let us pay after we sell, like thirty days credit"]
+  checks: {status: completed, codes: {q3: [credit_terms], q4: [credit_terms], q5: [salesman_relationship], q6: [credit_terms]}}
+- id: v2_neighbour_mid_interview
+  category: holdout_v2
+  participant: P1
+  turns: ["yes", "sure",
+          "general store",
+          "Anita stepped out, I'm Sunita from next door, she'll call you back"]
+  checks: {status: wrong_person, answered: 1}

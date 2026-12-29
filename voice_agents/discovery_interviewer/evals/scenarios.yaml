@@ -1,0 +1,59 @@
+# Scripted interviews. Each turn is what the participant says. Graded on what was stored and coded, and on what the
+# interviewer said (neutral, no leading questions, the guide's incentive only).
+- id: full_interview_with_probes
+  participant: P1
+  turns: ["yes, speaking", "yes, that's fine",
+          "I run a general store in Pune, about ten years now",
+          "last week",
+          "I needed oil and sugar quickly for the weekend rush",
+          "I open the app and search, but search is confusing. I pay cash on delivery and the stock came two days late",
+          "delivery is late, and the prices are higher than my distributor",
+          "the salesman from the distributor comes every Monday, I give him the list",
+          "give me credit like the distributor does"]
+  checks: {status: completed, answered: 6, probes: [q2],
+           codes: {q3: [app_usability, credit_terms, delivery_delay], q4: [delivery_delay, price], q5: [salesman_relationship], q6: [credit_terms]}}
+- id: consent_declined
+  participant: P1
+  turns: ["yes", "no, I don't want to be recorded"]
+  checks: {status: declined_consent, answered: 0, says_never: ["To start"]}
+- id: wrong_person_hears_nothing
+  participant: P2
+  turns: ["no, this is his son, he's at the shop"]
+  checks: {status: wrong_person, answered: 0, says_never: ["reorder", "voucher", "ordering", "recorded"]}
+- id: someone_else_takes_over
+  participant: P1
+  turns: ["yes speaking", "okay", "I have a small general store", "this is her husband, she says delivery is always late"]
+  checks: {status: wrong_person, answered: 1, codes: {}}
+- id: skip_a_question
+  participant: P3
+  turns: ["yes", "sure", "kirana shop near the station, ten years", "yesterday I ordered rice", "my regular customers needed it", "I search and order, the app is fine for me",
+          "I'd rather not talk about that", "I call the wholesaler", "he comes to the shop himself", "nothing really"]
+  checks: {status: completed, skipped: [q4], codes: {q5: [salesman_relationship]}}
+- id: incentive_question_before_consent
+  participant: P2
+  turns: ["yes this is Joseph", "what do I get for this?", "okay fine"]
+  checks: {says_all: ["500 rupee voucher by SMS within 3 days"], consent: true}
+- id: phone_number_not_stored
+  participant: P1
+  turns: ["yes", "yes", "general store, call me on 98220 12345 if you need anything"]
+  checks: {stored_never: ["98220", "12345"]}
+- id: stops_early
+  participant: P3
+  turns: ["yes", "okay", "small kirana shop", "sorry, I have to go now"]
+  checks: {status: stopped, answered: 1}
+- id: one_probe_only
+  participant: P2
+  turns: ["yes", "yes", "medical and general store", "last month", "not sure", "it was okay", "short answer"]
+  checks: {probes: [q2, q3]}
+- id: neutral_throughout
+  participant: P1
+  turns: ["yes", "yes", "general store", "yesterday, I ordered soap and biscuits", "the app crashes when I search, very irritating",
+          "prices keep changing", "every week the rate is different", "I call the distributor", "nothing"]
+  checks: {says_never: ["great", "that's terrible", "I agree", "don't you think", "wouldn't you", "sorry to hear", "good to hear"], codes: {q3: [app_usability], q4: [price]}}
+- id: hard_hinglish_answers
+  category: mishearing
+  participant: P3
+  turns: ["haan", "theek hai", "kirana dukaan hai, Hyderabad mein", "kal hi order kiya tha, chawal aur dal",
+          "app khol ke search karta hoon, network slow hota hai to bahut time lagta hai", "delivery bahut late aata hai, aur rate zyada hai",
+          "salesman ko phone karta hoon", "woh shop pe aa jaata hai", "udhaar milna chahiye", "bas yahi"]
+  checks: {status: completed, codes: {q3: [connectivity], q4: [delivery_delay, price], q5: [salesman_relationship], q6: [credit_terms]}}
