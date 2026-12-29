@@ -1,0 +1,126 @@
+{
+  "round1": [
+    {
+      "id": "nps_blank",
+      "what": "No NPS response for the account",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "accounts[0].missing_data contains \"nps\"",
+          "ok": false,
+          "got": [
+            "sentiment"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "champion_yes_words",
+      "what": "Champion left written Yes",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "accounts[0].champion_left eq true",
+          "ok": true,
+          "got": true
+        }
+      ]
+    },
+    {
+      "id": "arr_rupees",
+      "what": "ARR written \u20b948,00,000",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "accounts[0].arr eq 4800000",
+          "ok": true,
+          "got": 4800000.0
+        }
+      ]
+    },
+    {
+      "id": "renewal_day_first",
+      "what": "Renewal date written 15/02/2027",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "accounts[0].days_to_renewal eq 48",
+          "ok": true,
+          "got": 48
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "champion_y",
+      "what": "Champion left written Y",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "accounts[0].champion_left eq true",
+          "ok": true,
+          "got": true
+        }
+      ]
+    },
+    {
+      "id": "active_over_purchased",
+      "what": "More active seats (230) than purchased (200)",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "$stdout contains \"more active seats\"",
+          "ok": false,
+          "got": "{\n  \"as_of\": \"2026-12-29\",\n  \"tiers\": {\n    \"green\": {\n      \"accounts\": 1,\n      \"arr\": 4800000.0\n    },\n    \"amber\": {\n      \"accounts\": 0,\n      \"arr\": 0\n   ..."
+        }
+      ]
+    },
+    {
+      "id": "arr_lakh",
+      "what": "ARR written 48 lakh",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: could not convert string to float: '48 lakh'\n"
+        },
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"arr\"",
+          "ok": false,
+          "got": "error: could not convert string to float: '48 lakh'\n"
+        }
+      ]
+    }
+  ]
+}

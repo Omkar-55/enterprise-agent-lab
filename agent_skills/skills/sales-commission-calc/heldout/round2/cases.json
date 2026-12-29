@@ -1,0 +1,62 @@
+{
+ "about": "Round 2: three new exports, written and pushed with round 1, before any fix.",
+ "cases": [
+  {
+   "id": "rep_name_case",
+   "what": "Rep written isha kapoor in lower case",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/round2/rep_name_case/deals.csv",
+    "--reps",
+    "heldout/round2/rep_name_case/reps.csv"
+   ],
+   "checks": [
+    [
+     "reps[0].payout",
+     "eq",
+     80000
+    ]
+   ]
+  },
+  {
+   "id": "close_day_first",
+   "what": "Close date written 10/11/2026",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/round2/close_day_first/deals.csv",
+    "--reps",
+    "heldout/round2/close_day_first/reps.csv"
+   ],
+   "checks": [
+    [
+     "reps[0].payout",
+     "eq",
+     80000
+    ]
+   ]
+  },
+  {
+   "id": "unknown_type",
+   "what": "Deal type written upsell, which the plan does not name",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/round2/unknown_type/deals.csv",
+    "--reps",
+    "heldout/round2/unknown_type/reps.csv"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "exceptions",
+     "contains",
+     "upsell"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 3"
+}

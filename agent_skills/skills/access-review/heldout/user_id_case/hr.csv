@@ -1,0 +1,4 @@
+user_id,name,status,termination_date,department,manager_id
+u1,Kavita Shah,active,,Finance,u9
+u2,Daniel Roy,terminated,2026-11-30,Finance,u9
+u9,Meera Pillai,active,,Finance,

@@ -1,0 +1,129 @@
+{
+  "round1": [
+    {
+      "id": "header_title_case",
+      "what": "Column names in Title Case",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "metrics.impact_duration_min eq 44.0",
+          "ok": true,
+          "got": 44.0
+        }
+      ]
+    },
+    {
+      "id": "type_caps",
+      "what": "Event types written in capitals (DEPLOY, ALERT)",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "suspected_triggers ne []",
+          "ok": false,
+          "got": []
+        },
+        {
+          "check": "metrics.detected eq \"2026-12-18 14:17\"",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "no_zone_event",
+      "what": "One event with no time zone among zoned ones",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: timestamp without a time zone: '2026-12-18 14:30:00'; add Z or an offset\n"
+        },
+        {
+          "check": "$stdout contains \"time zone\"",
+          "ok": false,
+          "got": ""
+        }
+      ]
+    },
+    {
+      "id": "duplicate_alert",
+      "what": "The same alert exported twice",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "metrics.detected eq \"2026-12-18 14:17\"",
+          "ok": true,
+          "got": "2026-12-18 14:17"
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "type_word_deployment",
+      "what": "Deploy events written deployment",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "suspected_triggers ne []",
+          "ok": false,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "blank_lines",
+      "what": "Blank lines between events",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "metrics.impact_duration_min eq 44.0",
+          "ok": true,
+          "got": 44.0
+        }
+      ]
+    },
+    {
+      "id": "event_after_resolve_no_zone",
+      "what": "An event with no time zone, written day first",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: Invalid isoformat string: '18/12/2026 15:40'\n"
+        },
+        {
+          "check": "$stdout contains \"time zone\"",
+          "ok": false,
+          "got": ""
+        }
+      ]
+    }
+  ]
+}

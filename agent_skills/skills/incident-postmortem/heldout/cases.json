@@ -1,0 +1,93 @@
+{
+ "about": "Four event exports with the slips real alert, pager and chat exports have, written and pushed before any fix.",
+ "cases": [
+  {
+   "id": "header_title_case",
+   "what": "Column names in Title Case",
+   "args": [
+    "scripts/timeline.py",
+    "timeline",
+    "heldout/header_title_case/events.csv",
+    "--metric",
+    "heldout/header_title_case/error_rate.csv"
+   ],
+   "checks": [
+    [
+     "metrics.impact_duration_min",
+     "eq",
+     44.0
+    ]
+   ]
+  },
+  {
+   "id": "type_caps",
+   "what": "Event types written in capitals (DEPLOY, ALERT)",
+   "args": [
+    "scripts/timeline.py",
+    "timeline",
+    "heldout/type_caps/events.csv",
+    "--metric",
+    "heldout/type_caps/error_rate.csv"
+   ],
+   "checks": [
+    [
+     "suspected_triggers",
+     "ne",
+     []
+    ],
+    [
+     "metrics.detected",
+     "eq",
+     "2026-12-18 14:17"
+    ]
+   ]
+  },
+  {
+   "id": "no_zone_event",
+   "what": "One event with no time zone among zoned ones",
+   "args": [
+    "scripts/timeline.py",
+    "timeline",
+    "heldout/no_zone_event/events.csv",
+    "--metric",
+    "heldout/no_zone_event/error_rate.csv"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$stdout",
+     "contains",
+     "time zone"
+    ]
+   ]
+  },
+  {
+   "id": "duplicate_alert",
+   "what": "The same alert exported twice",
+   "args": [
+    "scripts/timeline.py",
+    "timeline",
+    "heldout/duplicate_alert/events.csv",
+    "--metric",
+    "heldout/duplicate_alert/error_rate.csv"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "metrics.detected",
+     "eq",
+     "2026-12-18 14:17"
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 4"
+}

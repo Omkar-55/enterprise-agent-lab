@@ -1,0 +1,79 @@
+{
+ "about": "Four deal exports with the slips real CRM exports have, written and pushed before any fix.",
+ "cases": [
+  {
+   "id": "acv_rupees",
+   "what": "ACV written \u20b910,00,000",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/acv_rupees/deals.csv",
+    "--reps",
+    "heldout/acv_rupees/reps.csv"
+   ],
+   "checks": [
+    [
+     "reps[0].payout",
+     "eq",
+     80000
+    ]
+   ]
+  },
+  {
+   "id": "rep_name_space",
+   "what": "Rep written 'Isha Kapoor ' with a trailing space",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/rep_name_space/deals.csv",
+    "--reps",
+    "heldout/rep_name_space/reps.csv"
+   ],
+   "checks": [
+    [
+     "reps[0].payout",
+     "eq",
+     80000
+    ]
+   ]
+  },
+  {
+   "id": "type_caps",
+   "what": "Deal type written New",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/type_caps/deals.csv",
+    "--reps",
+    "heldout/type_caps/reps.csv"
+   ],
+   "checks": [
+    [
+     "reps[0].payout",
+     "eq",
+     80000
+    ]
+   ]
+  },
+  {
+   "id": "split_percent_sign",
+   "what": "Split written 50%",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/split_percent_sign/deals.csv",
+    "--reps",
+    "heldout/split_percent_sign/reps.csv"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "reps[0].payout",
+     "eq",
+     80000
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 4"
+}

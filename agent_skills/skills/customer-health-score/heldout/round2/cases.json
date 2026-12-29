@@ -1,0 +1,72 @@
+{
+ "about": "Round 2: three new exports, written and pushed with round 1, before any fix.",
+ "cases": [
+  {
+   "id": "champion_y",
+   "what": "Champion left written Y",
+   "args": [
+    "scripts/health.py",
+    "heldout/round2/champion_y/accounts.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "accounts[0].champion_left",
+     "eq",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "active_over_purchased",
+   "what": "More active seats (230) than purchased (200)",
+   "args": [
+    "scripts/health.py",
+    "heldout/round2/active_over_purchased/accounts.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$stdout",
+     "contains",
+     "more active seats"
+    ]
+   ]
+  },
+  {
+   "id": "arr_lakh",
+   "what": "ARR written 48 lakh",
+   "args": [
+    "scripts/health.py",
+    "heldout/round2/arr_lakh/accounts.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "arr"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 3"
+}

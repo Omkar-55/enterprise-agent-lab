@@ -1,0 +1,10 @@
+timestamp,source,type,actor,text
+2026-12-18T08:31:00Z,deploys,DEPLOY,ci-bot,payments-api v4.12.0 rolled out to 100% (connection pool size 50 -> 20)
+2026-12-18T14:12:00+05:30,chat,report,support-desk,Merchants reporting checkout timeouts on UPI
+2026-12-18T08:47:30Z,alerts,ALERT,pager,P1 payments-api error rate above 2% for 5 minutes
+2026-12-18T14:21:00+05:30,pager,ack,oncall-sre,Acknowledged P1 page
+2026-12-18T14:26:00+05:30,chat,note,oncall-sre,DB connections saturated at 20/20; queue growing
+2026-12-18T14:38:00+05:30,chat,decision,incident-lead,Decision: roll back payments-api to v4.11.3
+2026-12-18T09:12:00Z,deploys,mitigation,ci-bot,payments-api rolled back to v4.11.3
+2026-12-18T14:58:00+05:30,chat,note,oncall-sre,Error rate back under 1%; watching
+2026-12-18T15:20:00+05:30,chat,resolved,incident-lead,Incident resolved; failed transactions being reconciled

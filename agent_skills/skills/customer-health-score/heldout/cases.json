@@ -1,0 +1,79 @@
+{
+ "about": "Four account exports with the slips real CRM and usage exports have, written and pushed before any fix.",
+ "cases": [
+  {
+   "id": "nps_blank",
+   "what": "No NPS response for the account",
+   "args": [
+    "scripts/health.py",
+    "heldout/nps_blank/accounts.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "accounts[0].missing_data",
+     "contains",
+     "nps"
+    ]
+   ]
+  },
+  {
+   "id": "champion_yes_words",
+   "what": "Champion left written Yes",
+   "args": [
+    "scripts/health.py",
+    "heldout/champion_yes_words/accounts.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "accounts[0].champion_left",
+     "eq",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "arr_rupees",
+   "what": "ARR written \u20b948,00,000",
+   "args": [
+    "scripts/health.py",
+    "heldout/arr_rupees/accounts.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "accounts[0].arr",
+     "eq",
+     4800000
+    ]
+   ]
+  },
+  {
+   "id": "renewal_day_first",
+   "what": "Renewal date written 15/02/2027",
+   "args": [
+    "scripts/health.py",
+    "heldout/renewal_day_first/accounts.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "accounts[0].days_to_renewal",
+     "eq",
+     48
+    ]
+   ]
+  }
+ ],
+ "first_run": "3 of 4"
+}

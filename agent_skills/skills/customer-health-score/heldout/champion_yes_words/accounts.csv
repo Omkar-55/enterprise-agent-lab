@@ -1,0 +1,2 @@
+account_id,name,arr,renewal_date,seats_purchased,seats_active_30d,seats_active_prev_30d,core_feature_adoption_pct,tickets_90d,p1_tickets_90d,nps,champion_left,days_since_exec_meeting,invoice_days_overdue
+A-1,Harbor Pharma,4800000,2027-02-15,200,150,148,60,8,0,8,Yes,40,0

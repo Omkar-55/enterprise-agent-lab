@@ -1,0 +1,78 @@
+{
+ "about": "Round 2: three new exports, written and pushed with round 1, before any fix.",
+ "cases": [
+  {
+   "id": "user_id_spaces",
+   "what": "Entitlement user id ' u2 ' with spaces, HR says u2 and terminated",
+   "args": [
+    "scripts/access_review.py",
+    "heldout/round2/user_id_spaces/entitlements.csv",
+    "--hr",
+    "heldout/round2/user_id_spaces/hr.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "findings",
+     "contains",
+     "TERMINATED_ACTIVE"
+    ],
+    [
+     "findings",
+     "not_contains",
+     "ORPHAN_ACCOUNT"
+    ]
+   ]
+  },
+  {
+   "id": "status_word_left",
+   "what": "HR status written Left",
+   "args": [
+    "scripts/access_review.py",
+    "heldout/round2/status_word_left/entitlements.csv",
+    "--hr",
+    "heldout/round2/status_word_left/hr.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "findings",
+     "contains",
+     "TERMINATED_ACTIVE"
+    ]
+   ]
+  },
+  {
+   "id": "never_logged_in",
+   "what": "Last login written Never",
+   "args": [
+    "scripts/access_review.py",
+    "heldout/round2/never_logged_in/entitlements.csv",
+    "--hr",
+    "heldout/round2/never_logged_in/hr.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "findings",
+     "contains",
+     "DORMANT"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 3"
+}

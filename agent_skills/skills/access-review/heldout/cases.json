@@ -1,0 +1,92 @@
+{
+ "about": "Four access exports with the slips real system and HR exports have, written and pushed before any fix.",
+ "cases": [
+  {
+   "id": "user_id_case",
+   "what": "Entitlement user id U2 in capitals, HR says u2 and terminated",
+   "args": [
+    "scripts/access_review.py",
+    "heldout/user_id_case/entitlements.csv",
+    "--hr",
+    "heldout/user_id_case/hr.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "findings",
+     "contains",
+     "TERMINATED_ACTIVE"
+    ],
+    [
+     "findings",
+     "not_contains",
+     "ORPHAN_ACCOUNT"
+    ]
+   ]
+  },
+  {
+   "id": "last_login_day_first",
+   "what": "Last login written 20/12/2026 for an active user",
+   "args": [
+    "scripts/access_review.py",
+    "heldout/last_login_day_first/entitlements.csv",
+    "--hr",
+    "heldout/last_login_day_first/hr.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "findings",
+     "not_contains",
+     "DORMANT"
+    ]
+   ]
+  },
+  {
+   "id": "status_caps",
+   "what": "HR status written Terminated with a capital",
+   "args": [
+    "scripts/access_review.py",
+    "heldout/status_caps/entitlements.csv",
+    "--hr",
+    "heldout/status_caps/hr.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "findings",
+     "contains",
+     "TERMINATED_ACTIVE"
+    ]
+   ]
+  },
+  {
+   "id": "self_approved_case",
+   "what": "A grant approved by the same user, ids in different case",
+   "args": [
+    "scripts/access_review.py",
+    "heldout/self_approved_case/entitlements.csv",
+    "--hr",
+    "heldout/self_approved_case/hr.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "findings",
+     "contains",
+     "SELF_APPROVED"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 4"
+}

@@ -1,0 +1,114 @@
+{
+  "round1": [
+    {
+      "id": "acv_rupees",
+      "what": "ACV written \u20b910,00,000",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "reps[0].payout eq 80000",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "rep_name_space",
+      "what": "Rep written 'Isha Kapoor ' with a trailing space",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "reps[0].payout eq 80000",
+          "ok": true,
+          "got": 80000.0
+        }
+      ]
+    },
+    {
+      "id": "type_caps",
+      "what": "Deal type written New",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "reps[0].payout eq 80000",
+          "ok": true,
+          "got": 80000.0
+        }
+      ]
+    },
+    {
+      "id": "split_percent_sign",
+      "what": "Split written 50%",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: could not convert string to float: '50%'\n"
+        },
+        {
+          "check": "reps[0].payout eq 80000",
+          "ok": false,
+          "got": null
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "rep_name_case",
+      "what": "Rep written isha kapoor in lower case",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "reps[0].payout eq 80000",
+          "ok": false,
+          "got": 0.0
+        }
+      ]
+    },
+    {
+      "id": "close_day_first",
+      "what": "Close date written 10/11/2026",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "reps[0].payout eq 80000",
+          "ok": true,
+          "got": 80000.0
+        }
+      ]
+    },
+    {
+      "id": "unknown_type",
+      "what": "Deal type written upsell, which the plan does not name",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "exceptions contains \"upsell\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    }
+  ]
+}

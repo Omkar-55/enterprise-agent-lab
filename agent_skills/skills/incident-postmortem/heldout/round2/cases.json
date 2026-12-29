@@ -1,0 +1,70 @@
+{
+ "about": "Round 2: three new exports, written and pushed with round 1, before any fix.",
+ "cases": [
+  {
+   "id": "type_word_deployment",
+   "what": "Deploy events written deployment",
+   "args": [
+    "scripts/timeline.py",
+    "timeline",
+    "heldout/round2/type_word_deployment/events.csv",
+    "--metric",
+    "heldout/round2/type_word_deployment/error_rate.csv"
+   ],
+   "checks": [
+    [
+     "suspected_triggers",
+     "ne",
+     []
+    ]
+   ]
+  },
+  {
+   "id": "blank_lines",
+   "what": "Blank lines between events",
+   "args": [
+    "scripts/timeline.py",
+    "timeline",
+    "heldout/round2/blank_lines/events.csv",
+    "--metric",
+    "heldout/round2/blank_lines/error_rate.csv"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "metrics.impact_duration_min",
+     "eq",
+     44.0
+    ]
+   ]
+  },
+  {
+   "id": "event_after_resolve_no_zone",
+   "what": "An event with no time zone, written day first",
+   "args": [
+    "scripts/timeline.py",
+    "timeline",
+    "heldout/round2/event_after_resolve_no_zone/events.csv",
+    "--metric",
+    "heldout/round2/event_after_resolve_no_zone/error_rate.csv"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$stdout",
+     "contains",
+     "time zone"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 3"
+}

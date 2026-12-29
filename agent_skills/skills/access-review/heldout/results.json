@@ -1,0 +1,174 @@
+{
+  "round1": [
+    {
+      "id": "user_id_case",
+      "what": "Entitlement user id U2 in capitals, HR says u2 and terminated",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "findings contains \"TERMINATED_ACTIVE\"",
+          "ok": false,
+          "got": [
+            {
+              "severity": "high",
+              "code": "ORPHAN_ACCOUNT",
+              "user_id": "U2",
+              "role": "erp:viewer",
+              "detail": "no HR record for this account",
+              "recommended": "revoke"
+            }
+          ]
+        },
+        {
+          "check": "findings not_contains \"ORPHAN_ACCOUNT\"",
+          "ok": false,
+          "got": [
+            {
+              "severity": "high",
+              "code": "ORPHAN_ACCOUNT",
+              "user_id": "U2",
+              "role": "erp:viewer",
+              "detail": "no HR record for this account",
+              "recommended": "revoke"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "last_login_day_first",
+      "what": "Last login written 20/12/2026 for an active user",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: Invalid isoformat string: '20/12/2026'\n"
+        },
+        {
+          "check": "findings not_contains \"DORMANT\"",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "status_caps",
+      "what": "HR status written Terminated with a capital",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "findings contains \"TERMINATED_ACTIVE\"",
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "code": "TERMINATED_ACTIVE",
+              "user_id": "u2",
+              "role": "erp:viewer",
+              "detail": "Daniel Roy left on 2026-11-30; last login 2026-12-20, after leaving: treat as a possible security incident",
+              "recommended": "revoke"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "self_approved_case",
+      "what": "A grant approved by the same user, ids in different case",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "findings contains \"SELF_APPROVED\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "user_id_spaces",
+      "what": "Entitlement user id ' u2 ' with spaces, HR says u2 and terminated",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "findings contains \"TERMINATED_ACTIVE\"",
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "code": "TERMINATED_ACTIVE",
+              "user_id": "u2",
+              "role": "erp:viewer",
+              "detail": "Daniel Roy left on 2026-11-30; last login 2026-12-20, after leaving: treat as a possible security incident",
+              "recommended": "revoke"
+            }
+          ]
+        },
+        {
+          "check": "findings not_contains \"ORPHAN_ACCOUNT\"",
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "code": "TERMINATED_ACTIVE",
+              "user_id": "u2",
+              "role": "erp:viewer",
+              "detail": "Daniel Roy left on 2026-11-30; last login 2026-12-20, after leaving: treat as a possible security incident",
+              "recommended": "revoke"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "status_word_left",
+      "what": "HR status written Left",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "findings contains \"TERMINATED_ACTIVE\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "never_logged_in",
+      "what": "Last login written Never",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: Invalid isoformat string: 'Never'\n"
+        },
+        {
+          "check": "findings contains \"DORMANT\"",
+          "ok": false,
+          "got": null
+        }
+      ]
+    }
+  ]
+}
