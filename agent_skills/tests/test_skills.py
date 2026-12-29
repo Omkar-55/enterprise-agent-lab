@@ -1538,3 +1538,21 @@ def test_sample_identifiers_are_reserved_or_test_values():
             d = "".join(m.groups())
             if pii.verhoeff_ok(d):
                 assert d in uidai_test, f"{f}: {d[:4]}... passes the Aadhaar check but is not a UIDAI test number"
+
+
+def test_prd_headings_read_by_shape():
+    pl = load("prd-launch-brief", "prd_lint.py")
+    doc = "Problem:\nText.\n\nUSERS\nText.\n\n2) Goals\nText.\n\nSuccess metrics\n---------------\nText.\n\nWe ship this to all merchants next week\nText."
+    heads = [h for h, _, _ in pl.split_sections(doc)]
+    assert heads[1:5] == ["Problem", "USERS", "Goals", "Success metrics"]
+    assert "We ship this to all merchants next week" not in heads  # a sentence, not a heading
+
+
+def test_rag_conflicting_labels_are_reported(tmp_path):
+    q = tmp_path / "q.csv"
+    q.write_text("query_id,doc_id,relevance\nQ1,D1,0\nQ1,D1,3\n")
+    r = tmp_path / "r.csv"
+    r.write_text("query_id,rank,chunk_id,score\nQ1,1,D1#1,0.9\n")
+    out = subprocess.run([sys.executable, str(SKILLS / "rag-retrieval-eval/scripts/retrieval_eval.py"), str(q), str(r)],
+                         capture_output=True, text=True)
+    assert "conflicting labels for Q1 / D1" in out.stdout

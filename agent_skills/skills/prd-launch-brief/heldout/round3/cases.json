@@ -122,5 +122,6 @@
    ]
   }
  ],
- "first_run": "2 of 8"
+ "first_run": "2 of 8",
+ "notes": "8 of 8 after the fix that followed round 2 (2 of 8 before it). The fix reads headings by shape rather than by one more format: a short line standing alone after a blank line that names a PRD section counts as a heading whether it ends in a colon, is in capitals, is numbered, has an icon in front or is underlined. Metric columns are judged by meaning (Now, As-is and Today are all a baseline). Headings about flows, stories or journeys no longer count as naming the user. The same person wrote round 3 and the fix, so treat it as new files, not a blind test."
 }

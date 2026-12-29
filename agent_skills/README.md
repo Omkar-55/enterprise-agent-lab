@@ -149,7 +149,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 465 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 472 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -301,7 +301,7 @@ and 75% happy paths.
 | `weak_prd.md` ("we need a chatbot") | 30 / 100 | No eval plan, no guardrails, targets TBD, launch to everyone at once |
 | `good_prd.md` (AI dispute copilot) | 100 / 100 | None: 400-case eval with a pass bar, guardrail metric, staged rollout, kill switch |
 
-**Held-out messy inputs:** 1 of 5 on the second round after fixes (4 of 7 on the first). The fixes were too literal: colon-line and underlined headings, and a Today column, are still missed. See [heldout/RESULTS.md](skills/prd-launch-brief/heldout/RESULTS.md).
+**Held-out messy inputs:** 8 of 8 on a third round of new files after fixes (1 of 5 on the second round, when the fixes were too literal). Headings are now read by shape: colon lines, capitals, numbered, icons and underlines. See [heldout/RESULTS.md](skills/prd-launch-brief/heldout/RESULTS.md).
 
 ### invoice-three-way-match
 
@@ -544,7 +544,7 @@ The lint passes the finished notes and fails a draft with "PAY-1182, #821", "Ref
 
 The average hasn't moved (interval spans 0), but the new retriever drops every exact-amount question. Keep a keyword path before shipping.
 
-**Held-out messy inputs:** 3 of 4 on the second round after fixes (5 of 6 on the first). Still missed: a document labelled twice with different relevance. See [heldout/RESULTS.md](skills/rag-retrieval-eval/heldout/RESULTS.md).
+**Held-out messy inputs:** 5 of 5 on a third round of new files after fixes (3 of 4 on the second). Conflicting labels are now reported. See [heldout/RESULTS.md](skills/rag-retrieval-eval/heldout/RESULTS.md).
 
 ### sales-commission-calc
 
@@ -591,8 +591,8 @@ used to make fixes it counts as seen, and the next round is the honest number.
 | [contract-obligations](skills/contract-obligations/heldout/RESULTS.md) | 6 of 8 | 2 of 5 | 5 of 5 |
 | [llm-cost-latency](skills/llm-cost-latency/heldout/RESULTS.md) | 3 of 6 | 2 of 5 | 5 of 5 |
 | [eval-case-writer](skills/eval-case-writer/heldout/RESULTS.md) | 2 of 6 | 1 of 5 | 5 of 5 |
-| [rag-retrieval-eval](skills/rag-retrieval-eval/heldout/RESULTS.md) | 5 of 6 | 2 of 4 | 3 of 4 |
-| [prd-launch-brief](skills/prd-launch-brief/heldout/RESULTS.md) | 4 of 7 | 1 of 5 | 1 of 5 |
+| [rag-retrieval-eval](skills/rag-retrieval-eval/heldout/RESULTS.md) | 5 of 6 | 2 of 4 | 3 of 4 (round 3: 3 of 5 before, 5 of 5 after) |
+| [prd-launch-brief](skills/prd-launch-brief/heldout/RESULTS.md) | 4 of 7 | 1 of 5 | 1 of 5 (round 3: 2 of 8 before, 8 of 8 after) |
 | **All six** | **25 of 41** | **10 of 29** | **24 of 29** |
 
 **What changed.** Round 1 found four silent wrong answers: a contract quote that contradicted the extracted notice
@@ -605,9 +605,15 @@ by ignoring case, and warns when no run id appears in the labels. The CSV reader
 currency marks (Rs., INR, a rupee sign), and skips blank rows and repeated header rows.
 
 **What the second round shows.** The fixes carried over to new files for four skills. They did not for the PRD lint:
-it now reads bold-text headings, but not plain lines ending in a colon or underlined headings, and it accepts Current
-but not Today as a baseline column. Those fixes were too literal, and the next fix has to read headings by shape. The
-retrieval script still does not report a document labelled twice with different relevance.
+it read bold-text headings, but not plain lines ending in a colon or underlined headings, and it accepted Current but
+not Today as a baseline column. Those fixes were too literal. The retrieval script did not report a document labelled
+twice with different relevance.
+
+**Third round for those two.** New files were written and pushed first (PRD lint 2 of 8, retrieval 3 of 5), then
+fixed. The PRD lint now reads headings by their shape: a short line standing alone that names a PRD section counts,
+whether it ends in a colon, is in capitals, is numbered, has an icon in front or is underlined; and it judges metric
+columns by meaning, so Now, As-is and Today all count as a baseline. The retrieval script now reports conflicting
+labels and scores them with the higher grade, and stops on a grade written as text. After the fixes: 8 of 8 and 5 of 5.
 
 **New skills, held out from the start.** The three skills added after this test (GST input credit, supplier
 quotes, personal data check) each had a held-out set written and committed before the script was run on it:
@@ -740,7 +746,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (465 tests, no network):** every script on every example
+- **Tested here (472 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates

@@ -119,5 +119,6 @@
    ]
   }
  ],
- "first_run": "3 of 5"
+ "first_run": "3 of 5",
+ "notes": "5 of 5 after the fix that followed round 2 (3 of 5 before it). Conflicting labels for the same query and document are now reported and scored with the higher grade, and a grade written as text stops the run with a one-line error."
 }

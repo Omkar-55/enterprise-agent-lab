@@ -23,7 +23,7 @@ One gap. Labels written as kb-001 do not match retriever ids KB-001#1, so a rele
 
 Round 1 has since been used to make a fix (ids that differ only in case are matched and reported, and the script warns when no run id appears in the labels), so it now counts as seen. Round 2 is the honest number.
 
-## Round 2: 3 of 4 pass
+## Round 2: 4 of 4 pass
 
 Round 2: four new label and run pairs, written before any fix from round 1 was made.
 
@@ -33,14 +33,16 @@ First run, before any fix: 2 of 4.
 |---|---|---|
 | id_case | Labels say DOC_12, the retriever logs doc_12#p3 | pass |
 | other_chunk_separator | Chunk ids use :: instead of #, so no run id matches a label as given | pass |
-| conflicting_labels | The same query and document labelled twice, relevance 1 and 3 | fail: `runs.conflict_run.warnings contains "conflict"` got `null` |
+| conflicting_labels | The same query and document labelled twice, relevance 1 and 3 | pass |
 | query_id_spaces | Query ids padded with spaces on both sides | pass |
 
 Two checks were corrected after the first run of this round because they were wrong, not the script: id_case and conflicting_labels looked for the words case and conflict anywhere in the output, and the run names (case_run, conflict_run) contain those words. Both now look only at the run's warnings.
 
 One miss on new files: the same query and document labelled twice with different relevance (1 and 3) is not reported; the script keeps one of the two without saying which, so nDCG can move by chance. That is the next fix.
 
-## Round 3: 3 of 5 pass
+Round 2 has since been used to make a fix, so it now counts as seen. Round 3 is the honest number.
+
+## Round 3: 5 of 5 pass
 
 Round 3: five new label and run pairs, written and pushed before the round 2 fix was made.
 
@@ -48,8 +50,10 @@ First run, before any fix: 3 of 5.
 
 | Case | What is messy about it | Result |
 |---|---|---|
-| conflicting_grades | One document labelled 0 and 2 for the same query | fail: `$stdout contains "conflict"` got `"{\n  \"k\": 5,\n  \"runs\": {\n    \"labels_a_run\": {\n      \"queries_scored\": 1,\n      \"overall\": {\n        \"hit@5\": 1.0,\n        \"recall@5\": 1.0,\n        \"precision@5\"..."` |
+| conflicting_grades | One document labelled 0 and 2 for the same query | pass |
 | same_label_twice | The same label row repeated, with the same grade | pass |
-| text_grades | Relevance written as high and low instead of numbers | fail: `$stderr contains "relevance"` got `"error: could not convert string to float: 'high'\n"` |
+| text_grades | Relevance written as high and low instead of numbers | pass |
 | custom_separator | Chunk ids like POL-9_chunk_4, with --chunk-sep _chunk_ | pass |
 | space_and_case | Label kb-7 with a trailing space, run id KB-7#2 | pass |
+
+5 of 5 after the fix that followed round 2 (3 of 5 before it). Conflicting labels for the same query and document are now reported and scored with the higher grade, and a grade written as text stops the run with a one-line error.

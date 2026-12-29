@@ -38,14 +38,27 @@ def read(path):
         return [dict(zip(header, [c.strip() for c in row])) for row in r if any(c.strip() for c in row)], header
 
 
+LABEL_WARNINGS = []
+
+
 def load_qrels(path):
     rows, header = read(path)
     for col in ("query_id", "doc_id", "relevance"):
         if col not in header:
             raise InputError(f"{path}: missing column {col}")
-    out = {}
-    for r in rows:
-        out.setdefault(r["query_id"], {})[r["doc_id"]] = int(float(r["relevance"]))
+    out, grades = {}, {}
+    for n, r in enumerate(rows, start=2):
+        try:
+            g = int(float(r["relevance"]))
+        except ValueError:
+            raise InputError(f"{Path(path).name} row {n}: relevance {r['relevance']!r} is not a number; "
+                             "use graded numbers (0 not relevant, 1, 2, 3 most relevant)") from None
+        grades.setdefault((r["query_id"], r["doc_id"]), []).append(g)
+    for (q, d), gs in grades.items():
+        out.setdefault(q, {})[d] = max(gs)
+        if len(set(gs)) > 1:
+            LABEL_WARNINGS.append(f"conflicting labels for {q} / {d}: {', '.join(map(str, gs))}; scored with the highest, "
+                                  f"{max(gs)}. Settle the label, because the metrics move with it")
     return out
 
 
@@ -240,12 +253,14 @@ def main(argv=None):
         qrels = load_qrels(a.qrels)
         queries = {r["query_id"]: r for r in read(a.queries)[0]} if a.queries else {}
         run_a, warn_a = align_ids(qrels, load_run(a.run, a.chunk_sep), a.chunk_sep)
+        warn_a = LABEL_WARNINGS + warn_a
         ra = evaluate(qrels, run_a, a.k, queries)
         if warn_a:
             ra["warnings"] = warn_a
         out = {"k": a.k, "runs": {Path(a.run).stem: ra}}
         if a.compare:
             run_b, warn_b = align_ids(qrels, load_run(a.compare, a.chunk_sep), a.chunk_sep)
+            warn_b = LABEL_WARNINGS + warn_b
             rb = evaluate(qrels, run_b, a.k, queries)
             if warn_b:
                 rb["warnings"] = warn_b

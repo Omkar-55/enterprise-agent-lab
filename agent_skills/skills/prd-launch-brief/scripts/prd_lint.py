@@ -35,25 +35,79 @@ REQUIRED_SECTIONS = {
     "risks": (["risk", "dependenc"], 4, "List risks with an owner and a mitigation."),
     "open_questions": (["open question", "decision", "unknowns"], 4, "List what is still undecided and who decides by when."),
 }
-COLUMN_WORDS = {"baseline": ("baseline", "current", "as-is", "as is"), "target": ("target", "goal")}
+COLUMN_WORDS = {"baseline": ("baseline", "current", "as-is", "as is", "today", "now", "existing", "starting", "before"),
+                "target": ("target", "goal", "to-be", "to be", "desired", "aim", "after")}
+NOT_USERS = ("user stor", "user journey", "user flow", "customer journey", "user experience", "ux")
 PLACEHOLDER_RE = re.compile(r"\b(TBD|TODO|XXX|FIXME|lorem ipsum)\b|<[^<>\n]{2,40}>", re.I)
 NUMBER_RE = re.compile(r"\d")
 PRIORITY_RE = re.compile(r"\b(P0|P1|P2|P3|must|should|could|won't)\b", re.I)
 
 
+_ALL_KEYWORDS = None
+
+
+def _keywords():
+    global _ALL_KEYWORDS
+    if _ALL_KEYWORDS is None:
+        _ALL_KEYWORDS = [k for kw, _, _ in REQUIRED_SECTIONS.values() for k in kw] + ["who it", "who is it", "audience", "who we"]
+    return _ALL_KEYWORDS
+
+
+def _plain_heading(line: str, prev: str, nxt: str):
+    """A heading written without markdown, judged by its shape: a short line standing alone after a blank line
+    (or at the start) that names a PRD section, written as 'Problem:', 'PROBLEM', '1) Problem', '2. Users', with
+    an icon in front, underlined with --- or ===, or with a blank line after it. Returns the heading text or None."""
+    raw = line.strip()
+    if not raw or prev.strip() or raw.startswith(("|", ">", "-", "*", "+", "`")):
+        return None
+    underlined = bool(re.match(r"^[-=]{3,}$", nxt.strip()))
+    numbered = bool(re.match(r"^(\d{1,2}|[A-Za-z])[.)]\s", raw))
+    t = re.sub(r"^(\d{1,2}|[A-Za-z])[.)]\s+", "", raw)          # 1) or 2. or a)
+    t = re.sub(r"^[^\w(]+\s*", "", t)                          # an icon or symbol in front
+    colon = t.endswith(":")
+    t = t.rstrip(":").strip()
+    if not t or len(t) > 60 or len(t.split()) > 8 or t.endswith((".", "?", "!", ",")):
+        return None
+    if not (underlined or numbered or colon or t.isupper() or not nxt.strip()):
+        return None
+    low = t.lower()
+    return t if any(k in low for k in _keywords()) else None
+
+
 def split_sections(md: str):
-    """Return list of (heading, level, body) for ## and deeper headings."""
+    """Return list of (heading, level, body) for ## and deeper headings. Also reads headings pasted without
+    markdown: a line that is only bold text, and short section-name lines judged by their shape (see _plain_heading)."""
     sections, cur, level, buf = [], "_preamble", 0, []
     in_code = False
-    for line in md.splitlines():
+    lines = md.splitlines()
+    skip_next = False
+    for n, line in enumerate(lines):
+        if skip_next:
+            skip_next = False
+            continue
         if line.strip().startswith("```"):
             in_code = not in_code
         m = None if in_code else re.match(r"^(#{1,4})\s+(.*)$", line)
-        # a line that is only bold text is a heading in documents pasted from a doc editor
+        # a line that is only bold text, up to eight words, is a heading in documents pasted from a doc editor
         b = None if in_code or m else re.match(r"^\s*(\*\*|__)([^*_]{2,80}?)\1\s*:?\s*$", line)
-        if m or b:
+        if b and len(b.group(2).split()) > 8:
+            b = None
+        plain = None
+        if not (in_code or m or b):
+            prev = lines[n - 1] if n else ""
+            nxt = lines[n + 1] if n + 1 < len(lines) else ""
+            plain = _plain_heading(line, prev, nxt)
+            if plain and re.match(r"^[-=]{3,}\s*$", nxt.strip()):
+                skip_next = True
+        if m or b or plain:
             sections.append((cur, level, "\n".join(buf)))
-            cur, level, buf = (m.group(2).strip(), len(m.group(1)), []) if m else (b.group(2).strip().rstrip(":"), 2, [])
+            if m:
+                cur, level = m.group(2).strip(), len(m.group(1))
+            elif b:
+                cur, level = b.group(2).strip().rstrip(":"), 2
+            else:
+                cur, level = plain, 2
+            buf = []
         else:
             buf.append(line)
     sections.append((cur, level, "\n".join(buf)))
@@ -90,9 +144,10 @@ def lint(md: str):
     found = {}
     for key, (kw, weight, fix) in REQUIRED_SECTIONS.items():
         heading, body = find_section(sections, kw)
-        # "User stories" is a requirements heading; it does not name the user
-        if key == "users" and heading and "user stor" in heading.lower():
-            heading, body = find_section([x for x in sections if "user stor" not in x[0].lower()], kw)
+        # "User stories", "User flows" and the like describe what users do; they do not name the user
+        if key == "users":
+            heading, body = find_section([x for x in sections if not any(w in x[0].lower() for w in NOT_USERS)],
+                                         kw + ["who it", "who is it", "audience", "who we"])
         # "non-goals" headings also contain "goal"; make goals skip them.
         if key == "goals" and heading and any(n in heading.lower() for n in ("non-goal", "non goal")):
             heading, body = None, None

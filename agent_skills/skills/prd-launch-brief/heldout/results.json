@@ -133,50 +133,42 @@
     {
       "id": "colon_lines",
       "what": "The good PRD with headings written as plain lines ending in a colon (Problem:)",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "score gte 90",
-          "ok": false,
-          "got": 0
+          "ok": true,
+          "got": 100
         }
       ]
     },
     {
       "id": "setext",
       "what": "The good PRD with underlined (setext) headings",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "score gte 90",
-          "ok": false,
-          "got": 0
+          "ok": true,
+          "got": 100
         }
       ]
     },
     {
       "id": "today_target_source",
       "what": "Metrics table headed Metric, Today, Target, Source",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "issues not_contains \"Metrics table has no\"",
-          "ok": false,
-          "got": [
-            {
-              "section": "metrics",
-              "severity": "high",
-              "message": "Metrics table has no 'baseline' column",
-              "fix": "Add a table with metric, baseline, target and how it is measured.",
-              "points": 6
-            }
-          ]
+          "ok": true,
+          "got": []
         }
       ]
     },
@@ -197,14 +189,14 @@
     {
       "id": "journeys_only",
       "what": "A short PRD whose user content is only a User journeys heading",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 1,
       "checks": [
         {
           "check": "sections_found.users eq null",
-          "ok": false,
-          "got": "User journeys"
+          "ok": true,
+          "got": null
         }
       ]
     }
@@ -213,28 +205,28 @@
     {
       "id": "caps_lines",
       "what": "The good PRD with headings as ALL CAPS lines and no markdown",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "score gte 90",
-          "ok": false,
-          "got": 0
+          "ok": true,
+          "got": 100
         }
       ]
     },
     {
       "id": "paren_numbered",
       "what": "The good PRD with headings as plain lines like 1) Problem",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "score gte 90",
-          "ok": false,
-          "got": 0
+          "ok": true,
+          "got": 100
         }
       ]
     },
@@ -255,58 +247,42 @@
     {
       "id": "asis_tobe",
       "what": "Metrics table headed KPI, As-is, To-be, Data source",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "issues not_contains \"Metrics table has no\"",
-          "ok": false,
-          "got": [
-            {
-              "section": "metrics",
-              "severity": "high",
-              "message": "Metrics table has no 'target' column",
-              "fix": "Add a table with metric, baseline, target and how it is measured.",
-              "points": 6
-            }
-          ]
+          "ok": true,
+          "got": []
         }
       ]
     },
     {
       "id": "now_target_owner",
       "what": "Metrics table headed Metric, Now, Target by Q2, Owner",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "issues not_contains \"Metrics table has no\"",
-          "ok": false,
-          "got": [
-            {
-              "section": "metrics",
-              "severity": "high",
-              "message": "Metrics table has no 'baseline' column",
-              "fix": "Add a table with metric, baseline, target and how it is measured.",
-              "points": 6
-            }
-          ]
+          "ok": true,
+          "got": []
         }
       ]
     },
     {
       "id": "who_its_for",
       "what": "The users section headed Who it's for",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "sections_found.users eq \"Who it's for\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "Who it's for"
         }
       ]
     },
@@ -327,14 +303,14 @@
     {
       "id": "user_flows_only",
       "what": "A short PRD whose user content is only a User flows heading",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 1,
       "checks": [
         {
           "check": "sections_found.users eq null",
-          "ok": false,
-          "got": "User flows"
+          "ok": true,
+          "got": null
         }
       ]
     }

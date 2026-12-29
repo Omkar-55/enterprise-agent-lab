@@ -78,5 +78,5 @@
   }
  ],
  "first_run": "1 of 5",
- "notes": "Four misses on new files. The round 1 fixes were exact rather than general: bold lines are read as headings, but plain lines ending in a colon and underlined headings are not; Current is accepted for the baseline column but Today is not; and User stories is no longer counted as the users section, but User journeys still is. The next fix should read headings by their shape (a short line on its own) and judge columns by meaning, then be tested on a round 3."
+ "notes": "Four misses on new files. The round 1 fixes were exact rather than general: bold lines are read as headings, but plain lines ending in a colon and underlined headings are not; Current is accepted for the baseline column but Today is not; and User stories is no longer counted as the users section, but User journeys still is. The next fix should read headings by their shape (a short line on its own) and judge columns by meaning, then be tested on a round 3.\n\nRound 2 has since been used to make fixes, so it now counts as seen. Round 3 is the honest number."
 }

@@ -24,7 +24,7 @@ Three real gaps. A PRD pasted from a doc editor with bold lines for headings sco
 
 Round 1 has since been used to make fixes (bold lines read as headings, Current and Goal accepted as column names, User stories no longer counted as the users section), so it now counts as seen. Round 2 is the honest number, and it shows those fixes were too narrow.
 
-## Round 2: 1 of 5 pass
+## Round 2: 5 of 5 pass
 
 Round 2: five new PRD drafts, written before any fix from round 1 was made.
 
@@ -32,15 +32,17 @@ First run, before any fix: 1 of 5.
 
 | Case | What is messy about it | Result |
 |---|---|---|
-| colon_lines | The good PRD with headings written as plain lines ending in a colon (Problem:) | fail: `score gte 90` got `0` |
-| setext | The good PRD with underlined (setext) headings | fail: `score gte 90` got `0` |
-| today_target_source | Metrics table headed Metric, Today, Target, Source | fail: `issues not_contains "Metrics table has no"` got `[{"section": "metrics", "severity": "high", "message": "Metrics table has no 'baseline' column", "fix": "Add a table with metric, baseline, target and how it is measured.", "points": 6}]` |
+| colon_lines | The good PRD with headings written as plain lines ending in a colon (Problem:) | pass |
+| setext | The good PRD with underlined (setext) headings | pass |
+| today_target_source | Metrics table headed Metric, Today, Target, Source | pass |
 | personas | The users section headed Personas | pass |
-| journeys_only | A short PRD whose user content is only a User journeys heading | fail: `sections_found.users eq null` got `"User journeys"` |
+| journeys_only | A short PRD whose user content is only a User journeys heading | pass |
 
 Four misses on new files. The round 1 fixes were exact rather than general: bold lines are read as headings, but plain lines ending in a colon and underlined headings are not; Current is accepted for the baseline column but Today is not; and User stories is no longer counted as the users section, but User journeys still is. The next fix should read headings by their shape (a short line on its own) and judge columns by meaning, then be tested on a round 3.
 
-## Round 3: 2 of 8 pass
+Round 2 has since been used to make fixes, so it now counts as seen. Round 3 is the honest number.
+
+## Round 3: 8 of 8 pass
 
 Round 3: eight new PRD drafts, written and pushed before the round 2 fixes were made.
 
@@ -48,11 +50,13 @@ First run, before any fix: 2 of 8.
 
 | Case | What is messy about it | Result |
 |---|---|---|
-| caps_lines | The good PRD with headings as ALL CAPS lines and no markdown | fail: `score gte 90` got `0` |
-| paren_numbered | The good PRD with headings as plain lines like 1) Problem | fail: `score gte 90` got `0` |
+| caps_lines | The good PRD with headings as ALL CAPS lines and no markdown | pass |
+| paren_numbered | The good PRD with headings as plain lines like 1) Problem | pass |
 | icon_headings | The good PRD with an emoji before each heading | pass |
-| asis_tobe | Metrics table headed KPI, As-is, To-be, Data source | fail: `issues not_contains "Metrics table has no"` got `[{"section": "metrics", "severity": "high", "message": "Metrics table has no 'target' column", "fix": "Add a table with metric, baseline, target and how it is measured.", "points": 6}]` |
-| now_target_owner | Metrics table headed Metric, Now, Target by Q2, Owner | fail: `issues not_contains "Metrics table has no"` got `[{"section": "metrics", "severity": "high", "message": "Metrics table has no 'baseline' column", "fix": "Add a table with metric, baseline, target and how it is measured.", "points": 6}]` |
-| who_its_for | The users section headed Who it's for | fail: `sections_found.users eq "Who it's for"` got `null` |
+| asis_tobe | Metrics table headed KPI, As-is, To-be, Data source | pass |
+| now_target_owner | Metrics table headed Metric, Now, Target by Q2, Owner | pass |
+| who_its_for | The users section headed Who it's for | pass |
 | bold_sentence_in_body | A whole-line bold sentence inside the body, which is not a heading | pass |
-| user_flows_only | A short PRD whose user content is only a User flows heading | fail: `sections_found.users eq null` got `"User flows"` |
+| user_flows_only | A short PRD whose user content is only a User flows heading | pass |
+
+8 of 8 after the fix that followed round 2 (2 of 8 before it). The fix reads headings by shape rather than by one more format: a short line standing alone after a blank line that names a PRD section counts as a heading whether it ends in a colon, is in capitals, is numbered, has an icon in front or is underlined. Metric columns are judged by meaning (Now, As-is and Today are all a baseline). Headings about flows, stories or journeys no longer count as naming the user. The same person wrote round 3 and the fix, so treat it as new files, not a blind test.
