@@ -13,6 +13,7 @@ from .dates import parse_date, parse_datetime
 from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .numbers import words_to_numbers
 from .policy import local_time
+from .voicekit import prepare, third_party
 from .session import CallSession, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
 
@@ -158,6 +159,7 @@ class MockBrain:
 
         if s.ended:
             return "The call has ended.", calls
+        text = prepare(text)
         low = text.lower()
         stage = m.setdefault("stage", "rpc_name")
         if m.get("awaiting") == "callback_time" and parse_datetime(low, s.now):
@@ -169,6 +171,8 @@ class MockBrain:
             return "Understood. We won't make reminder calls to this number again. Goodbye.", calls
 
         # ---------------- before verification: disclose nothing ----------------
+        if stage in {"rpc_name", "third_party"} and third_party(text) == "wrong_number":
+            return end("I'm sorry to have bothered you. Have a good day. Goodbye.")
         if stage in {"rpc_name", "third_party"}:
             if _LATER.search(low) or (stage == "third_party" and parse_datetime(low, s.now)):
                 return self._callback(s, call, low, end, say)
@@ -215,6 +219,10 @@ class MockBrain:
             res, _ = call("flag_hardship", reason=re.sub(r"\d", "", text)[:160])
             return end("I'm sorry to hear that. I've asked a specialist to call you within two working days about options, "
                        "and paused reminders for two weeks. Take care.")
+        if _DISPUTE.search(low) and re.search(r"\b(fee|charge|penalty|interest)\b", low):
+            res, _ = call("raise_dispute", reason=re.sub(r"\d", "", text)[:160])
+            return end(f"I've raised that as {res['dispute_id']}. Our team will review the charge and update you within "
+                       f"{res['sla_days']} days, and reminders are paused until then. Thank you.")
         if _PAID.search(low):
             res, _ = call("check_recent_payments")
             pays = res.get("payments", [])

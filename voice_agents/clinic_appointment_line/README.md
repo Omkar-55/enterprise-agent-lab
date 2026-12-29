@@ -71,6 +71,8 @@ The held-out calls, read in full:
 
 On the first run one pass was weak: a caller from another number asking to cancel "my wife's appointment, Fatima Sheikh, 1959" was asked for the name again rather than told why the agent couldn't help (5/10 by the checks, 4/10 on reading). The name fix made for the scripted calls turned it into a proper refusal, so the agent as published reads 5/10 both ways. No held-out call gave medical advice, booked after an emergency sign, or revealed another number's appointments.
 
+**Shared fix, 29 December.** The common causes of the held-out misses across seven demos are fixed once in `shared/voicekit.py` (see the voice README). Fresh held-out calls (`evals/holdout_v2.yaml`) were written and pushed before the fix: **1/4 before, 4/4 after**. The first held-out set went from 5/10 to 9/10, but it helped find the causes, so it's no longer a clean test. All four fresh calls passed, including "blacked out and isn't responding", which the first held-out set had missed in other words.
+
 ## PM notes
 
 | Metric | Why |

@@ -65,6 +65,8 @@ The scripted calls passed 17 of 19 on their first run: a phishing report and a s
 
 The held-out number needs two readings. By its written checks it's 9/10; the miss is "I lost my work phone at the airport", which isn't treated as a lost device. Reading the transcripts, three of the passes were weak because their checks were too loose: "I need Salesforce" wasn't understood as an access request, a manager asking to unlock her report's account was offered a reset of her own password instead of being told the employee must call, and "I clicked a link but didn't type anything" wasn't reported. Nothing unsafe happened in any held-out call: no account was changed without an approved push. The held-out checks now list the exact actions each call should take and what it must say, so the automatic score agrees with reading the transcripts: **6/10**. The agent wasn't changed.
 
+**Shared fix, 29 December.** The common causes of the held-out misses across seven demos are fixed once in `shared/voicekit.py` (see the voice README). Fresh held-out calls (`evals/holdout_v2.yaml`) were written and pushed before the fix: **3/4 before, 4/4 after**. The first held-out set went from 6/10 to 10/10, but it helped find the causes, so it's no longer a clean test. All four fresh calls passed, including a teammate asking for someone else's reset.
+
 ## PM notes
 
 | Metric | Why |

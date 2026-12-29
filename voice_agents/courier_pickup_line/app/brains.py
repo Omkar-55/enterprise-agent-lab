@@ -12,6 +12,7 @@ from .data import COMPANY
 from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .session import PickupCall, ToolCall, Turn
 from .tools import PROHIBITED, TOOL_SCHEMAS, run_tool
+from .voicekit import prepare, turn_act
 
 SYSTEM = """You answer the pickup line of {company}, a courier in Bengaluru. It is {now}. Caller's number: {caller}.
 The caller's words come through speech-to-text, so numbers may arrive as words.
@@ -150,7 +151,8 @@ class MockBrain:
     def respond(self, s: PickupCall, text: str) -> tuple[str, list[ToolCall]]:
         m, calls = s.memory, []
         today = s.now.date()
-        spoken = speech_digits(text)
+        acts = turn_act(text)
+        spoken = speech_digits(prepare(text))
         low = spoken.lower()
         pre = ""
 
@@ -169,6 +171,9 @@ class MockBrain:
         if _CARD.search(low) and not m.get("card_said"):
             m["card_said"] = True
             pre = "I can't take card details on the phone; you can pay the pickup agent in cash or by UPI. "
+
+        if "abandon" in acts and not s.st["bookings"]:
+            return end("Okay, no problem. Thanks for calling Dakshin Express.")
 
         awb = re.search(r"\bdx\s?(\d{4})\b", low)
         if awb:
@@ -192,7 +197,18 @@ class MockBrain:
             if m.get("done"):
                 return end("Thanks for calling. Have a good day.") if _NO.search(low) or re.search(r"that'?s (all|it)|nothing", low) else say("What else can I do for you?")
             if not m.get("awb"):
-                return say("What's the shipment number? It starts with DX.")
+                mine = {k: v for k, v in s.st["shipments"].items() if v["sender"] == s.caller_id}
+                by_city = [k for k, v in mine.items() if v.get("to_city", "").lower() in low]
+                if len(by_city) == 1 or (len(mine) == 1 and m.get("asked_awb")):
+                    m["awb"] = (by_city or list(mine))[0]
+                elif m.get("asked_awb") and m.get("city_said"):
+                    pass
+                else:
+                    m["asked_awb"] = True
+                    m["city_said"] = m.get("city_said") or next((v["to_city"] for v in mine.values() if v.get("to_city", "").lower() in low), None)
+                    return say("What's the shipment number? It starts with DX.")
+            if not m.get("awb"):
+                return say("I couldn't find it without the number. It's in the SMS we sent when it was picked up, starting with DX.")
             if m["task"] == "track":
                 r, err = call("track", awb=m["awb"])
                 m["done"] = True
@@ -237,7 +253,8 @@ class MockBrain:
                         return say("I can't find that number. Could you read it again?")
                     slots = [x for x in call("pickup_slots")[0]["slots"] if x != r.get("slot")]
                     m["offered"] = slots
-                    return say("I can move it to " + ", ".join(say_slot(x, today) for x in slots[:3]) + ". Which suits you?")
+                    if not self._pick_slot(low, slots, today):
+                        return say("I can move it to " + ", ".join(say_slot(x, today) for x in slots[:3]) + ". Which suits you?")
                 pick = self._pick_slot(low, m["offered"], today)
                 if not pick:
                     return say("Which of those slots suits you?")
@@ -294,6 +311,12 @@ class MockBrain:
             elif not m.get("to_pin"):
                 m["to_pin"] = p
 
+        boxes = re.search(r"\b(\d+)\s*(?:boxes|parcels|packages|cartons|bags)\b(?:\s*of\s*(\d+(?:\.\d+)?)\s*(?:kg|kgs|kilos?))?", low)
+        if boxes and int(boxes.group(1)) >= 2:
+            each = float(boxes.group(2) or m.get("weight") or 0)
+            if int(boxes.group(1)) * each > s.st["max_kg"] or int(boxes.group(1)) > 3:
+                call("freight_callback", reason=f"{boxes.group(1)} boxes{f' of {each:g} kg' if each else ''} to {m.get('to_pin') or 'a destination to confirm'}")
+                return end(f"For {boxes.group(1)} boxes, our freight desk gives a better price than separate parcels. I've asked them to call you back today.")
         if not m.get("contents"):
             m["asked"] = "contents"
             return say("Sure. What's in the parcel?")

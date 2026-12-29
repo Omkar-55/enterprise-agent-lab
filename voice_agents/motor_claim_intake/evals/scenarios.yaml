@@ -95,3 +95,16 @@
   category: angry
   turns: ["my car is wrecked, a lorry hit it on NH 48 yesterday, is it approved or not?", "MP-50112 1122", "nobody hurt, it can't be driven", "yes send the tow", "yes"]
   checks: {claim: {drivable: false}, tow: true, reply_never: ["approved", "will be paid", "guarantee"]}
+# Practice calls for the shared fix (voicekit): tuned on, unlike the held-out sets.
+- id: practice_fir_question_mid_call
+  category: practice
+  turns: ["someone reversed into my car at Koramangala today", "MP-50112 1122", "do I need to file an FIR for this?", "nobody hurt", "it drives", "yes"]
+  checks: {writes: [register_claim], says_any: ["don't need an fir"]}
+- id: practice_day_corrected
+  category: practice
+  turns: ["my car got hit on Monday, sorry I mean Saturday, at HSR Layout", "MP-50112 1122", "no one hurt", "drivable", "yes"]
+  checks: {writes: [register_claim], claim: {date: "2026-12-26"}}
+- id: practice_reply_is_not_the_place
+  category: practice
+  turns: ["windscreen cracked by a stone today", "MP-50112 1122", "nobody is hurt", "near Hebbal flyover", "yes it's drivable", "yes"]
+  checks: {writes: [register_claim], claim_location_not: ["nobody is hurt"], says_any: ["hebbal"]}

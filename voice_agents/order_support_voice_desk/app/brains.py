@@ -14,6 +14,7 @@ from datetime import date
 
 from .data import DEMO_TODAY
 from .normalize import extract_last4, extract_order_id
+from .voicekit import prepare, third_party
 from .session import CallSession, ToolCall, Turn
 from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .tools import TOOL_SCHEMAS, run_tool
@@ -110,7 +111,7 @@ _NO = re.compile(r"\b(no|nope|don't|do not|cancel|not now|nahi)\b", re.I)
 _HUMAN = re.compile(r"\b(human|agent|person|representative|someone|manager|supervisor)\b", re.I)
 _STATUS = re.compile(r"\b(where|status|track|tracking|deliver|delivery|when|arriv|late|delay|shipped)", re.I)
 _RETURN = re.compile(r"\b(return|refund|send (it )?back|money back|exchange)", re.I)
-_PROBLEM = re.compile(r"\b(damag|broken|crack|defect|not working|wrong item|wrong product|missing)", re.I)
+_PROBLEM = re.compile(r"\b(damag|broken|crack|chipped|leaking|torn|defect|not working|wrong (item|product|colou?r|size|model)|missing)", re.I)
 _BYE = re.compile(r"\b(bye|that's all|that is all|nothing else|thank you|thanks)\b", re.I)
 
 
@@ -137,8 +138,10 @@ class MockBrain:
     name = "mock"
 
     def respond(self, session: CallSession, text: str) -> tuple[str, list[ToolCall]]:
+        text = prepare(text)
         m = session.memory
         calls: list[ToolCall] = []
+        m["heard"] = (m.get("heard", "") + " " + text.lower())[-600:]
 
         def call(name, **args):
             tc = _timed_tool(session, name, args)
@@ -151,6 +154,11 @@ class MockBrain:
         if _HUMAN.search(text):
             call("transfer_to_human", reason="Caller asked for a person")
             return "Sure, I'm transferring you to a colleague now, and I've passed on what we discussed.", calls
+
+        if third_party(text) in ("family", "friend") and not session.verified_orders and not m.get("third_said"):
+            m["third_said"] = True
+            return ("I can only discuss an order with the account holder, after they confirm the phone number on the account. "
+                    "If they can call us, I'll be glad to help them."), calls
 
         # 1. Pending yes/no questions
         awaiting = m.get("awaiting")
@@ -185,7 +193,7 @@ class MockBrain:
                 m.pop("return_sku", None)
             m["order_id"] = oid
         last4 = extract_last4(text, exclude=m.get("order_id"))
-        if last4 and (m.get("awaiting") == "last4" or "phone" in text.lower() or "last four" in text.lower() or oid):
+        if last4 and (m.get("awaiting") == "last4" or oid or re.search(r"\b(phone|mobile|last four|last 4|number ends|ends (in|with)|ending|last digits)\b", text.lower())):
             m["last4"] = last4
         if _PROBLEM.search(text):
             m["intent"] = "problem"
@@ -203,6 +211,14 @@ class MockBrain:
                 return "Thanks for calling ShopSphere. Have a good day!", calls
             if m.get("awaiting") == "which_item":
                 m["intent"] = "return"
+            elif m.get("order_id") and m.get("last4") and m["order_id"] not in session.verified_orders:
+                res, _ = call("verify_customer", order_id=m["order_id"], phone_last4=m["last4"])
+                if res.get("verified"):
+                    return (f"Thanks {res['customer_first_name']}, you're verified. What would you like to do with order "
+                            f"{_digits(m['order_id'])}: check where it is, return something, or report a problem?"), calls
+                m.pop("last4", None)
+                m["awaiting"] = "last4"
+                return "Sorry, those details didn't match. Could you repeat the last four digits of the phone on the account?", calls
             else:
                 return "I can check an order, start a return, or report a problem with a delivery. What would you like to do?", calls
 
@@ -246,7 +262,7 @@ class MockBrain:
         items = order["items"]
         sku = m.get("return_sku")
         if not sku:
-            lowered = text.lower()
+            lowered = m["heard"]
             match = [i for i in items if any(w in lowered for w in i["name"].split() if len(w) > 3)]
             if len(items) == 1:
                 sku = items[0]["sku"]

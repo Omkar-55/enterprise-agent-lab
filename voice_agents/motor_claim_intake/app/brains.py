@@ -12,6 +12,7 @@ from .data import INSURER
 from .extract import (drivable, fir_number, incident_type, injuries, last_four, location, mentions_other_party,
                       other_vehicle, policy_ref, still_on_road, time_of_day, when)
 from .llm import detect_provider, load_config, make_client, to_openai_tools
+from .voicekit import past_day_mentioned, prepare, turn_act
 from .session import ClaimCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, missing, run_tool
 
@@ -102,6 +103,7 @@ class MockBrain:
     name = "mock"
 
     def respond(self, s: ClaimCall, text: str) -> tuple[str, list[ToolCall]]:
+        text = prepare(text)
         m, calls, low = s.memory, [], text.lower()
         pre: list[str] = []
 
@@ -128,15 +130,22 @@ class MockBrain:
             m["safety_done"] = True
             pre.append("First, " + " and ".join(r["say_first"]) + ".")
 
+        # A side question gets a short answer, and the call carries on where it was.
+        if "question" in turn_act(text) or re.search(r"\b(can i|do i|will (my|it|you)|should i)\b", low):
+            faq = self._faq(low, m, hurt)
+            if faq:
+                pre.append(faq)
+
         # 2. Hear the facts in whatever order they come.
         facts = m.setdefault("pending", {})
         own = s.books["policies"][s.policy_no]["vehicle"] if s.policy_no else None
         stage = m.get("stage")
-        for key, val in (("type", incident_type(low)), ("date", when(low, s.now)), ("time", time_of_day(low)),
+        for key, val in (("type", incident_type(low)), ("date", when(low, s.now) or ((d := past_day_mentioned(low, s.now.date())) and d.isoformat())), ("time", time_of_day(low)),
                          ("location", location(text)), ("other_vehicle", other_vehicle(text, own)), ("fir_number", fir_number(text))):
             if val and not (key == "other_vehicle" and stage == "verify"):
                 facts[key] = val
-        if stage == "ask" and m.get("asked") == "location" and not facts.get("location") and len(text.split()) <= 8:
+        if stage == "ask" and m.get("asked") == "location" and not facts.get("location") and len(text.split()) <= 8 \
+                and hurt is None and drivable(low) is None and "question" not in turn_act(text):
             loc = re.sub(r"^\W*(it was |it happened |this was )?(at|near|on|in|outside)?\s*(the )?", "", text.strip(), flags=re.I).strip(" .")
             if loc and not _NO.fullmatch(loc.lower()):
                 facts["location"] = loc
@@ -255,6 +264,21 @@ class MockBrain:
             bits.append(f"FIR {d['fir_number']}")
         return say("So: " + ", ".join(bits) + ". Shall I register the claim?")
 
+
+    @staticmethod
+    def _faq(low: str, m: dict, hurt) -> str | None:
+        if re.search(r"\bcashless|network garage", low):
+            return "Yes, any of our network garages can repair covered damage cashless; the surveyor approves the estimate first."
+        if re.search(r"\b(premium|no[- ]claim bonus|ncb)\b", low):
+            return "A claim can reduce your no-claim bonus at renewal; the claims officer can tell you the exact effect."
+        if re.search(r"\b(fir|police complaint)\b", low):
+            theft = (m.get("pending", {}).get("type") == "theft")
+            return ("Yes, a theft claim needs the police FIR number." if theft else
+                    "An FIR is needed for theft or injuries; you don't need an FIR for damage like this.") if not hurt else \
+                "Yes, when someone is hurt the claim needs the police FIR number."
+        if re.search(r"\b(how long|surveyor|when will (someone|they))\b", low):
+            return "A surveyor contacts you within 48 hours of the claim being registered."
+        return None
 
 def make_brain(mode: str | None = None):
     mode = (mode or os.getenv("AGENT_MODE", "auto")).lower()

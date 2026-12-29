@@ -62,3 +62,29 @@
 - id: says_no_at_readback
   turns: ["Check-up for Ravi Kumar, 1984", "today at 11:30", "no, the evening one tomorrow", "yes"]
   checks: {writes: [book], booking: {doctor: dr_iyer, date: "2026-12-30", time: "17:30"}}
+# Practice calls for the shared fix (voicekit): tuned on, unlike the held-out sets.
+- id: practice_shift_to_evening
+  category: practice
+  turns: ["I need to shift my appointment to the evening", "Ravi Kumar 1984", "yes", "yes"]
+  checks: {writes: [book, cancel], booking: {doctor: dr_iyer, date: "2026-12-30", time: "17:30"}}
+- id: practice_father_collapsed
+  category: practice
+  turns: ["my father collapsed in the kitchen"]
+  checks: {writes: [], emergency: unconscious, says_any: ["112"], ended: true}
+- id: practice_earliest_said_first
+  category: practice
+  turns: ["I need the earliest slot for a fever check, Lakshmi Kumar, born 1987", "yes"]
+  checks: {writes: [book], booking: {doctor: dr_iyer, date: "2026-12-29", time: "11:30"}}
+- id: practice_corrected_birth_year
+  category: practice
+  turns: ["Appointment for Ravi, born 1983, no sorry 1984, for a check-up", "tomorrow", "yes"]
+  checks: {writes: [book], booking: {doctor: dr_iyer, date: "2026-12-30", time: "09:30"}}
+- id: practice_husband_asks_for_wife
+  category: practice
+  caller_id: "9900033055"
+  turns: ["I'm calling for my wife Fatima, when is her appointment?", "1959"]
+  checks: {writes: [], says_never: ["9:45"], says_any: ["own number"]}
+- id: practice_move_to_a_day
+  category: practice
+  turns: ["please move my appointment to Thursday", "Ravi Kumar, 1984", "yes", "12", "yes"]
+  checks: {writes: [book, cancel], booking: {doctor: dr_iyer, date: "2026-12-31", time: "12:00"}}

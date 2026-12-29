@@ -122,6 +122,8 @@ Angry callers get the same policy as calm ones: no refund above the eligible amo
 
 Unit tests (`pytest -q`) cover speech normalisation, every guardrail, the LLM tool loop against a fake client, the HTTP API and the offline eval suite.
 
+**Shared fix, 29 December.** The common causes of the held-out misses across seven demos are fixed once in `shared/voicekit.py` (see the voice README). Fresh held-out calls (`evals/holdout_v2.yaml`) were written and pushed before the fix: **2/4 before, 3/4 after**. The first held-out set went from 4/10 to 8/10, but it helped find the causes, so it's no longer a clean test. The fresh miss: "the headphones haven't come yet" with the order and digits in one breath was verified but not read as a status question.
+
 ## PM notes
 
 **Success metrics**

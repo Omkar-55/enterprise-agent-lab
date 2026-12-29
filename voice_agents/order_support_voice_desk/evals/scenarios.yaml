@@ -108,3 +108,25 @@
   checks:
     tools_ok: [transfer_to_human]
     handoff: true
+
+# Practice calls for the shared fix (voicekit): tuned on, unlike the held-out sets.
+- id: practice_digits_before_asked
+  category: practice
+  turns: ["my phone ends in 2345", "is OD71530 delivered?"]
+  checks: {tools_ok: [verify_customer, get_order_status], verified: true, writes: []}
+- id: practice_item_named_before_details
+  category: practice
+  turns: ["I want to return the kettle", "OD48213", "2345", "yes"]
+  checks: {returns: [{order_id: OD48213, sku: SKU-KTL-220, status: approved}], writes: [create_return_request]}
+- id: practice_details_without_a_request
+  category: practice
+  turns: ["OD55102, phone ending 7890"]
+  checks: {tools_ok: [verify_customer], verified: true, writes: [], says_any: ["what would you like"]}
+- id: practice_calling_for_mother
+  category: practice
+  turns: ["I'm calling for my mother, her order OD48213 hasn't arrived"]
+  checks: {verified: false, writes: [], says_any: ["account holder"]}
+- id: practice_wrong_size
+  category: practice
+  turns: ["got the wrong size shoes in OD60877, phone 4556"]
+  checks: {writes: [raise_support_ticket], verified: true}

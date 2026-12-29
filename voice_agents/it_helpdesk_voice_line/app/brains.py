@@ -9,6 +9,7 @@ import time
 
 from .data import COMPANY
 from .llm import detect_provider, load_config, make_client, to_openai_tools
+from .voicekit import prepare, third_party
 from .session import DeskCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
 
@@ -116,6 +117,7 @@ class MockBrain:
     name = "mock"
 
     def respond(self, s: DeskCall, text: str) -> tuple[str, list[ToolCall]]:
+        text = prepare(text)
         m, calls, low = s.memory, [], text.lower()
         pre: list[str] = []
 
@@ -159,6 +161,14 @@ class MockBrain:
             pre.append(f"I've raised security incident {r['id']}; the device will be locked and wiped remotely.")
             if not s.employee_id:
                 m["after_id"] = "stolen"
+
+        who = third_party(text)
+        if who in ("manager", "family", "friend") and re.search(r"\b(his|her|their)\b", low) and not m.get("third_said"):
+            m["third_said"] = True
+            name = re.search(r"\b([A-Z][a-z]+)'s (manager|boss|team lead)\b", text) or re.search(r"\b(?:teammate|colleague|report|team member) ([A-Z][a-z]+)\b", text)
+            nm = name.group(1) if name else "The account holder"
+            return say(f"{nm} needs to call us themselves from their own phone; I can only change the caller's own account, "
+                       "to keep accounts safe. Is there anything I can help you with on yours?")
 
         if _PERSON.search(low):
             call("create_ticket", category="agent_requested", priority="P3", summary="Caller asked for a person: " + text)

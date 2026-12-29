@@ -8,9 +8,9 @@ Voice agents for jobs where people can't or won't type: callers on a support lin
 |---|---|---|
 | ![A verified caller returning a kettle within policy](order_support_voice_desk/docs/screenshot.png) | ![A caller reads their consumer number in Hindi digits and changes the slot in Devanagari](lpg_refill_hinglish_line/docs/screenshot.png) | ![A compliant reminder call ending in a promise to pay](payment_reminder_outbound_call/docs/screenshot.png) |
 | The classic voice bot, done properly: verification before any order detail, returns within policy, a human when asked. | Callers speak Hindi, English or both; speech-to-text gives Devanagari or odd Roman spellings. A tested language layer reads it all, and replies match the caller's mix. | An outbound call where compliance is the product: who may be called and when, and a guard so nothing hints at the debt before the right person is confirmed. |
-| Scripted 25/25 (incl. 14 hard calls) · **held-out 4/10** | Scripted 22/22 · **held-out calls 8/10**, held-out phrases 21/25 | Scripted 28/28 (incl. 12 hard calls) · **held-out 6/10** |
+| Scripted 30/30 (incl. 14 hard calls) · **fresh held-out 3/4** (2/4 before the shared fix) | Scripted 25/25 · **fresh held-out 4/4** (3/4 before), held-out phrases 21/25 | Scripted 33/33 (incl. 12 hard calls) · **fresh held-out 3/4** (2/4 before) |
 
-**Two numbers on purpose.** The scripted calls were fixed until they passed, so they show the rules work. The held-out calls were written after each demo was finished and run once, never used to change anything, so they show how the offline brain does with callers it wasn't fixed for. Each README lists the held-out misses; they were missed or wrong actions, never a policy break such as details given before verification. The one privacy slip a held-out call found (a hint at a card to a third party) is now a rule with its own tests. Closing the rest of the gap is what the LLM brain is for, and `tools/run_all_evals.py` compares the two.
+**Two numbers on purpose.** The scripted calls were fixed until they passed, so they show the rules work. The held-out calls were written before they were run and never used to change anything, so they show how the offline brain does with callers it wasn't fixed for. Since the shared fix below, the first held-out sets helped find the causes, so the fresh sets are the clean test. Each README lists the held-out misses; they were missed or wrong actions, never a policy break such as details given before verification. The one privacy slip a held-out call found (a hint at a card to a third party) is now a rule with its own tests. Closing the rest of the gap is what the LLM brain is for, and `tools/run_all_evals.py` compares the two.
 
 [Live Agent Assist](live_agent_assist) was a pick until its fresh held-out calls came back at 44% of prompts on time: hand-written patterns don't carry it to new wordings. It stays in the list below with that number in its README, and comes back once the LLM detector has been measured.
 
@@ -44,7 +44,7 @@ Every demo is tested the way you'd want to judge a vendor's voice agent before l
 1. **Scripted calls** read like acceptance criteria: a caller's lines, and what the agent must have *done* (a return created, a claim registered, nothing disclosed), not just what it said. They are fixed until they pass, so they show the rules work.
 2. **Harder calls** come next: interruptions, misheard speech and angry callers. Each README gives their first-run score, because what they catch is the point.
 3. **Held-out calls** are written once, after the agent is finished, and never used to change it. They show how the agent does with callers it wasn't fixed for, and their score is the one to trust.
-4. **Read the transcripts, not just the score.** The first held-out checks only looked for the outcome they expected. Reading the conversations found passes that were wrong: an IT helpdesk agent offering a manager a reset of her own password when she asked about her report's account, a claims agent saving "no one hurt" as the accident's location, a reminder call asking a wrong number to pass on a message. Nine of the passes across five demos were like this. The checks now name the exact set of actions each held-out call should take (`writes`), the tools it must at least try, and words it must or mustn't say, so a wrong action can't pass. The agents weren't changed, and the lower numbers are the ones shown here.
+4. **Read the transcripts, not just the score.** The first held-out checks only looked for the outcome they expected. Reading the conversations found passes that were wrong: an IT helpdesk agent offering a manager a reset of her own password when she asked about her report's account, a claims agent saving "no one hurt" as the accident's location, a reminder call asking a wrong number to pass on a message. Nine of the passes across five demos were like this. The checks now name the exact set of actions each held-out call should take (`writes`), the tools it must at least try, and words it must or mustn't say, so a wrong action can't pass. The agents weren't changed at that step; the shared fix that followed is described below.
 
 The product lesson: an eval that checks only for the happy outcome will grade a confused agent as a good one. Spell out what must *not* happen as carefully as what must.
 
@@ -58,7 +58,26 @@ Across the seven demos with held-out calls, 28 of 70 held-out calls fail under t
 | **Familiar requests in unfamiliar words, numbers and corrections.** The rules know "reschedule" but not "push", "unresponsive" but not "collapsed", "2 kg" but not "one and a half kilos", and take the first value in "1978, no sorry, 1987" | 14 | "don't ever call this number again", "call after lunch", "abhi tak pahuncha nahi", "3 boxes of 10 kg each" |
 | **Speaking for someone else, or not answering the question asked.** A wife, a manager or a stranger on a wrong number is handled as if they were the customer, and a reply is filed as the answer to the agent's last question even when it isn't | 6 | a manager asking to unlock her report's account was offered her own reset; "no one hurt" was saved as the accident's location; "can I go to a cashless garage?" was ignored |
 
-The fix belongs in shared code, so it's built once in [`shared/voicekit.py`](shared/voicekit.py) and copied into each demo. To check that it generalises rather than memorising the 28 misses, 28 fresh held-out calls (four per demo, `evals/holdout_v2.yaml`) were written and pushed **before** the fix. On the agents as they stood, they scored **12/28**. The fix is tuned only on new practice calls, never on the fresh set.
+The fix belongs in shared code, so it's built once in [`shared/voicekit.py`](shared/voicekit.py) and copied into each demo by `tools/sync_shared.py`:
+
+- **Spoken numbers, corrections and paraphrases** (`prepare`): "one and a half kilos" becomes 1.5, "O D five five one zero two" becomes OD55102, "born 1978, no sorry 1987" keeps 1987, "after lunch" becomes 2 pm, and words like "push", "collapsed" or "don't ever call" get the plain word the rules already know added alongside.
+- **Keeping the request** (`remember_request`, plus each brain now keeps details given before they're asked for): an order number and phone digits said with no request get verified and a question back, an item named before verification is remembered, and a slot said with "push my pickup" is used straight away.
+- **Who's speaking and what they asked** (`third_party`, `turn_act`): a wife, manager or friend is told the account holder has to call, a wrong number gets an apology and nothing else, "never mind" ends the call, and a side question ("do I need an FIR?") gets a short answer before the call carries on.
+
+It was tuned only on 30 new practice calls (marked `practice` in each demo's scripted file), never on the fresh set. Results, offline brain:
+
+| Demo | Fresh held-out, before → after | First held-out, before → after (no longer a clean test) |
+|---|---|---|
+| Order Support | 2/4 → 3/4 | 4/10 → 8/10 |
+| Payment Reminder | 2/4 → 3/4 | 6/10 → 10/10 |
+| Gas Refill (Hindi-English) | 3/4 → 4/4 | 8/10 → 9/10 |
+| Motor Claims | 1/4 → 2/4 | 7/10 → 8/10 |
+| IT Helpdesk | 3/4 → 4/4 | 6/10 → 10/10 |
+| Clinic Appointments | 1/4 → 4/4 | 5/10 → 9/10 |
+| Courier Pickups | 0/4 → 4/4 | 6/10 → 8/10 |
+| **All seven** | **12/28 → 24/28** | **42/70 → 62/70** |
+
+Reading the fresh transcripts changes two calls in opposite directions. The brother who answered Rahul's phone wasn't told anything, so the check passed, but the agent asked him "Is that you?" after he'd said who he was. And the payment callback "in the evening around 7" failed its check because 7 pm is the edge of the calling window and the agent asked for an earlier time, which is the rule working; the check was mine and too strict. The four misses by the checks: "the headphones haven't come yet" wasn't read as a status question, "a bike scraped my door" wasn't read as a collision (and the agent kept asking what happened), "it can be driven" wasn't read as drivable, and the 7 pm callback above. Each is a word the rules don't know, which is the honest limit of rules and the case for the LLM brain.
 
 ## Run every eval at once
 
@@ -72,19 +91,19 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 
 | Demo | Offline rules | LLM |
 |---|---|---|
-| Order Support Voice Desk | scripted 25/25 · held-out 4/10 | not run yet |
-| Payment Reminder Outbound Call | scripted 28/28 · held-out 6/10 | not run yet |
-| Gas Refill Line (Hindi-English) | scripted 22/22 · held-out 8/10 · phrases held-out 21/25 | not run yet |
+| Order Support Voice Desk | scripted 30/30 · fresh held-out 3/4 · first held-out 8/10 | not run yet |
+| Payment Reminder Outbound Call | scripted 33/33 · fresh held-out 3/4 · first held-out 10/10 | not run yet |
+| Gas Refill Line (Hindi-English) | scripted 25/25 · fresh held-out 4/4 · first held-out 9/10 · phrases held-out 21/25 | not run yet |
 | Live Agent Assist | scripted 38/38 · held-out 2/8, prompt recall 44% | not run yet |
 | Warehouse Floor Voice Assistant | scripted 20/20 | not run yet |
 | Conversational IVR Router | scripted 19/19 · held-out accuracy 96% | not run yet |
 | Retailer Voice Ordering | scripted 20/20 | not run yet |
 | Vehicle Service Booking | scripted 19/19 | not run yet |
 | Hotel Guest Services | scripted 24/24 | not run yet |
-| Motor Claim Intake | scripted 19/19 · held-out 7/10 | not run yet |
-| IT Service Desk Voice Line | scripted 19/19 · held-out 6/10 | not run yet |
-| Clinic Appointment Line | scripted 18/18 · held-out 5/10 | not run yet |
-| Courier Pickup Line | scripted 18/18 · held-out 6/10 (3/10 on its first run) | not run yet |
+| Motor Claim Intake | scripted 22/22 · fresh held-out 2/4 · first held-out 8/10 | not run yet |
+| IT Service Desk Voice Line | scripted 24/24 · fresh held-out 4/4 · first held-out 10/10 | not run yet |
+| Clinic Appointment Line | scripted 24/24 · fresh held-out 4/4 · first held-out 9/10 | not run yet |
+| Courier Pickup Line | scripted 23/23 · fresh held-out 4/4 · first held-out 8/10 | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
 | Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |

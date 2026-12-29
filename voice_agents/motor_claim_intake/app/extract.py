@@ -73,7 +73,7 @@ def incident_type(low: str) -> str | None:
         return "glass"
     if re.search(r"\b(scratch\w*|keyed|vandal\w*|smashed (the )?window)\b", low):
         return "vandalism"
-    if re.search(r"\b(hit|rammed|rear[- ]ended|crash\w*|collid\w*|accident|bumped|dashed|banged|skid\w*|overturn\w*|dent\w*)\b", low):
+    if re.search(r"\b(hit|rammed|reversed into|backed into|ran into|drove into|rear[- ]ended|crash\w*|collid\w*|accident|bumped|dashed|banged|skid\w*|overturn\w*|dent\w*)\b", low):
         return "collision"
     return None
 

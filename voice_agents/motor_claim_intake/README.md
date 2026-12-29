@@ -66,6 +66,8 @@ The scripted calls passed 12 of 19 on their first run. Theft calls were asked ab
 
 The held-out miss: "submerged in the basement" was recorded as "The Basement" instead of the caller's home, because only "my basement" counts as home. Reading the transcripts, one pass was weak: in the Hindi-English windshield call the place wasn't caught from "Electronic City flyover pe", so when the agent asked where, the next answer ("no one hurt") was saved as the location. A cashless-garage question was also ignored, though that call's claim was right. The held-out checks now list the exact actions each call should take and what it must say, so both count as misses: **7/10**. The agent wasn't changed. No held-out call promised a payout or mentioned a review.
 
+**Shared fix, 29 December.** The common causes of the held-out misses across seven demos are fixed once in `shared/voicekit.py` (see the voice README). Fresh held-out calls (`evals/holdout_v2.yaml`) were written and pushed before the fix: **1/4 before, 2/4 after**. The first held-out set went from 7/10 to 8/10, but it helped find the causes, so it's no longer a clean test. The fresh misses: "a bike scraped my door" wasn't read as a collision and the agent kept asking what happened, and "it can be driven" wasn't read as drivable.
+
 ## PM notes
 
 | Metric | Why |

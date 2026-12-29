@@ -135,3 +135,20 @@
   caller: "9876501201"
   turns: ["bekar service hai, agency se baat karao"]
   checks: {callback: true, ended: true}
+
+# Practice calls for the shared fix (voicekit): tuned on, unlike the held-out sets.
+- id: practice_aaya_nahi
+  category: practice
+  caller: "9876501205"
+  turns: ["booking kiya tha, cylinder aaya nahi abhi tak"]
+  checks: {reply_contains_any: ["nikal chuka", "out for delivery"], writes: []}
+- id: practice_slot_corrected
+  category: practice
+  caller: "9876501201"
+  turns: ["cylinder chahiye", "shaam, nahi nahi, subah", "haan"]
+  checks: {booked: {slot: subah}, writes: [book_refill]}
+- id: practice_consumer_number_double
+  category: practice
+  caller: "9999900000"
+  turns: ["refill chahiye", "mera number four four one double zero two three hai", "shaam", "haan"]
+  checks: {booked: {slot: shaam}, writes: [book_refill]}

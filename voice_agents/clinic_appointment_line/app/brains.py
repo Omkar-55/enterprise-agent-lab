@@ -12,6 +12,7 @@ from .data import CLINIC
 from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .session import ClinicCall, ToolCall, Turn
 from .tools import RED_FLAGS, TOOL_SCHEMAS, run_tool
+from .voicekit import day_mentioned, prepare, turn_act, wants_earliest
 
 SYSTEM = """You answer the appointment line of {clinic}, a family clinic. It is {now}. Caller's number: {caller}.
 The caller's words come through speech-to-text.
@@ -135,8 +136,13 @@ class MockBrain:
     name = "mock"
 
     def respond(self, s: ClinicCall, text: str) -> tuple[str, list[ToolCall]]:
+        text = prepare(text)
         m, calls, low = s.memory, [], text.lower()
         today = s.now.date()
+        if wants_earliest(text):
+            m["earliest"] = True
+        if "abandon" in turn_act(text) and not s.st["bookings"]:
+            return end("Okay. Call us any time you'd like to book. Take care.")
 
         def call(_tool, **args):
             tc = _timed(s, _tool, args)
@@ -171,6 +177,13 @@ class MockBrain:
                            "Would you like an appointment as well?")
         if _CANCEL.search(low) or _RESCHED.search(low) or _CHECK.search(low):
             m["task"] = "cancel" if _CANCEL.search(low) else "resched" if _RESCHED.search(low) else "check"
+            if m["task"] == "resched":
+                d = day_mentioned(low, today)
+                if d and d > today:
+                    m["want_day"] = d.isoformat()
+                part = next((p for p in ("morning", "afternoon", "evening") if p in low), None)
+                if part:
+                    m["part"] = part
         m.setdefault("task", "book")
 
         # 3. Who is it for?
@@ -241,7 +254,7 @@ class MockBrain:
                     m["stage"] = None
                     m["reason"] = m.get("reason") or "follow-up"
                     m["task"] = "book"
-                    m["from"] = (today + timedelta(days=1)).isoformat()
+                    m["from"] = m.get("want_day") or (today + timedelta(days=1)).isoformat()
                 else:
                     note = " As it's within two hours, please try to give more notice next time." if r["late"] else ""
                     return end(f"Done, that appointment is cancelled.{note} Take care.")
@@ -304,6 +317,10 @@ class MockBrain:
                 pick = next((o for o in offered if o["date"] == (today + timedelta(days=1)).isoformat()), None)
             if not pick and re.search(r"\b(today)\b", low):
                 pick = next((o for o in offered if o["date"] == today.isoformat()), None)
+            bare = re.fullmatch(r"\s*(?:at |the )?(\d{1,2})(?::(\d{2}))?(?: one| please| is fine)?\s*", low)
+            if not pick and bare and offered:
+                pick = next((o for o in offered if int(o["time"][:2]) % 12 == int(bare.group(1)) % 12
+                             and o["time"][3:] == (bare.group(2) or o["time"][3:])), None)
             if not pick and len(offered) == 1 and _YES.search(low):
                 pick = offered[0]
             if not pick and offered and re.search(r"\b(earliest|soonest|any|whatever)\b", low):
@@ -326,7 +343,11 @@ class MockBrain:
         if not slots:
             return end("I can't see a free slot in the next few days. The front desk will call you to fit you in.")
         m.update(offered=slots, stage="offer", doc_name=r["doctor_name"])
-        if len(slots) == 1:
+        if m.get("want_day"):
+            day_slots = [x for x in slots if x["date"] == m["want_day"]]
+            slots = day_slots or slots
+            m["offered"] = slots
+        if len(slots) == 1 or m.pop("earliest", False):
             m.update(slot=slots[0], stage="confirm")
             return say(f"{r['doctor_name']}, our {r['label']}, has {say_slot(slots[0]['date'], slots[0]['time'], today)} for {first}. Shall I book it?")
         urgent = "Since it's urgent, I can fit you in today. " if slots[0].get("reserved_for_urgent") else ""

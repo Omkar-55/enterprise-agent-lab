@@ -93,6 +93,8 @@ The first run passed 20 of 22: a reply switched to English after the caller read
 
 The four held-out misses, left as they are: "शुक्रवार" transliterates to "shukravaar", which the day reader doesn't know; "abhi tak pahuncha nahi" and "डिलीवरी कब होगी" aren't read as status questions; "asking money for delivery charge" isn't read as an extra-money complaint. A test only guards that the held-out score doesn't drop below 80%.
 
+**Shared fix, 29 December.** The common causes of the held-out misses across seven demos are fixed once in `shared/voicekit.py` (see the voice README). Fresh held-out calls (`evals/holdout_v2.yaml`) were written and pushed before the fix: **3/4 before, 4/4 after**. The first held-out set went from 8/10 to 9/10, but it helped find the causes, so it's no longer a clean test. All four fresh calls passed, including "subah, nahi nahi, shaam ko" and a consumer number read in Hindi digits.
+
 ## PM notes
 
 | Metric | Why |

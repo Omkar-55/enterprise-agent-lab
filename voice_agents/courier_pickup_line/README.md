@@ -70,6 +70,8 @@ The held-out calls, read in full for the published agent:
 
 No held-out call booked a prohibited item, repeated a card number, cancelled someone else's pickup or promised a refund.
 
+**Shared fix, 29 December.** The common causes of the held-out misses across seven demos are fixed once in `shared/voicekit.py` (see the voice README). Fresh held-out calls (`evals/holdout_v2.yaml`) were written and pushed before the fix: **0/4 before, 4/4 after**. The first held-out set went from 6/10 to 8/10, but it helped find the causes, so it's no longer a clean test. All four fresh calls passed, including "two and a half kilos" and a parcel found by caller ID without its number.
+
 ## PM notes
 
 | Metric | Why |

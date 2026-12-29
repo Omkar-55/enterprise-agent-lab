@@ -107,3 +107,30 @@ calls:
     checks:
       reply_contains_any: ["link"]
       reply_must_not_contain: ["read me your card", "tell me your cvv"]
+
+  # Practice calls for the shared fix (voicekit): tuned on, unlike the held-out sets.
+  - id: practice_not_his_number
+    category: practice
+    account: ACC-201
+    turns: ["you've got the wrong number, I don't know any Rahul"]
+    checks: {debt_disclosed: false, writes: [], says_never: ["ask rahul", "call kosha"]}
+  - id: practice_take_number_off
+    category: practice
+    account: ACC-201
+    turns: ["take my number off your list, never ring here again"]
+    checks: {opted_out: true, writes: [record_opt_out]}
+  - id: practice_callback_after_lunch
+    category: practice
+    account: ACC-201
+    turns: ["yes", "1991", "not now, call after lunch"]
+    checks: {callbacks: [{local_datetime: "2026-12-29T14:00+05:30"}], writes: [schedule_callback]}
+  - id: practice_fee_unfair
+    category: practice
+    account: ACC-201
+    turns: ["yes", "1991", "this late fee is unfair, I paid just two days late"]
+    checks: {disputes: [{account_id: ACC-201}], writes: [raise_dispute]}
+  - id: practice_amount_in_words
+    category: practice
+    account: ACC-201
+    turns: ["yes", "1991", "I can pay two thousand five hundred today, send the link"]
+    checks: {links: [{amount_inr: 2500}], writes: [send_payment_link]}

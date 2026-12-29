@@ -11,6 +11,7 @@ from datetime import date
 from .data import AGENCY, G
 from .hinglish import DIGIT_WORDS, hear
 from .llm import detect_provider, load_config, make_client, to_openai_tools
+from .voicekit import prepare
 from .session import RefillCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
 
@@ -98,7 +99,9 @@ class MockBrain:
 
     def respond(self, s: RefillCall, raw: str) -> tuple[str, list[ToolCall]]:
         m, calls = s.memory, []
-        h = hear(raw, s.now.date())
+        h = hear(prepare(raw), s.now.date())
+        if "status" in h.intents and "book" in h.intents and re.search(r"\b(kiya tha|kar diya tha|kiya hua|booked|had booked|already booked)\b", h.text):
+            h.intents.remove("book")      # "booking kiya tha, aaya nahi" is about an existing booking
         m["last_heard"] = h.text
         words = set(re.findall(r"[a-z]+", h.text))
         neutral = _STYLE_NEUTRAL | set(DIGIT_WORDS) | {"ji", "double", "number", "consumer", "my", "is", "it"}

@@ -102,6 +102,8 @@ python evals/run_evals.py --mode llm                  # grade the LLM (uses API 
 pytest -q                                             # 37 tests: gate edges, third-party privacy guard, tool rules, date parsing, LLM loop, HTTP API, evals
 ```
 
+**Shared fix, 29 December.** The common causes of the held-out misses across seven demos are fixed once in `shared/voicekit.py` (see the voice README). Fresh held-out calls (`evals/holdout_v2.yaml`) were written and pushed before the fix: **2/4 before, 3/4 after**. The first held-out set went from 6/10 to 10/10, but it helped find the causes, so it's no longer a clean test. The fresh miss by the checks is a callback at 7 pm, the edge of the calling window, where the agent rightly asked for an earlier time; on reading, the brother who answered was told nothing but was asked "Is that you?" after saying who he was.
+
 ## PM notes
 
 **Success metrics**

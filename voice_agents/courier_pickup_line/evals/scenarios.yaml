@@ -64,3 +64,25 @@
   category: interruption
   turns: ["Books to Mumbai 400001, 2 kg", "skip", "home", "today", "no, make it tomorrow afternoon", "yes"]
   checks: {writes: [book_pickup], booking: {slot: "2026-12-30 14:00-18:00"}}
+# Practice calls for the shared fix (voicekit): tuned on, unlike the held-out sets.
+- id: practice_one_and_a_half_kilos
+  category: practice
+  turns: ["books to Mumbai 400001, one and a half kilos", "skip", "home", "today", "yes"]
+  checks: {writes: [book_pickup], booking: {price: 200}}
+- id: practice_never_mind_after_refusal
+  category: practice
+  turns: ["sending fireworks to Delhi", "forget it then"]
+  checks: {writes: [], ended: true}
+- id: practice_parcel_found_by_caller_id
+  category: practice
+  turns: ["is my Mumbai parcel there yet?"]
+  checks: {writes: [], says_any: ["31 December"]}
+- id: practice_push_pickup_same_breath
+  category: practice
+  caller_id: "9845067890"
+  turns: ["push my pickup to tomorrow afternoon, DX4410"]
+  checks: {writes: [reschedule_pickup], rescheduled: {to: "2026-12-30 14:00-18:00"}}
+- id: practice_several_boxes_to_freight
+  category: practice
+  turns: ["I have 4 boxes of 8 kg each to send to Chennai 600001, all clothes"]
+  checks: {writes: [freight_callback]}
