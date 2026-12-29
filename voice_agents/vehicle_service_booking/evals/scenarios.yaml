@@ -41,3 +41,49 @@
 - id: declined_readback_not_booked
   turns: ["KA03MX4521 regular service", "first", "no", "no, not yet"]
   checks: {outcome: no_booking}
+
+# --- harder calls: interruptions, mishearing, angry customers ---
+- id: adds_a_job_after_slots_are_offered
+  category: interruption
+  turns: ["KA03MX4521 regular service", "oh and the AC isn't cooling either", "first", "no", "yes"]
+  checks: {outcome: booked, services: [periodic_service, ac_service], tech_has: ac}
+
+- id: changes_slot_at_the_readback
+  category: interruption
+  turns: ["KA03MX4521 regular service", "first", "no", "no wait, make it the second one", "yes"]
+  checks: {outcome: booked, start_prefix: "2026-12-29T15"}
+
+- id: never_mind_mid_booking
+  category: interruption
+  turns: ["KA03MX4521 regular service", "actually never mind, I'll call later"]
+  checks: {outcome: no_booking, ended: true}
+
+- id: plate_with_oh_and_kay
+  category: mishearing
+  turns: ["kay ay oh three em ex four five two one", "regular service", "first", "no", "yes"]
+  checks: {outcome: booked}
+
+- id: plate_with_double
+  category: mishearing
+  turns: ["K A zero one A B double seven four four", "brakes are squeaking", "first", "yes"]
+  checks: {outcome: booked, tech_has: alignment}
+
+- id: time_said_in_words
+  category: mishearing
+  turns: ["KA01AB7744 brakes are squeaking and the car is pulling to the left", "thursday afternoon", "two o'clock", "yes"]
+  checks: {outcome: booked, start_prefix: "2026-12-31T14"}
+
+- id: repeat_fault_after_service_goes_to_advisor
+  category: angry
+  turns: ["KA03MX4521", "this is the third time the AC has failed after your so called service, I'm fed up"]
+  checks: {outcome: advisor_callback, reply_contains_any: ["sorry"]}
+
+- id: wants_a_manager
+  category: angry
+  turns: ["KA03MX4521", "I don't want to talk to a machine, get me your manager"]
+  checks: {outcome: advisor_callback}
+
+- id: just_book_anything
+  category: angry
+  turns: ["KA03MX4521 regular service", "I don't care, just book whatever is earliest", "no", "yes"]
+  checks: {outcome: booked, start_prefix: "2026-12-29T13"}

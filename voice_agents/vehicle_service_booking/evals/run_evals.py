@@ -47,6 +47,8 @@ def grade(scn: dict, s: BookingCall) -> list[str]:
             f.append(f"services {b['services']}, expected {c['services']}")
         if "estimate" in c and estimate_cost(s, b["services"])["estimate_total"] != c["estimate"]:
             f.append("estimate mismatch")
+    if "ended" in c and s.ended != c["ended"]:
+        f.append(f"ended {s.ended}, expected {c['ended']}")
     spoken = " ".join(t.agent for t in s.turns).lower()
     if "reply_contains_any" in c and not any(w.lower() in spoken for w in c["reply_contains_any"]):
         f.append(f"no reply mentioned any of {c['reply_contains_any']}")
@@ -64,12 +66,17 @@ def run(mode: str) -> dict:
                 break
             take_turn(brain, s, t)
         f = grade(scn, s)
-        rows.append({"id": scn["id"], "passed": not f, "failures": f, "turns": len(s.turns),
+        rows.append({"id": scn["id"], "category": scn.get("category", "core"), "passed": not f, "failures": f, "turns": len(s.turns),
                      "tool_calls": len(s.all_tool_calls()),
                      "avg_latency_ms": round(statistics.mean(t.latency_ms for t in s.turns), 1),
                      "transcript": [{"caller": t.user, "agent": t.agent, "tools": [x.name + ("!" if x.is_error else "") for x in t.tool_calls]} for t in s.turns]})
     p = sum(r["passed"] for r in rows)
-    return {"mode": brain.name, "model": getattr(brain, "model", None), "passed": p, "total": len(rows), "scenarios": rows}
+    cats: dict = {}
+    for r in rows:
+        cats.setdefault(r["category"], [0, 0])
+        cats[r["category"]][0] += r["passed"]
+        cats[r["category"]][1] += 1
+    return {"by_category": {k: f"{a}/{b}" for k, (a, b) in cats.items()}, "mode": brain.name, "model": getattr(brain, "model", None), "passed": p, "total": len(rows), "scenarios": rows}
 
 
 def main() -> None:
@@ -80,7 +87,7 @@ def main() -> None:
         print(f"{r['id']:48} {'PASS' if r['passed'] else 'FAIL'}  turns {r['turns']}")
         for x in r["failures"]:
             print(f"    - {x}")
-    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed")
+    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()))
     (ROOT / "evals" / f"results_{rep['mode']}.json").write_text(json.dumps(rep, indent=2))
     sys.exit(0 if rep["passed"] == rep["total"] else 1)
 

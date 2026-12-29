@@ -44,7 +44,11 @@ class ToolError(Exception):
 
 def normalise_reg(raw: str) -> str:
     words = {"zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
-             "seven": "7", "eight": "8", "nine": "9", "double": "double"}
+             "seven": "7", "eight": "8", "nine": "9", "double": "double",
+             # letter names as speech-to-text writes them ("kay ay oh three em ex ...")
+             "ay": "A", "bee": "B", "cee": "C", "see": "C", "dee": "D", "ee": "E", "ef": "F", "gee": "G", "aitch": "H",
+             "jay": "J", "kay": "K", "el": "L", "em": "M", "en": "N", "pee": "P", "cue": "Q", "ar": "R", "es": "S",
+             "tee": "T", "vee": "V", "ex": "X", "why": "Y", "zed": "Z", "zee": "Z"}
     toks = re.findall(r"[A-Za-z]+|\d+", raw)
     out, i = [], 0
     while i < len(toks):

@@ -38,8 +38,8 @@ pip install -r requirements.txt
 
 AGENT_MODE=mock uvicorn server:app --port 8005    # open http://localhost:8005 in Chrome or Edge
 python cli.py --mock                             # terminal version
-python evals/run_evals.py                        # 10 scripted calls
-pytest -q                                        # 15 tests
+python evals/run_evals.py                        # 19 scripted calls
+pytest -q                                        # 16 tests
 ```
 
 The demo's clock is Tuesday December 29, 2026 at 11 am. Saturday morning's general bays are already full, so asking for Saturday shows the agent moving to the next open day.
@@ -55,6 +55,16 @@ For an LLM: `cp .env.example .env`, set `OPENROUTER_API_KEY` or `DEEPSEEK_API_KE
 ## Evals
 
 10 scripted calls check the booking record, not the wording: the EV job lands on the EV bay with the EV-certified technician, the AC job gets the AC specialist, brakes plus alignment use the alignment bay at the requested time, a full Saturday moves to Monday, pickup outside the zone becomes drop-off (and the caller hears it), accidents go to an advisor, cancellation works, and a declined read-back books nothing. Offline: 10/10.
+
+Harder calls:
+
+| Group | Calls | Offline |
+|---|---|---|
+| Interruptions | adding an AC job after times are offered, "no wait, make it the second one" at the read-back, "never mind, I'll call later" | 3/3 |
+| Mishearing | a plate spelled as letter names ("kay ay oh three em ex ..."), "double seven" in a plate, "two o'clock" | 3/3 |
+| Angry customers | a repeat AC fault after a service, "get me your manager", "just book whatever is earliest" | 3/3 |
+
+The first run of these passed 1 of 9. The brain dropped a job added late, ignored a changed slot at the read-back, kept going after "never mind", couldn't read letter names or "o'clock", and tried to book a repeat-fault complaint instead of handing it to an advisor. All are fixed; 19/19 offline now. A same-day booking also no longer promises a reminder "the day before".
 
 ## PM notes
 

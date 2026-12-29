@@ -39,6 +39,13 @@ _CANCEL = re.compile(r"\b(cancel|call off)\b", re.I)
 _YES = re.compile(r"\b(yes|yeah|yep|sure|ok|okay|please|book it|go ahead|confirm|haan|fine|perfect)\b", re.I)
 _NO = re.compile(r"\b(no|nope|not needed|i'?ll drop|drop it off|myself|don'?t)\b", re.I)
 _PICKUP = re.compile(r"\b(pick ?up|pickup|collect (the|my) car)\b", re.I)
+_QUIT = re.compile(r"\b(never ?mind|call (you )?(back )?later|forget it|not now|leave it)\b", re.I)
+# Repeat repairs, complaints and asks for a person go to an advisor, not a booking
+_COMPLAINT = re.compile(r"\b(third time|second time|again after|after your (so called )?service|fed up|complain\w*|"
+                        r"manager|real person|human|talk to (a|some)one|machine|useless)\b", re.I)
+_ANY_SLOT = re.compile(r"\b(earliest|soonest|first available|whatever|anything|any ?time|don'?t care)\b", re.I)
+_HOUR_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+               "ten": 10, "eleven": 11, "twelve": 12}
 _REG = re.compile(r"[A-Z]{2}\d{1,2}[A-Z]{1,3}\d{3,4}")
 
 
@@ -146,6 +153,12 @@ class MockBrain:
         v = m["vehicle"]
 
         # 2. Things that aren't a normal booking
+        if _QUIT.search(low) and not _YES.search(re.sub(_QUIT, "", low)):
+            return end("No problem, nothing is booked. Call us whenever suits you. Thank you.")
+        if _COMPLAINT.search(low):
+            call("handoff_to_advisor", reason=("Customer complaint: " + re.sub(r"\d", "", text))[:160])
+            return end("I'm sorry about that. I've passed this to a service advisor, who will call you back within "
+                       "two working hours to sort it out properly. Thank you.")
         if _ACCIDENT.search(low):
             res, _ = call("handoff_to_advisor", reason=re.sub(r"\d", "", text)[:160])
             return end("I'm sorry to hear that. Body work needs an advisor to see the damage, so one will call you back "
@@ -179,6 +192,12 @@ class MockBrain:
             return self._offer(s, m, call, low, est, calls)
 
         if stage == "slot":
+            more = [j for j in self._jobs(low, v) if j not in m["jobs"]]
+            if more:
+                m["jobs"] = m["jobs"] + more
+                est, _ = call("estimate_cost", services=m["jobs"])
+                m["estimate"] = est["estimate_total"]
+                return self._offer(s, m, call, low, est, calls)
             pick = self._pick(low, s)
             if not pick:
                 if parse_date(low, TODAY) or re.search(r"\b(morning|afternoon|later|another day|other)\b", low):
@@ -197,14 +216,19 @@ class MockBrain:
             return self._readback(m), calls
 
         if stage == "confirm":
+            pick = self._pick(low, s, explicit=True)
+            if pick and pick != m.get("slot"):
+                m["slot"] = pick
+                return self._readback(m), calls
             if _YES.search(low) and not _NO.search(low):
                 res, err = call("book_appointment", slot_id=m["slot"]["slot_id"], services=m["jobs"],
                                 pickup=bool(m.get("pickup") and v["pickup_available"]), confirmed=True)
                 if err:
                     m["stage"] = "slot"
                     return "Sorry, that slot was just taken. Shall I find you another time?", calls
-                return end(f"Booked: {res['booking_id'].replace('-', ' ')}, {spoken_slot(res['start'])}. "
-                           "We'll text you a reminder the day before. Thank you!")
+                same_day = datetime.fromisoformat(res["start"]).date() == TODAY
+                note = "See you later today." if same_day else "We'll text you a reminder the day before."
+                return end(f"Booked: {res['booking_id'].replace('-', ' ')}, {spoken_slot(res['start'])}. {note} Thank you!")
             m["stage"] = "slot"
             return "No problem. Would you like a different day or time?", calls
 
@@ -241,10 +265,13 @@ class MockBrain:
         return f"{head}{moved}I can do {opts}. Which suits you?", calls
 
     @staticmethod
-    def _pick(low: str, s: BookingCall) -> dict | None:
+    def _pick(low: str, s: BookingCall, explicit: bool = False) -> dict | None:
         slots = list(s.offered.values())
         if not slots:
             return None
+        if not explicit and _ANY_SLOT.search(low):
+            return slots[0]
+        low = re.sub(r"\b(" + "|".join(_HOUR_WORDS) + r")\s*(o'?\s?clock)\b", lambda x: str(_HOUR_WORDS[x.group(1)]), low)
         for i, w in enumerate(["first", "second", "third"]):
             if re.search(rf"\b{w}\b", low) and i < len(slots):
                 return slots[i]
