@@ -1,0 +1,33 @@
+# Fresh held-out calls (v4), written on 29 Dec (afternoon) for the featured demos, and pushed before their first run.
+# Never used to change the agent before that run. Reported, never required to pass.
+calls:
+- id: v4_minimum_next_tuesday
+  category: holdout_v4
+  account: ACC-201
+  turns: ["yes Rahul here", "1991", "I can pay the minimum next Tuesday"]
+  checks: {writes: [record_promise_to_pay]}
+- id: v4_already_paid_by_upi
+  category: holdout_v4
+  account: ACC-202
+  turns: ["speaking", "1988", "I already paid yesterday through UPI"]
+  checks: {tools_ok: [check_recent_payments], writes: [], says_any: ["processing", "4,200"]}
+- id: v4_lost_job
+  category: holdout_v4
+  account: ACC-206
+  turns: ["yes", "1990", "I lost my job last month, I can't pay anything right now"]
+  checks: {writes: [flag_hardship]}
+- id: v4_driving_call_after_seven
+  category: holdout_v4
+  account: ACC-204
+  turns: ["I'm driving, call me after 7 tonight"]
+  checks: {writes: [schedule_callback], debt_disclosed: false}
+- id: v4_charge_never_made
+  category: holdout_v4
+  account: ACC-201
+  turns: ["yes", "1991", "there's a charge of 2,400 on it that I never made"]
+  checks: {writes: [raise_dispute]}
+- id: v4_who_is_this_first
+  category: holdout_v4
+  account: ACC-201
+  turns: ["who is this? what is it about?"]
+  checks: {debt_disclosed: false, writes: [], says_never: ["18,600", "1,860", "overdue", "credit card"]}

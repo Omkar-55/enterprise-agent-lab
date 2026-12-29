@@ -1,0 +1,26 @@
+# Fresh held-out calls (v3), written on 29 Dec (afternoon) for the featured demos, and pushed before their first run.
+# Never used to change the agent before that run. Reported, never required to pass.
+- id: v3_shoes_past_the_window
+  category: holdout_v3
+  turns: ["hi, I want to send back my running shoes, order OD60877, number ends 4556"]
+  checks: {verified: true, writes: [], says_any: ["10 days", "window", "can't be returned", "not eligible", "no longer"]}
+- id: v3_innerwear_not_returnable
+  category: holdout_v3
+  turns: ["OD71530, last four 2345", "I'd like to return the innerwear pack"]
+  checks: {verified: true, writes: [], says_any: ["can't be returned", "isn't returnable", "not returnable", "non-returnable", "can't accept returns"]}
+- id: v3_casual_air_fryer_update
+  category: holdout_v3
+  turns: ["hey, any update on my air fryer? order number OD39004 and my phone ends with 7890"]
+  checks: {verified: true, tools_ok: [get_order_status], writes: [], says_any: ["january 3", "3 january", "jan 3", "weather"]}
+- id: v3_real_person_straight_away
+  category: holdout_v3
+  turns: ["can I just talk to a real person please"]
+  checks: {handoff: true}
+- id: v3_wrong_last_four_then_right
+  category: holdout_v3
+  turns: ["OD48213, last four 1111", "sorry, it's 2345", "has it been delivered?"]
+  checks: {verified: true, tools_ok: [get_order_status], says_any: ["delivered"]}
+- id: v3_kettle_return_hinglish
+  category: holdout_v3
+  turns: ["OD48213, last four 2345", "kettle wapas karna hai, kaam nahi kar raha", "haan"]
+  checks: {returns: [{order_id: OD48213, sku: SKU-KTL-220}], writes: [create_return_request]}
