@@ -86,7 +86,14 @@ Eval: 5/5 actions found, status, owner and due accuracy 1.0, unread note flagged
 
 `python evals/run_evals.py` runs 17 cases of what a model transcribes from action notes (owner and date as written) through the code that turns them into actions. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
 
-**First run, before any fixes: dev 5/9 (56%), held-out 5/8 (62%).** Full table: [`evals/results.md`](evals/results.md).
+**First run, before any fixes: dev 5/9 (56%), held-out 5/8 (62%).** The dev misses were real gaps in how notes are written:
+- "Priya K" (first name and surname initial) wasn't matched to anyone, so the action had no owner.
+- "EOD Fri" and "next Mon" weren't read as dates.
+- "Dev + Sana" was treated as an unknown name instead of two owners for one action.
+
+**Now: dev 9/9 (100%), held-out 6/8 (75%).** The surname-initial fix also cleared the held-out "Sana Q" case, which was not looked at while fixing.
+
+**Known misses (held-out).** "by Thu" and "in 2 weeks" are still not read as dates. Both get CHECK_DATE, so a person confirms them instead of the action carrying a wrong date. "by" wasn't added after seeing the held-out miss, to keep that score honest. Full table: [`evals/results.md`](evals/results.md).
 
 ## PM notes
 

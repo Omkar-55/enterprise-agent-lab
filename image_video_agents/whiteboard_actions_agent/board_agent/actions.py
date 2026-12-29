@@ -68,12 +68,26 @@ def load_rules(path: str | Path) -> dict:
     return json.loads(Path(path).read_text())
 
 
-def resolve_owner(text: str, team: list[Person]) -> list[Person]:
-    t = re.sub(r"[^a-z ]", "", (text or "").lower()).strip()
-    if not t:
-        return []
+def _match_one(t: str, team: list[Person]) -> list[Person]:
     hits = [p for p in team if t == p.initials.lower() or t == p.name.lower()
             or t in (a.lower() for a in p.aliases) or t == p.name.split()[0].lower()]
+    if not hits:
+        parts = t.split()
+        if len(parts) == 2 and len(parts[1]) == 1:   # "Priya K": first name and surname initial
+            hits = [p for p in team if p.name.split()[0].lower() == parts[0]
+                    and p.name.split()[-1].lower().startswith(parts[1])]
+    return hits
+
+
+def resolve_owner(text: str, team: list[Person]) -> list[Person]:
+    """Team members the written owner can mean. Two names on one note ("Dev + Sana") return both."""
+    raw = (text or "").lower()
+    names = [x for x in re.split(r"\s*(?:\+|&|/|,|\band\b)\s*", raw) if x.strip()]
+    hits: list[Person] = []
+    for name in names or [raw]:
+        t = re.sub(r"[^a-z ]", "", name).strip()
+        if t:
+            hits += [p for p in _match_one(t, team) if p not in hits]
     return hits
 
 
@@ -84,6 +98,8 @@ def working_day(d: date, holidays: set[date]) -> bool:
 def parse_due(text: str, meeting: date, holidays: set[date]) -> tuple[date | None, list[str], bool]:
     """Returns (due date, notes, needs a person to confirm)."""
     t = (text or "").strip().lower()
+    t = re.sub(r"^(eod|cob|end of day)\s+", "", t)       # "EOD Fri" -> "fri"
+    t = re.sub(r"^next\s+(?=(mon|tue|wed|thu|fri|sat|sun))", "", t)   # "next Mon" -> the coming Monday
     if not t:
         return None, [], False
     relative, d = True, None
@@ -151,7 +167,7 @@ def build_actions(notes: list[Note], team: list[Person], meeting: date, rules: d
         elif len(hits) > 1:
             it.candidates = hits
             it.status = AMBIGUOUS
-            it.notes.insert(0, f"'{it.owner_text}' fits {' and '.join(p.name for p in hits)}")
+            it.notes.insert(0, f"'{it.owner_text}' fits {' and '.join(p.name for p in hits)}; an action needs one owner")
         else:
             it.status = NEEDS_OWNER
             it.notes.insert(0, "no owner written" if not it.owner_text else f"'{it.owner_text}' is not on the team list")

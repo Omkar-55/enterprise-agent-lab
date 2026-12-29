@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 from board_agent.actions import build_actions, load_rules, load_team  # noqa: E402
 from board_agent.schemas import Note  # noqa: E402
 
-PASS_FLOOR = {"dev": 0.0, "held_out": 0.0}  # first run, before tuning: raised once the dev fixes land
+PASS_FLOOR = {"dev": 0.70, "held_out": 0.50}
 RULES = load_rules(ROOT / "rules" / "board_rules.json")
 TEAM = load_team(ROOT / "samples" / "team.csv")
 MEETING = date(2026, 12, 22)
