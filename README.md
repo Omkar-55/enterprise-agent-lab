@@ -6,12 +6,14 @@ Small, working AI agents for real enterprise jobs: support calls, invoice entry,
 
 Each demo starts from a business problem, runs on your laptop **without an API key**, and switches to a live model when you add a DeepSeek or OpenRouter key. The READMEs explain who each demo is for, how it is built, what could go wrong and how to measure it.
 
+**Building your own agent?** The [bad-model check](voice_agents/tools/bad_model_check) swaps its model for a fake one that lies, loops and sends broken data, then shows what would reach your users. It needs no key. The loop most tutorials end with scores 0 of 7.
+
 ## Start here
 
-One demo per theme, if you only have a few minutes. You can also [play recorded runs](generative_ui_agents/static_demos) of four generative UI demos with nothing but Python installed.
+One demo per theme, if you only have a few minutes. You can also [play recorded runs](generative_ui_agents/static_demos) of five generative UI demos with nothing but Python installed.
 
 <!-- Live site: after GitHub Pages is on and "Publish recorded demos" has run, replace the sentence above that starts "You can also" with:
-You can also **[click through recorded runs in your browser](https://omkar-55.github.io/enterprise-agent-lab/)** of four generative UI demos, with nothing to install. -->
+You can also **[click through recorded runs in your browser](https://omkar-55.github.io/enterprise-agent-lab/)** of five generative UI demos, with nothing to install. -->
 
 | See it work | Why start with this one |
 |---|---|
@@ -21,9 +23,7 @@ You can also **[click through recorded runs in your browser](https://omkar-55.gi
 | <a href="generative_ui_agents/roadmap_planner_agent"><img src="generative_ui_agents/roadmap_planner_agent/docs/demo.gif" width="420" alt="Pinning a feature on a quarterly roadmap and seeing what gets bumped"></a> | 🧩 **Generative UI**<br>**[Roadmap planner](generative_ui_agents/roadmap_planner_agent)** fits customer requests to what each team can build this quarter. Pin a feature or lose an engineer, and it shows what gets bumped and why. |
 | <a href="image_video_agents/claim_photo_triage"><img src="image_video_agents/claim_photo_triage/example_output/contact_sheet.png" width="420" alt="Six motor claims, each routed to fast-track, adjuster review or investigation"></a> | 🖼️ **Image and video**<br>**[Claim photo triage](image_video_agents/claim_photo_triage)** fast-tracks clean motor claims and sends reused or edited photos to an investigator, with the reason. |
 
-*Held-out cases are never used to improve the demo they test. Injected failures include an expired session, a popup and a changed layout. All scores are for offline mode, without a model.*
-
-*Every picture comes from an offline run on synthetic sample data. The voice, generative UI, image and computer use demos have pictures or recordings in their own READMEs.*
+*Held-out cases are never used to improve the demo they test. Injected failures include an expired session, a popup and a changed layout. Scores and pictures come from offline runs on synthetic data, without a model.*
 
 ## What the demos have in common
 
@@ -34,20 +34,21 @@ You can also **[click through recorded runs in your browser](https://omkar-55.gi
 
 ## What testing taught us
 
-- **Shared causes beat separate bugs.** Missed calls across seven voice demos came down to three causes. One shared fix took them from 12 to 24 of 28 on calls written before the fix. [What 17 voice agents taught us](voice_agents/LESSONS.md)
-- **A lost session can hide a finished payment.** When the login expired just as Submit was pressed, the first version of the invoice agent keyed the invoice again, and only the portal's own duplicate check stopped a second payment. The agents now look the result up before any redo. Across 14 demos they recovered from 133 of 147 planted failures. [What broke when we broke the page](computer_use_agents/WHAT_BROKE.md)
-- **One small word can flip a request.** "Except", "don't" and "what if" were being missed. A shared check now asks instead of acting, which cut wrong changes nobody was asked about from 6 to 4 in 32 fresh cases. [The numbers](generative_ui_agents#evals)
+- **An agent can say it did something it never did.** Before any real model was tried, a fake one said "I've refunded you" without doing anything. Those words reached the caller in all 15 voice demos that had a model mode. Code now replaces such claims, though it can't catch every wording. [What was tested](voice_agents#model-mode-tested-with-a-model-that-misbehaves)
+- **A lost session can hide a finished payment.** When the login expired just as Submit was pressed, the first invoice agent keyed the invoice again, and only the portal's duplicate check stopped a second payment. Agents now look the result up before any redo. Across 15 demos they recovered from 143 of 158 planted failures. [What broke when we broke the page](computer_use_agents/WHAT_BROKE.md)
+- **Fix the cause, not the example.** Missed calls in seven voice demos came down to three causes, and one shared fix took them from 12 to 24 of 28 on calls written before the fix. [Voice lessons](voice_agents/LESSONS.md)
+- **Real files are messy.** Five skills passed 4 of 15 messy files both before and after fixes that covered only the spellings already seen. Reading by meaning took the next set from 1 to 10 of 11. [What messy files taught us](agent_skills/MESSY_FILES.md)
 
 All of this is offline testing. Nothing here has run on a live model yet; [one command](tools/live_run) is ready to do it.
 
 ## Gallery
 
-104 demos and skills: 17 voice, 14 computer use, 31 agent skills, 25 generative UI and 17 image and video.
+110 demos and skills: 21 voice, 15 computer use, 31 agent skills, 26 generative UI and 17 image and video.
 
 ### 🎙️ [Voice agents](voice_agents)
 
 <details>
-<summary><b>See all 17 demos</b></summary>
+<summary><b>See all 21 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -68,6 +69,10 @@ All of this is offline testing. Nothing here has run on a live model yet; [one c
 | [Clinic appointment line](voice_agents/clinic_appointment_line) | Clinic phones mix bookings with emergencies. Checks for warning signs first, then books with the right doctor and never gives medical advice. |
 | [Courier pickup line](voice_agents/courier_pickup_line) | Pickup calls go wrong on weight, address and banned items. Refuses prohibited goods, prices the parcel and reads everything back before booking. |
 | [Card block helpline](voice_agents/card_block_helpline) | A lost card needs blocking in seconds. Blocks or locks it, raises disputes after full checks and never asks for a card number, PIN or code. |
+| [Incident bridge scribe](voice_agents/incident_bridge_scribe) | Decisions and owners get lost on outage calls. Listens to everyone, records actions and decisions, and speaks only when asked. |
+| [Shift fill caller](voice_agents/shift_fill_caller) | Managers phone down a list to cover a last-minute gap. Calls eligible staff one at a time, in a fair order, until someone says yes. |
+| [Discovery interviewer](voice_agents/discovery_interviewer) | Product teams need more customer interviews than they have time for. Asks the guide word for word and ties every finding to a quote. |
+| [Warm handover desk](voice_agents/warm_handover_desk) | Callers repeat everything when a bot transfers them. Briefs the specialist privately first, then puts the caller through. |
 
 </details>
 
@@ -76,7 +81,7 @@ All of this is offline testing. Nothing here has run on a live model yet; [one c
 Agents that work through real screens. Each is also tested with [things going wrong](computer_use_agents/WHAT_BROKE.md): sessions that expire, popups, slow pages and planted instructions. The one kind of failure they all stop at is a field renamed beyond recognition.
 
 <details>
-<summary><b>See all 14 demos</b></summary>
+<summary><b>See all 15 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -94,6 +99,7 @@ Agents that work through real screens. Each is also tested with [things going wr
 | [Supplier certificate agent](computer_use_agents/supplier_certificate_agent) | A lapsed certificate can block a supplier from new orders. Uploads renewed documents to each customer portal and chases missing ones. |
 | [Marketplace sync agent](computer_use_agents/marketplace_sync_agent) | Re-keying prices into seller portals invites costly slips. Keeps two marketplaces in step with the master list and holds suspicious prices. |
 | [Payer claims agent](computer_use_agents/payer_claims_agent) | Unread insurance claims run past filing limits. Checks each claim on two insurer portals, works out the next step and sends the records they ask for. |
+| [Utility bill agent](computer_use_agents/utility_bill_agent) | Chains download each store's bills by hand every month. Fetches them from two provider portals, flags spikes and late fees, and never pays. |
 
 </details>
 
@@ -145,7 +151,7 @@ Folders in the open [Agent Skills](https://agentskills.io/specification) format 
 Agents that answer with working screens instead of paragraphs, built on the [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/) protocol. [Bank reconciliation](generative_ui_agents/bank_reconciliation_agent) updates its screen live while a long job runs. The [incident war room](generative_ui_agents/incident_war_room_agent) found the right cause in 6 of 6 held-out alert scenarios. Three demos also run as [MCP servers](generative_ui_agents#use-as-mcp-servers) that you can add to your own MCP client.
 
 <details>
-<summary><b>See all 25 demos</b></summary>
+<summary><b>See all 26 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -174,6 +180,7 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Vendor due diligence](generative_ui_agents/vendor_due_diligence_agent) | Vendor checks sit in ten different places. Gathers the evidence on one live screen and stops for a person on a possible sanctions match. |
 | [Experiment readout](generative_ui_agents/experiment_readout_agent) | Teams ship on test results they read too early. Checks the experiment first, then recommends ship, keep running or stop on one screen. |
 | [Privacy request desk](generative_ui_agents/privacy_request_agent) | Requests to see or delete personal data have legal deadlines. Shows what each system holds, what happens to it and why, for a person to approve. |
+| [Policy answer desk](generative_ui_agents/policy_answer_agent) | Staff rely on last year's policy PDF. Quotes the current policy word for word, works out the person's own case and says when no policy covers it. |
 
 </details>
 
@@ -240,32 +247,25 @@ Copy the demo's `.env.example` to `.env` and add **one** key:
 
 The `computer_use_agents` demos also need `--planner deepseek` or `--planner openrouter` on the command. The skills run inside Claude Code; a key is only needed for their with-and-without-skill comparison. Some demos accept other providers too, and their READMEs say which.
 
-To measure many demos at once, the [live run](tools/live_run) compares offline rules with a real model across every theme except image and video. It prints the cost before it starts and stops at a spending cap. The estimate is $4.93 to $12.34 at DeepSeek Flash prices, or $2.77 to $5.87 without computer use. It hasn't been run against a real provider yet.
+To measure many demos at once, the [live run](tools/live_run) compares offline rules with a real model across every theme; computer use is optional. It prints the cost before it starts and stops at a spending cap, $8 by default. On Dec 29 the estimate was about $3 to $7 at DeepSeek Flash prices, or $5 to $14 with computer use. It hasn't been run against a real provider yet.
 
 ```bash
 cp tools/live_run/.env.example tools/live_run/.env     # add one key
+python tools/live_run/live_run.py --check              # says what's missing and what to type
 python tools/live_run/live_run.py --estimate           # shows the plan and cost, makes no model calls
 ```
 
 ## How it's tested
 
-[GitHub Actions](https://github.com/Omkar-55/enterprise-agent-lab/actions) runs a theme's offline tests whenever that theme changes, with no keys:
+[GitHub Actions](https://github.com/Omkar-55/enterprise-agent-lab/actions) runs a theme's offline tests whenever that theme changes, with no keys. Voice calls are graded on what the agent did, computer use agents work through mock apps in a real browser, skills are compared with saved correct outputs, every generated screen is validated, and image demos are scored against known answers.
 
-| Theme | What the tests do |
-|---|---|
-| Voice | Policy rules, spoken-number parsing, the web API, and scripted calls graded on what the agent did |
-| Computer use | The agents work through mock business apps in a real Chromium browser, or a simulated terminal |
-| Agent skills | Scripts compared with saved correct outputs, plus format checks on every skill |
-| Generative UI | Full user flows, with every screen validated by Google's `a2ui-core` library, plus renderer tests |
-| Image and video | The full pipeline on synthetic samples, scored against known answers |
-
-Several demos also run a set of harder scenarios. Their READMEs give the offline pass rate and list the known misses.
+Many demos also run harder or unseen cases. Their READMEs give the pass rate and list the known misses.
 
 ## What isn't proven yet
 
 - **No demo has been run on a live model yet.** The model code is tested against stand-in models and mocked responses only. Offline mode uses rules, scripts or canned responses.
 - **Offline scores measure the code around the model, not the model.** Quality, speed and cost with a real model are still to be measured. Cost figures in the READMEs are estimates from published prices.
-- **Offline rules often miss wording they haven't seen.** On held-out cases, live agent assist passed 2 of 8 call replays and contract review read 0 of 6 clauses correctly. Closing that gap is the model's job, and it still has to be measured.
+- **Offline rules often miss wording they haven't seen.** On cases it hadn't seen, live agent assist passed 2 of 8 call replays, the warm handover desk 1 of 6 calls, and contract review read 0 of 6 clauses correctly. Closing that gap is the model's job, and it still has to be measured.
 - **Voice quality is untested.** The tests use text. Accents, background noise and interruptions need real calls.
 - **All data is synthetic**, and the business systems are mock apps. Targets in the "PM notes" are proposals, not results.
 

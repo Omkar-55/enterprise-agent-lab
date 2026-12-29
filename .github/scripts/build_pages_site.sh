@@ -14,7 +14,7 @@ for part in kit img sessions; do cp -R "$src/$part" "$out/$part"; done
 
 fail() { echo "Refusing to publish: $1"; exit 1; }
 
-odd="$(find "$out" ! -type d ! \( -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.json' -o -name '*.png' \) \) )"
+odd="$(find "$out" ! -type d ! \( -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.json' -o -name '*.png' -o -name '*.jpg' -o -name '*.gif' \) \) )"
 [ -z "$odd" ] || fail "unexpected files: $odd"
 hidden="$(find "$out" -mindepth 1 -name '.*')"
 [ -z "$hidden" ] || fail "hidden files: $hidden"
