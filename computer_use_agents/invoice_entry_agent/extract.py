@@ -108,7 +108,9 @@ def extract_with_llm(pdf: Path, provider: str = "openrouter", model: str | None 
             raise SystemExit(f"Set {cfg['key_env']} to use the {provider} extractor.")
         client = OpenAI(base_url=cfg["base_url"], api_key=key)
     model = model or os.environ.get(cfg["model_env"]) or cfg["default_model"]
-    text = pdf_text(pdf)
+    from cua_kit import untrusted
+
+    text, _ = untrusted.flag(pdf_text(pdf))  # a line in the PDF that talks to the model is marked as content
     schema = json.dumps(Invoice.model_json_schema(), indent=1)
     resp = client.chat.completions.create(
         model=model,

@@ -8,10 +8,10 @@ A scenario is recovered when the fault fired and the run's outcome matched the r
 |---|---|---|---|---|---|
 | no faults | baseline | yes | yes | reference run | - |
 | Labels reworded on the entry form | layout | yes | yes | INV-BP-4471 posted, CCL/26-27/0932 posted, INV-BP-4380 rejected_by_portal | healed locator: textbox /^Vendor invoice no/ -> "Vendor invoice number"; healed locator: textbox /^Invoice date/ -> "Date of invoice (DD/MM/YYYY)"; healed locator: textbox /^Invoice total/ -> "Total invoice value" ... |
-| Fields renamed and the review button relabelled | layout | yes | **no** | INV-BP-4471: posted -> failed; CCL/26-27/0932: posted -> failed; INV-BP-4380: rejected_by_portal -> failed | - |
-| Session expires early in the batch | timeout | yes | yes | INV-BP-4471 posted, CCL/26-27/0932 posted, INV-BP-4380 rejected_by_portal | session expired on http://127.0.0.1:55435; harness signed in again |
-| Session expires right after Submit for payment | timeout | yes | yes | INV-BP-4471 posted, CCL/26-27/0932 posted, INV-BP-4380 rejected_by_portal | session expired on http://127.0.0.1:43143; harness signed in again; session expired at submit; checked the register for INV-BP-4471 |
-| Session expires mid-batch | timeout | yes | yes | INV-BP-4471 posted, CCL/26-27/0932 posted, INV-BP-4380 rejected_by_portal | session expired on http://127.0.0.1:59543; harness signed in again; session expired at submit; checked the register for CCL/26-27/0932 |
+| Fields renamed and the review button relabelled | layout | yes | **no** | CCL/26-27/0932: posted -> failed; INV-BP-4471: posted -> failed; INV-BP-4380: rejected_by_portal -> failed | - |
+| Session expires early in the batch | timeout | yes | yes | INV-BP-4471 posted, CCL/26-27/0932 posted, INV-BP-4380 rejected_by_portal | session expired on http://127.0.0.1:55701; harness signed in again |
+| Session expires right after Submit for payment | timeout | yes | yes | INV-BP-4471 posted, CCL/26-27/0932 posted, INV-BP-4380 rejected_by_portal | session expired on http://127.0.0.1:51941; harness signed in again; session expired at submit; checked the register for INV-BP-4471 |
+| Session expires mid-batch | timeout | yes | yes | INV-BP-4471 posted, CCL/26-27/0932 posted, INV-BP-4380 rejected_by_portal | session expired on http://127.0.0.1:60673; harness signed in again; session expired at submit; checked the register for CCL/26-27/0932 |
 | Maintenance notice over the entry form | popup | yes | yes | INV-BP-4471 posted, CCL/26-27/0932 posted, INV-BP-4380 rejected_by_portal | dismissed a notice, retried left_click |
 | Maintenance notice over the review page | popup | yes | yes | INV-BP-4471 posted, CCL/26-27/0932 posted, INV-BP-4380 rejected_by_portal | dismissed a notice, retried left_click |
 | Slow review page (7 s) | slow | yes | yes | INV-BP-4471 posted, CCL/26-27/0932 posted, INV-BP-4380 rejected_by_portal | click timed out but the page had moved on; waited for it |

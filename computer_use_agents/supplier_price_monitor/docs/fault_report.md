@@ -9,8 +9,8 @@ A scenario is recovered when the fault fired and the run's outcome matched the r
 | no faults | baseline | yes | yes | reference run | - |
 | Search labels reworded on both portals | layout | yes | yes | 10 findings, same as without faults | healed locator: textbox /^Search by SKU/ -> "Find products by SKU or name" |
 | Product page wording changed (Stock, Dispatch) | layout | yes | **no** | missing TC-101 breach, TC-102 below_contract, TC-103 lead_time; new TC-101 data_gap, TC-102 data_gap (run marked incomplete, no supplier emails) | - |
-| Session expires on the first portal | timeout | yes | yes | 10 findings, same as without faults | session expired on http://127.0.0.1:43057; harness signed in again; session expired on http://127.0.0.1:55241; harness signed in again |
-| Session expires late in the run | timeout | yes | yes | 10 findings, same as without faults | session expired on http://127.0.0.1:58083; harness signed in again |
+| Session expires on the first portal | timeout | yes | yes | 10 findings, same as without faults | session expired on http://127.0.0.1:58749; harness signed in again; session expired on http://127.0.0.1:60791; harness signed in again |
+| Session expires late in the run | timeout | yes | yes | 10 findings, same as without faults | session expired on http://127.0.0.1:41059; harness signed in again |
 | Notice over the first portal's search | popup | yes | yes | 10 findings, same as without faults | dismissed a notice, retried left_click |
 | Notice over a product page | popup | yes | yes | 10 findings, same as without faults | - |
 | Slow product pages (7 s) | slow | yes | yes | 10 findings, same as without faults | click timed out but the page had moved on; waited for it |

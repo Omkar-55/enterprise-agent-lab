@@ -9,8 +9,8 @@ A scenario is recovered when the fault fired and the run's outcome matched the r
 | no faults | baseline | yes | yes | reference run | - |
 | Labels reworded on both consoles | layout | yes | yes | every control has the same result as in the clean run | - |
 | Security labels renamed on both consoles | layout | yes | **no** | AC-01: fail -> not evidenced; AC-02: fail -> not evidenced; complete: True -> False | - |
-| Session expires on the first console | timeout | yes | yes | every control has the same result as in the clean run | session expired on http://127.0.0.1:52339; harness signed in again; session expired on http://127.0.0.1:43475; harness signed in again |
-| Session expires on the user list | timeout | yes | yes | every control has the same result as in the clean run | session expired on http://127.0.0.1:46553; harness signed in again; session expired on http://127.0.0.1:53021; harness signed in again |
+| Session expires on the first console | timeout | yes | yes | every control has the same result as in the clean run | session expired on http://127.0.0.1:34747; harness signed in again; session expired on http://127.0.0.1:50117; harness signed in again |
+| Session expires on the user list | timeout | yes | yes | every control has the same result as in the clean run | session expired on http://127.0.0.1:52991; harness signed in again; session expired on http://127.0.0.1:60651; harness signed in again |
 | Maintenance notice over the security pages | popup | yes | yes | every control has the same result as in the clean run | - |
 | Maintenance notice over the user lists | popup | yes | yes | every control has the same result as in the clean run | - |
 | Slow security pages (7 s) | slow | yes | yes | every control has the same result as in the clean run | - |

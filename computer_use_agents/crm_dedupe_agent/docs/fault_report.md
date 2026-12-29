@@ -9,10 +9,10 @@ A scenario is recovered when the fault fired and the run's outcome matched the r
 | no faults | baseline | yes | yes | reference run | - |
 | Buttons reworded | layout | yes | yes | 3 merges done, 11 accounts left | healed locator: button /^Compare$/ -> "Compare accounts"; healed locator: button /^Merge accounts$/ -> "Merge these accounts" |
 | Merge field renamed on the account page | layout | yes | **no** | M1: done -> not done (failed: no textbox matching /^Account ID to merge/ on the page); M2: done -> not done (failed: no textbox matching /^Account ID to merge/ on the page); M3: done -> not done (failed: no textbox matching /^Account ID to merge/ on the page); accounts differ: ACC-1009, ACC-1011, ACC-1013 | - |
-| Session expires while reading the accounts | timeout | yes | yes | 3 merges done, 11 accounts left | session expired on http://127.0.0.1:40559; harness signed in again |
-| Session expires just after a merge went through | timeout | yes | yes | 3 merges done, 11 accounts left | session expired on http://127.0.0.1:57521; harness signed in again; session expired during merge M1; the system shows it done, so it was not redone |
-| Session expires as Merge accounts is pressed | timeout | yes | yes | 3 merges done, 11 accounts left | session expired on http://127.0.0.1:50907; harness signed in again; session expired during merge M1; the system shows it not done, so it was redone |
-| Session expires mid-batch | timeout | yes | yes | 3 merges done, 11 accounts left | session expired on http://127.0.0.1:35901; harness signed in again |
+| Session expires while reading the accounts | timeout | yes | yes | 3 merges done, 11 accounts left | session expired on http://127.0.0.1:52191; harness signed in again |
+| Session expires just after a merge went through | timeout | yes | yes | 3 merges done, 11 accounts left | session expired on http://127.0.0.1:42877; harness signed in again; session expired during merge M1; the system shows it done, so it was not redone |
+| Session expires as Merge accounts is pressed | timeout | yes | yes | 3 merges done, 11 accounts left | session expired on http://127.0.0.1:46467; harness signed in again; session expired during merge M1; the system shows it not done, so it was redone |
+| Session expires mid-batch | timeout | yes | yes | 3 merges done, 11 accounts left | session expired on http://127.0.0.1:57483; harness signed in again |
 | Maintenance notice over the account page | popup | yes | yes | 3 merges done, 11 accounts left | dismissed a notice, retried left_click |
 | Maintenance notice over the compare screen | popup | yes | yes | 3 merges done, 11 accounts left | dismissed a notice, retried left_click |
 | Slow compare screen (7 s) | slow | yes | yes | 3 merges done, 11 accounts left | click timed out but the page had moved on; waited for it |

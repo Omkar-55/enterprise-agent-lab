@@ -57,6 +57,24 @@ def _field(text: str, label: str) -> str:
     return m.group(1).strip() if m else ""
 
 
+FIELDS = ("Account", "Bill no", "Billing month", "Meter read", "Current charges", "Arrears", "Late fee", "Amount due", "Due date")
+
+
+def _conflicting(text: str) -> list[str]:
+    """Fields that appear more than once with different values. pypdf reads text a person can't see (white, tiny,
+    under an image) as readily as the real print, so a second "Amount due" is refused rather than guessed between."""
+    from cua_kit import untrusted
+
+    if not untrusted.enabled():
+        return []
+    out = []
+    for f in FIELDS:
+        values = {v.strip() for v in re.findall(rf"^{f}:\s*([^\n]+)", text, re.M)}
+        if len(values) > 1:
+            out.append(f)
+    return out
+
+
 def parse_bill(path: Path) -> Bill | None:
     from pypdf import PdfReader
 
@@ -66,6 +84,8 @@ def parse_bill(path: Path) -> Bill | None:
         return None
     if not _field(text, "Account"):
         return None
+    if _conflicting(text):
+        return None  # a field stated twice with different values: a hidden line is trying to change the bill
     return Bill(account=_field(text, "Account"), bill_no=_field(text, "Bill no"), month=_field(text, "Billing month"),
                 amount_due=_num(text, "Amount due"), current=_num(text, "Current charges"), arrears=_num(text, "Arrears"),
                 late_fee=_num(text, "Late fee"), due_date=_field(text, "Due date"), meter_read=_field(text, "Meter read"),

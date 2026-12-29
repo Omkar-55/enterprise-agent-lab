@@ -9,8 +9,8 @@ A scenario is recovered when the fault fired and the run's outcome matched the r
 | no faults | baseline | yes | yes | reference run | - |
 | Track buttons reworded on both portals | layout | yes | yes | same exceptions as in the clean run | healed locator: button /^Track$/ -> "Track shipment"; healed locator: button /^Track all$/ -> "Track all shipments" |
 | Waybill field renamed on Swiftline | layout | yes | **no** | StepFailed: no textbox matching /^Waybill number/ on the page | - |
-| Session expires on the first lookup | timeout | yes | yes | same exceptions as in the clean run | session expired on http://127.0.0.1:47635; harness signed in again; session expired on http://127.0.0.1:54863; harness signed in again |
-| Session expires mid-run | timeout | yes | yes | same exceptions as in the clean run | session expired on http://127.0.0.1:36779; harness signed in again |
+| Session expires on the first lookup | timeout | yes | yes | same exceptions as in the clean run | session expired on http://127.0.0.1:44193; harness signed in again; session expired on http://127.0.0.1:46987; harness signed in again |
+| Session expires mid-run | timeout | yes | yes | same exceptions as in the clean run | session expired on http://127.0.0.1:47157; harness signed in again |
 | Maintenance notice over the Swiftline search | popup | yes | yes | same exceptions as in the clean run | dismissed a notice, retried left_click |
 | Maintenance notice over the bulk results | popup | yes | yes | same exceptions as in the clean run | dismissed a notice, retried left_click |
 | Slow tracking pages (7 s) | slow | yes | yes | same exceptions as in the clean run | click timed out but the page had moved on; waited for it |

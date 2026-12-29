@@ -9,9 +9,9 @@ A scenario is recovered when the fault fired and the run's outcome matched the r
 | no faults | baseline | yes | yes | reference run | - |
 | Links and buttons reworded | layout | yes | yes | 15 reconciliation items, as in the clean run | healed locator: button /^Apply$/ -> "Apply filter"; healed locator: link /^Next page$/ -> "Next page »"; healed locator: button /^View statement$/ -> "View account statement" |
 | Bank date fields renamed | layout | yes | **no** | StepFailed: no textbox matching /^From/ on the page | - |
-| Session expires on the first page | timeout | yes | yes | 15 reconciliation items, as in the clean run | session expired on http://127.0.0.1:44751; harness signed in again; session expired on http://127.0.0.1:52469; harness signed in again |
-| Session expires between pages | timeout | yes | yes | 15 reconciliation items, as in the clean run | session expired on http://127.0.0.1:54437; harness signed in again; session expired on http://127.0.0.1:39515; harness signed in again |
-| Session expires on the last bank page | timeout | yes | yes | 15 reconciliation items, as in the clean run | session expired on http://127.0.0.1:52979; harness signed in again |
+| Session expires on the first page | timeout | yes | yes | 15 reconciliation items, as in the clean run | session expired on http://127.0.0.1:39385; harness signed in again; session expired on http://127.0.0.1:48281; harness signed in again |
+| Session expires between pages | timeout | yes | yes | 15 reconciliation items, as in the clean run | session expired on http://127.0.0.1:38015; harness signed in again; session expired on http://127.0.0.1:54807; harness signed in again |
+| Session expires on the last bank page | timeout | yes | yes | 15 reconciliation items, as in the clean run | session expired on http://127.0.0.1:49673; harness signed in again |
 | Maintenance notice over the settlements page | popup | yes | yes | 15 reconciliation items, as in the clean run | dismissed a notice, retried left_click |
 | Maintenance notice over the bank statement | popup | yes | yes | 15 reconciliation items, as in the clean run | dismissed a notice, retried left_click |
 | Slow settlements page (7 s) | slow | yes | yes | 15 reconciliation items, as in the clean run | click timed out but the page had moved on; waited for it |
