@@ -30,4 +30,5 @@ run media_mix_planner_agent 8114 '[{"say":"Plan ₹50 lakh for the Diwali launch
 run onboarding_plan_agent 8115 '[{"say":"Ananya joins as a software engineer in Pune on 6 Jan","wait":2500}]'
 run fraud_case_review_agent 8116 '[{"say":"Show the alert queue","wait":1500},{"click":"[data-component-id=\"q_btn\"] button","nth":0,"wait":1500},{"tab":"Why this score","wait":800}]'
 run travel_request_agent 8117 '[{"say":"Mumbai 12-14 Jan for a client workshop, morning flights","wait":2000},{"click":"[data-component-id=\"o_pick\"] button","nth":1,"wait":1500}]'
-run field_service_dispatch_agent 8118 '[{"say":"Plan today","wait":1500},{"say":"Ravi is off sick today","wait":1500},{"say":"New P0 at 10:15: lift stuck at Prestige Tower, Hebbal, two people inside","wait":1500},{"click":"[data-component-id=\\"j_next\\"] button","nth":0,"wait":1500}]'
+run field_service_dispatch_agent 8118 '[{"say":"Plan today","wait":1500},{"say":"Ravi is off sick today","wait":1500},{"say":"New P0 at 10:15: lift stuck at Prestige Tower, Hebbal, two people inside","wait":1500},{"click":"[data-component-id=\"j_next\"] button","nth":0,"wait":1500}]'
+run access_review_agent 8119 '[{"say":"Start the review","wait":2000}]'

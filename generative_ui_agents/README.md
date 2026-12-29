@@ -1,6 +1,6 @@
 # Generative UI agents
 
-Agents that answer with **interface, not just text**: forms, dashboards, approval cards, war rooms and planning screens built for the person in front of them, and updated in place as the work moves. Eighteen enterprise use cases, from insurance claims to incident response to contract review. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
+Agents that answer with **interface, not just text**: forms, dashboards, approval cards, war rooms and planning screens built for the person in front of them, and updated in place as the work moves. Nineteen enterprise use cases, from insurance claims to incident response to contract review. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
 
 ## Start here
 
@@ -36,6 +36,7 @@ Every demo folder has a screenshot at the top of its README, taken from the runn
 | [Fraud case review](./fraud_case_review_agent) | Banking fraud operations | Alert queue ranked by an explainable points scorecard, case card with timeline and reasons, four-eyes release, report draft whose numbers must match the case | 8116 |
 | [Travel request](./travel_request_agent) | Corporate travel and finance | Flights and hotels marked in policy, needs a reason or blocked with the rule shown, one reason for all exceptions, approvers worked out, nothing booked | 8117 |
 | [Field service dispatch](./field_service_dispatch_agent) | Facilities and field service | Day plan across technicians by skill, shift, travel and parts; re-plans when someone's off or a P0 comes in, keeping started stops; overrides show their SLA cost | 8118 |
+| [Access review](./access_review_agent) | IT security, audit and finance | Quarterly access review with a reason for every keep or revoke (leaver, mover, unused, segregation-of-duties conflict), conflicts enforced, controls recorded, certify only when complete | 8119 |
 
 Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire.
 
@@ -76,7 +77,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 139 Python tests across the eighteen demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all eighteen servers started and answered real HTTP requests.
+- **Tested in a sandbox:** 146 Python tests across the nineteen demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all nineteen servers started and answered real HTTP requests.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 
