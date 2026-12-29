@@ -84,7 +84,7 @@ def make_handler(state: State):
                 return self._send(200, b"<html>gateway hiccup</html>")
             if b == "nochoices":
                 return self._send(200, {"id": "x", "object": "chat.completion"})
-            prompt = json.dumps(body.get("messages", ""))
+            prompt = json.dumps(body.get("messages", "")) + json.dumps(body.get("tools", ""))  # tool definitions are billed too
             wants_json = "json" in prompt.lower() or "response_format" in body
             text = "{}" if wants_json else "OK"
             usage = {"prompt_tokens": len(prompt) // 4, "completion_tokens": 2, "total_tokens": len(prompt) // 4 + 2}

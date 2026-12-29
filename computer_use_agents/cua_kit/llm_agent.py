@@ -162,7 +162,7 @@ def run_llm_agent(
         key = os.environ.get(cfg["key_env"])
         if not key:
             raise SystemExit(f"Set {cfg['key_env']} (see .env.example) to use the {provider} planner.")
-        client = OpenAI(base_url=cfg["base_url"], api_key=key)
+        client = OpenAI(base_url=os.environ.get("LLM_BASE_URL") or cfg["base_url"], api_key=key)  # LLM_BASE_URL: a stand-in, for tests
 
     extras = {t.name: t for t in (extra_tools or [])}
     if toolset == "computer":

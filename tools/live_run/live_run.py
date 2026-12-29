@@ -178,20 +178,46 @@ def cua_steps(provider: str, model_flags: dict, all_demos: bool) -> list[Step]:
     return out
 
 
+def image_steps(provider: str, model_flags: dict) -> list[Step]:
+    """Image and video demos join the run once their scenario eval takes --model (the theme is adding one).
+    Until then the theme gets its smoke call and is listed as not covered."""
+    root = REPO / "image_video_agents"
+    out = []
+    for f in sorted(root.glob("*/evals/run_evals.py")):
+        src = f.read_text(encoding="utf-8")
+        if "--model" not in src:
+            continue
+        demo = f.parents[1].name
+        m = re.search(r"^EVAL_MODEL_CALLS\s*=\s*\((\d+),\s*(\d+)\)", src, re.M)   # the demo's own estimate, if it gives one
+        calls = (int(m.group(1)), int(m.group(2))) if m else (30, 90)
+        base = dict(theme="image_video", demo=demo, check="scenario eval", cwd=f"image_video_agents/{demo}",
+                    needs=["PIL"], timeout=2400, vision=True)
+        out.append(Step(id=f"image_video/{demo}/rules", mode="rules", argv=["evals/run_evals.py"], **base))
+        out.append(Step(id=f"image_video/{demo}/model", mode="model", argv=["evals/run_evals.py", "--model"],
+                        env={"LLM_PROVIDER": provider, **model_flags.get("image_video", {})},
+                        calls=calls, tokens=(1500, 300), **base))
+    return out
+
+
 def build_plan(provider: str, model: str | None, themes: list[str], all_demos: bool, base_url: str | None) -> list[Step]:
     """Every step, in order. `model` overrides each theme's default model; `base_url` points themes that
     support it at another server (used by the tests' stand-in)."""
-    flags: dict = {"voice": {}, "generative_ui": {}, "skills": {}, "computer_use": {}}
+    flags: dict = {"voice": {}, "generative_ui": {}, "skills": {}, "computer_use": {}, "image_video": {}}
     if model:
-        flags["voice"]["LLM_MODEL"] = flags["generative_ui"]["LLM_MODEL"] = model
+        flags["voice"]["LLM_MODEL"] = flags["generative_ui"]["LLM_MODEL"] = flags["image_video"]["LLM_MODEL"] = model
         flags["skills_argv"] = ["--model", model]
         flags["cua_argv"] = ["--model", model]
     if base_url:
         flags["voice"].update(LLM_PROVIDER="custom", LLM_BASE_URL=base_url)
         flags["generative_ui"]["LLM_BASE_URL"] = base_url
         flags["skills"]["SKILL_EVAL_BASE_URL"] = base_url.rstrip("/") + "/chat/completions"
+        flags["computer_use"]["LLM_BASE_URL"] = flags["image_video"]["LLM_BASE_URL"] = base_url
     steps: list[Step] = []
+    folders = {"voice": "voice_agents", "generative_ui": "generative_ui_agents", "skills": "agent_skills",
+               "computer_use": "computer_use_agents", "image_video": "image_video_agents"}
     for t in themes:
+        if not (REPO / folders[t]).is_dir():
+            continue
         steps.append(Step(id=f"{t}/smoke", theme=t, demo="-", check="one call with the theme's model", mode="smoke",
                           calls=(1, 1), tokens=(400 if t in ("computer_use", "image_video") else 40, 5),
                           vision=t in ("computer_use", "image_video"), timeout=60))
@@ -203,18 +229,22 @@ def build_plan(provider: str, model: str | None, themes: list[str], all_demos: b
             steps += skills_steps(provider, flags)
         elif t == "computer_use":
             steps += cua_steps(provider, flags, all_demos)
-            if base_url:
-                for s in steps:
-                    if s.theme == "computer_use" and s.mode == "model":
-                        s.note = "not run against a stand-in: this theme always calls the provider's own address"
+        elif t == "image_video":
+            steps += image_steps(provider, flags)
     return steps
 
 
-NOT_COVERED = {
+NOT_COVERED_WHY = {
     "image_video": "Its scenario evals simulate the vision model's readings from what the generator drew, so they "
-                   "measure the forensics and routing, not the model; there is no model mode to compare. The smoke "
-                   "call checks the vision model answers.",
+                   "measure the forensics and routing, not the model; there is no model mode to compare yet (the theme "
+                   "is adding one, and this runner picks it up when a demo's evals/run_evals.py takes --model). The "
+                   "smoke call checks the vision model answers.",
 }
+
+
+def not_covered(themes: list[str], steps: list[Step]) -> dict[str, str]:
+    have = {s.theme for s in steps if s.mode == "model"}
+    return {t: why for t, why in NOT_COVERED_WHY.items() if t in themes and t not in have}
 
 
 # ---------------------------------------------------------------------------- calls
@@ -355,9 +385,56 @@ def summarise(step: Step, out: str) -> list[str]:
         keep = [ln for ln in lines if re.search(r"requests\. Accuracy", ln)]
     elif step.theme == "computer_use":
         keep = [ln.strip() for ln in lines if ln.strip().startswith("Recovered")]
+    elif step.theme == "image_video":
+        keep = [ln.strip() for ln in lines if re.search(r"\d+/\d+ scenarios pass", ln)]
     else:
         keep = []
     return keep[:8] or lines[-3:]
+
+
+def metrics(step: Step, out: str) -> dict:
+    """Numbers for the report: cases, how many were right, and (where the eval measures it) how many were wrong
+    with nobody asked. Read from the theme's own output; empty if its format isn't recognised."""
+    cases = right = 0
+    unasked: int | None = None
+    unit = "cases"
+    lines = [ln for ln in out.splitlines() if ln.strip() and not ln.lstrip().startswith("|")]
+    if step.theme == "generative_ui":
+        for ln in lines:
+            if m := re.search(r"right (\d+) of (\d+)", ln):
+                right += int(m.group(1)); cases += int(m.group(2))
+                if u := re.search(r"wrong and unreviewed (\d+)", ln):
+                    unasked = (unasked or 0) + int(u.group(1))
+            elif m := re.search(r"(\d+) of (\d+) (?:quotes fully correct|scenarios pass)", ln):
+                right += int(m.group(1)); cases += int(m.group(2))
+            elif m := re.search(r"^Bad drafts caught: (\d+) of (\d+)", ln):
+                right += int(m.group(1)); cases += int(m.group(2))
+            elif m := re.search(r"^Good drafts wrongly rejected: (\d+) of (\d+)", ln):
+                right += int(m.group(2)) - int(m.group(1)); cases += int(m.group(2))
+    elif step.theme == "voice":
+        for ln in lines:
+            if ln.startswith("     ") and (m := re.search(r"(\d+)/(\d+)[^|]*?passed", ln)):
+                right += int(m.group(1)); cases += int(m.group(2))
+        unit = "calls"
+        if not cases and "kappa" in out:   # the QA scorer reports agreement with human reviewers instead of pass counts
+            ks = [float(x) for x in re.findall(r"\s(-?\d\.\d+|1\.0)\s*$", out, re.M)]
+            if ks:
+                return {"note": f"agreement with human QA: mean kappa {sum(ks) / len(ks):.2f}"}
+    elif step.theme == "skills" and step.demo == "skill_eval":
+        rows = re.findall(r"^\|\s*\w+\s*\|\s*(\d+)/(\d+)\s*\|\s*(\d+)/(\d+)\s*\|", out, re.M)
+        right, cases, unit = sum(int(r[2]) for r in rows), sum(int(r[3]) for r in rows), "checks"
+    elif step.theme == "skills":
+        if m := re.search(r"(\d+) requests\. Accuracy (\d+)%", out):
+            cases = int(m.group(1)); right = round(cases * int(m.group(2)) / 100); unit = "requests"
+    elif step.theme == "computer_use":
+        for m in re.finditer(r"Recovered (\d+) of (\d+)", out):
+            right += int(m.group(1)); cases += int(m.group(2))
+        unit = "failures"
+    elif step.theme == "image_video":
+        for m in re.finditer(r"(\d+)/(\d+) scenarios pass", out):
+            right += int(m.group(1)); cases += int(m.group(2))
+        unit = "scenarios"
+    return {"cases": cases, "right": right, "unasked": unasked, "unit": unit} if cases else {}
 
 
 def missing_modules(mods: list[str]) -> list[str]:
@@ -391,13 +468,27 @@ def _load_state(resume: str) -> dict:
     return json.loads((RUNS / rid / "state.json").read_text(encoding="utf-8"))
 
 
+def rerender(rid: str) -> int:
+    """Rewrite a finished run's report from its saved state (no calls, no key needed)."""
+    state = _load_state(rid)
+    steps = build_plan(state["provider"], None, state["themes"], False, None)
+    est = state.get("estimate_table", "")
+    path = write_report(state, steps, est, RUNS / state["run"])
+    print(f"Report: {path}")
+    return 0
+
+
 def run(args) -> int:
+    if args.report_only:
+        return rerender(args.report_only)
     provider, key = load_key(Path(args.env), args.provider)
     cfg = PROVIDERS[provider]
     model = args.model or cfg["model"]
     base = args.base_url or cfg["base"]
     themes = args.themes
     steps = build_plan(provider, args.model, themes, args.all_demos, args.base_url)
+    if args.only:
+        steps = [s for s in steps if s.mode == "smoke" or any(o in s.id for o in args.only)]
     if args.step_timeout:
         for s in steps:
             s.timeout = min(s.timeout, args.step_timeout)
@@ -423,9 +514,8 @@ def run(args) -> int:
         print(f"\nStill to run: ${rem_lo:.2f} to ${rem_hi:.2f}.")
     if rem_hi > args.cap:
         print(f"\nThe high end is above your cap, so the run may stop before the end; raise --cap to finish in one go.")
-    for t in themes:
-        if t in NOT_COVERED:
-            print(f"\nNot covered: {t}. {NOT_COVERED[t]}")
+    for t, why in not_covered(themes, steps).items():
+        print(f"\nNot covered: {t}. {why}")
     if args.estimate:
         return 0
     if not args.yes:
@@ -441,7 +531,8 @@ def run(args) -> int:
     else:
         rid = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")[:-3]
         state = {"run": rid, "provider": provider, "model": model, "themes": themes, "cap": args.cap, "steps": {}, "spent": 0.0,
-                 "spent_source": "estimate"}
+                 "spent_source": "estimate", "standin": bool(args.base_url),
+                 "started": datetime.now(timezone.utc).strftime("%d %b %Y, %H:%M UTC"), "estimate_table": table}
     run_dir = RUNS / rid
     (run_dir / "logs").mkdir(parents=True, exist_ok=True)
     state["cap"] = args.cap
@@ -517,7 +608,7 @@ def run(args) -> int:
                 code = -1
             out = scrub(out, key)
             (run_dir / "logs" / (s.id.replace("/", "__") + ".log")).write_text(out, encoding="utf-8")
-            rec.update(status="done" if code == 0 else "failed", exit=code, lines=summarise(s, out))
+            rec.update(status="done" if code == 0 else "failed", exit=code, lines=summarise(s, out), metrics=metrics(s, out))
             if code != 0 and "(timed out)" in out:
                 rec["lines"] = rec["lines"][-2:] + [f"timed out after {s.timeout} s"]
             for ln in rec["lines"]:
@@ -527,7 +618,10 @@ def run(args) -> int:
             lo_s, hi_s = s.cost(price)
             est_spent += hi_s
             rec["estimate"] = [round(lo_s, 4), round(hi_s, 4)]
+        measured_before = measured
         measured = meter.spent()
+        if s.mode != "rules" and measured is not None and measured_before is not None:
+            rec["cost"] = round(measured - measured_before, 4)
         state["spent"] = round(spent_before + measured, 4) if measured is not None else round(est_spent, 4)
         save()
 
@@ -541,43 +635,166 @@ def run(args) -> int:
     return 0 if not failed and not stopped else 2
 
 
+def _describe(theme: str, demo: str, check: str) -> str:
+    """What a row tests, in plain words."""
+    if theme == "generative_ui":
+        readme = (REPO / "generative_ui_agents" / "README.md")
+        if readme.exists():
+            m = re.search(r"^\| \[[^\]]+\]\(\./" + re.escape(demo) + r"\) \| ([^|]+) \|", readme.read_text(encoding="utf-8"), re.M)
+            if m:
+                return m.group(1).strip()
+        return check
+    if theme == "voice":
+        return {"calls": "scripted and held-out phone calls", "replays": "replayed calls", "routing": "routing callers",
+                "judge vs human QA": "scoring calls like a human QA reviewer"}.get(check, check)
+    if theme == "computer_use":
+        return "recovering from planted failures (layout changes, expired sessions, popups, slow pages, planted instructions)"
+    return check
+
+
+def _name(demo: str) -> str:
+    words = re.sub(r"_agent$", "", demo).split("_")
+    caps = {"lpg": "LPG", "ivr": "IVR", "it": "IT", "qa": "QA", "sop": "SOP", "crm": "CRM", "pv": "PV"}
+    out = " ".join(caps.get(w, w) for w in words)
+    return out[0].upper() + out[1:]
+
+
+def _pct(m: dict) -> str:
+    if m.get("note"):
+        return m["note"]
+    return f"{m['right']} of {m['cases']} ({m['right'] / m['cases']:.0%})" if m else ""
+
+
+THEME_TITLES = {"voice": "Voice agents", "generative_ui": "Generative UI agents", "skills": "Agent skills",
+                "computer_use": "Computer use agents", "image_video": "Image and video agents"}
+
+
 def write_report(state: dict, steps: list[Step], estimate: str, run_dir: Path) -> Path:
     rows = state["steps"]
-    src = "read from the provider" if state.get("spent_source") == "provider" else "estimated from the steps that ran (the provider didn't report spend)"
-    out = [f"# Live run {state['run']}: {state['provider']} / {state['model']}", "",
-           f"Spent: **${state.get('spent', 0):.2f}** ({src}), cap ${state['cap']:.2f}."]
+    model = state["model"]
+    out: list[str] = []
+    if state.get("standin"):
+        out += ["> **SAMPLE, NOT REAL RESULTS.** This report was made against a local stand-in model that answers \"OK\" or "
+                "\"{}\" to everything, to show what the report looks like and to test the runner. The model columns "
+                "mean nothing here; the rules columns are real.", ""]
+    spent_src = ("read from the provider" if state.get("spent_source") == "provider"
+                 else "estimated, because the provider didn't report what the key spent")
+    out += [f"# Live model run: {state['provider']} / {model}", "",
+            f"{state.get('started', '')}. Spent **${state.get('spent', 0):.2f}** ({spent_src}); the cap was ${state['cap']:.2f}.", "",
+            "**How to read this.** Each demo has test cases with known right answers. *Rules* is the demo working without a "
+            "model, the way it ships. *Model* is the same cases with the model reading the words, pictures or pages. "
+            "*Wrong with nobody asked* counts answers that were wrong and went through without the demo checking with a "
+            "person; it's the number to watch, and only some evals measure it. Cost and time are for the model, per case."]
     if state.get("stopped"):
-        out += ["", f"**{state['stopped']}**"]
-    out += ["", "## Smoke calls", "", "| Theme | Result |", "|---|---|"]
-    for s in steps:
-        if s.mode == "smoke":
-            r = rows.get(s.id, {})
-            out.append(f"| {s.theme} | {r.get('status', 'not run')}: {'; '.join(r.get('lines', [])) or r.get('note', '')} |")
-    out += ["", "## Rules and model, side by side", "", "| Theme | Demo | Check | Rules | Model |", "|---|---|---|---|---|"]
+        out += ["", f"**The run didn't finish.** {state['stopped']}"]
+
     pairs: dict[tuple, dict] = {}
     for s in steps:
         if s.mode != "smoke":
             pairs.setdefault((s.theme, s.demo, s.check), {})[s.mode] = rows.get(s.id, {})
 
-    def cell(r: dict | None) -> str:
+    def outcome(r: dict | None) -> str:
         if not r:
             return "no model mode"
-        if r.get("status") in (None, "pending"):
-            return "not run" + (f" ({r['note']})" if r.get("note") else "")
-        if r.get("status") == "skipped":
-            return f"skipped: {r.get('note', '')}"
-        body = "<br>".join(x.replace("|", "/") for x in r.get("lines", []))
-        return ("**failed** " if r["status"] == "failed" else "") + (body or "ran")
+        st = r.get("status")
+        if st in (None, "pending"):
+            return "not run" + (" (cap)" if r.get("note") == "not run: cap" else "")
+        if st == "skipped":
+            return "skipped"
+        if st == "failed":
+            return "failed"
+        return _pct(r.get("metrics", {})) or (r.get("lines") or ["ran"])[0].replace("|", "/")
 
-    for (theme, demo, check), m in pairs.items():
-        out.append(f"| {theme} | {demo} | {check} | {cell(m.get('rules'))} | {cell(m.get('model'))} |")
-    out += ["", "## Not covered", ""]
-    for t, why in NOT_COVERED.items():
-        if t in state["themes"]:
-            out.append(f"- **{t}:** {why}")
-    out += ["", "## Estimate before the run", "", estimate, "",
-            "Logs for each step are in `logs/` next to this report (the key is removed from them). Each theme's own "
-            "result files are written where that theme normally writes them."]
+    # at a glance
+    out += ["", "## At a glance", "", "| Theme | Rules: right | Model: right | Wrong with nobody asked (rules → model) | Model cost |",
+            "|---|---|---|---|---|"]
+    for theme in dict.fromkeys(s.theme for s in steps):
+        tot = {"rules": [0, 0, None], "model": [0, 0, None]}
+        cost, cost_known = 0.0, True
+        for (t, _, _), m in pairs.items():
+            if t != theme:
+                continue
+            for mode in ("rules", "model"):
+                r = m.get(mode) or {}
+                mt = r.get("metrics") or {}
+                both = all((m.get(x) or {}).get("status") == "done" and ((m.get(x) or {}).get("metrics") or {}).get("cases")
+                           for x in ("rules", "model"))
+                if both:
+                    tot[mode][0] += mt["right"]; tot[mode][1] += mt["cases"]
+                    if mt.get("unasked") is not None:
+                        tot[mode][2] = (tot[mode][2] or 0) + mt["unasked"]
+            r = m.get("model") or {}
+            if r.get("status") in ("done", "failed"):
+                if "cost" in r:
+                    cost += r["cost"]
+                else:
+                    cost_known = False
+                    cost += (r.get("estimate") or [0, 0])[1]
+        if theme in not_covered(state["themes"], steps):
+            out.append(f"| {THEME_TITLES[theme]} | | not covered yet (see below) | | |")
+            continue
+        def frac(v): return f"{v[0]} of {v[1]} ({v[0] / v[1]:.0%})" if v[1] else "–"
+        un = (f"{tot['rules'][2]} → {tot['model'][2]}" if tot["rules"][2] is not None and tot["model"][2] is not None else "not measured")
+        out.append(f"| {THEME_TITLES[theme]} | {frac(tot['rules'])} | {frac(tot['model'])} | {un} | "
+                   f"{'$%.2f' % cost if cost_known else 'up to $%.2f (estimate)' % cost} |")
+    out.append("")
+    out.append("The totals count only demos where both rules and model finished, so the two columns are the same cases.")
+
+    # per theme
+    for theme in dict.fromkeys(s.theme for s in steps):
+        out += ["", f"## {THEME_TITLES[theme]}", ""]
+        if theme in not_covered(state["themes"], steps):
+            out.append(not_covered(state["themes"], steps)[theme])
+            sm = rows.get(f"{theme}/smoke", {})
+            out.append(f"\nSmoke call: {sm.get('status', 'not run')}, {'; '.join(sm.get('lines', []))}")
+            continue
+        sm = rows.get(f"{theme}/smoke", {})
+        if sm.get("status") != "done":
+            out.append(f"**The first test call for this theme didn't work** ({'; '.join(sm.get('lines', [])) or 'not run'}), "
+                       "so its model runs were skipped.\n")
+        out += ["| Demo | What's tested | Rules: right | Model: right | Wrong with nobody asked (rules → model) | Model cost per case | Model time per case |",
+                "|---|---|---|---|---|---|---|"]
+        notes = []
+        for (t, demo, check), m in pairs.items():
+            if t != theme:
+                continue
+            r, mo = m.get("rules") or {}, m.get("model")
+            rm, mm = r.get("metrics") or {}, (mo or {}).get("metrics") or {}
+            un = (f"{rm['unasked']} → {mm['unasked']}" if rm.get("unasked") is not None and mm.get("unasked") is not None
+                  else f"{rm['unasked']} → –" if rm.get("unasked") is not None else "not measured")
+            per_cost = per_time = ""
+            if mo and mo.get("status") == "done" and mm.get("cases"):
+                n = mm["cases"]
+                if "cost" in mo:
+                    per_cost = f"${mo['cost'] / n:.4f}"
+                elif mo.get("estimate"):
+                    per_cost = f"up to ${mo['estimate'][1] / n:.4f} (estimate)"
+                t_case = mo.get("seconds", 0) / n
+                per_time = f"{t_case:.1f} s" if t_case >= 0.1 else "under 0.1 s"
+            unit = (mm or rm).get("unit", "") if (mm or rm).get("cases") else ""
+            label = f"{_name(demo)}" + (f" ({unit})" if unit and unit != "cases" else "")
+            out.append(f"| {label} | {_describe(theme, demo, check)} | {outcome(r)} | {outcome(mo)} | {un} | {per_cost} | {per_time} |")
+            for mode, rr in (("rules", r), ("model", mo or {})):
+                if rr.get("status") == "skipped":
+                    notes.append(f"{_name(demo)}, {mode}: skipped because {rr.get('note', '')}.")
+                elif rr.get("status") == "failed":
+                    notes.append(f"{_name(demo)}, {mode}: failed. {' '.join(rr.get('lines', [])[-2:])}")
+        if theme == "skills":
+            notes.append("Skills compare a scripted stand-in (rules column) with the model; the skill eval counts checks passed "
+                         "with the skills available, and triggering counts requests where the right skill (or none) was chosen.")
+        if notes:
+            out += [""] + [f"- {n}" for n in notes]
+
+    nc = not_covered(state["themes"], steps)
+    if nc:
+        out += ["", "## Not covered yet", ""] + [f"- **{THEME_TITLES[t]}:** {why}" for t, why in nc.items()]
+    out += ["", "## Estimate before the run", "", estimate, "", "<details><summary>Details: each step's own summary lines</summary>", "",
+            "| Step | Status | Lines |", "|---|---|---|"]
+    for s in steps:
+        r = rows.get(s.id, {})
+        out.append(f"| {s.id} | {r.get('status', 'not run')} | {'<br>'.join(x.replace('|', '/') for x in r.get('lines', [])) or r.get('note', '')} |")
+    out += ["", "</details>", "", "Full logs are in `logs/` next to this report, with the key removed. Each theme's own result "
+            "files are written where that theme normally writes them."]
     path = run_dir / "report.md"
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
     return path
@@ -585,21 +802,28 @@ def write_report(state: dict, steps: list[Step], estimate: str, run_dir: Path) -
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--cap", type=float, default=3.0, help="stop before going past this many US dollars (default 3)")
+    ap.add_argument("--cap", type=float, default=7.0, help="stop before going past this many US dollars (default 7, "
+                    "above the default run's high estimate; add about 7 with --with-computer-use)")
     ap.add_argument("--estimate", action="store_true", help="print the plan and the cost range, make no calls")
     ap.add_argument("--yes", action="store_true", help="start without asking")
     ap.add_argument("--resume", nargs="?", const="latest", help="carry on a run (its id, or 'latest')")
     ap.add_argument("--provider", choices=list(PROVIDERS), help="which key to use when .env has both")
     ap.add_argument("--model", help="model id for every theme (default: each theme's DeepSeek Flash default)")
-    ap.add_argument("--themes", nargs="+", default=["voice", "generative_ui", "skills", "computer_use", "image_video"],
-                    choices=["voice", "generative_ui", "skills", "computer_use", "image_video"])
+    ap.add_argument("--themes", nargs="+", choices=["voice", "generative_ui", "skills", "computer_use", "image_video"],
+                    help="which themes (default: voice, generative_ui, skills, image_video)")
+    ap.add_argument("--with-computer-use", action="store_true", help="add computer use (about $2 to $6.50 more)")
     ap.add_argument("--all-demos", action="store_true", help="computer use: every demo, not just the three featured")
     ap.add_argument("--env", default=str(HERE / ".env"), help="file holding the key (default tools/live_run/.env)")
     ap.add_argument("--base-url", help=argparse.SUPPRESS)        # tests: point at a stand-in server
     ap.add_argument("--call-timeout", type=float, default=30, help=argparse.SUPPRESS)
     ap.add_argument("--step-timeout", type=int, help=argparse.SUPPRESS)       # tests: shorter per-step timeouts
     ap.add_argument("--no-preflight", action="store_true", help=argparse.SUPPRESS)  # tests: fake themes need nothing
-    return run(ap.parse_args(argv))
+    ap.add_argument("--report-only", metavar="RUN", help="rewrite a run's report from its saved results ('latest' or its id)")
+    ap.add_argument("--only", nargs="+", help="only steps whose id contains one of these, e.g. voice/order_support")
+    args = ap.parse_args(argv)
+    if not args.themes:
+        args.themes = ["voice", "generative_ui", "skills", "image_video"] + (["computer_use"] if args.with_computer_use else [])
+    return run(args)
 
 
 if __name__ == "__main__":

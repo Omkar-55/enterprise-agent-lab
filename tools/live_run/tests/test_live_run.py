@@ -148,8 +148,10 @@ def test_full_run_with_a_rate_limit_a_leaky_theme_a_hang_and_a_resume(tmp_path, 
     assert "debug: using key ***" in runs_text()
     rep = next((HERE / "runs").glob("*/report.md")).read_text()
     assert "scripted 3/3 call flows passed" in rep and "holdout 2/4" in rep
-    assert "timed out after 4 s" in rep and "**failed**" in rep
-    assert "| voice | demo_rules_only | language layer |" in rep and "no model mode" in rep
+    assert "timed out after 4 s" in rep and "| failed |" in rep
+    assert "| Demo rules only (calls) | language layer | 3 of 3 (100%) | no model mode |" in rep
+    assert "| Demo ok (calls) | scripted and held-out phone calls | 3 of 3 (100%) | 5 of 7 (71%) | not measured |" in rep
+    assert "SAMPLE, NOT REAL RESULTS" in rep
     assert "checks passed without skills 3/9, with skills 9/9" in rep and "Accuracy 81%" in rep
     assert "--resume" in out
 
@@ -170,9 +172,9 @@ def test_timeouts_and_malformed_answers_skip_only_that_theme(tmp_path, model):
     script(base, ["slow:3", "slow:3", "slow:3", "slow:3", "garbage"])
     r = live(repo, base, "--themes", "voice", "skills", "--yes", "--cap", "5", timeout=200)
     rep = next((HERE / "runs").glob("*/report.md")).read_text()
-    assert "| voice | failed: timed out after 4 tries |" in rep
-    assert "| skills | failed: malformed answer: <html>gateway hiccup</html> |" in rep
-    assert "skipped: smoke call failed for this theme" in rep
+    assert "didn't work** (timed out after 4 tries)" in rep
+    assert "didn't work** (malformed answer: <html>gateway hiccup</html>)" in rep
+    assert "skipped because smoke call failed for this theme" in rep
     assert "scripted 3/3 call flows passed" in rep          # rules still ran
     assert r.returncode == 2
 
@@ -198,7 +200,7 @@ def test_answers_without_choices_count_as_malformed(tmp_path, model):
     script(base, ["nochoices"])
     live(fake_repo(tmp_path), base, "--themes", "voice", "--yes", "--cap", "5", "--step-timeout", "4")
     rep = next((HERE / "runs").glob("*/report.md")).read_text()
-    assert "| voice | failed: malformed answer:" in rep
+    assert "didn't work** (malformed answer:" in rep
 
 
 @pytest.mark.skipif(os.environ.get("LIVE_RUN_INTEGRATION") != "1", reason="set LIVE_RUN_INTEGRATION=1 (needs the themes' requirements)")
@@ -209,3 +211,36 @@ def test_real_generative_ui_and_skills_evals_against_the_stand_in(model):
     rep = next((HERE / "runs").glob("*/report.md")).read_text()
     assert "model (openrouter / deepseek/deepseek-v4.1-flash)" in rep or "[model" in rep, rep
     assert state.calls > 100 and KEY not in r.stdout + runs_text()
+
+
+def test_defaults_leave_computer_use_out_and_metrics_read_each_format(tmp_path, model):
+    base, state = model
+    r = live(fake_repo(tmp_path), base, "--estimate")
+    assert "computer_use" not in r.stdout and "| voice |" in r.stdout and "Cap: $7.00" in r.stdout
+    import live_run as L
+    gen = L.Step(id="g", theme="generative_ui", demo="d", check="", mode="model")
+    out = ("[model (x)] cases.jsonl: right 10 of 14 (71%) · to a person 1 · wrong and unreviewed 4 (29%)\n"
+           "[model (x)] test.jsonl: right 5 of 8 (62%) · to a person 0 · wrong and unreviewed 3 (38%)\n")
+    assert L.metrics(gen, out) == {"cases": 22, "right": 15, "unasked": 7, "unit": "cases"}
+    guard = "Bad drafts caught: 25 of 25 (100%)\nGood drafts wrongly rejected: 0 of 11 (0%)\nKnown gaps that still get through: 4 of 4\n"
+    assert L.metrics(gen, guard)["right"] == 36
+    voice = L.Step(id="v", theme="voice", demo="d", check="", mode="model")
+    assert L.metrics(voice, "     mock holdout: 8/10 passed (80%), by category: holdout 8/10\n| d | calls | 30/30 |\n")["right"] == 8
+    cua = L.Step(id="c", theme="computer_use", demo="d", check="", mode="model")
+    assert L.metrics(cua, "Recovered 9 of 10 (90%)")["cases"] == 10
+
+
+def test_image_and_video_join_once_an_eval_takes_model(tmp_path, model):
+    base, state = model
+    repo = fake_repo(tmp_path)
+    ev = repo / "image_video_agents" / "claim_photo_triage" / "evals"
+    ev.mkdir(parents=True)
+    (ev / "run_evals.py").write_text("print('30/32 scenarios pass (94%)')\n")
+    r = live(repo, base, "--themes", "image_video", "--estimate")
+    assert "Not covered: image_video" in r.stdout
+    (ev / "run_evals.py").write_text("import sys\nEVAL_MODEL_CALLS = (32, 64)\n"
+                                     "print('28/32 scenarios pass (88%)' if '--model' in sys.argv else '30/32 scenarios pass (94%)')\n")
+    r = live(repo, base, "--themes", "image_video", "--yes", "--cap", "5")
+    assert "Not covered" not in r.stdout
+    rep = next((HERE / "runs").glob("*/report.md")).read_text()
+    assert "| Claim photo triage (scenarios) | scenario eval | 30 of 32 (94%) | 28 of 32 (88%) |" in rep
