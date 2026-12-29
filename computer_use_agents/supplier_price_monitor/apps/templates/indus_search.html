@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Search - Indus Industrial Supply</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1d232b}header{background:#0b5d4b;color:#fff;padding:12px 24px;font-weight:600}
+main{max-width:900px;margin:20px auto;background:#fff;border-radius:8px;padding:20px 24px}form{display:flex;gap:10px;align-items:end}
+input{padding:7px;font-size:14px;width:320px}button{padding:8px 14px;background:#0b5d4b;color:#fff;border:0;border-radius:6px}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}td,th{padding:8px;border-bottom:1px solid #e6e8ec;text-align:left}</style></head>
+<body><header>Indus Industrial Supply &middot; Trade account: Tarang Components</header>
+<main><h1 style="font-size:20px">Product search</h1>
+<form method="get" action="/search"><div><label for="q">Search by SKU, part number or name</label><br><input id="q" name="q" value="{{ q }}"></div><button type="submit">Search</button></form>
+{% if q %}{% if hits %}<table><tr><th>Product</th><th>Manufacturer part</th></tr>
+{% for sku, p in hits %}<tr><td><a href="/product/{{ sku }}">{{ sku }} &middot; {{ p.name }}</a></td><td>{{ p.mfr }}</td></tr>{% endfor %}</table>
+{% else %}<p>No products found for "{{ q }}".</p>{% endif %}{% endif %}
+</main></body></html>

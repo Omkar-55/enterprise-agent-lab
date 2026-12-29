@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ sku }} - Indus Industrial Supply</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1d232b}header{background:#0b5d4b;color:#fff;padding:12px 24px;font-weight:600}
+main{max-width:900px;margin:20px auto;background:#fff;border-radius:8px;padding:20px 24px}button{padding:8px 14px;background:#0b5d4b;color:#fff;border:0;border-radius:6px}
+table{border-collapse:collapse;margin:10px 0;font-size:14px}td,th{padding:6px 14px;border-bottom:1px solid #e6e8ec;text-align:left}.warn{background:#fff4e5;padding:10px;border-radius:6px}</style></head>
+<body><header>Indus Industrial Supply &middot; Trade account: Tarang Components</header>
+<main><p><a href="/search">Back to search</a></p>
+<h1 style="font-size:20px">{{ p.name }}</h1>
+<p>SKU: {{ sku }}<br>Manufacturer part: {{ p.mfr }}</p>
+{% if p.discontinued %}<p class="warn">Status: Discontinued. Replacement: <a href="/product/{{ p.discontinued }}">{{ p.discontinued }}</a></p>
+{% else %}
+<h2 style="font-size:16px">Price per unit (excl. GST)</h2>
+<table id="prices"><tr><th>Quantity</th><th>Unit price</th></tr>{% for r, price in ranges %}<tr><td>{{ r }}</td><td>{{ price }}</td></tr>{% endfor %}</table>
+<p>Stock: {% if p.stock %}{{ "{:,}".format(p.stock) }} units{% else %}Out of stock{% endif %}<br>Dispatch: {{ p.lead }} working days</p>
+<form method="post" action="/cart/add" style="display:inline"><input type="hidden" name="sku" value="{{ sku }}"><label for="qty">Qty</label> <input id="qty" name="qty" value="1" size="4">
+<button type="submit" data-action="add-to-cart">Add to cart</button></form>
+<form method="post" action="/rfq" style="display:inline"><input type="hidden" name="sku" value="{{ sku }}"><button type="submit" data-action="request-quote">Request quote</button></form>
+{% endif %}</main></body></html>

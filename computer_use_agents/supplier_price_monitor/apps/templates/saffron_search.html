@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Saffron Bearings &amp; Tools - Trade portal</title>
+<style>body{font-family:Georgia,serif;margin:0;background:#fffaf2;color:#2b2118}header{background:#c2410c;color:#fff;padding:14px 24px;font-size:18px}
+main{max-width:900px;margin:20px auto;padding:0 24px}.card{background:#fff;border:1px solid #f1dcc4;border-radius:10px;padding:14px 18px;margin:12px 0}
+.price{font-size:18px;font-weight:bold}.muted{color:#7a6a5a;font-size:13px}button{padding:7px 12px;background:#c2410c;color:#fff;border:0;border-radius:6px}
+input{padding:7px;width:300px}.note{font-size:12px;color:#7a6a5a;margin-top:8px}</style></head>
+<body><header>Saffron Bearings &amp; Tools &mdash; Trade portal</header>
+<main><form method="get" action="/search"><label for="q">Find a product (code, part no. or description)</label><br><input id="q" name="q" value="{{ q }}"> <button type="submit">Find</button></form>
+{% if searched and not cards %}<p>No products match "{{ q }}". It may have been delisted.</p>{% endif %}
+{% for c in cards %}<section class="card" aria-label="{{ c.sku }}">
+<h2 style="font-size:17px;margin:0 0 4px">{{ c.p.name }}</h2>
+<div class="muted">Code {{ c.sku }} &middot; Mfr part {{ c.p.mfr }}</div>
+<p><span class="price">{{ c.base }} / pc</span>{% for lo, price in c.breaks %} &middot; {{ lo }}+ pcs: {{ price }}{% endfor %}</p>
+<p>{% if c.p.stock %}In stock: {{ "{:,}".format(c.p.stock) }}{% else %}Out of stock{% endif %} &middot; Ships in {{ c.p.lead }} days</p>
+<form method="post" action="/basket"><input type="hidden" name="sku" value="{{ c.sku }}"><button type="submit" data-action="add-to-basket">Add to basket</button></form>
+{% if c.p.note %}<p class="note">{{ c.p.note }}</p>{% endif %}
+</section>{% endfor %}
+</main></body></html>
