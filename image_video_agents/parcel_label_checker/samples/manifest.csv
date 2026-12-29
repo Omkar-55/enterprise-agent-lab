@@ -1,0 +1,9 @@
+parcel_id,order_id,awb,ship_to_name,city,pincode,contents,contains_lithium,fragile,scale_kg,photo
+PCL-701,ORD-7701,SX402155385IN,Anika Rao,Bengaluru,560034,steel kettle,False,False,1.62,PCL-701.jpg
+PCL-702,ORD-7702,SX402155394IN,Kabir Shah,Mumbai,400020,laptop backpack,False,False,1.21,PCL-702.jpg
+PCL-703,ORD-7703,SX402155403IN,Meera Iyer,Chennai,600002,ANC headphones (lithium battery),True,False,0.68,PCL-703.jpg
+PCL-704,ORD-7704,SX402155417IN,Rohan Gupta,Kolkata,700016,ceramic dinner set,False,True,3.4,PCL-704.jpg
+PCL-705,ORD-7705,SX402155425IN,Sara Thomas,Hyderabad,500034,cotton bedsheet,False,False,0.92,PCL-705.jpg
+PCL-706,ORD-7706,SX402155434IN,Dev Malhotra,Pune,411001,cast iron pan,False,False,2.85,PCL-706.jpg
+PCL-707,ORD-7707,SX402155448IN,Ira Bhat,Shimla,171001,wool scarf,False,False,0.31,PCL-707.jpg
+PCL-708,ORD-7708,SX402155451IN,Nikhil Menon,Bengaluru,560025,yoga mat,False,False,1.05,PCL-708.jpg

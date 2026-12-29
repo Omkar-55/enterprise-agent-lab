@@ -1,0 +1,8 @@
+{
+  "_note": "Illustrative dispatch rules for a fictional carrier and warehouse. Real carrier and dangerous-goods rules decide; check them before relying on these.",
+  "carrier": "Swiftline Express",
+  "tracking_format": "UPU S10: 2 letters, 8 digits, 1 check digit, 2-letter country code",
+  "serviceable_pincode_prefixes": ["110", "400", "411", "500", "560", "600", "700"],
+  "weight_tolerance": {"pct": 0.10, "min_kg": 0.10},
+  "required_marks": {"lithium_battery": "lithium_battery", "fragile": "fragile", "liquid": "this_way_up"}
+}

@@ -1,0 +1,47 @@
+{
+ "PCL-701": {
+  "route": "DISPATCH"
+ },
+ "PCL-702": {
+  "route": "RELABEL",
+  "codes": [
+   "TRACKING_INVALID"
+  ]
+ },
+ "PCL-703": {
+  "route": "RELABEL",
+  "codes": [
+   "MARK_MISSING"
+  ]
+ },
+ "PCL-704": {
+  "route": "HOLD",
+  "codes": [
+   "LABEL_SWAP"
+  ]
+ },
+ "PCL-705": {
+  "route": "HOLD",
+  "codes": [
+   "LABEL_SWAP"
+  ]
+ },
+ "PCL-706": {
+  "route": "RELABEL",
+  "codes": [
+   "WEIGHT_MISMATCH"
+  ]
+ },
+ "PCL-707": {
+  "route": "HOLD",
+  "codes": [
+   "NOT_SERVICEABLE"
+  ]
+ },
+ "PCL-708": {
+  "route": "RELABEL",
+  "codes": [
+   "UNREADABLE"
+  ]
+ }
+}

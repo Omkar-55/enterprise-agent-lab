@@ -1,0 +1,9 @@
+parcel_id,order_id,awb,route,action,findings,label_tracking,label_pincode,label_weight_kg,scale_kg,model_cost_usd
+PCL-701,ORD-7701,SX402155385IN,DISPATCH,Label matches the manifest,,SX402155385IN,560034,1.62,1.62,0.00069
+PCL-702,ORD-7702,SX402155394IN,RELABEL,Reprint the label with SX402155394IN,TRACKING_INVALID: SX402155397IN fails its check digit (expected 4): misprint or typo,SX402155397IN,400020,1.21,1.21,0.00069
+PCL-703,ORD-7703,SX402155403IN,RELABEL,Add the lithium battery mark,"MARK_MISSING: ANC headphones (lithium battery): needs a lithium battery mark, none on the label",SX402155403IN,600002,0.68,0.68,0.00069
+PCL-704,ORD-7704,SX402155417IN,HOLD,Labels swapped with PCL-705: re-pair before pickup,"LABEL_SWAP: label is for PCL-705 (Sara Thomas, 500034), not this parcel (Rohan Gupta, 700016)",SX402155425IN,500034,0.92,3.4,0.00069
+PCL-705,ORD-7705,SX402155425IN,HOLD,Labels swapped with PCL-704: re-pair before pickup,"LABEL_SWAP: label is for PCL-704 (Rohan Gupta, 700016), not this parcel (Sara Thomas, 500034)",SX402155417IN,700016,3.4,0.92,0.00069
+PCL-706,ORD-7706,SX402155434IN,RELABEL,Reprint with 2.85 kg,"WEIGHT_MISMATCH: label says 1.00 kg, the dock scale says 2.85 kg",SX402155434IN,411001,1.0,2.85,0.00069
+PCL-707,ORD-7707,SX402155448IN,HOLD,Re-route to a carrier that serves this pincode,NOT_SERVICEABLE: Swiftline Express does not serve pincode 171001 (Shimla),SX402155448IN,171001,0.31,0.31,0.00069
+PCL-708,ORD-7708,SX402155451IN,RELABEL,Reprint the label and photograph again,UNREADABLE: label is smudged; key fields can't be read (pixel check agrees: smudge score 0.03),,,1.05,1.05,0.00069
