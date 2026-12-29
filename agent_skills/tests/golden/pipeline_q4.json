@@ -1,0 +1,205 @@
+{
+  "as_of": "2026-12-29",
+  "quarter": [
+    "2026-10-01",
+    "2026-12-31"
+  ],
+  "team": {
+    "quota": 16500000.0,
+    "closed_won": 6900000.0,
+    "commit": 5900000.0,
+    "best_case": 7200000.0,
+    "pipeline": 800000.0,
+    "weighted": 7850000.0,
+    "forecast_call": 12800000.0,
+    "risk_adjusted_call": 10100000.0,
+    "gap_to_quota": 9600000.0,
+    "coverage": 1.45,
+    "attainment_if_commit_lands": 0.776,
+    "attainment_risk_adjusted": 0.612
+  },
+  "reps": [
+    {
+      "owner": "Ananya",
+      "quota": 6000000.0,
+      "closed_won": 2200000.0,
+      "commit": 3300000.0,
+      "best_case": 0.0,
+      "pipeline": 0.0,
+      "weighted": 2100000.0,
+      "forecast_call": 5500000.0,
+      "risk_adjusted_call": 4000000.0,
+      "attainment_if_commit_lands": 0.917,
+      "gap_to_quota": 3800000.0,
+      "coverage": 0.87,
+      "flagged_deals": 1
+    },
+    {
+      "owner": "Farhan",
+      "quota": 5000000.0,
+      "closed_won": 1600000.0,
+      "commit": 1200000.0,
+      "best_case": 700000.0,
+      "pipeline": 0.0,
+      "weighted": 1250000.0,
+      "forecast_call": 2800000.0,
+      "risk_adjusted_call": 1600000.0,
+      "attainment_if_commit_lands": 0.56,
+      "gap_to_quota": 3400000.0,
+      "coverage": 0.56,
+      "flagged_deals": 1
+    },
+    {
+      "owner": "Leela",
+      "quota": 5500000.0,
+      "closed_won": 3100000.0,
+      "commit": 1400000.0,
+      "best_case": 6500000.0,
+      "pipeline": 800000.0,
+      "weighted": 4500000.0,
+      "forecast_call": 4500000.0,
+      "risk_adjusted_call": 4500000.0,
+      "attainment_if_commit_lands": 0.818,
+      "gap_to_quota": 2400000.0,
+      "coverage": 3.62,
+      "flagged_deals": 0
+    }
+  ],
+  "deal_issues": [
+    {
+      "deal_id": "D-303",
+      "account": "Bluewater Ports",
+      "owner": "Ananya",
+      "stage": "proposal",
+      "amount": 1500000.0,
+      "forecast_category": "commit",
+      "in_quarter": true,
+      "flags": [
+        {
+          "code": "NO_NEXT_STEP",
+          "severity": "medium",
+          "detail": "no next step recorded"
+        },
+        {
+          "code": "STALE",
+          "severity": "high",
+          "detail": "no activity for 24 days"
+        },
+        {
+          "code": "STUCK_IN_STAGE",
+          "severity": "medium",
+          "detail": "39 days in proposal (benchmark 21)"
+        },
+        {
+          "code": "EARLY_COMMIT",
+          "severity": "high",
+          "detail": "in commit at proposal; commit needs negotiation or later"
+        },
+        {
+          "code": "PUSHED",
+          "severity": "medium",
+          "detail": "close date moved 2 times"
+        }
+      ]
+    },
+    {
+      "deal_id": "D-306",
+      "account": "Delta Telecom",
+      "owner": "Farhan",
+      "stage": "negotiation",
+      "amount": 1200000.0,
+      "forecast_category": "commit",
+      "in_quarter": true,
+      "flags": [
+        {
+          "code": "CLOSE_DATE_PASSED",
+          "severity": "high",
+          "detail": "close date 2026-12-20 has passed but the deal is open"
+        },
+        {
+          "code": "STALE",
+          "severity": "high",
+          "detail": "no activity for 27 days"
+        },
+        {
+          "code": "STUCK_IN_STAGE",
+          "severity": "medium",
+          "detail": "34 days in negotiation (benchmark 21)"
+        },
+        {
+          "code": "PUSHED",
+          "severity": "high",
+          "detail": "close date moved 3 times"
+        }
+      ]
+    },
+    {
+      "deal_id": "D-311",
+      "account": "Aurora Banking",
+      "owner": "Leela",
+      "stage": "proposal",
+      "amount": 6500000.0,
+      "forecast_category": "best_case",
+      "in_quarter": true,
+      "flags": [
+        {
+          "code": "STUCK_IN_STAGE",
+          "severity": "medium",
+          "detail": "28 days in proposal (benchmark 21)"
+        },
+        {
+          "code": "BIG_DEAL",
+          "severity": "low",
+          "detail": "5.0x the median open deal; inspect before calling it"
+        }
+      ]
+    },
+    {
+      "deal_id": "D-312",
+      "account": "Cobalt Mining",
+      "owner": "Leela",
+      "stage": "solutioning",
+      "amount": 800000.0,
+      "forecast_category": "pipeline",
+      "in_quarter": true,
+      "flags": [
+        {
+          "code": "NO_NEXT_STEP",
+          "severity": "medium",
+          "detail": "no next step recorded"
+        },
+        {
+          "code": "STALE",
+          "severity": "medium",
+          "detail": "no activity for 26 days"
+        },
+        {
+          "code": "STUCK_IN_STAGE",
+          "severity": "medium",
+          "detail": "49 days in solutioning (benchmark 30)"
+        }
+      ]
+    },
+    {
+      "deal_id": "D-308",
+      "account": "Orchid Retail",
+      "owner": "Farhan",
+      "stage": "discovery",
+      "amount": 0.0,
+      "forecast_category": "pipeline",
+      "in_quarter": true,
+      "flags": [
+        {
+          "code": "NO_NEXT_STEP",
+          "severity": "medium",
+          "detail": "no next step recorded"
+        },
+        {
+          "code": "NO_AMOUNT",
+          "severity": "medium",
+          "detail": "amount is zero or missing"
+        }
+      ]
+    }
+  ]
+}

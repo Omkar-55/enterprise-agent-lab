@@ -1,0 +1,14 @@
+deal_id,account,owner,stage,amount,close_date,created_date,stage_entered_date,last_activity_date,next_step,forecast_category,close_date_changes
+D-301,Harbor Pharma,Ananya,closed_won,2200000,2026-11-14,2026-08-02,2026-11-14,2026-11-14,,closed,0
+D-302,Northstar Foods,Ananya,negotiation,1800000,2026-12-30,2026-09-10,2026-12-10,2026-12-26,Legal redlines call 30 Dec,commit,0
+D-303,Bluewater Ports,Ananya,proposal,1500000,2026-12-31,2026-10-01,2026-11-20,2026-12-05,,commit,2
+D-304,Kite Insurance,Ananya,solutioning,900000,2027-02-15,2026-11-05,2026-12-01,2026-12-22,Demo to CFO,pipeline,0
+D-305,Saffron Hotels,Farhan,closed_won,1600000,2026-10-28,2026-07-15,2026-10-28,2026-10-28,,closed,0
+D-306,Delta Telecom,Farhan,negotiation,1200000,2026-12-20,2026-08-20,2026-11-25,2026-12-02,Waiting on PO,commit,3
+D-307,Peak Logistics,Farhan,proposal,700000,2026-12-31,2026-10-12,2026-12-15,2026-12-23,Pricing review 30 Dec,best_case,0
+D-308,Orchid Retail,Farhan,discovery,0,2026-12-31,2026-12-18,2026-12-18,2026-12-18,,pipeline,0
+D-309,Monsoon Media,Leela,closed_won,3100000,2026-12-12,2026-08-01,2026-12-12,2026-12-12,,closed,0
+D-310,Granite Cement,Leela,negotiation,1400000,2026-12-31,2026-09-02,2026-12-08,2026-12-24,Signature 31 Dec,commit,1
+D-311,Aurora Banking,Leela,proposal,6500000,2026-12-31,2026-10-20,2026-12-01,2026-12-21,Exec sponsor meeting,best_case,1
+D-312,Cobalt Mining,Leela,solutioning,800000,2026-12-31,2026-11-01,2026-11-10,2026-12-03,,pipeline,0
+D-313,Vertex Health,Ananya,closed_lost,1100000,2026-12-05,2026-09-01,2026-12-05,2026-12-05,,omitted,0

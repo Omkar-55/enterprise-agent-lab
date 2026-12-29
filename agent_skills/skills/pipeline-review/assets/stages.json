@@ -1,0 +1,14 @@
+{
+  "stages": {
+    "discovery":   {"order": 1, "probability": 0.10, "max_days": 21},
+    "solutioning": {"order": 2, "probability": 0.25, "max_days": 30},
+    "proposal":    {"order": 3, "probability": 0.50, "max_days": 21},
+    "negotiation": {"order": 4, "probability": 0.75, "max_days": 21},
+    "closed_won":  {"order": 5, "probability": 1.0},
+    "closed_lost": {"order": 0, "probability": 0.0}
+  },
+  "commit_min_stage": "negotiation",
+  "stale_activity_days": 14,
+  "healthy_coverage": 3.0,
+  "big_deal_multiple_of_median": 3.0
+}

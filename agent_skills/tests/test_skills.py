@@ -532,3 +532,48 @@ def test_vc_duplicate_and_watchlist():
     assert "DUPLICATE_VENDOR" in _codes(_vendor(), master)
     wl = [{"name": "Kavya Iyar", "reason": "test"}]
     assert "WATCHLIST_HIT" in _codes(_vendor(directors="Kavya Iyer"), wl=wl)
+
+
+# ---------- pipeline review ----------
+pr = load("pipeline-review", "pipeline.py")
+PR_CFG = json.loads((SKILLS / "pipeline-review/assets/stages.json").read_text())
+
+
+def _deal(**kw):
+    base = dict(deal_id="D", account="A", owner="R", stage="negotiation", amount="100", close_date="2026-12-31",
+                stage_entered_date="2026-12-20", last_activity_date="2026-12-28", next_step="call", forecast_category="commit",
+                close_date_changes="0")
+    base.update(kw)
+    return base
+
+
+def _pr(deals, quotas=({"owner": "R", "quota": "1000"},)):
+    from datetime import date
+    return pr.review(deals, list(quotas), PR_CFG, date(2026, 12, 29), date(2026, 10, 1), date(2026, 12, 31))
+
+
+def test_pr_clean_commit_counts_fully():
+    res = _pr([_deal()])
+    assert res["team"]["forecast_call"] == 100 and res["team"]["risk_adjusted_call"] == 100 and not res["deal_issues"]
+
+
+def test_pr_early_commit_removed_from_risk_adjusted():
+    res = _pr([_deal(stage="proposal")])
+    assert res["team"]["risk_adjusted_call"] == 0
+    assert res["deal_issues"][0]["flags"][0]["code"] == "EARLY_COMMIT"
+
+
+def test_pr_out_of_quarter_not_counted():
+    res = _pr([_deal(close_date="2027-02-01")])
+    assert res["team"]["forecast_call"] == 0
+
+
+def test_pr_closed_won_and_coverage():
+    res = _pr([_deal(stage="closed_won", forecast_category="closed"), _deal(deal_id="E", forecast_category="pipeline", amount="900", stage="discovery")])
+    rep = res["reps"][0]
+    assert rep["closed_won"] == 100 and rep["gap_to_quota"] == 900 and rep["coverage"] == 1.0
+
+
+def test_pr_unknown_stage_errors():
+    with pytest.raises(pr.InputError):
+        _pr([_deal(stage="verbal")])

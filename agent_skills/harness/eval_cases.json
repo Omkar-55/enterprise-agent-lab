@@ -469,5 +469,51 @@
         "window": 300
       }
     ]
+  },
+  {
+    "id": "pipeline_forecast_prep",
+    "skill": "pipeline-review",
+    "input_file": "examples/deals.csv",
+    "extra_files": [
+      "examples/quotas.csv"
+    ],
+    "task": "Prep me for tomorrow's forecast call. Today is 29 Dec 2026 and the quarter ends 31 Dec. Which committed deals are at risk, and what's our realistic number vs quota?",
+    "graders": [
+      {
+        "type": "contains_all",
+        "label": "flags both risky commit deals",
+        "patterns": [
+          "D-303|Bluewater",
+          "D-306|Delta"
+        ]
+      },
+      {
+        "type": "near",
+        "label": "Delta Telecom close date passed",
+        "a": "(?i)(D-306|Delta)",
+        "b": "(20 Dec|2026-12-20|Dec(ember)? 20|passed|overdue|past)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "Bluewater committed too early",
+        "a": "(?i)(D-303|Bluewater)",
+        "b": "(proposal|early|stage)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "contains_any",
+        "label": "risk-adjusted team number ~1.01 crore / 61%",
+        "patterns": [
+          "10[01]\\.0 ?L",
+          "1\\.01 ?(crore|cr)",
+          "10,100,000",
+          "1,01,00,000",
+          "61(\\.\\d)?%"
+        ]
+      }
+    ]
   }
 ]

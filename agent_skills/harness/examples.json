@@ -254,5 +254,22 @@
       "examples/watchlist.csv"
     ],
     "exit": 0
+  },
+  {
+    "id": "pipeline_q4",
+    "skill": "pipeline-review",
+    "args": [
+      "scripts/pipeline.py",
+      "examples/deals.csv",
+      "--quotas",
+      "examples/quotas.csv",
+      "--as-of",
+      "2026-12-29",
+      "--quarter-start",
+      "2026-10-01",
+      "--quarter-end",
+      "2026-12-31"
+    ],
+    "exit": 0
   }
 ]

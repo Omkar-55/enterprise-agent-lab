@@ -22,6 +22,7 @@ below can be reproduced on a laptop with no API key.
 | [metric-definition-check](skills/metric-definition-check) | Does this dashboard SQL match the metric's definition? | Static checks (filters, time zone, DISTINCT, safe division, read-only); runs the query vs a reference on trap-filled fixture data over 3 periods and names the likely bug | Writing the definition, porting SQL to the fixture and back to the team's warehouse |
 | [ab-test-readout](skills/ab-test-readout) | Did the experiment win, and should we ship? | SRM check, lift with CIs and p-values (Holm across arms), guardrail harm limits, MDE, users needed, sample-size planner | Setting up the primary and guardrails before looking, the readout and next step |
 | [vendor-onboarding-checks](skills/vendor-onboarding-checks) | New Indian vendors: create, review or reject? | PAN and GSTIN structure and check digit, PAN inside GSTIN, holder type, state, IFSC, account holder name, Udyam 45-day rule, duplicates and watchlist (fuzzy) | Explaining each hold and what document to ask for |
+| [pipeline-review](skills/pipeline-review) | Prep for the weekly sales forecast call | Deal hygiene flags (past close dates, early commits, stale, stuck, slipped), per-rep call vs quota, coverage, risk-adjusted call | Mapping CRM stages, the one deal per rep that decides the quarter, questions to ask |
 
 More are planned in this folder through early January 2027 (see the roadmap at
 the end).
@@ -33,7 +34,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 81 tests: goldens, statistics and formulas, checksums, date and SLA clock edge cases, matching and quote checks, metric bug detection, eval-set rules, lint rules, eval harness
+python3 -m pytest -q tests                       # 87 tests: goldens, statistics and formulas, checksums, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -210,6 +211,17 @@ payment terms fails because the contract's text says sixty days.
 | VR-02 | needs review | Maharashtra GSTIN for a Gujarat address; an MSME on 60-day terms |
 | VR-06 | needs review | A director's name is close to a watchlist entry |
 
+### pipeline-review
+
+**Before:** 13 CRM deals and quotas for three reps (synthetic).
+**After** (29 Dec, quarter ends 31 Dec): team call 1.28 crore vs 1.65 crore quota (78%), **61% risk-adjusted**.
+
+| Deal | Why it is at risk |
+|---|---|
+| Bluewater Ports, 15L commit | Still at proposal, no activity for 24 days, no next step, slipped twice |
+| Delta Telecom, 12L commit | Close date 20 Dec has passed; slipped three times |
+| Aurora Banking, 65L best case | Decides one rep's quarter; stuck in proposal for 28 days |
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -290,6 +302,7 @@ agent_skills/
 │   ├── metric-definition-check/      SKILL.md, scripts/check_metric.py, references/metric_pitfalls.md, assets/metrics.json, examples/fixture/
 │   ├── ab-test-readout/              SKILL.md, scripts/readout.py, references/reading_experiments.md, examples/
 │   ├── vendor-onboarding-checks/     SKILL.md, scripts/check_vendors.py, references/identifier_rules.md, assets/reference_data.json, examples/
+│   ├── pipeline-review/              SKILL.md, scripts/pipeline.py, references/forecast_hygiene.md, assets/stages.json, examples/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh
