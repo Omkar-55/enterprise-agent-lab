@@ -6,6 +6,10 @@ An ops lead types the screen they want ("a stand-up board with KPIs, high-priori
 
 *An escalation desk screen from a recorded model draft, shown after passing every check. Captured from the running app in mock mode, which replays recorded drafts instead of calling a model.*
 
+**See it in use:** Ask for an escalation desk, read the guardrail report (the first draft is rejected and repaired), then ask for an order-peaks screen with a chart.
+
+![Ask for an escalation desk, read the guardrail report (the first draft is rejected and repaired), then ask for an order-peaks screen with a chart](docs/demo.gif)
+
 The other demos in this folder let code compile the UI from a model's plan. This one shows the other end of the spectrum, and how to make it safe enough to try.
 
 ## The gates

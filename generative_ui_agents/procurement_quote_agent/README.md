@@ -8,6 +8,10 @@ A buyer's assistant for comparing vendor quotes. Five vendors answer the same re
 
 *Five vendor quotes ranked on landed cost, with the two that miss the RFQ. Captured from the running app in mock mode, without a model.*
 
+**See it in use:** Compare five quotes, open each vendor's checks, change a weight and re-score, then write the justification and prepare the award.
+
+![Compare five quotes, open each vendor's checks, change a weight and re-score, then write the justification and prepare the award](docs/demo.gif)
+
 ## The problem
 
 Comparing quotes is mostly spreadsheet work: copy numbers out of emails and PDFs, convert currencies, add GST where it's missing, notice that one vendor quoted a 1-year warranty, and work out what "50% advance" really costs. It's slow and error-prone, and the policy checks (approved vendor, current documents, three valid quotes, who signs) get done from memory. Auditors then ask why the cheapest quote wasn't chosen.

@@ -8,6 +8,10 @@ An on-call assistant that turns a burst of alerts into one live incident screen.
 
 *The war room right after declaring the payments incident. Captured from the running app in mock mode, without a model.*
 
+**See it in use:** Show alerts, declare the incident, type the confirmation and run the rollback, advance the clock, and redraft the status page.
+
+![Show alerts, declare the incident, type the confirmation and run the rollback, advance the clock, and redraft the status page](docs/demo.gif)
+
 ## The problem
 
 In the first fifteen minutes of an outage, on-call engineers spend more time assembling context than fixing anything: twenty alerts across five services, a deploy log in another tab, a runbook in a wiki, a status page someone has to remember to update, and a timeline nobody writes down until the postmortem. Severity gets argued, customer updates promise times nobody can keep, and the postmortem is reconstructed from chat scroll.

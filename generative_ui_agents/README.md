@@ -12,7 +12,7 @@ Short on time? Open these three first. Each shows a different side of generative
 | <img src="./incident_war_room_agent/docs/screenshot.png" width="260" alt="Incident war room"> | [Incident war room](./incident_war_room_agent) | One live screen for an outage: the agent groups alerts and runs read-only checks, people run the rollback, and every new signal updates the screens already open. **Scenario eval:** 12 of 12 alert scenarios and 6 of 6 held-out ones grouped with the right suspect |
 | <img src="./procurement_quote_agent/docs/screenshot.png" width="260" alt="Quote comparison"> | [Procurement quote comparison](./procurement_quote_agent) | Five messy vendor quotes priced like for like, with slider weights and an award that follows policy; a model's number counts only if it appears in the quote. **Extraction eval:** rules read 12 of 12 development quotes but only 87% of fields on 6 held-out ones, which is the case for testing a model |
 
-Every demo folder has a screenshot at the top of its README, taken from the running app.
+Every demo folder has a screenshot at the top of its README, taken from the running app. These three also have a short GIF of the demo in use.
 
 ## All demos
 
