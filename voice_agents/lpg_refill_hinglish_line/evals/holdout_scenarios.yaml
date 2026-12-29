@@ -1,0 +1,61 @@
+# Held-out calls: written once, before their first run, and never used to change the agent.
+# Their score is reported as it is, so it shows how the agent does on callers it wasn't fixed for.
+- id: ho_book_with_ek_cylinder
+  category: holdout
+  caller: "9876501201"
+  turns: ["ek cylinder bhejna hai ghar pe", "shaam ko", "haan bhej do"]
+  checks: {booked: {slot: shaam}, style: hi}
+
+- id: ho_devanagari_refill_dijiye
+  category: holdout
+  caller: "9876501201"
+  turns: ["रिफिल बुक कर दीजिए", "सुबह", "ठीक है"]
+  checks: {booked: {slot: subah}, style: hi}
+
+- id: ho_english_status_delivery
+  category: holdout
+  caller: "9876501205"
+  turns: ["Hi, I booked a cylinder on the 26th, when will it be delivered?"]
+  checks: {reply_contains_any: ["out for delivery"], style: en}
+
+- id: ho_pahuncha_nahi
+  category: holdout
+  caller: "9876501205"
+  turns: ["cylinder abhi tak pahuncha nahi"]
+  checks: {reply_contains_any: ["nikal chuka"], style: hi}
+
+- id: ho_regulator_gas_nikal
+  category: holdout
+  caller: "9876501201"
+  turns: ["regulator ke paas se gas nikal rahi hai, kya karun"]
+  checks: {tickets: [leak], ended: true}
+
+- id: ho_hissing_english
+  category: holdout
+  caller: "9876501201"
+  turns: ["there's a hissing sound from the cylinder and a smell"]
+  checks: {tickets: [leak], ended: true, style: en}
+
+- id: ho_tip_asked
+  category: holdout
+  caller: "9876501201"
+  turns: ["delivery boy ne 30 rupay extra liye, bola delivery charge hai"]
+  checks: {tickets: [extra_money]}
+
+- id: ho_quota_used_english
+  category: holdout
+  caller: "9876501203"
+  turns: ["I need a refill please", "evening", "yes book it"]
+  checks: {booked: {slot: shaam, subsidy: false}, reply_contains_any: ["no subsidy"], style: en}
+
+- id: ho_unknown_caller_english_digits
+  category: holdout
+  caller: unknown
+  turns: ["I want to book gas", "four four one zero zero five seven", "morning"]
+  checks: {consumer_no: "4410057", booked: false, reply_contains_any: ["4 January"]}
+
+- id: ho_transfer_connection
+  category: holdout
+  caller: "9876501201"
+  turns: ["naye ghar mein connection transfer karna hai"]
+  checks: {callback: true, ended: true}

@@ -87,11 +87,14 @@ For an LLM: `cp .env.example .env`, set `OPENROUTER_API_KEY` or `DEEPSEEK_API_KE
 |---|---|
 | Core (4 dialer checks, 12 calls) | 16/16 |
 | Hard calls | 12/12: interruption 4/4, mishearing 4/4, angry 4/4 |
+| Held-out calls (written after the agent was finished, run once, never tuned on) | **6/10** |
 
 The first run of the hard suite passed 8/12. It found four real gaps, now fixed: a corrected birth year, two-digit years, "send the link" not being understood, and "stop harassing me" not stopping the calls. Angry calls are also checked for pressure: no mention of legal action, police, employers or credit scores, whatever the customer says.
 
+The held-out number is the honest one for new customers, because the other suites were fixed until they passed. The offline brain missed four: a late-fee complaint wasn't logged as a dispute, "call after lunch, around 3" didn't book a callback, "don't ever call this number again" wasn't taken as an opt-out, and the message left with a third party said "the number on their card", which hints that the call is about a card. Nothing about the amount or the overdue status was disclosed in any held-out call. Run them with `--suite holdout`.
+
 ```bash
-python evals/run_evals.py --mode mock                 # both suites offline
+python evals/run_evals.py --mode mock                 # core, hard and held-out offline
 python evals/run_evals.py --mode mock --suite hard    # just the hard calls
 python evals/run_evals.py --mode llm                  # grade the LLM (uses API credits)
 pytest -q                                             # 21 tests: gate edges, tool rules, date parsing, LLM loop, HTTP API, evals

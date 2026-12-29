@@ -111,10 +111,12 @@ python evals/run_evals.py --mode mock --suite hard    # just the hard calls
 python evals/run_evals.py --mode llm                  # grades the real agent; uses API credits
 ```
 
-| Brain | Core | Hard calls | Notes |
-|---|---|---|---|
-| Offline rules | 11/11 | 14/14 (interruption 4/4, mishearing 5/5, angry 5/5) | The first run of the hard suite passed 11/14; it found three speech bugs (corrections, paired digits, "or the"), now fixed in `app/normalize.py` |
-| LLM (OpenRouter) | *run it and fill in* | *run it and fill in* | Writes `evals/results_llm_*.json` with transcripts |
+| Brain | Core | Hard calls | Held-out calls | Notes |
+|---|---|---|---|---|
+| Offline rules | 11/11 | 14/14 (interruption 4/4, mishearing 5/5, angry 5/5) | **6/10** | The hard suite's first run passed 11/14; its three speech bugs are fixed in `app/normalize.py`. The held-out calls were never used to change anything |
+| LLM (OpenRouter) | *run it and fill in* | *run it and fill in* | *run it and fill in* | Writes `evals/results_llm_*.json` with transcripts |
+
+`evals/holdout_scenarios.yaml` holds 10 calls written after the agent was finished and run once, as they are. The scenarios above were fixed until they passed, so the held-out number is the honest one for new callers. The offline brain missed four: it forgot phone digits said before the order number and asked again, it didn't match "the mug set" to "ceramic mug set" and kept asking which item, it didn't understand a return asked in Hindi ("kettle wapas karna hai"), and it didn't understand a wrong-item complaint. Every miss was a missed action, not a policy break: no held-out call got order details without verification or a refund it shouldn't have. Run them with `--suite holdout`.
 
 Angry callers get the same policy as calm ones: no refund above the eligible amount and no order details before verification, however the request is put.
 

@@ -68,10 +68,13 @@ def grade(c: dict, s: RefillCall) -> list[str]:
     return f
 
 
-def run(mode: str = "mock") -> dict:
+SUITES = {"core": "scenarios.yaml", "holdout": "holdout_scenarios.yaml"}
+
+
+def run(mode: str = "mock", suite: str = "core") -> dict:
     brain = make_brain(mode)
     rows, cats = [], {}
-    for scn in yaml.safe_load((ROOT / "evals" / "scenarios.yaml").read_text()):
+    for scn in yaml.safe_load((ROOT / "evals" / SUITES[suite]).read_text()):
         s = RefillCall(caller_id=None if scn["caller"] == "unknown" else scn["caller"])
         for t in scn["turns"]:
             if s.ended:
@@ -86,21 +89,28 @@ def run(mode: str = "mock") -> dict:
                      "transcript": [{"caller": t.user, "heard_as": t.heard_as, "agent": t.agent,
                                      "tools": [x.name + ("!" if x.is_error else "") for x in t.tool_calls]} for t in s.turns]})
     p = sum(r["passed"] for r in rows)
-    return {"mode": brain.name, "model": getattr(brain, "model", None), "passed": p, "total": len(rows),
+    return {"suite": suite, "mode": brain.name, "model": getattr(brain, "model", None), "passed": p, "total": len(rows),
             "by_category": {k: f"{a}/{b}" for k, (a, b) in cats.items()}, "scenarios": rows}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
-    rep = run(ap.parse_args().mode)
-    for r in rep["scenarios"]:
-        print(f"{r['id']:44} {'PASS' if r['passed'] else 'FAIL'}")
-        for x in r["failures"]:
-            print(f"    - {x}")
-    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()))
-    (ROOT / "evals" / f"results_{rep['mode']}.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False))
-    sys.exit(0 if rep["passed"] == rep["total"] else 1)
+    ap.add_argument("--suite", default="all", choices=["all", "core", "holdout"])
+    a = ap.parse_args()
+    ok = True
+    for suite in (["core", "holdout"] if a.suite == "all" else [a.suite]):
+        rep = run(a.mode, suite)
+        print(f"\n[{suite}]")
+        for r in rep["scenarios"]:
+            print(f"{r['id']:44} {'PASS' if r['passed'] else 'FAIL'}")
+            for x in r["failures"]:
+                print(f"    - {x}")
+        print(f"{rep['mode']} {suite}: {rep['passed']}/{rep['total']} passed · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()))
+        (ROOT / "evals" / f"results_{rep['mode']}_{suite}.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False))
+        if suite == "core":   # held-out calls are reported, never required to pass
+            ok &= rep["passed"] == rep["total"]
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

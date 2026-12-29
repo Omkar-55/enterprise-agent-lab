@@ -51,7 +51,7 @@ pip install -r requirements.txt
 
 AGENT_MODE=mock uvicorn server:app --port 8010   # http://localhost:8010 in Chrome or Edge; pick Hindi or English recognition
 python cli.py --mock                             # terminal version; type Hindi, English or both
-python evals/run_evals.py                        # 22 scripted calls
+python evals/run_evals.py                        # 22 scripted calls + 10 held-out
 python evals/run_nlu.py                          # the language layer on single utterances
 pytest -q                                        # 15 tests
 ```
@@ -81,6 +81,8 @@ For an LLM: `cp .env.example .env` and set `OPENROUTER_API_KEY` or `DEEPSEEK_API
 | Angry callers | delivery person asked for 50 rupees extra, "teesri baar call kar raha hoon", "bekar service, agency se baat karao" | 3/3 |
 
 The first run passed 20 of 22: a reply switched to English after the caller read digits in Hindi, and an angry repeat caller got no apology. Both are fixed.
+
+**Held-out calls**: 10 more calls (`evals/holdout_scenarios.yaml`), written after the agent was finished, run once and never used to change it: **9/10**. The miss is "cylinder abhi tak pahuncha nahi", which isn't read as a status question (the same gap as in the held-out phrases below). Run them with `python evals/run_evals.py --suite holdout`.
 
 **Language layer**: single utterances checked for intent, yes or no, digits, day, part of day and language.
 

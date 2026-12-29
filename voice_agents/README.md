@@ -2,15 +2,23 @@
 
 Voice agents for jobs where people can't or won't type: callers on a support line, staff with their hands full on a warehouse floor, customers getting a reminder call. Each demo runs offline with no API key, swaps in any tool-calling LLM through OpenRouter or DeepSeek, and ships with an eval suite that checks what the agent *did*, not just what it said.
 
-## Start here: three to try first
+## Start here: four to try first
 
-| [Order Support Voice Desk](order_support_voice_desk) | [Live Agent Assist](live_agent_assist) | [Payment Reminder Outbound Call](payment_reminder_outbound_call) |
-|---|---|---|
-| ![A verified caller returning a kettle within policy](order_support_voice_desk/docs/screenshot.png) | ![Prompts for a human agent during a live call](live_agent_assist/docs/screenshot.png) | ![A compliant reminder call ending in a promise to pay](payment_reminder_outbound_call/docs/screenshot.png) |
-| The classic voice bot, done properly: verification before any order detail, returns within policy, a human when asked. | The other half of voice AI: it doesn't talk to the customer, it coaches the human agent live, line by line. | An outbound call where compliance is the product: who may be called and when, and nothing said to the wrong person. |
-| Hard calls 14/14: corrections mid-sentence, digits read in pairs, swearing callers | Hard calls 12/12: talking over disclosures, misheard phrases, repeat-contact anger | Hard calls 12/12: "who is this?", "ninety one", "stop harassing me" |
+| [Order Support Voice Desk](order_support_voice_desk) | [Gas Refill Line (Hindi-English)](lpg_refill_hinglish_line) |
+|---|---|
+| ![A verified caller returning a kettle within policy](order_support_voice_desk/docs/screenshot.png) | ![A caller reads their consumer number in Hindi digits and changes the slot in Devanagari](lpg_refill_hinglish_line/docs/screenshot.png) |
+| The classic voice bot, done properly: verification before any order detail, returns within policy, a human when asked. | Callers speak Hindi, English or both; speech-to-text gives Devanagari or odd Roman spellings. A tested language layer reads it all, and replies match the caller's mix. |
+| Scripted 25/25 (incl. 14 hard calls) · **held-out 6/10** | Scripted 22/22 · **held-out calls 9/10**, held-out phrases 21/25 |
 
-Each runs in two commands with no API key (`pip install -r requirements.txt`, then `AGENT_MODE=mock uvicorn server:app`), and each README says what its hard-call suite found the first time it ran.
+| [Live Agent Assist](live_agent_assist) | [Payment Reminder Outbound Call](payment_reminder_outbound_call) |
+|---|---|
+| ![Prompts for a human agent during a live call](live_agent_assist/docs/screenshot.png) | ![A compliant reminder call ending in a promise to pay](payment_reminder_outbound_call/docs/screenshot.png) |
+| The other half of voice AI: it doesn't talk to the customer, it coaches the human agent live, line by line. | An outbound call where compliance is the product: who may be called and when, and nothing said to the wrong person. |
+| Scripted replays 26/26 (incl. 12 hard) · **held-out 0/4 clean replays, 46% of prompts on time** | Scripted 28/28 (incl. 12 hard calls) · **held-out 6/10** |
+
+**Two numbers on purpose.** The scripted calls were fixed until they passed, so they show the rules work. The held-out calls were written after each demo was finished and run once, never used to change anything, so they show how the offline brain does with callers it wasn't fixed for. Each README lists the held-out misses. None of them broke a policy (no details before verification, no wrong refund, nothing disclosed to a third party beyond one wording issue noted in the payment README); they were missed actions. Closing that gap is what the LLM brain is for, and `tools/run_all_evals.py` compares the two.
+
+Each runs in two commands with no API key (`pip install -r requirements.txt`, then `AGENT_MODE=mock uvicorn server:app`).
 
 ## All voice demos
 
@@ -28,6 +36,33 @@ Each runs in two commands with no API key (`pip install -r requirements.txt`, th
 | [Candidate Phone Screen](candidate_phone_screen) | Applicants for frontline jobs | Same approved questions for everyone, knockouts with an alternative role, job facts only, protected details never recorded, output guard, interview booking | High-volume hiring (logistics, retail) |
 | [Post-Visit Survey Caller](post_call_survey_agent) | Customers after a repair visit | Spoken scores, reason coding, callbacks routed to the owning team, safety escalation, pre-dial rules, plus a month report with NPS drivers | Field service / customer experience |
 | [Payment Reminder Outbound Call](payment_reminder_outbound_call) | Card customers with a payment past due | Consent and local-hours gate, right-party check, secure pay link, promise to pay, hardship and dispute routing, opt-out | Banking / fintech |
+
+## Run every eval at once
+
+```bash
+cd voice_agents
+python tools/run_all_evals.py                # every demo with the offline rules, a few seconds, no key
+python tools/run_all_evals.py --mode both    # rules and the LLM side by side (put OPENROUTER_API_KEY in voice_agents/.env)
+```
+
+It runs each demo's own eval runner, splits scripted from held-out results, and writes a comparison table to `tools/results/summary.md`. Offline today:
+
+| Demo | Offline rules | LLM |
+|---|---|---|
+| Order Support Voice Desk | scripted 25/25 · held-out 6/10 | not run yet |
+| Payment Reminder Outbound Call | scripted 28/28 · held-out 6/10 | not run yet |
+| Gas Refill Line (Hindi-English) | scripted 22/22 · held-out 9/10 · phrases held-out 21/25 | not run yet |
+| Live Agent Assist | scripted 26/26 · held-out 0/4, prompt recall 46% | not run yet |
+| Warehouse Floor Voice Assistant | scripted 20/20 | not run yet |
+| Conversational IVR Router | scripted 19/19 · held-out accuracy 96% | not run yet |
+| Retailer Voice Ordering | scripted 20/20 | not run yet |
+| Vehicle Service Booking | scripted 19/19 | not run yet |
+| Hotel Guest Services | scripted 24/24 | not run yet |
+| Candidate Phone Screen | scripted 22/22 | not run yet |
+| Post-Visit Survey Caller | scripted 29/29 | not run yet |
+| Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |
+
+The LLM column is empty because the cloud environment these were built in can't reach OpenRouter or DeepSeek. One `--mode both` run on a laptop with a key fills it in.
 
 ## Shared design choices
 
