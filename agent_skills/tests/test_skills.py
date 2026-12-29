@@ -933,3 +933,49 @@ def test_ea_receipt_and_keywords():
 def test_ea_weekend_rule():
     d = _dec([_cl("A", category="office_supplies", expense_date="2026-12-12"), _cl("B", category="office_supplies", expense_date="2026-12-12", trip_id="T1", merchant="N")])
     assert d["A"][1] == ["WEEKEND_EXPENSE"] and d["B"][1] == []
+
+
+# ---------- collections prioritiser ----------
+ar = load("collections-prioritiser", "ar_worklist.py")
+AR_POL = json.loads((SKILLS / "collections-prioritiser/assets/collections_policy.json").read_text())
+
+
+def _ar(invoices, customers, as_of="2026-12-29"):
+    from datetime import date
+    return ar.worklist(invoices, customers, AR_POL, date.fromisoformat(as_of))
+
+
+def _inv(iid, cid, due, amount, paid="0", disputed="no"):
+    return {"invoice_id": iid, "customer_id": cid, "due_date": due, "amount": amount, "paid": paid, "disputed": disputed}
+
+
+def test_ar_buckets_and_paid_excluded():
+    res = _ar([_inv("1", "A", "2026-12-29", "100"), _inv("2", "A", "2026-11-28", "50"), _inv("3", "A", "2026-12-01", "70", paid="70")], [])
+    assert res["aging"]["current"] == 100 and res["aging"]["31-60"] == 50 and res["total_open"] == 150
+
+
+def test_ar_priority_weights_age_and_risk():
+    res = _ar([_inv("1", "A", "2026-12-19", "1000"), _inv("2", "B", "2026-12-19", "1000")],
+              [{"customer_id": "A", "risk": "low"}, {"customer_id": "B", "risk": "high"}])
+    assert [r["customer_id"] for r in res["worklist"]] == ["B", "A"]
+
+
+def test_ar_dispute_not_in_overdue():
+    res = _ar([_inv("1", "A", "2026-11-01", "500", disputed="yes")], [{"customer_id": "A"}])
+    assert res["worklist"][0]["overdue"] == 0 and res["dispute_queue"][0]["invoice_id"] == "1"
+
+
+def test_ar_future_promise_waits_broken_escalates():
+    cust = [{"customer_id": "A", "risk": "low", "promise_to_pay_date": "2027-01-05", "promise_amount": "100"}]
+    assert _ar([_inv("1", "A", "2026-12-15", "100")], cust)["worklist"][0]["next_action"] == "wait for promised payment"
+    cust[0]["promise_to_pay_date"] = "2026-12-20"
+    assert _ar([_inv("1", "A", "2026-12-15", "100")], cust)["worklist"][0]["next_action"] == AR_POL["actions"]["61-90"]
+
+
+def test_validator_rejects_stdlib_shadowing(tmp_path):
+    s = tmp_path / "bad-skill"
+    (s / "scripts").mkdir(parents=True)
+    (s / "SKILL.md").write_text("---\nname: bad-skill\ndescription: test skill\n---\nbody\n")
+    (s / "scripts" / "json.py").write_text("print('x')\n")
+    r = subprocess.run([sys.executable, str(validator_path), str(tmp_path)], capture_output=True, text=True)
+    assert r.returncode == 1 and "shadows" in r.stdout

@@ -435,5 +435,18 @@
       "examples/claims.csv"
     ],
     "exit": 0
+  },
+  {
+    "id": "ar_worklist",
+    "skill": "collections-prioritiser",
+    "args": [
+      "scripts/ar_worklist.py",
+      "examples/invoices.csv",
+      "--customers",
+      "examples/customers.csv",
+      "--as-of",
+      "2026-12-29"
+    ],
+    "exit": 0
   }
 ]

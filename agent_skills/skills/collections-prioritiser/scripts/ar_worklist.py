@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Accounts receivable collections worklist.
+
+Ages open invoices into buckets, works out each customer's overdue balance,
+credit-limit use and broken promises to pay, and ranks customers by a
+priority score (overdue amount x age x risk weight). Disputed invoices go to a
+separate queue for resolution, not chasing. Each customer gets the next action
+from the dunning policy and a do-not-contact flag if they were contacted in
+the last few days.
+
+Standard library only.
+
+Usage:
+  collections.py invoices.csv --customers customers.csv --as-of 2026-12-29
+                 [--policy collections_policy.json] [--format json|md]
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+
+DEFAULT_POLICY = Path(__file__).resolve().parent.parent / "assets" / "collections_policy.json"
+
+
+def read(path):
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        return [{k: (v or "").strip() for k, v in r.items()} for r in csv.DictReader(f)]
+
+
+def bucket(days, pol):
+    for lo, hi, name in pol["buckets"]:
+        if lo <= days <= hi:
+            return name
+    return pol["buckets"][-1][2]
+
+
+def worklist(invoices, customers, pol, as_of):
+    cust = {c["customer_id"]: c for c in customers}
+    aging = defaultdict(float)
+    per = defaultdict(lambda: {"open": 0.0, "overdue": 0.0, "oldest_days": 0, "weighted": 0.0, "disputed": [], "buckets": defaultdict(float), "invoices": []})
+    for inv in invoices:
+        open_amt = float(inv["amount"]) - float(inv.get("paid") or 0)
+        if open_amt <= 0.005:
+            continue
+        days = max(0, (as_of - date.fromisoformat(inv["due_date"])).days)
+        b = bucket(days, pol)
+        p = per[inv["customer_id"]]
+        p["open"] += open_amt
+        if inv.get("disputed", "").lower() in ("yes", "y", "true"):
+            p["disputed"].append({"invoice_id": inv["invoice_id"], "amount": open_amt, "days_overdue": days})
+            continue
+        aging[b] += open_amt
+        p["buckets"][b] += open_amt
+        p["invoices"].append({"invoice_id": inv["invoice_id"], "open": open_amt, "days_overdue": days, "bucket": b})
+        if days > 0:
+            p["overdue"] += open_amt
+            p["oldest_days"] = max(p["oldest_days"], days)
+            p["weighted"] += open_amt * days
+    rows = []
+    for cid, p in per.items():
+        c = cust.get(cid, {})
+        risk = c.get("risk", "medium")
+        score = p["weighted"] * pol["risk_weight"].get(risk, 1.5) / 1e6
+        flags = []
+        limit = float(c["credit_limit"]) if c.get("credit_limit") else None
+        if limit and p["open"] > limit:
+            flags.append(f"over credit limit: open {p['open']:,.0f} vs limit {limit:,.0f}")
+        ptp = c.get("promise_to_pay_date")
+        broken = False
+        if ptp and date.fromisoformat(ptp) < as_of and p["overdue"] >= float(c.get("promise_amount") or 0) * 0.99 > 0:
+            broken = True
+            flags.append(f"broken promise: {float(c['promise_amount']):,.0f} promised by {ptp}, not received")
+        elif ptp and date.fromisoformat(ptp) >= as_of:
+            flags.append(f"promise to pay {float(c.get('promise_amount') or 0):,.0f} by {ptp}; wait")
+        worst = bucket(p["oldest_days"], pol) if p["overdue"] else "current"
+        action = pol["actions"].get(worst, "none") if p["overdue"] else "none"
+        if broken and worst in ("1-30", "31-60"):
+            action = pol["actions"]["61-90"]  # a broken promise escalates one step
+        last = c.get("last_contact_date")
+        recent = bool(last) and (as_of - date.fromisoformat(last)).days < pol["do_not_contact_within_days"]
+        if ptp and date.fromisoformat(ptp) >= as_of:
+            action = "wait for promised payment"
+        rows.append({"customer_id": cid, "name": c.get("name", ""), "risk": risk, "open": round(p["open"], 2), "overdue": round(p["overdue"], 2),
+                     "oldest_days_overdue": p["oldest_days"], "worst_bucket": worst, "priority_score": round(score, 2),
+                     "next_action": action, "contacted_recently": recent, "flags": flags,
+                     "disputed": p["disputed"], "buckets": dict(p["buckets"]), "invoices": p["invoices"],
+                     "avg_days_late_12m": float(c["avg_days_late_12m"]) if c.get("avg_days_late_12m") else None})
+    rows.sort(key=lambda r: -r["priority_score"])
+    total_open = sum(r["open"] for r in rows)
+    disputed = [dict(d, customer_id=r["customer_id"]) for r in rows for d in r["disputed"]]
+    order = [b[2] for b in pol["buckets"]]
+    return {"as_of": as_of.isoformat(), "total_open": round(total_open, 2),
+            "aging": {b: round(aging.get(b, 0.0), 2) for b in order},
+            "overdue_share": round(sum(r["overdue"] for r in rows) / total_open, 3) if total_open else 0,
+            "worklist": rows, "dispute_queue": disputed}
+
+
+def to_markdown(res):
+    L = [f"# Collections worklist, {res['as_of']}", "", f"Open receivables {res['total_open']:,.0f}; {res['overdue_share']:.0%} overdue.", "",
+         "| Bucket | " + " | ".join(res["aging"]) + " |", "|---" * (len(res["aging"]) + 1) + "|",
+         "| Amount | " + " | ".join(f"{v:,.0f}" for v in res["aging"].values()) + " |", "",
+         "| Priority | Customer | Overdue | Oldest (days) | Next action | Notes |", "|---|---|---|---|---|---|"]
+    for i, r in enumerate(res["worklist"], 1):
+        notes = list(r["flags"]) + (["contacted in the last few days; hold off"] if r["contacted_recently"] else [])
+        L.append(f"| {i} | {r['customer_id']} {r['name']} ({r['risk']}) | {r['overdue']:,.0f} | {r['oldest_days_overdue']} | {r['next_action']} | {'; '.join(notes) or '-'} |")
+    if res["dispute_queue"]:
+        L += ["", "## Disputes (resolve, do not chase)", ""] + [f"- {d['customer_id']} {d['invoice_id']}: {d['amount']:,.0f}, {d['days_overdue']} days past due" for d in res["dispute_queue"]]
+    return "\n".join(L) + "\n"
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("invoices", type=Path)
+    p.add_argument("--customers", type=Path, required=True)
+    p.add_argument("--as-of", required=True)
+    p.add_argument("--policy", type=Path, default=DEFAULT_POLICY)
+    p.add_argument("--format", choices=["json", "md"], default="json")
+    a = p.parse_args(argv)
+    try:
+        res = worklist(read(a.invoices), read(a.customers), json.loads(a.policy.read_text()), date.fromisoformat(a.as_of))
+    except (FileNotFoundError, KeyError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, indent=2) if a.format == "json" else to_markdown(res))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

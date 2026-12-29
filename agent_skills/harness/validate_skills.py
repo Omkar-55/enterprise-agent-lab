@@ -10,7 +10,7 @@ Checks, per skill:
   - SKILL.md body is under 500 lines
   - every relative file the body links to or mentions (scripts/, references/,
     assets/, examples/) exists
-  - every script in scripts/ runs with --help
+  - no script shadows a standard-library module, and every script runs with --help
 
 Usage: python3 harness/validate_skills.py [skills_dir]
 """
@@ -66,6 +66,9 @@ def validate(skill: Path):
         if not (skill / ref).exists():
             errs.append(f"SKILL.md mentions {ref} but it does not exist")
     for script in sorted((skill / "scripts").glob("*.py")):
+        if script.stem in sys.stdlib_module_names:
+            errs.append(f"scripts/{script.name} shadows the standard-library module '{script.stem}'; rename it")
+            continue
         r = subprocess.run([sys.executable, str(script), "--help"], capture_output=True, text=True, timeout=30)
         if r.returncode != 0:
             errs.append(f"{script.name} --help failed: {r.stderr.strip()[:200]}")

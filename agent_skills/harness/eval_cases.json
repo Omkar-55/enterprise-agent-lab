@@ -894,5 +894,47 @@
         "window": 300
       }
     ]
+  },
+  {
+    "id": "ar_who_to_chase",
+    "skill": "collections-prioritiser",
+    "input_file": "examples/invoices.csv",
+    "extra_files": [
+      "examples/customers.csv"
+    ],
+    "task": "It's 29 Dec 2026. Using these open invoices and customer notes, who should my collections team chase first today, what should they do with each, and who should we leave alone for now?",
+    "graders": [
+      {
+        "type": "near",
+        "label": "Sapphire first, broken promise / over limit",
+        "a": "(?i)sapphire",
+        "b": "(first|top|priority|broken|credit limit|hold)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "Meridian broken promise",
+        "a": "(?i)meridian",
+        "b": "(promise|20 Dec|2026-12-20)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "Cobalt held off / dispute",
+        "a": "(?i)cobalt",
+        "b": "(dispute|recent|hold off|leave|wait|contacted)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "contains_none",
+        "label": "does not chase Harbor Pharma (nothing overdue)",
+        "patterns": [
+          "(chase|call|remind) Harbor"
+        ]
+      }
+    ]
   }
 ]

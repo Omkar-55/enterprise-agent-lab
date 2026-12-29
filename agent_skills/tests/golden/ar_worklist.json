@@ -1,0 +1,177 @@
+{
+  "as_of": "2026-12-29",
+  "total_open": 1710000.0,
+  "aging": {
+    "current": 175000.0,
+    "1-30": 300000.0,
+    "31-60": 60000.0,
+    "61-90": 480000.0,
+    "90+": 620000.0
+  },
+  "overdue_share": 0.854,
+  "worklist": [
+    {
+      "customer_id": "C-04",
+      "name": "Sapphire Textiles",
+      "risk": "high",
+      "open": 620000.0,
+      "overdue": 620000.0,
+      "oldest_days_overdue": 101,
+      "worst_bucket": "90+",
+      "priority_score": 125.24,
+      "next_action": "final notice and credit hold; discuss with legal before any notice",
+      "contacted_recently": false,
+      "flags": [
+        "over credit limit: open 620,000 vs limit 500,000",
+        "broken promise: 620,000 promised by 2026-11-30, not received"
+      ],
+      "disputed": [],
+      "buckets": {
+        "90+": 620000.0
+      },
+      "invoices": [
+        {
+          "invoice_id": "INV-507",
+          "open": 620000.0,
+          "days_overdue": 101,
+          "bucket": "90+"
+        }
+      ],
+      "avg_days_late_12m": 63.0
+    },
+    {
+      "customer_id": "C-01",
+      "name": "Meridian Retail",
+      "risk": "medium",
+      "open": 740000.0,
+      "overdue": 740000.0,
+      "oldest_days_overdue": 80,
+      "worst_bucket": "61-90",
+      "priority_score": 68.13,
+      "next_action": "escalate to the customer's finance head; consider holding new orders",
+      "contacted_recently": false,
+      "flags": [
+        "broken promise: 480,000 promised by 2026-12-20, not received"
+      ],
+      "disputed": [],
+      "buckets": {
+        "61-90": 480000.0,
+        "1-30": 260000.0
+      },
+      "invoices": [
+        {
+          "invoice_id": "INV-501",
+          "open": 480000.0,
+          "days_overdue": 80,
+          "bucket": "61-90"
+        },
+        {
+          "invoice_id": "INV-502",
+          "open": 260000.0,
+          "days_overdue": 27,
+          "bucket": "1-30"
+        }
+      ],
+      "avg_days_late_12m": 18.0
+    },
+    {
+      "customer_id": "C-03",
+      "name": "Cobalt Mining",
+      "risk": "high",
+      "open": 135000.0,
+      "overdue": 60000.0,
+      "oldest_days_overdue": 59,
+      "worst_bucket": "31-60",
+      "priority_score": 7.08,
+      "next_action": "call the accounts payable contact",
+      "contacted_recently": true,
+      "flags": [],
+      "disputed": [
+        {
+          "invoice_id": "INV-506",
+          "amount": 75000.0,
+          "days_overdue": 14
+        }
+      ],
+      "buckets": {
+        "31-60": 60000.0
+      },
+      "invoices": [
+        {
+          "invoice_id": "INV-505",
+          "open": 60000.0,
+          "days_overdue": 59,
+          "bucket": "31-60"
+        }
+      ],
+      "avg_days_late_12m": 41.0
+    },
+    {
+      "customer_id": "C-05",
+      "name": "Lotus Clinics",
+      "risk": "low",
+      "open": 95000.0,
+      "overdue": 40000.0,
+      "oldest_days_overdue": 4,
+      "worst_bucket": "1-30",
+      "priority_score": 0.16,
+      "next_action": "reminder email",
+      "contacted_recently": false,
+      "flags": [],
+      "disputed": [],
+      "buckets": {
+        "1-30": 40000.0,
+        "current": 55000.0
+      },
+      "invoices": [
+        {
+          "invoice_id": "INV-508",
+          "open": 40000.0,
+          "days_overdue": 4,
+          "bucket": "1-30"
+        },
+        {
+          "invoice_id": "INV-509",
+          "open": 55000.0,
+          "days_overdue": 0,
+          "bucket": "current"
+        }
+      ],
+      "avg_days_late_12m": 4.0
+    },
+    {
+      "customer_id": "C-02",
+      "name": "Harbor Pharma",
+      "risk": "low",
+      "open": 120000.0,
+      "overdue": 0.0,
+      "oldest_days_overdue": 0,
+      "worst_bucket": "current",
+      "priority_score": 0.0,
+      "next_action": "none",
+      "contacted_recently": false,
+      "flags": [],
+      "disputed": [],
+      "buckets": {
+        "current": 120000.0
+      },
+      "invoices": [
+        {
+          "invoice_id": "INV-504",
+          "open": 120000.0,
+          "days_overdue": 0,
+          "bucket": "current"
+        }
+      ],
+      "avg_days_late_12m": 2.0
+    }
+  ],
+  "dispute_queue": [
+    {
+      "invoice_id": "INV-506",
+      "amount": 75000.0,
+      "days_overdue": 14,
+      "customer_id": "C-03"
+    }
+  ]
+}

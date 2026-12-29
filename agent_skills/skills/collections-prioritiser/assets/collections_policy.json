@@ -1,0 +1,7 @@
+{
+  "_note": "Example dunning policy. Replace with your credit policy.",
+  "buckets": [[0, 0, "current"], [1, 30, "1-30"], [31, 60, "31-60"], [61, 90, "61-90"], [91, 100000, "90+"]],
+  "actions": {"1-30": "reminder email", "31-60": "call the accounts payable contact", "61-90": "escalate to the customer's finance head; consider holding new orders", "90+": "final notice and credit hold; discuss with legal before any notice"},
+  "risk_weight": {"low": 1.0, "medium": 1.5, "high": 2.0},
+  "do_not_contact_within_days": 3
+}
