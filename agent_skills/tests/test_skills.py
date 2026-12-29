@@ -1602,3 +1602,53 @@ def test_workflow_skill_fixes_from_held_out_rounds():
     assert ar.d("Never") is None and ar.d("20/12/2026").isoformat() == "2026-12-20"
     cm = load("sales-commission-calc", "commissions.py")
     assert cm.num("₹10,00,000") == 1000000 and cm.num("50%") == 50
+
+
+# ---- agent-autonomy-policy ----
+au = load("agent-autonomy-policy", "autonomy.py")
+AU_POL = json.loads((SKILLS / "agent-autonomy-policy" / "assets" / "autonomy_policy.json").read_text())
+
+
+def _au(**kw):
+    row = {"action": "x", "undo": "yes", "reaches": "internal", "max_money_inr": "", "data": "internal",
+           "per_day": "10", "eval_cases": "200", "error_rate_pct": "0.2"}
+    row.update(kw)
+    return au.assess([row], AU_POL)
+
+
+def test_autonomy_levels_follow_blast_radius():
+    assert _au()["actions"][0]["level"] == "auto"
+    assert _au(data="personal")["actions"][0]["level"] == "auto_log"
+    assert _au(undo="no", reaches="customer")["actions"][0]["level"] == "approve"
+    assert _au(reaches="public")["actions"][0]["level"] == "approve"
+    assert _au(max_money_inr="20,000")["actions"][0]["level"] == "approve"
+    assert _au(max_money_inr="₹6,00,000")["actions"][0]["level"] == "never"
+    assert _au(data="sensitive", reaches="external")["actions"][0]["level"] == "never"
+    assert _au(data="sensitive", reaches="internal")["actions"][0]["level"] == "auto_log"
+
+
+def test_autonomy_evidence_only_makes_it_stricter():
+    thin = _au(eval_cases="20")["actions"][0]
+    assert thin["level"] == "approve" and thin["level_from_blast_radius"] == "auto" and "to_step_down" in thin
+    assert _au(data="personal", error_rate_pct="1.5%")["actions"][0]["level"] == "approve"  # auto_log allows 1%
+    assert _au(error_rate_pct="1.5%")["actions"][0]["level"] == "auto"  # auto allows 2%
+    assert _au(eval_cases="", error_rate_pct="")["actions"][0]["level"] == "approve"
+    never = _au(max_money_inr="900000", eval_cases="")["actions"][0]
+    assert never["level"] == "never"
+
+
+def test_autonomy_unknowns_read_as_riskier_and_said():
+    r = _au(reaches="the partner portal", undo="probably")
+    a = r["actions"][0]
+    assert a["level"] == "approve" and a["blast_radius"]["reaches"] == "public" and a["blast_radius"]["reversible"] is False
+    assert len(r["warnings"]) == 2
+    assert _au(undo="within 2 days")["actions"][0]["blast_radius"]["reversible"] is True
+    with pytest.raises(au.InputError):
+        _au(max_money_inr="a lot")
+    with pytest.raises(au.InputError):
+        _au(error_rate_pct="140")
+
+
+def test_autonomy_error_cost():
+    a = _au(undo="no", reaches="customer", max_money_inr="2,500", per_day="40", error_rate_pct="0.4%")["actions"][0]
+    assert a["expected_monthly_error_cost_inr"] == 12000.0

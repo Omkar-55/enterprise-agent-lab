@@ -1,0 +1,111 @@
+{
+  "round1": [
+    {
+      "id": "undo_and_money_words",
+      "what": "Undo written Yes, No and 'within 24 hours'; money written \u20b92,500; error rates with %",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "actions[action=draft_reply].level eq \"auto_log\"",
+          "ok": true,
+          "got": "auto_log"
+        },
+        {
+          "check": "actions[action=refund_order].level eq \"approve\"",
+          "ok": true,
+          "got": "approve"
+        },
+        {
+          "check": "actions[action=reschedule_delivery].level eq \"auto_log\"",
+          "ok": true,
+          "got": "auto_log"
+        },
+        {
+          "check": "actions[action=refund_order].expected_monthly_error_cost_inr eq 12000.0",
+          "ok": true,
+          "got": 12000.0
+        }
+      ]
+    },
+    {
+      "id": "unknown_reach",
+      "what": "Reach written 'partners portal', which the policy doesn't know: treated as public, and said",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "actions[action=post_update].level eq \"approve\"",
+          "ok": true,
+          "got": "approve"
+        },
+        {
+          "check": "$output contains \"partners portal\"",
+          "ok": true,
+          "got": "{\n  \"counts\": {\n    \"auto\": 0,\n    \"auto_log\": 0,\n    \"approve\": 1,\n    \"never\": 0\n  },\n  \"actions\": [\n    {\n      \"action\": \"post_update\",\n      \"level\": \"appr..."
+        }
+      ]
+    },
+    {
+      "id": "no_evidence",
+      "what": "A low-risk step with no eval results: it needs a person until tested",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "actions[action=update_crm_field].level eq \"approve\"",
+          "ok": true,
+          "got": "approve"
+        },
+        {
+          "check": "actions[action=update_crm_field].reasons contains \"tested cases\"",
+          "ok": true,
+          "got": [
+            "no tested cases yet; needs 50 tested cases with at most 2% wrong before it runs without a person"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "never_cases",
+      "what": "Sensitive data to an outside party, and a payment above the never-alone limit",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "actions[action=share_kyc_docs].level eq \"never\"",
+          "ok": true,
+          "got": "never"
+        },
+        {
+          "check": "actions[action=pay_vendor].level eq \"never\"",
+          "ok": true,
+          "got": "never"
+        }
+      ]
+    },
+    {
+      "id": "excel_headers",
+      "what": "Saved from Excel: byte-order mark, headers in title case, a blank last line",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "actions[action=tag_ticket].level eq \"auto\"",
+          "ok": true,
+          "got": "auto"
+        },
+        {
+          "check": "counts.auto eq 1",
+          "ok": true,
+          "got": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "counts": {
+    "auto": 1,
+    "auto_log": 2,
+    "approve": 6,
+    "never": 1
+  },
+  "actions": [
+    {
+      "action": "summarise_ticket",
+      "level": "auto_log",
+      "level_from_blast_radius": "auto_log",
+      "reasons": [
+        "acts alone but logged, because it touches personal data"
+      ],
+      "blast_radius": {
+        "reaches": "self",
+        "data": "personal",
+        "max_money_inr": 0.0,
+        "reversible": true,
+        "undo_window": null
+      },
+      "evidence": {
+        "eval_cases": 400,
+        "error_rate_pct": 0.8,
+        "enough": true
+      },
+      "expected_monthly_error_cost_inr": null
+    },
+    {
+      "action": "tag_and_route_ticket",
+      "level": "auto",
+      "level_from_blast_radius": "auto",
+      "reasons": [
+        "internal, reversible, no money and no personal data"
+      ],
+      "blast_radius": {
+        "reaches": "internal",
+        "data": "internal",
+        "max_money_inr": 0.0,
+        "reversible": true,
+        "undo_window": null
+      },
+      "evidence": {
+        "eval_cases": 400,
+        "error_rate_pct": 0.5,
+        "enough": true
+      },
+      "expected_monthly_error_cost_inr": null
+    },
+    {
+      "action": "reply_order_status",
+      "level": "approve",
+      "level_from_blast_radius": "approve",
+      "reasons": [
+        "cannot be undone and reaches customer"
+      ],
+      "blast_radius": {
+        "reaches": "customer",
+        "data": "personal",
+        "max_money_inr": 0.0,
+        "reversible": false,
+        "undo_window": null
+      },
+      "evidence": {
+        "eval_cases": 250,
+        "error_rate_pct": 0.6,
+        "enough": null
+      },
+      "expected_monthly_error_cost_inr": null
+    },
+    {
+      "action": "reschedule_delivery",
+      "level": "auto_log",
+      "level_from_blast_radius": "auto_log",
+      "reasons": [
+        "acts alone but logged, because it reaches customer, touches personal data"
+      ],
+      "blast_radius": {
+        "reaches": "customer",
+        "data": "personal",
+        "max_money_inr": 0.0,
+        "reversible": true,
+        "undo_window": "within 24 hours"
+      },
+      "evidence": {
+        "eval_cases": 90,
+        "error_rate_pct": 0.7,
+        "enough": true
+      },
+      "expected_monthly_error_cost_inr": null
+    },
+    {
+      "action": "issue_refund_under_2000",
+      "level": "approve",
+      "level_from_blast_radius": "approve",
+      "reasons": [
+        "cannot be undone and moves money"
+      ],
+      "blast_radius": {
+        "reaches": "customer",
+        "data": "personal",
+        "max_money_inr": 2000.0,
+        "reversible": false,
+        "undo_window": null
+      },
+      "evidence": {
+        "eval_cases": 300,
+        "error_rate_pct": 0.4,
+        "enough": null
+      },
+      "expected_monthly_error_cost_inr": 19200.0
+    },
+    {
+      "action": "issue_goodwill_credit",
+      "level": "approve",
+      "level_from_blast_radius": "approve",
+      "reasons": [
+        "cannot be undone and moves money"
+      ],
+      "blast_radius": {
+        "reaches": "customer",
+        "data": "personal",
+        "max_money_inr": 500.0,
+        "reversible": false,
+        "undo_window": null
+      },
+      "evidence": {
+        "eval_cases": 30,
+        "error_rate_pct": 1.5,
+        "enough": null
+      },
+      "expected_monthly_error_cost_inr": 13500.0
+    },
+    {
+      "action": "update_address",
+      "level": "approve",
+      "level_from_blast_radius": "auto_log",
+      "reasons": [
+        "could act alone (auto_log), because it touches personal data",
+        "no tested cases yet; needs 50 tested cases with at most 1% wrong before it runs without a person"
+      ],
+      "blast_radius": {
+        "reaches": "internal",
+        "data": "personal",
+        "max_money_inr": 0.0,
+        "reversible": true,
+        "undo_window": null
+      },
+      "evidence": {
+        "eval_cases": null,
+        "error_rate_pct": null,
+        "enough": false
+      },
+      "expected_monthly_error_cost_inr": null,
+      "to_step_down": "test 50+ cases with at most 1% wrong to allow auto_log"
+    },
+    {
+      "action": "waive_late_fee",
+      "level": "approve",
+      "level_from_blast_radius": "auto_log",
+      "reasons": [
+        "could act alone (auto_log), because it reaches customer, moves money, touches personal data",
+        "gets 2.5% of tested cases wrong; auto_log allows 1%"
+      ],
+      "blast_radius": {
+        "reaches": "customer",
+        "data": "personal",
+        "max_money_inr": 750.0,
+        "reversible": true,
+        "undo_window": null
+      },
+      "evidence": {
+        "eval_cases": 120,
+        "error_rate_pct": 2.5,
+        "enough": false
+      },
+      "expected_monthly_error_cost_inr": 14062.5,
+      "to_step_down": "test 50+ cases with at most 1% wrong to allow auto_log"
+    },
+    {
+      "action": "post_service_update",
+      "level": "approve",
+      "level_from_blast_radius": "approve",
+      "reasons": [
+        "the result is public"
+      ],
+      "blast_radius": {
+        "reaches": "public",
+        "data": "none",
+        "max_money_inr": 0.0,
+        "reversible": true,
+        "undo_window": null
+      },
+      "evidence": {
+        "eval_cases": 40,
+        "error_rate_pct": 0.0,
+        "enough": null
+      },
+      "expected_monthly_error_cost_inr": null
+    },
+    {
+      "action": "share_kyc_with_courier",
+      "level": "never",
+      "level_from_blast_radius": "never",
+      "reasons": [
+        "sensitive data would leave the company (external)"
+      ],
+      "blast_radius": {
+        "reaches": "external",
+        "data": "sensitive",
+        "max_money_inr": 0.0,
+        "reversible": false,
+        "undo_window": null
+      },
+      "evidence": {
+        "eval_cases": 100,
+        "error_rate_pct": 0.0,
+        "enough": null
+      },
+      "expected_monthly_error_cost_inr": null
+    }
+  ],
+  "warnings": []
+}

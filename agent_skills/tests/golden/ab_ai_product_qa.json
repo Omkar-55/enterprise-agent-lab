@@ -47,9 +47,9 @@
         "mde_rel_80pct_power": 0.2869
       },
       "page_load_ms": {
-        "control": 1840,
-        "treatment": 1868,
-        "abs_diff": 28,
+        "control": 1840.0,
+        "treatment": 1868.0,
+        "abs_diff": 28.0,
         "rel_lift": 0.0152,
         "ci_abs": [
           20.189302,

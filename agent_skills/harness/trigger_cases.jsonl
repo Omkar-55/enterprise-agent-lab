@@ -107,3 +107,6 @@
 {"id": "pii-exposure-check-1", "request": "I want to upload last month's support tickets to ChatGPT to find themes. Is there anything in the file I shouldn't be pasting?", "expect": "pii-exposure-check"}
 {"id": "pii-exposure-check-2", "request": "Before we send this customer list to the marketing agency, can you check it for ids or card numbers and mask what needs masking?", "expect": "pii-exposure-check"}
 {"id": "pii-exposure-check-3", "request": "Some agents typed customers' Aadhaar numbers into the notes field. Find which rows have them in this export.", "expect": "pii-exposure-check"}
+{"id": "agent-autonomy-policy-1", "request": "Which of our support agent's tools can it use without a human approving each one?", "expect": "agent-autonomy-policy"}
+{"id": "agent-autonomy-policy-2", "request": "We're giving the copilot refund and credit tools. Which of those should need sign-off from someone on the team, and at what amount?", "expect": "agent-autonomy-policy"}
+{"id": "agent-autonomy-policy-3", "request": "Before launch, review this agent's action list: what should it never do alone, and what needs more testing?", "expect": "agent-autonomy-policy"}

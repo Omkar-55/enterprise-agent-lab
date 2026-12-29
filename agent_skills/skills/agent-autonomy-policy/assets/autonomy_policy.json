@@ -1,0 +1,22 @@
+{
+  "_note": "Starting policy for which steps an AI agent may take on its own. Edit the limits to match your own risk appetite; the script only applies them.",
+  "reach_rank": {"self": 0, "internal": 1, "customer": 2, "external": 2, "public": 3},
+  "reach_aliases": {"user": "self", "own": "self", "team": "internal", "employee": "internal", "client": "customer",
+                    "vendor": "external", "supplier": "external", "partner": "external", "third party": "external",
+                    "social": "public", "website": "public"},
+  "data_rank": {"none": 0, "internal": 1, "personal": 2, "sensitive": 3},
+  "data_aliases": {"pii": "personal", "customer data": "personal", "financial": "sensitive", "health": "sensitive",
+                   "kyc": "sensitive", "confidential": "sensitive", "public": "none"},
+  "never_alone_above_inr": 500000,
+  "approve_each_above_inr": 10000,
+  "evidence": {
+    "min_tested_cases": 50,
+    "max_error_pct": {"auto": 2.0, "auto_log": 1.0}
+  },
+  "levels": {
+    "auto": "the agent acts on its own",
+    "auto_log": "the agent acts on its own; every action is logged and sampled for review",
+    "approve": "a person approves each action before it happens",
+    "never": "the agent may prepare it, but only a person may do it"
+  }
+}

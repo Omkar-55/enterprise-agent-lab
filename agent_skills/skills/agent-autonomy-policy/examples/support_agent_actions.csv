@@ -1,0 +1,11 @@
+action,undo,reaches,max_money_inr,data,per_day,eval_cases,error_rate_pct
+summarise_ticket,yes,self,0,personal,1200,400,0.8
+tag_and_route_ticket,yes,internal,0,internal,1200,400,0.5
+reply_order_status,no,customer,0,personal,600,250,0.6
+reschedule_delivery,within 24 hours,customer,0,personal,150,90,0.7
+issue_refund_under_2000,no,customer,2000,personal,80,300,0.4
+issue_goodwill_credit,no,customer,500,personal,60,30,1.5
+update_address,yes,internal,0,personal,40,,
+waive_late_fee,yes,customer,750,personal,25,120,2.5
+post_service_update,yes,public,0,none,2,40,0.0
+share_kyc_with_courier,no,external,0,sensitive,5,100,0.0

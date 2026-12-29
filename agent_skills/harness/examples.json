@@ -584,5 +584,14 @@
       "llm"
     ],
     "exit": 0
+  },
+  {
+    "id": "autonomy_support_agent",
+    "skill": "agent-autonomy-policy",
+    "args": [
+      "scripts/autonomy.py",
+      "examples/support_agent_actions.csv"
+    ],
+    "exit": 1
   }
 ]

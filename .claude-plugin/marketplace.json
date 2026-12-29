@@ -81,7 +81,8 @@
         "./metric-definition-check",
         "./llm-cost-latency",
         "./release-notes-writer",
-        "./rag-retrieval-eval"
+        "./rag-retrieval-eval",
+        "./agent-autonomy-policy"
       ]
     },
     {
@@ -104,7 +105,7 @@
     {
       "name": "enterprise-skills-all",
       "source": "./agent_skills/skills",
-      "description": "All 31 skills in one plugin",
+      "description": "All 32 skills in one plugin",
       "version": "0.1.0",
       "license": "MIT",
       "keywords": [
@@ -114,6 +115,7 @@
       "skills": [
         "./ab-test-readout",
         "./access-review",
+        "./agent-autonomy-policy",
         "./bank-statement-underwriting",
         "./cloud-cost-review",
         "./collections-prioritiser",
