@@ -19,6 +19,14 @@
     #lookup button.go { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
     .note { color: var(--muted); font-size: 13px; }
     body { grid-template-rows: auto auto 1fr; }
+    /* Phones: the two panes stack, MCP App first, so neither is squeezed to half a screen. */
+    @media (max-width: 700px) {
+      body { height: auto; }
+      main.compare { grid-template-columns: minmax(0, 1fr) !important; }
+      .pane { border-right: 0; border-bottom: 1px solid var(--line); }
+      .stage { overflow-y: visible; }
+      #lookup input { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -44,7 +52,7 @@
     </section>
     <section class="pane">
       <h2>A2UI <small>Host-drawn components from declarative JSON</small></h2>
-      <div class="stage" id="a2ui-stage"></div>
+      <div class="stage" id="a2ui-stage"><p class="note">Open a shipment to see the same data drawn by the host from A2UI.</p></div>
       <div class="wirebox" id="a2ui-wire"></div>
     </section>
   </main>
