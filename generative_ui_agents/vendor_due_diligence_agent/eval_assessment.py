@@ -7,7 +7,9 @@ The mistake that matters is a green light that shouldn't be: "Approve" or "Appro
 when the answer is to wait, stop or reject. Any other recommendation keeps a person in the loop, so it
 counts as "to a person"; a wrong green light counts as "wrong and unreviewed". A document the reader
 refuses or can't place goes back to the reviewer too. eval/cases.jsonl is the development set;
-eval/test.jsonl was written after the last rule change, is frozen, and was run once.
+eval/test.jsonl was written after the last rule change, is frozen, and was run once. The first
+held-out set (ids h1_) found two misreads; once seen it joined the practice set, and test.jsonl
+is a fresh one written after the fixes.
 """
 
 import sys
@@ -36,8 +38,8 @@ def _assess(c):
 
 
 def _doc(d):
-    ok = bool(d.check) and not d.problem
-    return {"check": d.check, "ok": ok, "review": not ok}
+    resolves = d.check if d.check and not d.problem else ""
+    return {"resolves": resolves, "review": not resolves}
 
 
 def rules(c):

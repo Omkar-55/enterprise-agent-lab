@@ -93,14 +93,15 @@ python eval_assessment.py            # rules, no key needed
 python eval_assessment.py --model    # the model reader for documents, from your .env (the recommendation is always code)
 ```
 
-Two parts: the recommendation from a set of findings (tiers, open and resolved findings, possible matches cleared or confirmed, runs still going), and reading the documents a reviewer says they received. The mistake that matters is a green light that shouldn't be, so a wrong "Approve" counts as **wrong and unreviewed**; any other answer keeps a person in the loop.
+Two parts: the recommendation from a set of findings (tiers, open and resolved findings, possible matches cleared or confirmed, runs still going), and which finding, if any, a document the reviewer mentions should resolve. The mistake that matters is a green light that shouldn't be: a wrong "Approve", or a finding marked resolved when the document isn't really in hand. Those count as **wrong and unreviewed**; anything else keeps a person in the loop.
 
 | Set | Right | To a person | Wrong and unreviewed |
 |---|---|---|---|
-| Development (16 cases) | 16 | 8 | 0 |
-| Held out, frozen (13 cases, run once) | 10 | 5 | 2 |
+| First held-out set (13 cases, run once on Dec 29) | 10 | 5 | 2 |
+| Practice, after the fixes (41 cases, including the first held-out set) | 41 | 22 | 0 |
+| Fresh held-out set (14 cases, written after the fixes, run once) | 13 | 5 | 1 |
 
-The development set found one gap, now fixed: a high finding with no condition that would fix it (say, a large fraud judgment) still allowed an approval. The held-out set found two wrong readings of documents, both left unfixed: "SOC2 type 1" (with a digit) was taken as a full report, and "the DPA **will be** signed next week" was taken as signed. That second one is the case for a model with the checks around it, or for asking for the signed file before a finding is resolved. "ISO/IEC 27001" wasn't recognised and went back to the reviewer.
+The first held-out set found two misreads: "the DPA **will be** signed next week" was taken as signed, and "SOC2 type 1" (with a digit) as a full report. The fix: a document that isn't in hand yet (a promise, a plan, a draft, "awaiting", "not received", "hasn't") never resolves a finding, and the agent says it will resolve it once the document arrives; "Type 1", "Type I" and "type one" are all refused; "ISO/IEC 27001" is recognised. Twelve new practice cases cover those wordings and the opposite cases that must still pass. The fresh held-out set found one more: "**They'll** send the signed DPA tomorrow" was taken as signed, because the contraction wasn't on the list. It's left unfixed so the number stays honest, and it's the case for a model with these checks around it.
 
 ## PM notes
 

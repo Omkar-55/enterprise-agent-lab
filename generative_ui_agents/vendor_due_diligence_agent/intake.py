@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from a2ui_kit.llm import LLM
 
 KINDS = {
-    "security": ("SOC 2 or ISO 27001 report", [r"soc ?2", r"iso ?27001"]),
+    "security": ("SOC 2 or ISO 27001 report", [r"soc ?2", r"iso(?:\s*/\s*iec)?\s*27001"]),
     "privacy": ("Signed data processing agreement", [r"\bdpa\b", r"data processing agreement"]),
     "insurance": ("Higher cyber insurance cover", [r"cyber (?:cover|insurance)", r"\bcover\b.*crore"]),
     "media": ("Pollution board clearance", [r"pollution", r"clearance"]),
@@ -40,18 +40,31 @@ def _cover(text: str) -> int | None:
     return float(m.group(1)) if m else None
 
 
+# Words that say the document isn't in hand yet: a promise, a plan, a draft, or a "not".
+NOT_YET = re.compile(
+    r"\b(will|would|shall|going to|expect(?:ed|s|ing)?|promis(?:e|ed|es|ing)|plan(?:s|ned)? to|soon|pending|awaiting|"
+    r"await(?:ed|ing)?|in progress|under review|being (?:signed|reviewed|drafted|renewed)|draft(?:ed)?|"
+    r"applied for|requested|asked for|chasing|still with|by (?:end of|next|monday|tuesday|wednesday|thursday|friday|\d)|"
+    r"next (?:week|month|quarter)|not (?:yet )?(?:received|signed|sent|in|arrived|available)|"
+    r"(?:has|have|had|is|are|was|were)n't|(?:has|have|had) not|no (?:soc|iso|dpa|report|certificate)|says it will)\b")
+
+
 def rule_document(text: str) -> Document:
     t = text.lower()
     for check, (label, pats) in KINDS.items():
         if any(re.search(p, t) for p in pats):
             d = Document(check=check, label=label, detail=text.strip().rstrip("."))
+            if NOT_YET.search(t):
+                d.problem = (f"That sounds like the {label.lower()} isn't in hand yet. I'll resolve the finding once "
+                             "it has actually arrived; tell me then.")
+                return d
             if check == "insurance":
                 c = _cover(text)
                 if c is None:
                     d.problem = "How much is the new cover? Give the amount in crore."
                 elif c < REQUIRED_COVER:
                     d.problem = f"₹{c:g} crore is still below the ₹{REQUIRED_COVER} crore standard."
-            if check == "security" and re.search(r"type ?i\b(?!i)", t):
+            if check == "security" and re.search(r"type\s*(?:i|1|one)\b", t):
                 d.problem = "A SOC 2 Type I report covers one day only; the standard asks for Type II."
             return d
     return Document()

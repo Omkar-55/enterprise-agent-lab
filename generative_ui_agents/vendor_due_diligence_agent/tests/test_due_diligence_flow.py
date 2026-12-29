@@ -94,6 +94,11 @@ def test_reading_documents():
     assert "below" in rule_document("Cyber cover raised to ₹3 crore").problem
     assert rule_document("Cyber cover raised to ₹5 crore").problem == ""
     assert rule_document("They sent a nice brochure").check == ""
+    # A promise, a draft or a "not yet" never resolves a finding
+    for promise in ("The vendor says the DPA will be signed next week", "Draft DPA shared for review",
+                    "We have not received the SOC 2 report", "SOC2 type 1 is all they have"):
+        assert rule_document(promise).problem, promise
+    assert rule_document("Got the ISO/IEC 27001:2022 certificate").check == "security"
 
 
 class FakeLLM(LLM):
@@ -133,6 +138,7 @@ def test_kestrel_end_to_end_with_a_match_and_documents():
     assert reply.startswith("Cleared") and "Don't approve yet" not in reply  # SOC 2 already resolved
     assert c.data["flags"] == [] and c.data["kpi"]["rec"] == "Approve with conditions"
     assert "below" in c.say("Cyber cover raised to ₹3 crore")["reply"]
+    assert "isn't in hand yet" in c.say("The vendor says the DPA will be signed next week")["reply"]
     c.say("The DPA was signed today")
     c.say("Cyber cover raised to ₹5 crore")
     assert c.data["conditions"] == [{"line": "- Ask for audited accounts each year"}]
