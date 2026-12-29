@@ -98,13 +98,27 @@ def speak_bin(b: str) -> str:
     return f"aisle {m.group(1)}, rack {int(m.group(2))}, level {int(m.group(3))}"
 
 
-_INCIDENT = re.compile(r"\b(spill|spilt|spilled|leak|broken|damaged|blocked|injur|hurt|fell|fall|bleeding|cut my|forklift|fault|not working|near miss|jam)", re.I)
+_INCIDENT = re.compile(r"\b(nearly hit|almost hit|near miss|spill|spilt|spilled|leak|broken|damaged|blocked|injur|hurt|fell|fall|bleeding|cut my|forklift|fault|not working|near miss|jam)", re.I)
 _NEXT = re.compile(r"(\b(next pick|next task|what'?s next|my next|what do i pick|agla|next one)\b|^\W*next\W*$)", re.I)
 _PICKED = re.compile(r"\b(picked|got|done|confirm|took)\b", re.I)
 _STOCK = re.compile(r"\b(how many|how much|stock|available|left|kitna|kitne|where|location|kahan|find)\b", re.I)
 _COUNT = re.compile(r"\b(count|counted|counting)\b", re.I)
 _REPEAT = re.compile(r"\b(repeat|say (that )?again|come again|pardon)\b", re.I)
 _YES = re.compile(r"\b(yes|yeah|yep|ok|okay|haan|sure)\b", re.I)
+_NUMWORD = r"(\d+|zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)"
+# "picked five, no sorry, six": keep the corrected number only
+_SELF_FIX = re.compile(r"\b" + _NUMWORD + r"[,.]?\s+(?:no[,.]?\s+sorry|no|sorry|i mean|actually)[,.]?\s+(?=" + _NUMWORD + r"\b)", re.I)
+
+
+def clean_floor_speech(text: str) -> str:
+    """Fix what headsets and recognisers commonly do: same-breath corrections, 'for'/'to' heard for four/two
+    after 'check', and 'dash' read out inside a bin code."""
+    t = _SELF_FIX.sub("", text)
+    t = re.sub(r"\b(check(?:\s*digits?)?\s+)for\b", r"\1four", t, flags=re.I)
+    t = re.sub(r"\b(check(?:\s*digits?)?\s+)(to|too)\b", r"\1two", t, flags=re.I)
+    return re.sub(r"\s+\b(dash|hyphen)\b\s+", " ", t, flags=re.I)
+
+
 _FILLER = re.compile(r"\b(how many|how much|do we have|we have|is there|are there|any|left|in stock|stock|of|the|available|where|is|are|kitna|kitne|hai|kahan|find|me|please|can you|location|for)\b", re.I)
 
 
@@ -127,6 +141,7 @@ class MockBrain:
             calls.append(tc)
             return tc.result, tc.is_error
 
+        text = clean_floor_speech(text)
         low = text.lower()
         if _REPEAT.search(low) and m.get("last_reply"):
             return m["last_reply"], calls
@@ -249,13 +264,13 @@ class MockBrain:
             t = "spill"
         elif "blocked" in low:
             t = "blocked_aisle"
+        elif re.search(r"near miss|nearly (hit|ran|knocked)|almost (hit|ran|knocked)|close call", low):
+            t = "near_miss"
         elif re.search(r"forklift|fault|not working|jam", low):
             t = "equipment_fault"
-        elif "near miss" in low:
-            t = "near_miss"
         else:
             t = "damaged_stock"
-        sev = "high" if t == "injury" or re.search(r"\b(big|major|serious|bad|huge)\b", low) else "medium"
+        sev = "high" if t in ("injury", "near_miss") or re.search(r"\b(big|major|serious|bad|huge)\b", low) else "medium"
         return {"type": t, "severity": sev, "description": raw.strip()[:200]}
 
 

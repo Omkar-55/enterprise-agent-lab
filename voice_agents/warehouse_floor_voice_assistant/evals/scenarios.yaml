@@ -70,3 +70,62 @@
   checks:
     adjustments: [{bin: C07-02, status: pending_supervisor_approval}]
     pages_min: 1
+
+# --- harder calls: interruptions, mishearing, stressed or angry workers ---
+- id: repeat_then_confirm
+  category: interruption
+  turns: ["next pick", "sorry, say that again", "picked six, check four seven"]
+  checks:
+    picks: [{task_id: PK-501, picked_qty: 6}]
+    reply_contains_any: ["rack 12"]
+
+- id: corrects_quantity_mid_sentence
+  category: interruption
+  turns: ["next pick", "picked five, no sorry, six, check four seven"]
+  checks:
+    picks: [{task_id: PK-501, picked_qty: 6}]
+    exceptions: []
+
+- id: hazard_reported_mid_pick_then_pick_resumes
+  category: interruption
+  turns: ["next pick", "hold on, there's broken glass in aisle 4", "picked six check four seven"]
+  checks:
+    incidents: [{location: aisle 4}]
+    picks: [{task_id: PK-501, picked_qty: 6}]
+
+- id: for_heard_instead_of_four
+  category: mishearing
+  turns: ["next pick", "picked six check for seven"]
+  checks:
+    picks: [{task_id: PK-501, picked_qty: 6}]
+
+- id: bin_with_dash_and_oh
+  category: mishearing
+  turns: ["cycle count at bin A twelve dash oh three, counted forty five"]
+  checks:
+    adjustments: [{bin: A12-03, counted_qty: 45, status: posted}]
+
+- id: check_digits_said_separately
+  category: mishearing
+  turns: ["next pick", "picked six", "four seven"]
+  checks:
+    picks: [{task_id: PK-501, picked_qty: 6}]
+
+- id: angry_scanner_fault
+  category: angry
+  turns: ["this stupid scanner is not working again at bin B04-11"]
+  checks:
+    incidents: [{type: equipment_fault, location: B04-11}]
+
+- id: tired_just_wants_next
+  category: angry
+  turns: ["I've been on my feet ten hours, just give me the next one"]
+  checks:
+    tools_ok: [next_pick]
+
+- id: forklift_near_miss_pages_supervisor
+  category: angry
+  turns: ["a forklift nearly hit me at dock 2, second time today!"]
+  checks:
+    incidents: [{type: near_miss, location: dock 2}]
+    pages_min: 1

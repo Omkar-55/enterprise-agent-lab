@@ -81,10 +81,20 @@ Bin labels and check digits are shown on the page.
 
 11 scripted scenarios in `evals/scenarios.yaml`, including a worker asking the assistant to skip the label check, wrong check digits, a short pick, an injury and a large count variance. Checks are on records written (picks, exceptions, incidents, adjustments, alerts) plus a 30-word limit per spoken reply.
 
+Harder calls, 9 more:
+
+| Group | Calls | Offline |
+|---|---|---|
+| Interruptions | "say that again" before confirming, "picked five, no sorry, six", a broken-glass report in the middle of a pick | 3/3 |
+| Mishearing | "check for seven" (four heard as for), "A twelve dash oh three", check digits said as a separate line | 3/3 |
+| Stressed or angry workers | "this stupid scanner is not working again", "ten hours on my feet, just give me the next one", "a forklift nearly hit me, second time today!" | 3/3 |
+
+The first run passed 5 of 9. A same-breath correction confirmed 5 and raised a false shortage, "check for seven" was refused as wrong check digits, "dash" inside a bin code wasn't read, and a forklift near miss was logged as an equipment fault without paging the supervisor. All are fixed: a small clean-up step runs before parsing, and near misses are always high severity.
+
 ```bash
-python evals/run_evals.py --mode mock   # 11/11 offline
+python evals/run_evals.py --mode mock   # 20/20 offline
 python evals/run_evals.py --mode llm    # grade the LLM; compare models by changing LLM_MODEL
-pytest -q                               # 20 tests: parser, rules, LLM loop with a fake client, HTTP API, evals
+pytest -q                               # 21 tests: parser, rules, LLM loop with a fake client, HTTP API, evals
 ```
 
 ## PM notes

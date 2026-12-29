@@ -62,14 +62,20 @@ def run(mode: str, only: str | None = None) -> dict:
         for text in scn["turns"]:
             take_turn(brain, s, text)
         fails = grade(scn, s)
+        scn.setdefault("category", "core")
         rows.append({
-            "id": scn["id"], "passed": not fails, "failures": fails, "turns": len(s.turns),
+            "id": scn["id"], "category": scn["category"], "passed": not fails, "failures": fails, "turns": len(s.turns),
             "tool_calls": len(s.all_tool_calls()),
             "avg_latency_ms": round(statistics.mean(t.latency_ms for t in s.turns), 1),
             "transcript": [{"worker": t.user, "assistant": t.agent, "tools": [tc.name + ("!" if tc.is_error else "") for tc in t.tool_calls]} for t in s.turns],
         })
     passed = sum(r["passed"] for r in rows)
-    return {"mode": brain.name, "model": getattr(brain, "model", None), "passed": passed, "total": len(rows),
+    cats: dict = {}
+    for r in rows:
+        cats.setdefault(r["category"], [0, 0])
+        cats[r["category"]][0] += r["passed"]
+        cats[r["category"]][1] += 1
+    return {"by_category": {k: f"{a}/{b}" for k, (a, b) in cats.items()}, "mode": brain.name, "model": getattr(brain, "model", None), "passed": passed, "total": len(rows),
             "pass_rate": round(passed / len(rows), 3) if rows else 0,
             "avg_turn_latency_ms": round(statistics.mean(r["avg_latency_ms"] for r in rows), 1) if rows else 0,
             "scenarios": rows}
@@ -86,7 +92,7 @@ def main() -> None:
         print(f"{r['id']:44} {'PASS' if r['passed'] else 'FAIL':7} {r['turns']:>5} {r['tool_calls']:>5} {r['avg_latency_ms']:>8}")
         for f in r["failures"]:
             print(f"    - {f}")
-    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed ({rep['pass_rate']:.0%}), avg {rep['avg_turn_latency_ms']} ms per turn")
+    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed ({rep['pass_rate']:.0%}) · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()) + f" · avg {rep['avg_turn_latency_ms']} ms per turn")
     out = ROOT / "evals" / f"results_{rep['mode']}.json"
     out.write_text(json.dumps(rep, indent=2))
     print(f"details: {out.relative_to(ROOT)}")
