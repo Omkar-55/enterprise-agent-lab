@@ -35,7 +35,8 @@ def rule_ask(text: str) -> Ask:
     if re.search(r"\b(mobile|desktop|segment|new customers|returning|slice|by device)\b", t):
         return Ask(exp, "segments")
     if (re.search(r"\b(ship|stop|call|decide|end|launch|roll out)\b", t) and re.search(r"\b(now|early|already|yet|today)\b", t)) \
-            or re.search(r"\b(call it|peek(ing)?)\b", t):
+            or re.search(r"\b(call it|peek(ing)?)\b", t) \
+            or re.search(r"\benough (data|users|traffic|evidence)\b|\b(ready|safe|ok|okay) to (ship|launch|decide|call|roll)", t):
         return Ask(exp, "stop_now")
     if exp or re.search(r"\b(read ?out|results?|analy[sz]e|how did|did .* win)\b", t):
         return Ask(exp, "readout")

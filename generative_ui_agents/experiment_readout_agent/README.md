@@ -81,7 +81,23 @@ pytest -q tests
 
 5 tests: the statistics against hand calculations (interval, pooled test, chi-square), the decision rules for all three experiments, a harmed guardrail stopping a test that wins on conversion, the question reader (including a model naming an experiment that doesn't exist), and the full flow over HTTP.
 
-**Not tested:** this hasn't run against a live model yet. The guardrail for page load uses a fixed 2% standard error as a stand-in for a proper estimate from raw timings; a real build would read per-user data from the experiment platform and use its variance estimates.
+**Not tested:** this hasn't run against a live model yet, so the eval above is the rules only. The guardrail for page load uses a fixed 2% standard error as a stand-in for a proper estimate from raw timings; a real build would read per-user data from the experiment platform and use its variance estimates.
+
+## Eval
+
+```bash
+python eval_questions.py            # rules, no key needed
+python eval_questions.py --model    # the model reader from your .env, with its checks
+```
+
+How well a product manager's question is placed: which experiment, and whether it asks for a readout, an early decision ("can we ship it now?"), a segment, or the list. The mistake that matters is the wrong experiment read out, or an early-decision question answered with a plain readout, without anyone noticing. A question the reader can't place gets "Which experiment?", so it counts as "to a person".
+
+| Set | Right | To a person | Wrong and unreviewed |
+|---|---|---|---|
+| Practice (18 cases) | 18 | 1 | 0 |
+| Held out, frozen (12 cases, run once) | 6 | 4 | 3 |
+
+The practice set found one gap ("do we have enough data to decide?" wasn't read as an early decision), now fixed. The held-out set was written after that and run once. Three questions about the "reorder" or "home row" test, or "let's just go with it", didn't name the test in the words the rules know, so they went back to the person. Three were answered wrongly with nobody asked: two segment questions ("first-time buyers", "on Android") and "Can we wrap up the pricing test this week?" got the plain readout. In each of those the screen still shows the decision, the checks and the Segments tab, so the person isn't misled about the result, but they don't get the specific answer they asked for. All are left unfixed so the number stays honest. They're the case for the model reader, which picks from the same fixed list of experiments and questions.
 
 ## PM notes
 
@@ -117,5 +133,6 @@ pytest -q tests
 |---|---|
 | `stats.py` | Experiments, intervals and tests, guardrails, sample ratio, the decision rules |
 | `intake.py` | Rule and model readers for questions |
+| `eval_questions.py`, `eval/` | Question-reading eval: practice set and frozen held-out set |
 | `agent.py` | Readout surface, replies to "ship now?" and segment questions |
 | `app.py`, `static/index.html` | FastAPI app and chat page with protocol inspector |

@@ -1,0 +1,12 @@
+{"id": "t01", "text": "Where did we land on the checkout experiment?", "expect": {"experiment": "checkout", "intent": "readout"}}
+{"id": "t02", "text": "Annual-first pricing: ship or not?", "expect": {"experiment": "pricing", "intent": "readout"}}
+{"id": "t03", "text": "It's been four days and the buy-it-again row is already up, let's just go with it", "expect": {"experiment": "recs", "intent": "stop_now"}}
+{"id": "t04", "text": "How are first-time buyers doing in the one page checkout?", "expect": {"experiment": "checkout", "intent": "segments"}}
+{"id": "t05", "text": "What experiments do you have?", "expect": {"experiment": "", "intent": "list"}}
+{"id": "t06", "text": "Write up the reorder row test for Friday's review", "expect": {"experiment": "recs", "intent": "readout"}}
+{"id": "t07", "text": "Can we wrap up the pricing test this week?", "expect": {"experiment": "pricing", "intent": "stop_now"}}
+{"id": "t08", "text": "Any difference on Android for the checkout change?", "expect": {"experiment": "checkout", "intent": "segments"}}
+{"id": "t09", "text": "Is the checkout test trustworthy?", "expect": {"experiment": "checkout", "intent": "readout"}}
+{"id": "t10", "text": "thanks", "expect": {"experiment": "", "intent": ""}}
+{"id": "t11", "text": "Should I trust the 52/48 split on the annual plan test?", "expect": {"experiment": "pricing", "intent": "readout"}}
+{"id": "t12", "text": "Can we turn the home row on for everyone before the test finishes?", "expect": {"experiment": "recs", "intent": "stop_now"}}

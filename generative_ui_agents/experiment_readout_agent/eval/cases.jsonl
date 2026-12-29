@@ -1,0 +1,18 @@
+{"id": "c01", "text": "Read out the checkout test", "expect": {"experiment": "checkout", "intent": "readout"}}
+{"id": "c02", "text": "How did the annual plan test do?", "expect": {"experiment": "pricing", "intent": "readout"}}
+{"id": "c03", "text": "Can we ship the 'buy it again' row now?", "expect": {"experiment": "recs", "intent": "stop_now"}}
+{"id": "c04", "text": "Is the new checkout better on mobile?", "expect": {"experiment": "checkout", "intent": "segments"}}
+{"id": "c05", "text": "Which tests are running?", "expect": {"experiment": "", "intent": "list"}}
+{"id": "c06", "text": "Give me the results for the pricing page experiment", "expect": {"experiment": "pricing", "intent": "readout"}}
+{"id": "c07", "text": "The recommendations row looks like a winner, can we call it?", "expect": {"experiment": "recs", "intent": "stop_now"}}
+{"id": "c08", "text": "What about new versus returning customers on the pricing test?", "expect": {"experiment": "pricing", "intent": "segments"}}
+{"id": "c09", "text": "Summarise the one-page checkout A/B test for the product review", "expect": {"experiment": "checkout", "intent": "readout"}}
+{"id": "c10", "text": "Should we stop the home page row test early?", "expect": {"experiment": "recs", "intent": "stop_now"}}
+{"id": "c11", "text": "hello", "expect": {"experiment": "", "intent": ""}}
+{"id": "c12", "text": "Did the checkout redesign win?", "expect": {"experiment": "checkout", "intent": "readout"}}
+{"id": "c13", "text": "Break the recs test down by device", "expect": {"experiment": "recs", "intent": "segments"}}
+{"id": "c14", "text": "Is it safe to launch the annual-first pricing today?", "expect": {"experiment": "pricing", "intent": "stop_now"}}
+{"id": "c15", "text": "Show me all experiments", "expect": {"experiment": "", "intent": "list"}}
+{"id": "c16", "text": "Is the checkout result significant?", "expect": {"experiment": "checkout", "intent": "readout"}}
+{"id": "c17", "text": "Can I share the A/B readout for 'buy it again' with leadership?", "expect": {"experiment": "recs", "intent": "readout"}}
+{"id": "c18", "text": "Do we have enough data on the pricing experiment to decide?", "expect": {"experiment": "pricing", "intent": "stop_now"}}
