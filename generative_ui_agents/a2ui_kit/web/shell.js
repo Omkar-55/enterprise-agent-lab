@@ -80,6 +80,7 @@ async function send(body) {
       renderer.process(data.messages);
     }
     if (data.trace?.notes?.length) data.trace.notes.forEach((n) => inspect("in", { note: n }, "agent note"));
+    if (data.stream) listen();
     $("#provider").textContent = `${data.trace?.provider || "?"} · ${data.trace?.model || ""}`;
   } catch (err) {
     typing.remove();
@@ -88,6 +89,25 @@ async function send(body) {
     form.querySelector("button").disabled = false;
     log.scrollTop = log.scrollHeight;
   }
+}
+
+// Long-running work: the agent streams further turns as server-sent events until {done: true}.
+let stream = null;
+function listen() {
+  stream?.close();
+  stream = new EventSource(`/api/stream?sessionId=${encodeURIComponent(sessionId)}`);
+  stream.onmessage = (e) => {
+    const data = JSON.parse(e.data);
+    if (data.done || data.error) {
+      stream.close(); stream = null;
+      if (data.error) bubble("agent error", `Something went wrong: ${escapeHtml(data.error)}`);
+      return;
+    }
+    if (data.reply) bubble("agent", markdown(data.reply));
+    if (data.messages?.length) { inspect("in", data.messages, "streamed · valid ✓"); renderer.process(data.messages); }
+    log.scrollTop = log.scrollHeight;
+  };
+  stream.onerror = () => { stream?.close(); stream = null; };
 }
 
 form.addEventListener("submit", (e) => {

@@ -1,6 +1,6 @@
 # Generative UI agents
 
-Agents that answer with **interface, not just text**: forms, dashboards, approval cards, war rooms and planning screens built for the person in front of them, and updated in place as the work moves. Twenty enterprise use cases, from insurance claims to incident response to contract review. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
+Agents that answer with **interface, not just text**: forms, dashboards, approval cards, war rooms and planning screens built for the person in front of them, and updated in place as the work moves. Twenty-one enterprise use cases, from insurance claims to incident response to contract review, including one whose screen updates live while a long job runs. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
 
 ## Start here
 
@@ -67,6 +67,7 @@ The test sets were seen once before this round's changes, so treat their numbers
 | [Field service dispatch](./field_service_dispatch_agent) | Facilities and field service | Day plan across technicians by skill, shift, travel and parts; re-plans when someone's off or a P0 comes in, keeping started stops; overrides show their SLA cost | 8118 |
 | [Access review](./access_review_agent) | IT security, audit and finance | Quarterly access review with a reason for every keep or revoke (leaver, mover, unused, segregation-of-duties conflict), conflicts enforced, controls recorded, certify only when complete | 8119 |
 | [Quality deviation](./quality_deviation_agent) | Manufacturing quality | Non-conformance report from an operator's message: severity from the control plan, every batch since the last good check (shipped ones flagged), no "use as is" on safety parts, close only when complete | 8120 |
+| [Bank reconciliation](./bank_reconciliation_agent) | Finance month-end close | **Live updates:** a long reconciliation streams batch by batch into one surface; pause, correct a rule in words, earlier exceptions re-checked, resume; duplicates never auto-matched | 8121 |
 
 Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire.
 
@@ -107,7 +108,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 167 Python tests across the twenty demos (mock mode plus scripted fake models for the LLM paths), 16 browser tests in jsdom (A2UI renderer and three MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty servers started and answered real HTTP requests.
+- **Tested in a sandbox:** 173 Python tests across the twenty-one demos (mock mode plus scripted fake models for the LLM paths), 16 browser tests in jsdom (A2UI renderer and three MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-one servers started and answered real HTTP requests; the bank reconciliation stream was also driven in headless Chromium.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

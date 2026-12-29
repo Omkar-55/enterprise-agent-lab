@@ -4,10 +4,15 @@ Transport is deliberately boring: the browser POSTs a user message or an A2UI
 ``action`` to ``/api/turn`` and gets back ``{reply, messages, trace}``, where
 ``messages`` is a list of A2UI v1.0 messages. A2UI is transport-agnostic; the
 same messages can ride on A2A, AG-UI, SSE or WebSockets.
+
+Long-running work: a turn can set ``stream=True``. The browser then opens
+``GET /api/stream`` (server-sent events) and the agent's ``stream(session)``
+generator yields further turns as the work goes, each validated like any other.
 """
 
 from __future__ import annotations
 
+import json
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -15,7 +20,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -31,6 +36,7 @@ class Turn:
     messages: list[dict] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     ui_mode: str = "compiled"
+    stream: bool = False  # the agent has more to say: the browser should open /api/stream
 
 
 @dataclass
@@ -106,6 +112,7 @@ def create_app(agent: Agent, static_dir: Path) -> FastAPI:
             "sessionId": sid,
             "reply": result.reply,
             "messages": result.messages,
+            "stream": result.stream,
             "trace": {
                 "provider": llm.provider,
                 "model": llm.model,
@@ -115,6 +122,25 @@ def create_app(agent: Agent, static_dir: Path) -> FastAPI:
                 "llmCalls": [c.__dict__ for c in llm.calls[-3:]],
             },
         }
+
+    @app.get("/api/stream")
+    def stream(sessionId: str) -> StreamingResponse:
+        """Server-sent events for long-running work: one `data:` line per turn, then `{"done": true}`."""
+        session = sessions.get(sessionId)
+        gen = getattr(agent, "stream", None)
+        if session is None or gen is None:
+            raise HTTPException(404, "Nothing to stream for this session.")
+
+        def events():
+            for t in gen(session):
+                errors = session.validator.check(t.messages)
+                if errors:
+                    yield "data: " + json.dumps({"error": "A2UI validation failed", "details": errors}) + "\n\n"
+                    break
+                yield "data: " + json.dumps({"reply": t.reply, "messages": t.messages, "notes": t.notes}) + "\n\n"
+            yield "data: " + json.dumps({"done": True}) + "\n\n"
+
+        return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
     def _function_call(req: TurnRequest) -> dict:
         body = req.rpc.get("callAgentFunction") if isinstance(req.rpc, dict) else None

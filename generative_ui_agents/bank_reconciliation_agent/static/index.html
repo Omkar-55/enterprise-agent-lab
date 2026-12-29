@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bank reconciliation agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Bank reconciliation agent</h1>
+      <div class="sub">A long-running month-end reconciliation whose A2UI surface updates live as each batch of statement lines is matched. Pause it, correct a rule in plain words, and resume. Nothing is posted to the ledger.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Start the reconciliation">Start the reconciliation</button>
+          <button data-example="Allow up to ₹50 short as bank charges">Allow ₹50 bank charges</button>
+          <button data-example="ACME PVT LTD is Acme Private Limited">ACME PVT LTD is Acme</button>
+          <button data-example="Skip the salary lines, payroll is done separately">Skip salary lines</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="Start, or a correction while paused" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>
