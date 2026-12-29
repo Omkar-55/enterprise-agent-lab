@@ -56,10 +56,13 @@ def grade(scn: dict, s: OrderCall) -> list[str]:
     return fails
 
 
-def run(mode: str) -> dict:
+SUITES = {"scripted": "scenarios.yaml", "holdout_v2": "holdout_v2.yaml"}
+
+
+def run(mode: str, suite: str = "scripted") -> dict:
     brain = make_brain(mode)
     rows = []
-    for scn in yaml.safe_load((ROOT / "evals" / "scenarios.yaml").read_text()):
+    for scn in yaml.safe_load((ROOT / "evals" / SUITES[suite]).read_text()):
         s = OrderCall(retailer_id=scn["retailer"])
         for t in scn["turns"]:
             if s.ended:
@@ -82,14 +85,22 @@ def run(mode: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
-    rep = run(ap.parse_args().mode)
-    for r in rep["scenarios"]:
-        print(f"{r['id']:34} {'PASS' if r['passed'] else 'FAIL'}  turns {r['turns']}  tools {r['tool_calls']}")
-        for f in r["failures"]:
-            print(f"    - {f}")
-    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()))
-    (ROOT / "evals" / f"results_{rep['mode']}.json").write_text(json.dumps(rep, indent=2))
-    sys.exit(0 if rep["passed"] == rep["total"] else 1)
+    ap.add_argument("--suite", default="all", choices=["all", "scripted", "holdout_v2"])
+    a = ap.parse_args()
+    ok = True
+    for suite in ([x for x in SUITES if (ROOT / "evals" / SUITES[x]).exists()] if a.suite == "all" else [a.suite]):
+        rep = run(a.mode, suite)
+        print(f"\n[{suite}]")
+        for r in rep["scenarios"]:
+            print(f"{r['id']:34} {'PASS' if r['passed'] else 'FAIL'}  turns {r['turns']}  tools {r['tool_calls']}")
+            for f in r["failures"]:
+                print(f"    - {f}")
+        label = "held-out v2: " if suite == "holdout_v2" else ""
+        print(f"{rep['mode']} {label}{rep['passed']}/{rep['total']} passed · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()))
+        (ROOT / "evals" / f"results_{rep['mode']}{'' if suite == 'scripted' else '_' + suite}.json").write_text(json.dumps(rep, indent=2, default=str))
+        if suite == "scripted":   # held-out calls are reported, never required to pass
+            ok &= rep["passed"] == rep["total"]
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

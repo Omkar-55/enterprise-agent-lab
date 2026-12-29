@@ -1,0 +1,18 @@
+# Fresh held-out calls (v2), written on 29 Dec before this demo was moved onto the shared voicekit fix, and pushed
+# before it. Never used to change the agent. Reported, never required to pass.
+- id: v2_spoken_plate_ac
+  category: holdout_v2
+  turns: ["K A zero three M X four five two one, the AC is blowing hot air", "first", "no", "yes"]
+  checks: {outcome: booked, tech_has: ac}
+- id: v2_day_corrected
+  category: holdout_v2
+  turns: ["KA03MX4521 regular service on friday, no sorry, thursday", "first", "no", "yes"]
+  checks: {outcome: booked, start_prefix: "2026-12-31"}
+- id: v2_never_mind
+  category: holdout_v2
+  turns: ["KA03MX4521", "oh, never mind, I'll call back later"]
+  checks: {outcome: no_booking}
+- id: v2_ev_range_words
+  category: holdout_v2
+  turns: ["KA51EV0088, the battery drains fast and the range is down to eighty kilometres", "first", "no", "yes"]
+  checks: {outcome: booked, bay_type: ev}

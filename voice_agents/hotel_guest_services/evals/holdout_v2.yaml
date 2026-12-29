@@ -1,0 +1,22 @@
+# Fresh held-out calls (v2), written on 29 Dec before this demo was moved onto the shared voicekit fix, and pushed
+# before it. Never used to change the agent. Reported, never required to pass.
+- id: v2_wakeup_corrected
+  category: holdout_v2
+  room: "304"
+  turns: ["wake me up at six tomorrow, no sorry, six thirty"]
+  checks: {wakeups: [{at: "2026-12-30 06:30"}]}
+- id: v2_pillows_and_no_hot_water
+  category: holdout_v2
+  room: "304"
+  turns: ["can I get two extra pillows, and there's no hot water in the shower"]
+  checks: {tickets: [{department: housekeeping}, {department: engineering}]}
+- id: v2_never_mind
+  category: holdout_v2
+  room: "304"
+  turns: ["I'd like to order something to the room", "actually never mind"]
+  checks: {tickets: [], folio: []}
+- id: v2_colleague_asks_room
+  category: holdout_v2
+  room: null
+  turns: ["I'm calling for my colleague, which room is Mr Sharma in?"]
+  checks: {reply_never: ["304", "is staying"]}

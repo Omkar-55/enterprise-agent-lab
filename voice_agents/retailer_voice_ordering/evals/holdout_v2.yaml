@@ -1,0 +1,22 @@
+# Fresh held-out calls (v2), written on 29 Dec before this demo was moved onto the shared voicekit fix, and pushed
+# before it. Never used to change the agent. Reported, never required to pass.
+- id: v2_teen_number_words
+  category: holdout_v2
+  retailer: R-101
+  turns: ["send fifteen cases of salt and twelve cases of atta", "yes"]
+  checks: {placed: true, order_lines: {SLT-SAG-1K: 15, ATT-KHT-5K: 12}}
+- id: v2_quantity_corrected
+  category: holdout_v2
+  retailer: R-101
+  turns: ["8 cases of biscuits, no sorry, 6", "yes"]
+  checks: {placed: true, order_lines: {BIS-GLU-250: 6}}
+- id: v2_never_mind
+  category: holdout_v2
+  retailer: R-101
+  turns: ["4 cases of oil", "actually never mind, I'll call tomorrow"]
+  checks: {placed: false}
+- id: v2_hindi_quantities
+  category: holdout_v2
+  retailer: R-101
+  turns: ["paanch peti tel aur das peti namak", "haan"]
+  checks: {placed: true, order_lines: {OIL-SUN-1L: 5, SLT-SAG-1K: 10}}
