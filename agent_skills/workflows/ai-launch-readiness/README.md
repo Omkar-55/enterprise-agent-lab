@@ -65,7 +65,7 @@ prompt. Cost and latency pass, but latency is close to its limit.
 
 ## How far to trust the inputs
 
-The four skills this workflow chains each have held-out messy inputs, written before the scripts were run on them:
-prd-launch-brief 4 of 7, eval-case-writer 2 of 6, rag-retrieval-eval 5 of 6, llm-cost-latency 3 of 6. The misses
-matter here: a PRD pasted with bold-text headings scores 0, and a cost log with more cached tokens than input tokens
-is priced too low. See [Held-out messy inputs](../../README.md#held-out-messy-inputs-what-the-goldens-dont-show).
+The four skills this workflow chains each have held-out messy inputs. On the second round of new files, after fixes:
+prd-launch-brief 1 of 5, eval-case-writer 5 of 5, rag-retrieval-eval 3 of 4, llm-cost-latency 5 of 5. The PRD lint
+is the weak link: a PRD whose headings are plain lines ending in a colon is still scored as missing sections. See
+[Held-out messy inputs](../../README.md#held-out-messy-inputs-what-the-goldens-dont-show).

@@ -1366,3 +1366,60 @@ def test_heldout_cases_are_not_in_goldens():
     used = {a for c in examples for a in c["args"]}
     for name in he.featured():
         assert not any("heldout/" in a for a in used), "held-out files must not be used as golden examples"
+
+
+# ---- fixes made from round 1 of the held-out inputs ----
+
+def test_co_numbers_in_quotes_read_words_digits_and_units():
+    assert co.numbers_in("at least sixty (60) days before") == [(60, "day"), (60, "day")]
+    assert co.numbers_in("within forty-five days") == [(45, "day")]
+    assert co.numbers_in("three (3) months before the end") == [(3, "month"), (3, "month")]
+    assert co.numbers_in("one hundred and twenty days") == [(120, "day")]
+
+
+def test_co_quote_that_contradicts_the_field_is_flagged():
+    bad = json.loads(json.dumps(CO_EX[0]))
+    bad["non_renewal_notice_days"] = 90  # the quote says sixty (60) days
+    res = _co([bad], cdir=SKILLS / "contract-obligations/examples")
+    assert any("says 60 days but the field says 90" in i["message"] for i in res["issues"])
+
+
+def test_match_line_numbers_and_rates():
+    m = load("invoice-three-way-match", "match.py")
+    assert [m.line_no(v) for v in ("1", "1.0", "001", " 2 ", "A1")] == ["1", "1", "1", "2", "A1"]
+    assert m.rate("18%", "x") == 0.18 and m.rate("18 %", "x") == 0.18 and m.rate("0.18", "x") == 0.18
+    keep, skipped = m.drop_summary_rows([{"invoice_id": "INV-1", "po_id": "PO-1"}, {"invoice_id": "Grand Total", "po_id": ""},
+                                         {"invoice_id": "Page 2 of 3", "po_id": ""}])
+    assert [r["invoice_id"] for r in keep] == ["INV-1"] and skipped == ["Grand Total", "Page 2 of 3"]
+
+
+def test_llm_success_words_and_unknown_value():
+    lc = load("llm-cost-latency", "llm_costs.py")
+    assert [lc._success(v, 2) for v in ("Y", "ok", "Success", "error", "N", "")] == [True, True, True, False, False, True]
+    with pytest.raises(ValueError, match="cannot tell"):
+        lc._success("maybe", 7)
+
+
+def test_rag_align_ids_matches_case_and_warns():
+    rr = load("rag-retrieval-eval", "retrieval_eval.py")
+    run, warn = rr.align_ids({"Q1": {"KB-1": 2}}, {"Q1": [("kb-1", "kb-1#2")]}, "#")
+    assert run["Q1"][0][0] == "KB-1" and "ignoring case" in warn[0]
+    _, warn = rr.align_ids({"Q1": {"KB-1": 2}}, {"Q1": [("KB-9::1", "KB-9::1")]}, "#")
+    assert "none of the run's document ids" in warn[0]
+
+
+def test_evalset_reads_bom_array_and_fence(tmp_path):
+    es = load("eval-case-writer", "evalset.py")
+    case = {"id": "a", "input": "x"}
+    (tmp_path / "bom.jsonl").write_text("\ufeff" + json.dumps(case) + "\n", encoding="utf-8")
+    (tmp_path / "arr.json").write_text(json.dumps([case, case]))
+    (tmp_path / "fence.jsonl").write_text("Here you go:\n```json\n" + json.dumps(case) + "\n```\nDone.\n")
+    assert len(es.load_jsonl(tmp_path / "bom.jsonl")) == 1
+    assert len(es.load_jsonl(tmp_path / "arr.json")) == 2
+    assert len(es.load_jsonl(tmp_path / "fence.jsonl")) == 1
+
+
+def test_prd_bold_line_headings():
+    pl = load("prd-launch-brief", "prd_lint.py")
+    secs = [h for h, _, _ in pl.split_sections("**Problem**\nText here\n\n**Success metrics:**\nmore")]
+    assert "Problem" in secs and "Success metrics" in secs

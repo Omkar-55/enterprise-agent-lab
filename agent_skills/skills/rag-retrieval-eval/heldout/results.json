@@ -3,19 +3,19 @@
     {
       "id": "id_case_and_spaces",
       "what": "Labels use kb-001, the retriever logs ' KB-001#1 ' with spaces",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "runs.case_run.overall.hit@5 eq 1.0",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 1.0
         },
         {
           "check": "runs.case_run.overall.mrr eq 1.0",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 1.0
         }
       ]
     },
@@ -116,47 +116,51 @@
     {
       "id": "id_case",
       "what": "Labels say DOC_12, the retriever logs doc_12#p3",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "runs.case_run.overall.hit@5 eq 1.0",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 1.0
         },
         {
-          "check": "$stdout contains \"case\"",
+          "check": "runs.case_run.warnings contains \"case\"",
           "ok": true,
-          "got": "{\n  \"k\": 5,\n  \"runs\": {\n    \"case_run\": {\n      \"queries_scored\": 1,\n      \"overall\": {\n        \"hit@5\": 0.0,\n        \"recall@5\": 0.0,\n        \"precision@5\": 0...."
+          "got": [
+            "matched 1 run id(s) to labels by ignoring case (e.g. doc_12 -> DOC_12); check that ids are not case sensitive in your system"
+          ]
         }
       ]
     },
     {
       "id": "other_chunk_separator",
       "what": "Chunk ids use :: instead of #, so no run id matches a label as given",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
-          "check": "$stdout contains \"none of the\"",
-          "ok": false,
-          "got": "{\n  \"k\": 5,\n  \"runs\": {\n    \"sep_run\": {\n      \"queries_scored\": 1,\n      \"overall\": {\n        \"hit@5\": 0.0,\n        \"recall@5\": 0.0,\n        \"precision@5\": 0.0..."
+          "check": "runs.sep_run.warnings contains \"none of the\"",
+          "ok": true,
+          "got": [
+            "none of the run's document ids appear in the labels, so every metric reads 0; check the id format and --chunk-sep (now '#')"
+          ]
         }
       ]
     },
     {
       "id": "conflicting_labels",
       "what": "The same query and document labelled twice, relevance 1 and 3",
-      "passed": true,
+      "passed": false,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
-          "check": "$stdout contains \"conflict\"",
-          "ok": true,
-          "got": "{\n  \"k\": 5,\n  \"runs\": {\n    \"conflict_run\": {\n      \"queries_scored\": 1,\n      \"overall\": {\n        \"hit@5\": 1.0,\n        \"recall@5\": 1.0,\n        \"precision@5\"..."
+          "check": "runs.conflict_run.warnings contains \"conflict\"",
+          "ok": false,
+          "got": null
         }
       ]
     },

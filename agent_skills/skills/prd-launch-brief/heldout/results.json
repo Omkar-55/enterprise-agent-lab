@@ -3,14 +3,14 @@
     {
       "id": "bold_headings",
       "what": "The good PRD pasted from a doc editor, with bold lines instead of markdown headings",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "score gte 90",
-          "ok": false,
-          "got": 0
+          "ok": true,
+          "got": 100
         }
       ]
     },
@@ -45,29 +45,14 @@
     {
       "id": "synonym_metric_columns",
       "what": "Metrics table headed KPI, Current, Goal, Measured by",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "issues not_contains \"Metrics table has no\"",
-          "ok": false,
-          "got": [
-            {
-              "section": "metrics",
-              "severity": "high",
-              "message": "Metrics table has no 'baseline' column",
-              "fix": "Add a table with metric, baseline, target and how it is measured.",
-              "points": 6
-            },
-            {
-              "section": "metrics",
-              "severity": "high",
-              "message": "Metrics table has no 'target' column",
-              "fix": "Add a table with metric, baseline, target and how it is measured.",
-              "points": 6
-            }
-          ]
+          "ok": true,
+          "got": []
         }
       ]
     },
@@ -108,14 +93,14 @@
     {
       "id": "user_stories_only",
       "what": "A short PRD whose only user content is a User stories heading",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 1,
       "checks": [
         {
           "check": "sections_found.users eq null",
-          "ok": false,
-          "got": "User stories"
+          "ok": true,
+          "got": null
         },
         {
           "check": "sections_found.requirements eq \"User stories\"",

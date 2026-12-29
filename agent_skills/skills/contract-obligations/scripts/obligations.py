@@ -28,6 +28,45 @@ from pathlib import Path
 KEY_FIELDS = ["end_date", "auto_renew", "non_renewal_notice_days", "termination_convenience_notice_days", "payment_terms_days"]
 
 
+DAY_FIELDS = ["non_renewal_notice_days", "termination_convenience_notice_days", "payment_terms_days"]
+_UNITS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                                     "fifteen sixteen seventeen eighteen nineteen".split())}
+_TENS = {w: 10 * i for i, w in enumerate("_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()) if w != "_"}
+
+
+def numbers_in(quote: str):
+    """Numbers a quote states, with the unit after each: [(30, 'day'), (3, 'month')]. Reads digits and words up to 199."""
+    q = norm(quote).replace("-", " ")
+    toks = re.findall(r"\d+|[a-z]+", q)
+    out, i = [], 0
+    while i < len(toks):
+        t, n = toks[i], None
+        if t.isdigit():
+            n, i = int(t), i + 1
+        elif t in _TENS or t in _UNITS or t == "hundred":
+            n, j = 0, i
+            if toks[j] == "one" and j + 1 < len(toks) and toks[j + 1] == "hundred":
+                n, j = 100, j + 2
+            elif toks[j] == "hundred":
+                n, j = 100, j + 1
+            if j < len(toks) and toks[j] == "and":
+                j += 1
+            if j < len(toks) and toks[j] in _TENS:
+                n, j = n + _TENS[toks[j]], j + 1
+            if j < len(toks) and toks[j] in _UNITS:
+                n, j = n + _UNITS[toks[j]], j + 1
+            if j == i:
+                i += 1
+                continue
+            i = j
+        else:
+            i += 1
+            continue
+        unit = next((u for u in toks[i:i + 3] if u.rstrip("s") in ("day", "week", "month", "year", "hour")), "")
+        out.append((n, unit.rstrip("s")))
+    return out
+
+
 def norm(text: str) -> str:
     text = text.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"')
     return re.sub(r"\s+", " ", text).strip().lower()
@@ -107,6 +146,33 @@ def check_contract(c, as_of, horizon, contracts_dir):
             if norm(q) not in text:
                 unsupported.append(where)
                 issue("high", f"quote for {where} is not in the contract text: \"{q[:70]}\"")
+
+    # --- does the quote say what the field says? ---
+    for f in DAY_FIELDS:
+        v, q = c.get(f), evidence.get(f)
+        if v is None or not q or f"evidence.{f}" in unsupported:
+            continue
+        if not isinstance(v, int) or isinstance(v, bool):
+            issue("high", f"{f} should be a whole number of days, got {v!r}")
+            continue
+        nums = numbers_in(q)
+        days = {n for n, u in nums if u in ("day", "")}
+        other = [(n, u) for n, u in nums if u in ("week", "month", "year")]
+        if v in days:
+            continue
+        if other:
+            n, u = other[0]
+            issue("high", f"{f} is {v} days but the quote gives {n} {u}{'s' if n != 1 else ''}; "
+                          f"confirm how the contract counts it before relying on the date")
+        elif days:
+            issue("high", f"quote for {f} says {sorted(days)[0]} days but the field says {v}")
+        else:
+            issue("medium", f"{f} is {v} but the quote states no number to check it against")
+        unsupported.append(f"evidence.{f}")
+    ar = c.get("auto_renew")
+    if ar is not None and not isinstance(ar, bool):
+        issue("high", f"auto_renew should be true or false, got {ar!r}; planned as auto-renewing until fixed")
+        c = dict(c, auto_renew=str(ar).strip().lower() not in ("false", "no", "n", "0", ""))
 
     # --- dates ---
     try:

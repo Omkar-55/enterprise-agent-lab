@@ -46,12 +46,15 @@ def parse_date(s, what="date"):
 
 _NUM_WITH_COMMAS = re.compile(r"-?\d{1,3}(,\d{2,3})+(\.\d+)?")
 _PLAIN_NUM = re.compile(r"\d+(\.\d+)?")
+_CURRENCY_MARK = re.compile(r"^(?:rs\.?|inr|usd|\u20b9|\$|\u20ac|\u00a3)\s*", re.I)
 
 
 class CleanDictReader(csv.DictReader):
     """csv.DictReader for real exports: headers like ' Invoice Date ' become
-    'invoice_date', cells are trimmed, and grouped numbers like 1,20,000.50
-    lose their commas; (1,200) becomes -1200."""
+    'invoice_date', cells are trimmed, grouped numbers like 1,20,000.50 lose
+    their commas, (1,200) becomes -1200, a leading currency mark (Rs., INR, a
+    rupee or dollar sign) is dropped from amounts, and blank rows and header
+    rows repeated mid-file (two exports pasted together) are skipped."""
 
     @property
     def fieldnames(self):
@@ -65,13 +68,24 @@ class CleanDictReader(csv.DictReader):
         csv.DictReader.fieldnames.fset(self, value)
 
     def __next__(self):
-        row = super().__next__()
+        while True:
+            row = super().__next__()
+            cells = [v.strip() if isinstance(v, str) else "" for v in row.values()]
+            if not any(cells):
+                continue
+            if [re.sub(r"[\s\-]+", "_", c.lower()) for c in cells[:len(self.fieldnames)]] == self.fieldnames:
+                continue
+            break
         out = {}
         for k, v in row.items():
             if isinstance(v, str):
                 v = v.strip()
                 neg = v.startswith("(") and v.endswith(")")
                 core = v[1:-1].strip() if neg else v
+                bare = _CURRENCY_MARK.sub("", core, count=1).strip()
+                if bare != core and (_NUM_WITH_COMMAS.fullmatch(bare) or _PLAIN_NUM.fullmatch(bare)):
+                    core = bare
+                    v = core if not neg else v
                 if _NUM_WITH_COMMAS.fullmatch(core) or (neg and _PLAIN_NUM.fullmatch(core)):
                     v = ("-" if neg else "") + core.replace(",", "")
             out[k] = v
@@ -100,6 +114,34 @@ def num(v, what):
         raise InputError(f"{what}: not a number: {v!r}") from None
 
 
+def line_no(v):
+    """PO line numbers as one system writes them: 1, 1.0 (Excel) and 001 are the same line."""
+    v = str(v).strip()
+    return str(int(float(v))) if re.fullmatch(r"\d+(\.0+)?", v) else v
+
+
+def rate(v, what):
+    """Tax rate as a fraction; 18% and 18 % become 0.18. A bare 18 is left as is and will not match the PO."""
+    t = str(v).strip()
+    if t.endswith("%"):
+        return num(t[:-1], what) / 100
+    return num(t, what)
+
+
+SUMMARY_ROW = re.compile(r"^(grand\s*total|sub\s*-?total|total|page\s+\d+(\s+of\s+\d+)?)\b", re.I)
+
+
+def drop_summary_rows(rows):
+    """Totals and page-footer rows exported under the invoice list: no PO, id like 'Total' or 'Page 1 of 2'."""
+    keep, skipped = [], []
+    for r in rows:
+        if not (r.get("po_id") or "").strip() and SUMMARY_ROW.match((r.get("invoice_id") or "").strip()):
+            skipped.append(r["invoice_id"].strip())
+        else:
+            keep.append(r)
+    return keep, skipped
+
+
 def norm_inv_no(s):
     """INV/001, inv-1 and INV 0001 all become INV1."""
     s = re.sub(r"\d+", lambda m: str(int(m.group())), s.upper())
@@ -115,13 +157,13 @@ def _need_rows(rows, path):
 def match(pos, grns, invoices, policy):
     po_lines = {}
     for r in pos:
-        key = (r["po_id"].strip(), r["po_line"].strip())
+        key = (r["po_id"].strip(), line_no(r["po_line"]))
         po_lines[key] = {"vendor": r["vendor"].strip(), "sku": r.get("sku", ""), "qty": num(r["qty"], f"PO {key}"),
-                         "unit_price": num(r["unit_price"], f"PO {key}"), "tax_rate": num(r["tax_rate"], f"PO {key}"),
+                         "unit_price": num(r["unit_price"], f"PO {key}"), "tax_rate": rate(r["tax_rate"], f"PO {key}"),
                          "currency": (r.get("currency") or "").strip().upper()}
     received = defaultdict(float)
     for r in grns:
-        received[(r["po_id"].strip(), r["po_line"].strip())] += num(r["qty_received"], f"GRN {r.get('grn_id')}")
+        received[(r["po_id"].strip(), line_no(r["po_line"]))] += num(r["qty_received"], f"GRN {r.get('grn_id')}")
 
     by_inv = defaultdict(list)
     for r in invoices:
@@ -136,10 +178,10 @@ def match(pos, grns, invoices, policy):
         inv_date = parse_date(lines[0]["invoice_date"], f"invoice {inv_id} invoice_date")
         issues, line_results, line_sum, at_risk = [], [], 0.0, 0.0
         for r in lines:
-            key = (r["po_id"].strip(), r["po_line"].strip())
+            key = (r["po_id"].strip(), line_no(r["po_line"]))
             qty = num(r["qty"], f"invoice {inv_id}")
             price = num(r["unit_price"], f"invoice {inv_id}")
-            tax = num(r["tax_rate"], f"invoice {inv_id}")
+            tax = rate(r["tax_rate"], f"invoice {inv_id}")
             amount = round(qty * price * (1 + tax), 2)
             line_sum += amount
             li = []
@@ -252,10 +294,13 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         policy = json.loads(a.policy.read_text())
+        inv_rows, skipped = drop_summary_rows(
+            read(a.invoices, ["invoice_id", "vendor", "invoice_date", "po_id", "po_line", "qty", "unit_price", "tax_rate"]))
         res = match(read(a.pos, ["po_id", "po_line", "vendor", "qty", "unit_price", "tax_rate"]),
                     read(a.grns, ["po_id", "po_line", "qty_received"]),
-                    _need_rows(read(a.invoices, ["invoice_id", "vendor", "invoice_date", "po_id", "po_line", "qty", "unit_price", "tax_rate"]), a.invoices),
-                    policy)
+                    _need_rows(inv_rows, a.invoices), policy)
+        if skipped:
+            res["skipped_rows"] = skipped
     except (InputError, FileNotFoundError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

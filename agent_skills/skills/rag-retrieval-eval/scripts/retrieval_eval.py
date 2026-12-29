@@ -61,6 +61,35 @@ def load_run(path, sep):
     return {q: [(d, c) for _, d, c in sorted(v)] for q, v in out.items()}
 
 
+def align_ids(qrels, run, sep):
+    """Match run document ids to labelled ids that differ only in case, and say so.
+    Warn when no run document appears in the labels at all, since every metric then reads 0."""
+    labelled = {d for rels in qrels.values() for d in rels}
+    by_fold = {}
+    for d in labelled:
+        by_fold.setdefault(d.casefold(), set()).add(d)
+    warnings, folded = [], []
+    out = {}
+    for q, items in run.items():
+        new = []
+        for d, c in items:
+            if d not in labelled and len(by_fold.get(d.casefold(), ())) == 1:
+                (to,) = by_fold[d.casefold()]
+                folded.append((d, to))
+                d = to
+            new.append((d, c))
+        out[q] = new
+    if folded:
+        a, b = folded[0]
+        warnings.append(f"matched {len(folded)} run id(s) to labels by ignoring case (e.g. {a} -> {b}); "
+                        "check that ids are not case sensitive in your system")
+    judged = [q for q in out if q in qrels]
+    if judged and not any(d in labelled for q in judged for d, _ in out[q]):
+        warnings.append("none of the run's document ids appear in the labels, so every metric reads 0; "
+                        f"check the id format and --chunk-sep (now {sep!r})")
+    return out, warnings
+
+
 def dcg(gains):
     return sum((2 ** g - 1) / math.log2(i + 2) for i, g in enumerate(gains))
 
@@ -184,6 +213,8 @@ def to_md(out, k):
             L += ["", f"No relevant result in top {k}: " + "; ".join(f"{m['query_id']} {m['query']}" for m in r["misses_at_k"])]
         if r["unjudged_queries"]:
             L += ["", "Unlabelled, not scored: " + ", ".join(r["unjudged_queries"])]
+        for w in r.get("warnings", []):
+            L += ["", f"**Check the ids:** {w}"]
         L.append("")
     if "comparison" in out:
         c = out["comparison"]
@@ -208,10 +239,16 @@ def main(argv=None):
     try:
         qrels = load_qrels(a.qrels)
         queries = {r["query_id"]: r for r in read(a.queries)[0]} if a.queries else {}
-        ra = evaluate(qrels, load_run(a.run, a.chunk_sep), a.k, queries)
+        run_a, warn_a = align_ids(qrels, load_run(a.run, a.chunk_sep), a.chunk_sep)
+        ra = evaluate(qrels, run_a, a.k, queries)
+        if warn_a:
+            ra["warnings"] = warn_a
         out = {"k": a.k, "runs": {Path(a.run).stem: ra}}
         if a.compare:
-            rb = evaluate(qrels, load_run(a.compare, a.chunk_sep), a.k, queries)
+            run_b, warn_b = align_ids(qrels, load_run(a.compare, a.chunk_sep), a.chunk_sep)
+            rb = evaluate(qrels, run_b, a.k, queries)
+            if warn_b:
+                rb["warnings"] = warn_b
             out["runs"][Path(a.compare).stem] = rb
             out["comparison"] = compare(ra, rb, a.k, queries)
     except (InputError, OSError, ValueError) as e:

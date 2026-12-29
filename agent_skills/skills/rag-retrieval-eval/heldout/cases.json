@@ -135,6 +135,6 @@
    ]
   }
  ],
- "notes": "One gap. Labels written as kb-001 do not match retriever ids KB-001#1, so a relevant chunk scores as a miss and every metric reads 0. Document ids can be case sensitive in some systems, so this is a judgement call, but at minimum the script should warn when no labelled document id appears in the run at all. No script was changed for these files.",
+ "notes": "One gap. Labels written as kb-001 do not match retriever ids KB-001#1, so a relevant chunk scores as a miss and every metric reads 0. Document ids can be case sensitive in some systems, so this is a judgement call, but at minimum the script should warn when no labelled document id appears in the run at all. No script was changed for these files.\n\nRound 1 has since been used to make a fix (ids that differ only in case are matched and reported, and the script warns when no run id appears in the labels), so it now counts as seen. Round 2 is the honest number.",
  "first_run": "5 of 6"
 }

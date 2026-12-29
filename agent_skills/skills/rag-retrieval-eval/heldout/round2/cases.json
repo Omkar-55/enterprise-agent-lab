@@ -18,7 +18,7 @@
      1.0
     ],
     [
-     "$stdout",
+     "runs.case_run.warnings",
      "contains",
      "case"
     ]
@@ -36,7 +36,7 @@
    ],
    "checks": [
     [
-     "$stdout",
+     "runs.sep_run.warnings",
      "contains",
      "none of the"
     ]
@@ -54,7 +54,7 @@
    ],
    "checks": [
     [
-     "$stdout",
+     "runs.conflict_run.warnings",
      "contains",
      "conflict"
     ]
@@ -79,5 +79,6 @@
    ]
   }
  ],
- "first_run": "2 of 4"
+ "first_run": "2 of 4",
+ "notes": "Two checks were corrected after the first run of this round because they were wrong, not the script: id_case and conflicting_labels looked for the words case and conflict anywhere in the output, and the run names (case_run, conflict_run) contain those words. Both now look only at the run's warnings.\n\nOne miss on new files: the same query and document labelled twice with different relevance (1 and 3) is not reported; the script keeps one of the two without saying which, so nDCG can move by chance. That is the next fix."
 }

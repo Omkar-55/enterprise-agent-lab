@@ -146,7 +146,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 430 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 437 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -289,7 +289,7 @@ The checker also rejects a weak 4-case set for duplicate ids, a made-up
 requirement, four uncovered requirements, vague rubric items like "Correct",
 and 75% happy paths.
 
-**Held-out messy inputs:** 2 of 6 pass on files it was not built against. The misses: a byte-order mark, a JSON array, a leftover ```json fence, and ids that differ only in case. See [heldout/RESULTS.md](skills/eval-case-writer/heldout/RESULTS.md).
+**Held-out messy inputs:** 5 of 5 on the second round after fixes (2 of 6 on the first). Byte-order marks, JSON arrays, fenced model output and near-duplicate ids are now handled. See [heldout/RESULTS.md](skills/eval-case-writer/heldout/RESULTS.md).
 
 ### prd-launch-brief
 
@@ -298,7 +298,7 @@ and 75% happy paths.
 | `weak_prd.md` ("we need a chatbot") | 30 / 100 | No eval plan, no guardrails, targets TBD, launch to everyone at once |
 | `good_prd.md` (AI dispute copilot) | 100 / 100 | None: 400-case eval with a pass bar, guardrail metric, staged rollout, kill switch |
 
-**Held-out messy inputs:** 4 of 7 pass on files it was not built against. The misses: bold lines used as headings, KPI/Current/Goal column names, and a User stories heading counted as the users section. See [heldout/RESULTS.md](skills/prd-launch-brief/heldout/RESULTS.md).
+**Held-out messy inputs:** 1 of 5 on the second round after fixes (4 of 7 on the first). The fixes were too literal: colon-line and underlined headings, and a Today column, are still missed. See [heldout/RESULTS.md](skills/prd-launch-brief/heldout/RESULTS.md).
 
 ### invoice-three-way-match
 
@@ -313,7 +313,7 @@ and 75% happy paths.
 | QX-77 | Cites a PO that does not exist | 29,500 |
 | NIT-0093 | Clean match, but above the auto-approval limit | 0 |
 
-**Held-out messy inputs:** 5 of 8 pass on files it was not built against. The misses: rupee signs in amounts, Excel's 1.0 line numbers and a Total row. See [heldout/RESULTS.md](skills/invoice-three-way-match/heldout/RESULTS.md).
+**Held-out messy inputs:** 5 of 5 on the second round of new files after fixes (it was 5 of 8 on the first round). Rupee signs, Excel line numbers like 1.0 and Total rows are now handled. See [heldout/RESULTS.md](skills/invoice-three-way-match/heldout/RESULTS.md).
 
 ### contract-obligations
 
@@ -330,7 +330,7 @@ and 75% happy paths.
 The quote check also catches a made-up value: an extraction that says 30-day
 payment terms fails because the contract's text says sixty days.
 
-**Held-out messy inputs:** 6 of 8 pass on files it was not built against. The misses: a real quote that contradicts the extracted number, and "yes" for a boolean. See [heldout/RESULTS.md](skills/contract-obligations/heldout/RESULTS.md).
+**Held-out messy inputs:** 5 of 5 on the second round after fixes (6 of 8 on the first). It now checks the number and unit in each quote against the field. See [heldout/RESULTS.md](skills/contract-obligations/heldout/RESULTS.md).
 
 ### metric-definition-check
 
@@ -444,7 +444,7 @@ The lint passes a blameless draft (100) and fails one that says "human error" wi
 | Slowest tail | Document Q&A at 18 s p99 |
 | Output cap of 250 tokens | -13%, but 73% of current answers would be cut off |
 
-**Held-out messy inputs:** 3 of 6 pass on files it was not built against. The misses: success written as Y, a repeated header row, and cached tokens above input tokens (priced too low). See [heldout/RESULTS.md](skills/llm-cost-latency/heldout/RESULTS.md).
+**Held-out messy inputs:** 5 of 5 on the second round after fixes (3 of 6 on the first). Cached tokens above input tokens and unclear success values are now reported, not priced quietly. See [heldout/RESULTS.md](skills/llm-cost-latency/heldout/RESULTS.md).
 
 ### release-notes-writer
 
@@ -541,7 +541,7 @@ The lint passes the finished notes and fails a draft with "PAY-1182, #821", "Ref
 
 The average hasn't moved (interval spans 0), but the new retriever drops every exact-amount question. Keep a keyword path before shipping.
 
-**Held-out messy inputs:** 5 of 6 pass on files it was not built against. The misses: labels in lower case against upper-case retriever ids. See [heldout/RESULTS.md](skills/rag-retrieval-eval/heldout/RESULTS.md).
+**Held-out messy inputs:** 3 of 4 on the second round after fixes (5 of 6 on the first). Still missed: a document labelled twice with different relevance. See [heldout/RESULTS.md](skills/rag-retrieval-eval/heldout/RESULTS.md).
 
 ### sales-commission-calc
 
@@ -577,30 +577,38 @@ The average hasn't moved (interval spans 0), but the new retriever drops every e
 
 The golden tests check the scripts on the examples they were built with. To see how the featured skills cope with
 data they have not seen, each has a `heldout/` folder of messy inputs written the way real exports arrive (rupee
-signs, Excel artefacts, re-keyed duplicates, bold-text headings, model output still in a code fence). The expected
-result for each was written before the script was run on it, and no script was changed afterwards to pass them.
-Three expectations were corrected after the first run because the case itself was wrong, and each RESULTS.md says which.
+signs, Excel artefacts, re-keyed duplicates, bold-text headings, model output still in a code fence). Each round's
+expected results were written and committed before the scripts were run on its files. Once a round is used to make
+fixes it counts as seen, and the next round is the honest number.
 
-**25 of 41 pass.** No input crashes a script. Most misses fail safe: a one-line error, an invoice
-held, or a warning not given. Four give a wrong answer with no warning (in three skills), and those are the first fixes.
+| Skill | Round 1, before fixes | Round 2 (new files), before fixes | Round 2, after fixes from round 1 |
+|---|---|---|---|
+| [invoice-three-way-match](skills/invoice-three-way-match/heldout/RESULTS.md) | 5 of 8 | 2 of 5 | 5 of 5 |
+| [contract-obligations](skills/contract-obligations/heldout/RESULTS.md) | 6 of 8 | 2 of 5 | 5 of 5 |
+| [llm-cost-latency](skills/llm-cost-latency/heldout/RESULTS.md) | 3 of 6 | 2 of 5 | 5 of 5 |
+| [eval-case-writer](skills/eval-case-writer/heldout/RESULTS.md) | 2 of 6 | 1 of 5 | 5 of 5 |
+| [rag-retrieval-eval](skills/rag-retrieval-eval/heldout/RESULTS.md) | 5 of 6 | 2 of 4 | 3 of 4 |
+| [prd-launch-brief](skills/prd-launch-brief/heldout/RESULTS.md) | 4 of 7 | 1 of 5 | 1 of 5 |
+| **All six** | **25 of 41** | **10 of 29** | **24 of 29** |
 
-| Skill | Pass | What it misses |
-|---|---|---|
-| [rag-retrieval-eval](skills/rag-retrieval-eval/heldout/RESULTS.md) | 5 of 6 | Labels in lower case against upper-case retriever ids |
-| [contract-obligations](skills/contract-obligations/heldout/RESULTS.md) | 6 of 8 | A real quote that contradicts the extracted number, and "yes" for a boolean |
-| [invoice-three-way-match](skills/invoice-three-way-match/heldout/RESULTS.md) | 5 of 8 | Rupee signs in amounts, Excel's 1.0 line numbers and a Total row |
-| [prd-launch-brief](skills/prd-launch-brief/heldout/RESULTS.md) | 4 of 7 | Bold lines used as headings, KPI/Current/Goal column names, and a User stories heading counted as the users section |
-| [llm-cost-latency](skills/llm-cost-latency/heldout/RESULTS.md) | 3 of 6 | Success written as Y, a repeated header row, and cached tokens above input tokens (priced too low) |
-| [eval-case-writer](skills/eval-case-writer/heldout/RESULTS.md) | 2 of 6 | A byte-order mark, a JSON array, a leftover ```json fence, and ids that differ only in case |
+**What changed.** Round 1 found four silent wrong answers: a contract quote that contradicted the extracted notice
+period, a cost log row with more cached tokens than input tokens (priced too low), success written as Y (counted as
+a failure), and retrieval labels in a different case from the run's ids (every metric 0). All four are fixed, and the
+fixes follow one rule: when a script cannot be sure, it says so instead of returning a confident number. The contract
+check now reads the number and unit in each quote and flags "three months" against a field of 90 days rather than
+guessing. The cost script stops on a success value it cannot place. The retrieval script reports every id it matched
+by ignoring case, and warns when no run id appears in the labels. The CSV reader shared by 13 scripts now drops
+currency marks (Rs., INR, a rupee sign), and skips blank rows and repeated header rows.
 
-The four silent ones:
+**What the second round shows.** The fixes carried over to new files for four skills. They did not for the PRD lint:
+it now reads bold-text headings, but not plain lines ending in a colon or underlined headings, and it accepts Current
+but not Today as a baseline column. Those fixes were too literal, and the next fix has to read headings by shape. The
+retrieval script still does not report a document labelled twice with different relevance.
 
-- **contract-obligations:** a quote that is in the contract but says 30 days while the field says 60 passes, so the renewal deadline is wrong.
-- **llm-cost-latency:** a row with more cached tokens than input tokens is priced too low, and success written as Y counts as a failure.
-- **rag-retrieval-eval:** labels in a different case from the retriever's ids score every metric as 0.
-
-Each fix gets new held-out files rather than being tested against these, so the number stays honest. Run them with
-`python3 harness/heldout_eval.py`.
+**Limits.** Round 2 was written by the same person who then wrote the fixes, before writing them. They are new files,
+not a blind test. Seven expected results were corrected because the case itself was wrong (an invoice above the
+auto-approve limit expected to approve, a mistyped total, checks that matched a run's name), and each RESULTS.md says
+which. Run them with `python3 harness/heldout_eval.py`.
 
 ## Measure the lift: with skill vs without
 
@@ -692,7 +700,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (430 tests, no network):** every script on every example
+- **Tested here (437 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
@@ -701,7 +709,7 @@ Design choices that matter for enterprise use:
   holidays, stock-out projection, cumulative invoice billing, GSTIN check
   digits, statistics against textbook values, anomaly baselines, time zones in
   incident timelines, data-contract rules); the format validator, including
-  that it rejects a bad skill; the eval harness end to end with a mock model; and that the held-out messy-input results recorded for six featured skills still match what the scripts do (25 of 41 pass, see above).
+  that it rejects a bad skill; the eval harness end to end with a mock model; and that the held-out messy-input results recorded for six featured skills still match what the scripts do (24 of 29 on the second round, see above).
 - **Not yet run with a live model:** the model's own part (labelling tickets,
   writing memos and PRDs, extracting contract terms, writing eval cases and
   SQL). `harness/skill_eval.py` has 30 cases ready for any OpenAI-compatible

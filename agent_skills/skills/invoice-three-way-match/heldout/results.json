@@ -3,31 +3,41 @@
     {
       "id": "rupee_symbols",
       "what": "Rupee signs and Indian digit grouping in amounts, quoted cells, tax as 18%",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$exit eq 0",
-          "ok": false,
-          "got": 2
+          "ok": true,
+          "got": 0
         },
         {
-          "check": "invoices[invoice_id=LC/1042].decision eq \"approve\"",
-          "ok": false,
-          "got": null
+          "check": "invoices[invoice_id=LC/1042].issues not_contains \"TOTAL_MISMATCH\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "ABOVE_AUTO_APPROVE_LIMIT",
+              "detail": "623,040 needs a second approver"
+            }
+          ]
         },
         {
-          "check": "invoices[invoice_id=LC/1042].issues eq []",
-          "ok": false,
-          "got": null
+          "check": "invoices[invoice_id=LC/1042].issues not_contains \"TAX_MISMATCH\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "ABOVE_AUTO_APPROVE_LIMIT",
+              "detail": "623,040 needs a second approver"
+            }
+          ]
         }
       ]
     },
     {
       "id": "excel_floats",
       "what": "Excel wrote line numbers and quantities as 1.0 and 200.0; ids padded with spaces",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -38,11 +48,11 @@
         },
         {
           "check": "invoices[0].issues not_contains \"NO_PO\"",
-          "ok": false,
+          "ok": true,
           "got": [
             {
-              "code": "NO_PO",
-              "detail": "PO line PO-7001/1.0 not found"
+              "code": "ABOVE_AUTO_APPROVE_LIMIT",
+              "detail": "578,200 needs a second approver"
             }
           ]
         },
@@ -51,8 +61,8 @@
           "ok": true,
           "got": [
             {
-              "code": "NO_PO",
-              "detail": "PO line PO-7001/1.0 not found"
+              "code": "ABOVE_AUTO_APPROVE_LIMIT",
+              "detail": "578,200 needs a second approver"
             }
           ]
         }
@@ -93,14 +103,14 @@
     {
       "id": "totals_row",
       "what": "Blank rows and a Total row at the bottom of the export",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$exit eq 0",
-          "ok": false,
-          "got": 2
+          "ok": true,
+          "got": 0
         },
         {
           "check": "invoices[invoice_id=Total] absent",
@@ -109,8 +119,8 @@
         },
         {
           "check": "invoices[invoice_id=LC/1045].decision eq \"approve\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "approve"
         }
       ]
     },
@@ -225,26 +235,26 @@
     {
       "id": "rs_prefix",
       "what": "Amounts prefixed Rs. and INR, Indian grouping, tax as \"18 %\"",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$exit eq 0",
-          "ok": false,
-          "got": 2
+          "ok": true,
+          "got": 0
         },
         {
           "check": "invoices[invoice_id=ST-301].decision eq \"approve\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "approve"
         }
       ]
     },
     {
       "id": "leading_zero_lines",
       "what": "Line numbers written 001 and 01 by two systems against PO line 1",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -255,22 +265,22 @@
         },
         {
           "check": "invoices[0].decision eq \"approve\"",
-          "ok": false,
-          "got": "hold"
+          "ok": true,
+          "got": "approve"
         }
       ]
     },
     {
       "id": "grand_total_and_page",
       "what": "A Grand Total row and a Page 1 of 1 row at the bottom",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$exit eq 0",
-          "ok": false,
-          "got": 2
+          "ok": true,
+          "got": 0
         },
         {
           "check": "invoices[invoice_id=Grand Total] absent",
@@ -279,8 +289,8 @@
         },
         {
           "check": "invoices[invoice_id=ST-303].decision eq \"approve\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "approve"
         }
       ]
     },

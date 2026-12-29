@@ -34,7 +34,7 @@
      "Traceback"
     ],
     [
-     "$stdout",
+     "data_warnings",
      "contains",
      "cached"
     ],
@@ -112,5 +112,6 @@
    ]
   }
  ],
- "first_run": "2 of 5"
+ "first_run": "2 of 5",
+ "notes": "One check was tightened after the first run of this round: cached_over_input looked for the word cached anywhere in the output, where it could match an ordinary field name. It now looks only at the log warnings."
 }

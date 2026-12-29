@@ -35,6 +35,7 @@ REQUIRED_SECTIONS = {
     "risks": (["risk", "dependenc"], 4, "List risks with an owner and a mitigation."),
     "open_questions": (["open question", "decision", "unknowns"], 4, "List what is still undecided and who decides by when."),
 }
+COLUMN_WORDS = {"baseline": ("baseline", "current", "as-is", "as is"), "target": ("target", "goal")}
 PLACEHOLDER_RE = re.compile(r"\b(TBD|TODO|XXX|FIXME|lorem ipsum)\b|<[^<>\n]{2,40}>", re.I)
 NUMBER_RE = re.compile(r"\d")
 PRIORITY_RE = re.compile(r"\b(P0|P1|P2|P3|must|should|could|won't)\b", re.I)
@@ -48,9 +49,11 @@ def split_sections(md: str):
         if line.strip().startswith("```"):
             in_code = not in_code
         m = None if in_code else re.match(r"^(#{1,4})\s+(.*)$", line)
-        if m:
+        # a line that is only bold text is a heading in documents pasted from a doc editor
+        b = None if in_code or m else re.match(r"^\s*(\*\*|__)([^*_]{2,80}?)\1\s*:?\s*$", line)
+        if m or b:
             sections.append((cur, level, "\n".join(buf)))
-            cur, level, buf = m.group(2).strip(), len(m.group(1)), []
+            cur, level, buf = (m.group(2).strip(), len(m.group(1)), []) if m else (b.group(2).strip().rstrip(":"), 2, [])
         else:
             buf.append(line)
     sections.append((cur, level, "\n".join(buf)))
@@ -87,6 +90,9 @@ def lint(md: str):
     found = {}
     for key, (kw, weight, fix) in REQUIRED_SECTIONS.items():
         heading, body = find_section(sections, kw)
+        # "User stories" is a requirements heading; it does not name the user
+        if key == "users" and heading and "user stor" in heading.lower():
+            heading, body = find_section([x for x in sections if "user stor" not in x[0].lower()], kw)
         # "non-goals" headings also contain "goal"; make goals skip them.
         if key == "goals" and heading and any(n in heading.lower() for n in ("non-goal", "non goal")):
             heading, body = None, None
@@ -111,12 +117,12 @@ def lint(md: str):
             issue("metrics", "high", "Success metrics are not in a table", REQUIRED_SECTIONS["metrics"][2], 8)
         else:
             for col in ("baseline", "target"):
-                if not any(col in h for h in header):
+                if not any(any(w in h for w in COLUMN_WORDS[col]) for h in header):
                     issue("metrics", "high", f"Metrics table has no '{col}' column", REQUIRED_SECTIONS["metrics"][2], 6)
             for r in rows:
                 name = next(iter(r.values()), "?")
                 for col in ("baseline", "target"):
-                    val = next((v for h, v in r.items() if col in h), "")
+                    val = next((v for h, v in r.items() if any(w in h for w in COLUMN_WORDS[col])), "")
                     if col == "baseline" and val.lower() in ("n/a", "new", "none yet"):
                         continue  # a brand-new metric has no baseline yet
                     if val and not NUMBER_RE.search(val):

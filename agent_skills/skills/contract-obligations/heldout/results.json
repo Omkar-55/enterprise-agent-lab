@@ -49,14 +49,20 @@
     {
       "id": "value_disagrees_with_quote",
       "what": "The quote is real but says 30 days while the field says 60",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 0,
+      "exit": 1,
       "checks": [
         {
           "check": "issues contains \"non_renewal_notice_days\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "contract_id": "HO-201",
+              "severity": "high",
+              "message": "quote for non_renewal_notice_days says 30 days but the field says 60"
+            }
+          ]
         }
       ]
     },
@@ -93,9 +99,9 @@
     {
       "id": "string_boolean",
       "what": "auto_renew given as the string \"yes\"",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 0,
+      "exit": 1,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
@@ -104,8 +110,14 @@
         },
         {
           "check": "issues contains \"auto_renew\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "contract_id": "HO-201",
+              "severity": "high",
+              "message": "auto_renew should be true or false, got 'yes'; planned as auto-renewing until fixed"
+            }
+          ]
         }
       ]
     },
@@ -182,23 +194,34 @@
     {
       "id": "payment_days_contradict",
       "what": "Quote says forty-five (45) days, the field says 30",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 0,
+      "exit": 1,
       "checks": [
         {
           "check": "issues contains \"payment_terms_days\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "contract_id": "HO-301",
+              "severity": "high",
+              "message": "non_renewal_notice_days is 90 days but the quote gives 3 months; confirm how the contract counts it before relying on the date"
+            },
+            {
+              "contract_id": "HO-301",
+              "severity": "high",
+              "message": "quote for payment_terms_days says 45 days but the field says 30"
+            }
+          ]
         }
       ]
     },
     {
       "id": "string_true",
       "what": "auto_renew given as the string \"true\"",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 0,
+      "exit": 1,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
@@ -207,22 +230,39 @@
         },
         {
           "check": "issues contains \"auto_renew\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "contract_id": "HO-301",
+              "severity": "high",
+              "message": "non_renewal_notice_days is 90 days but the quote gives 3 months; confirm how the contract counts it before relying on the date"
+            },
+            {
+              "contract_id": "HO-301",
+              "severity": "high",
+              "message": "auto_renew should be true or false, got 'true'; planned as auto-renewing until fixed"
+            }
+          ]
         }
       ]
     },
     {
       "id": "months_not_days",
       "what": "Notice is three (3) months in the contract; the field says 90 days",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 0,
+      "exit": 1,
       "checks": [
         {
           "check": "issues contains \"non_renewal_notice_days\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "contract_id": "HO-301",
+              "severity": "high",
+              "message": "non_renewal_notice_days is 90 days but the quote gives 3 months; confirm how the contract counts it before relying on the date"
+            }
+          ]
         }
       ]
     },
@@ -256,6 +296,11 @@
           "check": "issues contains \"end_date\"",
           "ok": true,
           "got": [
+            {
+              "contract_id": "HO-301",
+              "severity": "high",
+              "message": "non_renewal_notice_days is 90 days but the quote gives 3 months; confirm how the contract counts it before relying on the date"
+            },
             {
               "contract_id": "HO-301",
               "severity": "high",

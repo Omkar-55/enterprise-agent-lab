@@ -33,12 +33,15 @@ from pathlib import Path
 
 _NUM_WITH_COMMAS = re.compile(r"-?\d{1,3}(,\d{2,3})+(\.\d+)?")
 _PLAIN_NUM = re.compile(r"\d+(\.\d+)?")
+_CURRENCY_MARK = re.compile(r"^(?:rs\.?|inr|usd|\u20b9|\$|\u20ac|\u00a3)\s*", re.I)
 
 
 class CleanDictReader(csv.DictReader):
     """csv.DictReader for real exports: headers like ' Invoice Date ' become
-    'invoice_date', cells are trimmed, and grouped numbers like 1,20,000.50
-    lose their commas; (1,200) becomes -1200."""
+    'invoice_date', cells are trimmed, grouped numbers like 1,20,000.50 lose
+    their commas, (1,200) becomes -1200, a leading currency mark (Rs., INR, a
+    rupee or dollar sign) is dropped from amounts, and blank rows and header
+    rows repeated mid-file (two exports pasted together) are skipped."""
 
     @property
     def fieldnames(self):
@@ -52,13 +55,24 @@ class CleanDictReader(csv.DictReader):
         csv.DictReader.fieldnames.fset(self, value)
 
     def __next__(self):
-        row = super().__next__()
+        while True:
+            row = super().__next__()
+            cells = [v.strip() if isinstance(v, str) else "" for v in row.values()]
+            if not any(cells):
+                continue
+            if [re.sub(r"[\s\-]+", "_", c.lower()) for c in cells[:len(self.fieldnames)]] == self.fieldnames:
+                continue
+            break
         out = {}
         for k, v in row.items():
             if isinstance(v, str):
                 v = v.strip()
                 neg = v.startswith("(") and v.endswith(")")
                 core = v[1:-1].strip() if neg else v
+                bare = _CURRENCY_MARK.sub("", core, count=1).strip()
+                if bare != core and (_NUM_WITH_COMMAS.fullmatch(bare) or _PLAIN_NUM.fullmatch(bare)):
+                    core = bare
+                    v = core if not neg else v
                 if _NUM_WITH_COMMAS.fullmatch(core) or (neg and _PLAIN_NUM.fullmatch(core)):
                     v = ("-" if neg else "") + core.replace(",", "")
             out[k] = v

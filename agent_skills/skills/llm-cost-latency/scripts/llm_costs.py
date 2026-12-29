@@ -29,12 +29,15 @@ from pathlib import Path
 
 _NUM_WITH_COMMAS = re.compile(r"-?\d{1,3}(,\d{2,3})+(\.\d+)?")
 _PLAIN_NUM = re.compile(r"\d+(\.\d+)?")
+_CURRENCY_MARK = re.compile(r"^(?:rs\.?|inr|usd|\u20b9|\$|\u20ac|\u00a3)\s*", re.I)
 
 
 class CleanDictReader(csv.DictReader):
     """csv.DictReader for real exports: headers like ' Invoice Date ' become
-    'invoice_date', cells are trimmed, and grouped numbers like 1,20,000.50
-    lose their commas; (1,200) becomes -1200."""
+    'invoice_date', cells are trimmed, grouped numbers like 1,20,000.50 lose
+    their commas, (1,200) becomes -1200, a leading currency mark (Rs., INR, a
+    rupee or dollar sign) is dropped from amounts, and blank rows and header
+    rows repeated mid-file (two exports pasted together) are skipped."""
 
     @property
     def fieldnames(self):
@@ -48,13 +51,24 @@ class CleanDictReader(csv.DictReader):
         csv.DictReader.fieldnames.fset(self, value)
 
     def __next__(self):
-        row = super().__next__()
+        while True:
+            row = super().__next__()
+            cells = [v.strip() if isinstance(v, str) else "" for v in row.values()]
+            if not any(cells):
+                continue
+            if [re.sub(r"[\s\-]+", "_", c.lower()) for c in cells[:len(self.fieldnames)]] == self.fieldnames:
+                continue
+            break
         out = {}
         for k, v in row.items():
             if isinstance(v, str):
                 v = v.strip()
                 neg = v.startswith("(") and v.endswith(")")
                 core = v[1:-1].strip() if neg else v
+                bare = _CURRENCY_MARK.sub("", core, count=1).strip()
+                if bare != core and (_NUM_WITH_COMMAS.fullmatch(bare) or _PLAIN_NUM.fullmatch(bare)):
+                    core = bare
+                    v = core if not neg else v
                 if _NUM_WITH_COMMAS.fullmatch(core) or (neg and _PLAIN_NUM.fullmatch(core)):
                     v = ("-" if neg else "") + core.replace(",", "")
             out[k] = v
@@ -81,14 +95,46 @@ def call_cost(r, prices, model=None, cached_share=None, max_out=None):
     return ((inp - cached) * p["input"] + cached * p.get("cached_input", p["input"]) + out * p["output"]) / 1e6
 
 
+SUCCESS_WORDS = {"true", "1", "yes", "y", "ok", "success", "succeeded", "pass", "passed", "200"}
+FAILURE_WORDS = {"false", "0", "no", "n", "fail", "failed", "failure", "error", "timeout", "timed_out"}
+REQUIRED = ["timestamp", "feature", "model", "input_tokens", "output_tokens", "latency_ms"]
+WARNINGS = []
+
+
+def _success(v, line):
+    v = (v or "true").strip().lower()
+    if v in SUCCESS_WORDS:
+        return True
+    if v in FAILURE_WORDS:
+        return False
+    raise ValueError(f"line {line}: cannot tell whether success value {v!r} means success or failure")
+
+
 def load(path):
     rows = []
+    WARNINGS.clear()
     with open(path, newline="", encoding="utf-8-sig") as f:
-        for r in CleanDictReader(f):
-            rows.append({"ts": datetime.fromisoformat(r["timestamp"].replace("Z", "+00:00")), "feature": r["feature"], "model": r["model"],
-                         "input_tokens": int(r["input_tokens"]), "cached_input_tokens": int(r.get("cached_input_tokens") or 0),
+        reader = CleanDictReader(f)
+        missing = [c for c in REQUIRED if c not in (reader.fieldnames or [])]
+        if missing:
+            raise ValueError(f"missing column(s): {', '.join(missing)}")
+        for r in reader:
+            line = reader.line_num
+            if not r["model"]:
+                raise ValueError(f"line {line}: no model name, so the call cannot be priced")
+            inp, cached = int(r["input_tokens"]), int(r.get("cached_input_tokens") or 0)
+            if cached > inp:
+                WARNINGS.append(f"line {line}: {cached} cached input tokens is more than the {inp} input tokens; "
+                                "priced as uncached, check the logging")
+                cached = 0
+            try:
+                ts = datetime.fromisoformat(r["timestamp"].replace("Z", "+00:00"))
+            except ValueError:
+                raise ValueError(f"line {line}: timestamp {r['timestamp']!r} is not an ISO date-time")
+            rows.append({"ts": ts, "feature": r["feature"], "model": r["model"],
+                         "input_tokens": inp, "cached_input_tokens": cached,
                          "output_tokens": int(r["output_tokens"]), "latency_ms": float(r["latency_ms"]),
-                         "success": (r.get("success") or "true").lower() in ("true", "1", "yes"), "user_id": r.get("user_id", "")})
+                         "success": _success(r.get("success"), line), "user_id": r.get("user_id", "")})
     if not rows:
         raise ValueError("no requests in the log")
     return rows
@@ -162,6 +208,8 @@ def to_markdown(res, cur):
                 L.append(f"| {s['name']} | - | - | - | {s['error']} |")
             else:
                 L.append(f"| {s['name']} | {s['monthly_before']:,.2f} | {s['monthly_after']:,.2f} | {s['monthly_saving']:,.2f} ({s['saving_pct']:.0%}) | {'; '.join(s['caveats'])} |")
+    if res.get("data_warnings"):
+        L += ["", "**Check the log:** " + "; ".join(res["data_warnings"])]
     return "\n".join(L) + "\n"
 
 
@@ -176,6 +224,8 @@ def main(argv=None):
     try:
         prices = json.loads(a.prices.read_text())
         res = report(load(a.requests), prices["per_million_tokens"], json.loads(a.scenarios.read_text()) if a.scenarios else [], a.monthly_scale)
+        if WARNINGS:
+            res["data_warnings"] = list(WARNINGS)
     except (FileNotFoundError, KeyError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

@@ -27,14 +27,14 @@
     {
       "id": "success_variants",
       "what": "success written as TRUE, Y, 0 and error by different services",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "features.faq_bot.success_rate eq 0.5",
-          "ok": false,
-          "got": 0.25
+          "ok": true,
+          "got": 0.5
         }
       ]
     },
@@ -72,38 +72,38 @@
         {
           "check": "$stderr contains \"latency_ms\"",
           "ok": true,
-          "got": "error: 'latency_ms'\n"
+          "got": "error: missing column(s): latency_ms\n"
         },
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: 'latency_ms'\n"
+          "got": "error: missing column(s): latency_ms\n"
         }
       ]
     },
     {
       "id": "repeated_header",
       "what": "Two log files concatenated, so the header row appears again mid-file",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: Invalid isoformat string: 'timestamp'\n"
+          "got": ""
         },
         {
           "check": "features.faq_bot.calls eq 2",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 2
         }
       ]
     },
     {
       "id": "cached_exceeds_input",
       "what": "A broken row reports more cached tokens than input tokens",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -114,8 +114,8 @@
         },
         {
           "check": "features.faq_bot.cost_total gte 0.0042",
-          "ok": false,
-          "got": 0.0026
+          "ok": true,
+          "got": 0.0042
         }
       ]
     }
@@ -124,21 +124,21 @@
     {
       "id": "success_words",
       "what": "success written as Success, OK, FAILED and false",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "features.claims_bot.success_rate eq 0.5",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 0.5
         }
       ]
     },
     {
       "id": "cached_over_input",
       "what": "One row reports 5,000 cached tokens of 4,000 input tokens",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -148,33 +148,35 @@
           "got": ""
         },
         {
-          "check": "$stdout contains \"cached\"",
-          "ok": false,
-          "got": "{\n  \"log_days\": 1.0,\n  \"calls\": 2,\n  \"monthly_cost_total\": 0.13,\n  \"monthly_cost_per_active_user\": 0.065,\n  \"features\": {\n    \"claims_bot\": {\n      \"model\": [\n ..."
+          "check": "data_warnings contains \"cached\"",
+          "ok": true,
+          "got": [
+            "line 2: 5000 cached input tokens is more than the 4000 input tokens; priced as uncached, check the logging"
+          ]
         },
         {
           "check": "features.claims_bot.cost_total gte 0.0048",
-          "ok": false,
-          "got": 0.0044
+          "ok": true,
+          "got": 0.008
         }
       ]
     },
     {
       "id": "header_case_repeat",
       "what": "Two logs concatenated; the second header is in Title Case",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: Invalid isoformat string: 'Timestamp'\n"
+          "got": ""
         },
         {
           "check": "features.claims_bot.calls eq 2",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 2
         }
       ]
     },
@@ -202,7 +204,7 @@
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: \"no price for model ''; add it to the price file\"\n"
+          "got": "error: line 2: no model name, so the call cannot be priced\n"
         },
         {
           "check": "$exit eq 2",
@@ -212,7 +214,7 @@
         {
           "check": "$stderr contains \"model\"",
           "ok": true,
-          "got": "error: \"no price for model ''; add it to the price file\"\n"
+          "got": "error: line 2: no model name, so the call cannot be priced\n"
         }
       ]
     }

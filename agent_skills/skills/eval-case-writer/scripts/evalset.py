@@ -11,8 +11,26 @@ GRADERS = DETERMINISTIC | {"rubric"}
 
 
 def load_jsonl(path: Path):
+    """One JSON object per line. Also reads a file saved with a byte-order mark, a JSON array of cases,
+    and a model's answer with the cases inside a ``` fence (text outside the fence is ignored)."""
+    text = Path(path).read_text(encoding="utf-8-sig")
+    lines = text.splitlines()
+    fences = [i for i, l in enumerate(lines) if re.fullmatch(r"\s*```[A-Za-z]*\s*", l)]
+    offset = 0
+    if len(fences) >= 2:
+        offset = fences[0] + 1
+        lines = lines[fences[0] + 1:fences[1]]
+    body = "\n".join(lines).strip()
+    if body.startswith("["):
+        try:
+            data = json.loads(body)
+        except json.JSONDecodeError as e:
+            raise ValueError(f"{Path(path).name}: looks like a JSON array but is not valid JSON ({e.msg}, line {e.lineno + offset})") from None
+        if not all(isinstance(x, dict) for x in data):
+            raise ValueError(f"{Path(path).name}: the JSON array must hold one object per case")
+        return data
     rows = []
-    for i, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), start=1):
+    for i, line in enumerate(lines, start=1 + offset):
         if not line.strip():
             continue
         try:

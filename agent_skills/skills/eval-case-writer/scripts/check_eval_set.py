@@ -46,6 +46,12 @@ def check(cases, requirements=None):
     for d, n in ids.items():
         if n > 1:
             errors.append(f"duplicate id {d!r} ({n} cases)")
+    folded = {}
+    for c in cases:
+        folded.setdefault(str(c.get("id", "")).strip().casefold(), set()).add(c.get("id"))
+    for variants in folded.values():
+        if len(variants) > 1:
+            errors.append(f"duplicate id: {sorted(map(repr, variants))} differ only in case or spaces")
     for c in cases:
         cid = c.get("id", "?")
         for f in ("id", "requirement", "category", "input", "checks"):

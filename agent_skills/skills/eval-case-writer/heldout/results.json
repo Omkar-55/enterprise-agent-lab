@@ -3,57 +3,57 @@
     {
       "id": "bom_blank_lines",
       "what": "The reviewed case file saved with a byte-order mark, Windows line endings and blank lines",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "cases eq 20",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 20
         },
         {
           "check": "errors eq []",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": []
         }
       ]
     },
     {
       "id": "json_array",
       "what": "The same cases as one pretty-printed JSON array instead of one per line",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: json_array.json line 1: not valid JSON (Expecting value)\n"
+          "got": ""
         },
         {
           "check": "cases eq 20",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 20
         }
       ]
     },
     {
       "id": "code_fence",
       "what": "A model's output pasted with its ```json fence still around it",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: code_fence.jsonl line 1: not valid JSON (Expecting value)\n"
+          "got": ""
         },
         {
           "check": "cases eq 20",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 20
         }
       ]
     },
@@ -103,14 +103,16 @@
     {
       "id": "near_duplicate_ids",
       "what": "Two cases whose ids differ only in case and a trailing space",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 0,
+      "exit": 1,
       "checks": [
         {
           "check": "errors contains \"duplicate\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            "duplicate id: [\"'RF-001 '\", \"'rf-001'\"] differ only in case or spaces"
+          ]
         }
       ]
     }
@@ -119,56 +121,58 @@
     {
       "id": "bom_lf",
       "what": "Byte-order mark with Unix line endings",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "cases eq 20",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 20
         }
       ]
     },
     {
       "id": "one_line_array",
       "what": "All cases as a JSON array on one line",
-      "passed": false,
-      "crashed": true,
-      "exit": 1,
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
       "checks": [
         {
           "check": "cases eq 20",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 20
         }
       ]
     },
     {
       "id": "fence_with_prose",
       "what": "A model's answer: a sentence, a bare ``` fence around the cases, and a closing sentence",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "cases eq 20",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 20
         }
       ]
     },
     {
       "id": "case_duplicate",
       "what": "Two ids that differ only in case",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 0,
+      "exit": 1,
       "checks": [
         {
           "check": "errors contains \"duplicate\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            "duplicate id: [\"'RF-003'\", \"'rf-003'\"] differ only in case or spaces"
+          ]
         }
       ]
     },
