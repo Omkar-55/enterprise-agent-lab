@@ -9,25 +9,54 @@ They run in Claude Code (and other agents that read the same format). The
 scripts are plain Python with no dependencies, so every number in the README
 below can be reproduced on a laptop with no API key.
 
+**Status:** every script is tested offline (see "What is and is not tested").
+The skills have not yet been run end to end with a live model; the
+with/without-skill comparison below is ready to run but has no published
+results yet.
+
+17 skills so far, grouped by the team that would use them.
+
+**Finance, lending and procurement**
+
 | Skill | Job it does | Deterministic part | Judgement part |
 |---|---|---|---|
 | [bank-statement-underwriting](skills/bank-statement-underwriting) | Credit memo from a bank statement | Cash flow, average balance, EMI and salary detection, bounces, FOIR, max new EMI | Checking the detections, risk narrative, what to ask the borrower for |
 | [financial-ratio-review](skills/financial-ratio-review) | Credit or supplier-risk note from 3 years of financials | Margins, ROCE, leverage, coverage, DSCR, DSO/DIO/DPO, cash conversion, FCF; green/amber/red vs sector bands; adverse trends | The story that connects the ratios, questions for management |
-| [support-ticket-triage](skills/support-ticket-triage) | Triage and SLA queue for a payments support desk | Business-hours SLA clock with holidays, breach and at-risk status, routing, on-call list | Category and priority for each ticket |
-| [supply-chain-exceptions](skills/supply-chain-exceptions) | Daily exception report for a distributor's planners | Late and short POs, delayed or silent shipments, stock-out date vs next supply, supplier OTIF | Linking exceptions that share a cause, the brief, chase notes to suppliers and carriers |
-| [eval-case-writer](skills/eval-case-writer) | Golden eval set from a spec, then scoring outputs against it | Schema and coverage check (every requirement, category mix, duplicates, vague rubrics); pass rates by category and requirement; critical cases block launch | Writing the cases: boundaries, prompt injection, out-of-scope asks; judging rubric items |
-| [prd-launch-brief](skills/prd-launch-brief) | Write or review a PRD for an AI feature, then a launch brief | Lint score: missing sections, placeholders, metrics without baseline/target, eval plan without size or pass bar, no kill switch | The draft itself, and a reviewer's read of substance |
 | [invoice-three-way-match](skills/invoice-three-way-match) | Accounts payable: which invoices are safe to pay | PO vs receipt vs invoice per line, cumulative billing, price/tax tolerance, duplicate numbers in any format, amount at risk | Explaining holds, spotting fraud patterns, vendor queries |
-| [contract-obligations](skills/contract-obligations) | Renewal deadlines and obligations across vendor contracts | Notice deadlines (including already-missed ones that roll to the next term), escalations, recurring deliverables; every key value checked against a verbatim quote from the contract | Reading the clauses into the schema, flagging unclear terms for legal |
-| [metric-definition-check](skills/metric-definition-check) | Does this dashboard SQL match the metric's definition? | Static checks (filters, time zone, DISTINCT, safe division, read-only); runs the query vs a reference on trap-filled fixture data over 3 periods and names the likely bug | Writing the definition, porting SQL to the fixture and back to the team's warehouse |
-| [ab-test-readout](skills/ab-test-readout) | Did the experiment win, and should we ship? | SRM check, lift with CIs and p-values (Holm across arms), guardrail harm limits, MDE, users needed, sample-size planner | Setting up the primary and guardrails before looking, the readout and next step |
 | [vendor-onboarding-checks](skills/vendor-onboarding-checks) | New Indian vendors: create, review or reject? | PAN and GSTIN structure and check digit, PAN inside GSTIN, holder type, state, IFSC, account holder name, Udyam 45-day rule, duplicates and watchlist (fuzzy) | Explaining each hold and what document to ask for |
+
+**Customer and revenue**
+
+| Skill | Job it does | Deterministic part | Judgement part |
+|---|---|---|---|
+| [support-ticket-triage](skills/support-ticket-triage) | Triage and SLA queue for a payments support desk | Business-hours SLA clock with holidays, breach and at-risk status, routing, on-call list | Category and priority for each ticket |
 | [pipeline-review](skills/pipeline-review) | Prep for the weekly sales forecast call | Deal hygiene flags (past close dates, early commits, stale, stuck, slipped), per-rep call vs quota, coverage, risk-adjusted call | Mapping CRM stages, the one deal per rep that decides the quarter, questions to ask |
+| [customer-health-score](skills/customer-health-score) | Which customers might churn at renewal, and what to do | Explainable 0-100 score from 7 components, tiers, biggest drags, ARR at risk in the renewal window (incl. champion loss), expansion candidates | Save plays, owners, and what the score cannot see |
+
+**Operations, data and engineering**
+
+| Skill | Job it does | Deterministic part | Judgement part |
+|---|---|---|---|
+| [supply-chain-exceptions](skills/supply-chain-exceptions) | Daily exception report for a distributor's planners | Late and short POs, delayed or silent shipments, stock-out date vs next supply, supplier OTIF | Linking exceptions that share a cause, the brief, chase notes to suppliers and carriers |
 | [cloud-cost-review](skills/cloud-cost-review) | Weekly FinOps review: what changed and what to switch off | Robust per-series anomaly detection grouped into events, idle and orphaned resources, untagged share, month-end projection vs budget | Linking anomalies to causes and owners, the action list |
 | [incident-postmortem](skills/incident-postmortem) | Timeline, measures and a blameless postmortem after an outage | Merges events across sources and time zones, impact start and recovery from the SLO metric, time to detect/ack/mitigate, error-budget burn, suspected change; lints drafts for blame and ownerless actions | Root-cause narrative and actions, written blamelessly |
 | [data-quality-contract](skills/data-quality-contract) | Can this extract be loaded? Checks against a data contract | Keys, required fields, types, exact allowed values, ranges, patterns, references, freshness, row-count change; publish / warn / block with example rows; drafts a contract from a sample | Turning a profile into business rules, explaining causes to the producer |
-| [customer-health-score](skills/customer-health-score) | Which customers might churn at renewal, and what to do | Explainable 0-100 score from 7 components, tiers, biggest drags, ARR at risk in the renewal window (incl. champion loss), expansion candidates | Save plays, owners, and what the score cannot see |
+
+**Product and AI**
+
+| Skill | Job it does | Deterministic part | Judgement part |
+|---|---|---|---|
+| [prd-launch-brief](skills/prd-launch-brief) | Write or review a PRD for an AI feature, then a launch brief | Lint score: missing sections, placeholders, metrics without baseline/target, eval plan without size or pass bar, no kill switch | The draft itself, and a reviewer's read of substance |
+| [eval-case-writer](skills/eval-case-writer) | Golden eval set from a spec, then scoring outputs against it | Schema and coverage check (every requirement, category mix, duplicates, vague rubrics); pass rates by category and requirement; critical cases block launch | Writing the cases: boundaries, prompt injection, out-of-scope asks; judging rubric items |
+| [ab-test-readout](skills/ab-test-readout) | Did the experiment win, and should we ship? | SRM check, lift with CIs and p-values (Holm across arms), guardrail harm limits, MDE, users needed, sample-size planner | Setting up the primary and guardrails before looking, the readout and next step |
+| [metric-definition-check](skills/metric-definition-check) | Does this dashboard SQL match the metric's definition? | Static checks (filters, time zone, DISTINCT, safe division, read-only); runs the query vs a reference on trap-filled fixture data over 3 periods and names the likely bug | Writing the definition, porting SQL to the fixture and back to the team's warehouse |
 | [llm-cost-latency](skills/llm-cost-latency) | What do our AI features cost, and how to cut it safely | Cost per successful call, monthly run-rate, share of spend, cache share, latency p50/p95/p99; re-prices scenarios (smaller model, caching, output cap, scale) with caveats | Choosing which lever to test and with which eval |
+
+**Legal**
+
+| Skill | Job it does | Deterministic part | Judgement part |
+|---|---|---|---|
+| [contract-obligations](skills/contract-obligations) | Renewal deadlines and obligations across vendor contracts | Notice deadlines (including already-missed ones that roll to the next term), escalations, recurring deliverables; every key value checked against a verbatim quote from the contract | Reading the clauses into the schema, flagging unclear terms for legal |
 
 More are planned in this folder through early January 2027 (see the roadmap at
 the end).
@@ -353,12 +382,16 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here:** every script on every example, the SLA clock on weekend,
-  holiday and overnight cases, header variations in bank exports, the lint rules,
-  and the format validator (including that it rejects a bad skill).
-- **Not tested in CI:** the model's own part (ticket labels, memo wording, PRD
-  drafting). That needs a live model; run `harness/skill_eval.py` with a key.
-  The harness itself is tested offline with a mock model.
+- **Tested here (118 tests, no network):** every script on every example
+  against saved output; edge cases per skill (SLA clocks across weekends and
+  holidays, stock-out projection, cumulative invoice billing, GSTIN check
+  digits, statistics against textbook values, anomaly baselines, time zones in
+  incident timelines, data-contract rules); the format validator, including
+  that it rejects a bad skill; and the eval harness end to end with a mock model.
+- **Not yet run with a live model:** the model's own part (labelling tickets,
+  writing memos and PRDs, extracting contract terms, writing eval cases and
+  SQL). `harness/skill_eval.py` has 19 cases ready for any OpenAI-compatible
+  API; results will be published here once run.
 - All data in `examples/` is synthetic. Names, companies and amounts are made up.
 
 ## Layout
@@ -391,6 +424,9 @@ agent_skills/
 ## Roadmap
 
 - Publish with/without-skill results for two or three models in this README.
+- `kyc-document-checklist`: check a customer file against the document list for its segment, with expiry dates and mismatched names.
+- `release-notes-writer`: turn merged pull requests and tickets into customer-facing release notes and an internal changelog.
+- `workforce-roster-check`: check a shift roster against labour rules (rest hours, weekly hours, skills per shift).
 
 ## License
 
