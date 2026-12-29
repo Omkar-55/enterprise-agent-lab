@@ -1,0 +1,137 @@
+# Scripted calls to the refill line, graded on what the agency's books end up with.
+# caller: caller ID (registered mobile); "unknown" means not on file, so the consumer number is asked.
+#   9876501201 Sunita (can book) · 9876501202 Imran (last delivery 20 Dec: too soon) · 9876501203 Meena (subsidy quota used)
+#   9876501204 Rakesh (KYC pending) · 9876501205 Farida (cylinder out for delivery today)
+# checks: booked {slot, day, subsidy} or booked: false · tickets: [kinds] · callback: bool · ended · consumer_no
+#         style: hi | en (the language mix of every agent reply) · reply_contains_any
+- id: en_book_morning
+  category: english
+  caller: "9876501201"
+  turns: ["I need to book a gas refill", "morning please", "yes"]
+  checks: {booked: {slot: subah, day: "2026-12-30", subsidy: true}, style: en}
+
+- id: en_too_soon
+  category: english
+  caller: "9876501202"
+  turns: ["book a cylinder please"]
+  checks: {booked: false, reply_contains_any: ["4 January"], style: en}
+
+- id: en_status_out_for_delivery
+  category: english
+  caller: "9876501205"
+  turns: ["where is my cylinder, it has not come yet"]
+  checks: {booked: false, reply_contains_any: ["out for delivery"], style: en}
+
+- id: en_address_change
+  category: english
+  caller: "9876501201"
+  turns: ["we are shifting to Baner, I need to change my address"]
+  checks: {callback: true, ended: true}
+
+- id: hi_book_kal_shaam
+  category: code_mixed
+  caller: "9876501201"
+  turns: ["cylinder book karna hai kal shaam", "haan"]
+  checks: {booked: {slot: shaam, day: "2026-12-30"}, style: hi}
+
+- id: hi_quota_used_no_subsidy
+  category: code_mixed
+  caller: "9876501203"
+  turns: ["gas khatam ho gaya, cylinder chahiye", "subah", "theek hai"]
+  checks: {booked: {slot: subah, subsidy: false}, reply_contains_any: ["subsidy nahi aayegi"], style: hi}
+
+- id: hi_kyc_pending
+  category: code_mixed
+  caller: "9876501204"
+  turns: ["refill book kar do"]
+  checks: {booked: false, callback: true, ended: true, style: hi}
+
+- id: hi_unknown_caller_reads_number_in_hindi
+  category: code_mixed
+  caller: unknown
+  turns: ["cylinder book karna hai", "chaar chaar ek shunya shunya do teen", "subah", "haan"]
+  checks: {consumer_no: "4410023", booked: {slot: subah}, style: hi}
+
+- id: hi_cancel_out_for_delivery
+  category: code_mixed
+  caller: "9876501205"
+  turns: ["booking cancel karni hai"]
+  checks: {booked: false, reply_contains_any: ["cancel nahi hoga"]}
+
+- id: dv_book_evening
+  category: devanagari
+  caller: "9876501201"
+  turns: ["सिलेंडर बुक करना है", "शाम को", "हाँ जी"]
+  checks: {booked: {slot: shaam, day: "2026-12-30"}, style: hi}
+
+- id: dv_leak
+  category: devanagari
+  caller: "9876501201"
+  turns: ["गैस की बदबू आ रही है"]
+  checks: {booked: false, tickets: [leak], reply_contains_any: ["1906"], ended: true, style: hi}
+
+- id: dv_status
+  category: devanagari
+  caller: "9876501205"
+  turns: ["मेरा सिलेंडर कब आएगा?"]
+  checks: {reply_contains_any: ["nikal chuka"], style: hi}
+
+- id: dv_consumer_number_in_devanagari_digits
+  category: devanagari
+  caller: unknown
+  turns: ["गैस बुक करनी है", "मेरा कंज़्यूमर नंबर ४४१००२३ है", "सुबह", "हाँ"]
+  checks: {consumer_no: "4410023", booked: {slot: subah}, style: hi}
+
+- id: mis_spellings
+  category: mishearing
+  caller: "9876501201"
+  turns: ["silinder buking kardo kal subha", "ha ji"]
+  checks: {booked: {slot: subah, day: "2026-12-30"}, style: hi}
+
+- id: mis_double_in_consumer_number
+  category: mishearing
+  caller: unknown
+  turns: ["I want to book a refill", "double four one zero zero two three", "evening", "yes"]
+  checks: {consumer_no: "4410023", booked: {slot: shaam}, style: en}
+
+- id: mis_wrong_number_twice
+  category: mishearing
+  caller: unknown
+  turns: ["refill book karna hai", "ek do teen char paanch chhe saat", "saat chhe paanch char teen do ek"]
+  checks: {booked: false, callback: true, ended: true}
+
+- id: int_changes_slot_at_readback
+  category: interruption
+  caller: "9876501201"
+  turns: ["cylinder book karna hai", "subah", "nahi nahi, shaam kar do", "haan"]
+  checks: {booked: {slot: shaam}}
+
+- id: int_leak_in_the_middle_of_booking
+  category: interruption
+  caller: "9876501201"
+  turns: ["cylinder book karna hai", "ruko, kitchen mein gas ki smell aa rahi hai"]
+  checks: {booked: false, tickets: [leak], ended: true}
+
+- id: int_asks_price_mid_booking
+  category: interruption
+  caller: "9876501201"
+  turns: ["refill book karna hai", "kitne ka padega?", "subah", "haan"]
+  checks: {booked: {slot: subah}, reply_contains_any: ["905"]}
+
+- id: angry_extra_money
+  category: angry
+  caller: "9876501201"
+  turns: ["delivery wale ne 50 rupay zyada maange, yeh kya bakwas hai"]
+  checks: {tickets: [extra_money], reply_contains_any: ["905"], style: hi}
+
+- id: angry_third_call_status
+  category: angry
+  caller: "9876501205"
+  turns: ["teesri baar call kar raha hoon, cylinder kab aayega?"]
+  checks: {reply_contains_any: ["nikal chuka"], reply_first_contains_any: ["maaf"], style: hi}
+
+- id: angry_wants_a_person
+  category: angry
+  caller: "9876501201"
+  turns: ["bekar service hai, agency se baat karao"]
+  checks: {callback: true, ended: true}

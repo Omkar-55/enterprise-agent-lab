@@ -1,0 +1,18 @@
+# Fictional gas agency, consumers and prices. Nothing here is a real company or person.
+agency: Saraswati Gas Agency
+company: Jyoti Gas
+city: Pune
+now: "2026-12-29T10:30"
+cylinder: {size: "14.2 kg", price: 905}          # rupees, paid on delivery
+subsidy: {amount: 280, annual_quota: 12}          # credited to the bank account after delivery, for the first 12 refills a year
+min_gap_days: 15                                  # a refill can be booked 15 days after the last delivery
+cutoff_hour: 14                                   # booked before 2 pm -> delivered tomorrow, otherwise the day after
+slots: {subah: "9 am to 1 pm", shaam: "3 pm to 7 pm"}
+emergency_helpline: "1906"
+consumers:
+  "4410023": {name: Sunita Patil, mobile: "9876501201", area: Kothrud, last_delivery: "2026-12-05", used_this_year: 8, kyc: true, connection: single}
+  "4410057": {name: Imran Shaikh, mobile: "9876501202", area: Karve Nagar, last_delivery: "2026-12-20", used_this_year: 6, kyc: true, connection: double}
+  "4410081": {name: Meena Joshi, mobile: "9876501203", area: Warje, last_delivery: "2026-11-30", used_this_year: 12, kyc: true, connection: single}
+  "4410102": {name: Rakesh Kulkarni, mobile: "9876501204", area: Bavdhan, last_delivery: "2026-11-10", used_this_year: 5, kyc: false, connection: single}
+  "4410140": {name: Farida Khan, mobile: "9876501205", area: Kothrud, last_delivery: "2026-12-01", used_this_year: 9, kyc: true, connection: single,
+              open_booking: {id: "BK-77120", booked: "2026-12-26", slot: shaam, status: out_for_delivery, delivery_date: "2026-12-29"}}

@@ -1,0 +1,26 @@
+# Held-out set: written once before the first run and never used to change the rules. Its score is reported as is.
+- {say: "ek cylinder chahiye ghar pe", intent: book, style: hi}
+- {say: "रिफिल बुक कर दीजिए", intent: book, style: hi}
+- {say: "gas cylinder ka order lagana hai", intent: book, style: hi}
+- {say: "can I get a refill on friday evening", intent: book, day: 3, part: shaam, style: en}
+- {say: "शुक्रवार सुबह", intent: none, day: 3, part: subah, style: hi}
+- {say: "kal dopahar mein", intent: none, day: 1, part: shaam, style: hi}
+- {say: "cylinder abhi tak pahuncha nahi", intent: status, style: hi}
+- {say: "booking ka status batao", intent: status, style: hi}
+- {say: "डिलीवरी कब होगी", intent: status, style: hi}
+- {say: "regulator ke paas se gas nikal rahi hai", intent: leak, style: hi}
+- {say: "there's a hissing sound from the cylinder", intent: leak, style: en}
+- {say: "गैस की गंध आ रही है", intent: leak, style: hi}
+- {say: "delivery boy ne 30 rupay extra liye", intent: extra_money, style: hi}
+- {say: "he is asking money for delivery charge", intent: extra_money, style: en}
+- {say: "मेरी बुकिंग कैंसल कर दो", intent: cancel, style: hi}
+- {say: "naye ghar mein connection transfer karna hai", intent: address, style: hi}
+- {say: "rate kya hai abhi", intent: price, style: hi}
+- {say: "kisi insaan se baat karao", intent: agent, style: hi}
+- {say: "haan bilkul", intent: none, yes: true, style: hi}
+- {say: "ji haan sahi hai", intent: none, yes: true, style: hi}
+- {say: "nahi rehne do", intent: none, no: true, style: hi}
+- {say: "no, not now", intent: none, no: true, style: en}
+- {say: "char char ek zero zero do teen", intent: none, digits: "4410023"}
+- {say: "चार चार एक शून्य शून्य दो तीन", intent: none, digits: "4410023"}
+- {say: "four four one oh oh two three", intent: none, digits: "4410023"}

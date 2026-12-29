@@ -1,0 +1,36 @@
+# What the normaliser must read from one utterance. Dev set: used while building the rules.
+# intent: the main intent (or none) · yes/no · digits · day (offset from today) · part · style
+- {say: "cylinder book karna hai", intent: book, style: hi}
+- {say: "सिलेंडर बुक करना है", intent: book, style: hi}
+- {say: "silinder buking kardo", intent: book, style: hi}
+- {say: "gas khatam ho gaya", intent: book, style: hi}
+- {say: "I want to book a refill", intent: book, style: en}
+- {say: "need a new cylinder tomorrow morning", intent: book, day: 1, part: subah, style: en}
+- {say: "kal subah bhej do cylinder", intent: book, day: 1, part: subah, style: hi}
+- {say: "parson shaam ko", intent: none, day: 2, part: shaam, style: hi}
+- {say: "mera cylinder kab aayega", intent: status, style: hi}
+- {say: "मेरा सिलेंडर कब आएगा", intent: status, style: hi}
+- {say: "abhi tak nahi aaya cylinder", intent: status, style: hi}
+- {say: "where is my delivery", intent: status, style: en}
+- {say: "gas ki badbu aa rahi hai", intent: leak, style: hi}
+- {say: "गैस लीक हो रही है", intent: leak, style: hi}
+- {say: "I can smell gas in the kitchen", intent: leak, style: en}
+- {say: "delivery wale ne extra paise maange", intent: extra_money, style: hi}
+- {say: "the delivery boy asked for 50 rupees extra", intent: extra_money, style: en}
+- {say: "booking cancel karni hai", intent: cancel, style: hi}
+- {say: "please cancel my booking", intent: cancel, style: en}
+- {say: "address change karna hai", intent: address, style: hi}
+- {say: "new connection chahiye", intent: address, style: hi}
+- {say: "kitne ka hai cylinder", intent: price, style: hi}
+- {say: "how much is a refill", intent: price, style: en}
+- {say: "agency se baat karni hai", intent: agent, style: hi}
+- {say: "haan ji", intent: none, yes: true, style: hi}
+- {say: "हाँ जी ठीक है", intent: none, yes: true, style: hi}
+- {say: "theek hai kar do", intent: none, yes: true, style: hi}
+- {say: "nahi abhi nahi", intent: none, no: true, style: hi}
+- {say: "नहीं", intent: none, no: true, style: hi}
+- {say: "yes please", intent: none, yes: true, style: en}
+- {say: "chaar chaar ek shunya shunya do teen", intent: none, digits: "4410023"}
+- {say: "double four one zero zero two three", intent: none, digits: "4410023"}
+- {say: "मेरा कंज़्यूमर नंबर ४४१००२३ है", intent: none, digits: "4410023", style: hi}
+- {say: "4410023", intent: none, digits: "4410023"}
