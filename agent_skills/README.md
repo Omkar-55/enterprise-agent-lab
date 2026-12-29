@@ -14,12 +14,32 @@ The skills have not yet been run end to end with a live model; the
 with/without-skill comparison below is ready to run but has no published
 results yet.
 
-## Start here: three skills to try first
+## Start here: three things to try first
 
 Each runs from its own folder with no API key. The output below comes from
 the scripts, trimmed to the lines that matter and lightly reformatted to fit.
 
-**1. [invoice-three-way-match](skills/invoice-three-way-match): which vendor invoices are safe to pay.**
+**1. [AI launch readiness](workflows/ai-launch-readiness): should this AI feature leave pilot?**
+Four skills check the PRD, the eval results, retrieval quality, and the cost
+and latency at launch traffic, against the thresholds in the PRD. Then one
+page gives the verdict:
+
+```text
+$ cd workflows/ai-launch-readiness
+$ python3 run_launch_readiness.py --format md
+# Launch readiness: NO GO
+Blocked by: answer_quality, retrieval. Conditions: prd.
+answer_quality | FAIL (blocking) | pass rate 83% (bar 90%); critical failures: hd-03, hd-05; requirements below bar: R4
+retrieval      | FAIL (blocking) | hit@5 74% overall; by question type how-to 100%, numeric 0%, policy 100%
+cost           | PASS            | USD 802 a month at 40x pilot traffic (budget USD 1,000)
+prd            | FAIL (condition)| lint score 96; 1 high issue(s): No kill switch or rollback
+```
+
+The two blocking gates tell one story. The failing eval cases are exact
+amounts, such as the hotel limit, and the retriever finds none of the numeric
+questions' sources. The fix is in search, not in the prompt.
+
+**2. [invoice-three-way-match](skills/invoice-three-way-match): which vendor invoices are safe to pay.**
 Six invoices against their purchase orders and goods receipts:
 
 ```text
@@ -36,7 +56,7 @@ its number is reformatted (`AIS-2026-1187` vs `AIS/2026/1187`). It also
 misses billing that only goes over the receipt when you add up earlier
 invoices.
 
-**2. [contract-obligations](skills/contract-obligations): renewal deadlines, with every date backed by a quote.**
+**3. [contract-obligations](skills/contract-obligations): renewal deadlines, with every date backed by a quote.**
 The model reads the contracts into JSON, and the script checks each key value
 against the contract text before building the calendar:
 
@@ -53,27 +73,10 @@ Checks:
 The second line is the point: an extracted value that the contract doesn't
 support is caught before anyone relies on it.
 
-**3. [rag-retrieval-eval](skills/rag-retrieval-eval): did the new retriever actually help?**
-20 labelled help-desk questions, a keyword retriever against hybrid search
-with a reranker:
-
-```text
-$ cd skills/rag-retrieval-eval
-$ python3 scripts/retrieval_eval.py examples/qrels.csv examples/run_bm25.csv --compare examples/run_hybrid_rerank.csv --queries examples/queries.csv --format md
-ndcg@5 mean change -0.0008 (95% CI [-0.2699, 0.2658]); 7 wins, 6 losses, 6 ties; sign test p = 1.0.
-By category: how-to +0.667, numeric -0.9049, policy -0.0228
-- The 95% interval includes 0, so neither run is better overall on ndcg@5; decide by query type.
-```
-
-The average says nothing changed. The split by query type shows that the new
-retriever fixes how-to questions and loses every question about an amount or
-a limit.
-
-**Then see two skills working together:** [workflows/](workflows) chains
-vendor checks with invoice matching into a weekly payment run, customer
-health with receivables into one plan per account, four AI product skills
-into a launch go or no-go, and SOC 2 evidence with access review into one
-audit fix list.
+**Then see the other workflows:** [workflows/](workflows) also chains vendor
+checks with invoice matching into a weekly payment run, customer health with
+receivables into one plan per account, and SOC 2 evidence with access review
+into one audit fix list.
 
 ## All skills
 
@@ -142,7 +145,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 342 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 347 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -153,6 +156,34 @@ python3 scripts/analyze_statement.py examples/salaried_statement.csv --proposed-
 ```
 
 ## Use the skills in Claude Code
+
+The skills come as Claude Code plugins, one per team, from a marketplace in
+this folder (`.claude-plugin/marketplace.json`). Install only the bundle you
+need:
+
+| Plugin | Skills |
+|---|---|
+| `finance-skills` | bank statement underwriting, financial ratios, three-way match, vendor onboarding, KYC, expense audit, collections |
+| `revenue-skills` | ticket triage, pipeline review, customer health, sales commissions, feedback themes |
+| `operations-skills` | supply chain exceptions, cloud cost, incident postmortems, data contracts, rosters, forecast backtests |
+| `product-ai-skills` | PRD and launch brief, eval sets, A/B readouts, metric SQL, LLM cost and latency, release notes, RAG retrieval |
+| `compliance-skills` | contract obligations, SOC 2 evidence, access review |
+| `enterprise-skills-all` | all of the above |
+
+```bash
+git clone https://github.com/Omkar-55/enterprise-agent-lab.git
+claude plugin marketplace add ./enterprise-agent-lab/agent_skills
+claude plugin install finance-skills@enterprise-agent-lab
+```
+
+Skills from a plugin are named with its prefix, such as
+`/finance-skills:invoice-three-way-match`, but you don't need to type them:
+Claude picks a skill when your request matches its description. These steps
+were checked with `claude plugin validate` and a clean install of every bundle
+on Claude Code 2.1.358. `tests/test_plugins.py` keeps the bundles in step with
+the skills folder.
+
+Without plugins, copy the skill folders instead:
 
 ```bash
 ./install.sh                    # copies the skills to ~/.claude/skills (all your projects)
@@ -581,7 +612,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (342 tests, no network):** every script on every example
+- **Tested here (347 tests, no network):** every script on every example
   against saved output; both workflows' decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
@@ -629,8 +660,9 @@ agent_skills/
 │   ├── feedback-theme-coding/        SKILL.md, scripts/themes.py, references/coding_guide.md, examples/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
 ├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, audit-readiness
+├── .claude-plugin/              marketplace.json: the team plugin bundles
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
-├── tests/     test_skills.py, test_messy_inputs.py, test_awkward_inputs.py, test_workflows.py, golden/
+├── tests/     test_skills.py, test_messy_inputs.py, test_awkward_inputs.py, test_workflows.py, test_plugins.py, golden/
 ├── install.sh
 ├── .env.example
 └── requirements-dev.txt
