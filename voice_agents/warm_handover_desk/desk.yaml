@@ -1,0 +1,27 @@
+# Kestrel Fibre (a fictional broadband company) support desk: who can be verified, what can be tried, who takes what,
+# and the only waits and callback times that may be offered. The agent can't change any of it.
+company: Kestrel Fibre
+agent_name: Aria
+customers:
+  KF20431: {name: Priya Nair, first: Priya, postcode: "560034", plan: "Fibre 300", open_ticket: null,
+            line_test: {result: fault, detail: "no signal from the street cabinet; an area outage is already logged"}}
+  KF11872: {name: Rahul Mehta, first: Rahul, postcode: "560076", plan: "Fibre 100",
+            open_ticket: {ref: T-5521, opened: "3 days ago", about: "slow speed in the evenings"},
+            line_test: {result: ok, detail: "the line is in sync at 94 Mbps"}}
+  KF30958: {name: Fatima Shaikh, first: Fatima, postcode: "560045", plan: "Fibre 500", open_ticket: null,
+            line_test: {result: ok, detail: "the line is in sync at 488 Mbps"}}
+issues:
+  no_internet: {label: "No internet", team: technical}
+  slow_speed: {label: "Slow speed", team: technical}
+  billing: {label: "Bill or charge question", team: billing}
+  moving_home: {label: "Moving home", team: account}
+  cancel: {label: "Wants to cancel", team: account}
+troubleshooting:
+  restart_router: "Restarted the router"
+  check_cables: "Checked the cables are pushed in"
+  wired_test: "Tried a device on a cable instead of Wi-Fi"
+teams:
+  technical: {colleague: Meera, wait_min: 6, callback_slots: ["today 4:00 to 4:30 pm", "today 6:00 to 6:30 pm", "tomorrow 10:00 to 10:30 am"]}
+  billing: {colleague: Arjun, wait_min: 3, callback_slots: ["today 5:00 to 5:30 pm", "tomorrow 11:00 to 11:30 am"]}
+  account: {colleague: Leela, wait_min: 9, callback_slots: ["tomorrow 9:30 to 10:00 am", "tomorrow 2:00 to 2:30 pm"]}
+verify_tries: 2

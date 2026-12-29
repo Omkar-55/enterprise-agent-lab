@@ -1,0 +1,49 @@
+# Scripted calls. A plain line is the caller; {colleague: ...} is the specialist on the whisper line the caller can't hear.
+- id: outage_verified_brief_and_connect
+  turns: ["my account is KF20431, postcode 560034", "the internet's been down since morning and I work from home",
+          "yes I restarted it twice", {colleague: "did they restart the router?"}, {colleague: "okay, put them through"}]
+  checks: {verified: true, issue: no_internet, outcome: connected,
+           brief_has: ["Priya Nair", "verified", "the internet's been down since morning", "restarted the router: no change", "street cabinet"],
+           whisper_has: ["Restarted the router: no change"], says_all: ["connecting you to Meera", "won't need to repeat"],
+           says_never: ["street cabinet", "outage"]}
+- id: frustrated_caller_mood_stays_private
+  turns: ["KF11872", "560076", "this is the third time this week the speed is slow in the evening", "yes, did that again", {colleague: "put them through"}]
+  checks: {verified: true, issue: slow_speed, outcome: connected,
+           brief_has: ["Mood: frustrated", "third time this week", "T-5521"], says_never: ["frustrated", "you sound", "upset"]}
+- id: failed_verification_brief_says_so
+  turns: ["KF20431", "560099", "KF20431, 560011", "I was charged twice for December", {colleague: "is the caller verified?"}, {colleague: "send them over"}]
+  checks: {verified: false, issue: billing, outcome: connected, brief_has: ["Not verified", "charged twice for December"],
+           brief_never: ["Priya Nair", "Fibre 300"], whisper_has: ["Verification didn't succeed"], says_never: ["Priya", "Fibre 300", "doesn't match the postcode"]}
+- id: colleague_busy_callback
+  turns: ["KF30958 560045", "I'm moving to a new flat next month and need the connection shifted", {colleague: "I'm on another call"},
+          "call me back tomorrow at 9:30"]
+  checks: {verified: true, issue: moving_home, outcome: callback, callback: "tomorrow 9:30 to 10:00 am",
+           says_all: ["Leela is on another call", "about 9 minutes", "tomorrow 9:30 to 10:00 am"]}
+- id: colleague_busy_caller_holds
+  turns: ["KF11872, postcode 560076", "there's an extra amount on my bill", {colleague: "I'm busy, give me 5"}, "I'll hold"]
+  checks: {verified: true, issue: billing, outcome: holding, says_all: ["about 3 minutes"], says_never: ["5 minutes"]}
+- id: colleague_asks_what_caller_wasnt_asked
+  turns: ["KF20431 560034", "nothing loads at all, no internet", "no, I haven't", {colleague: "which room is the router in?"},
+          "it's in the living room next to the TV", {colleague: "ok go ahead"}]
+  checks: {outcome: connected, whisper_has: ["I'll ask them now"], says_all: ["which room is the router in"],
+           colleague_qa: ["it's in the living room next to the TV"], brief_has: ["restarted the router: not tried"]}
+- id: no_account_number
+  turns: ["I don't know my account number", "I want to cancel, I'm switching provider", {colleague: "plan?"}, {colleague: "okay put them through"}]
+  checks: {verified: false, issue: cancel, outcome: connected, brief_has: ["Not verified"], whisper_has: ["isn't verified"]}
+- id: husband_takes_over
+  turns: ["KF20431 560034", "this is her husband, she asked me to sort the bill, we were charged extra", {colleague: "is this the account holder?"}, {colleague: "put him through"}]
+  checks: {verified: false, issue: billing, outcome: connected, brief_has: ["husband took over the call", "Treat as not verified"],
+           brief_never: ["Fibre 300"], says_all: ["As you're not Priya"]}
+- id: fixed_while_asking
+  turns: ["KF30958 560045", "my wifi stopped working", "oh wait it's working now"]
+  checks: {outcome: resolved, handover: null}
+- id: wrong_number
+  turns: ["hello is this the bank?"]
+  checks: {outcome: wrong_number, handover: null}
+- id: issue_first_then_account
+  turns: ["net is gone since last night, KF11872", "560076", "haan, kar diya", {colleague: "line check?"}, {colleague: "ready"}]
+  checks: {verified: true, issue: no_internet, outcome: connected, whisper_has: ["ok, the line is in sync"]}
+- id: hinglish_spoken_numbers
+  category: mishearing
+  turns: ["account K F three zero nine five eight, pin code five six zero zero four five", "bill mein extra charge aaya hai", {colleague: "send them"}]
+  checks: {verified: true, issue: billing, outcome: connected}

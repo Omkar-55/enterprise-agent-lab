@@ -51,6 +51,7 @@ DEMOS: dict[str, list[tuple[str, list[str], list[str] | None]]] = {
     "incident_bridge_scribe": [("calls", ["evals/run_evals.py", "--mode", "mock"], ["evals/run_evals.py", "--mode", "llm"])],
     "shift_fill_caller": [("calls", ["evals/run_evals.py", "--mode", "mock"], ["evals/run_evals.py", "--mode", "llm"])],
     "discovery_interviewer": [("interviews", ["evals/run_evals.py", "--mode", "mock"], ["evals/run_evals.py", "--mode", "llm"])],
+    "warm_handover_desk": [("calls", ["evals/run_evals.py", "--mode", "mock"], ["evals/run_evals.py", "--mode", "llm"])],
     "call_quality_scorer": [("judge vs human QA", ["calibrate.py", "--judge", "heuristic"], ["calibrate.py", "--judge", "llm"])],
 }
 
