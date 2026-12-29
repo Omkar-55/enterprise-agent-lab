@@ -12,8 +12,10 @@ Each demo starts from a business problem, runs on your laptop **without an API k
 | **[Legacy desktop agent](computer_use_agents/legacy_desktop_agent)** keys claims into a green-screen terminal from screenshots alone | **[Shelf audit agent](image_video_agents/shelf_audit_agent)** finds out-of-stocks against the shelf plan |
 | ![Six motor claims, each routed to fast-track, adjuster review or investigation](image_video_agents/claim_photo_triage/example_output/contact_sheet.png) | ![Six product photos before and after automatic checks and fixes](image_video_agents/catalog_image_agent/example_output/contact_sheet.png) |
 | **[Claim photo triage](image_video_agents/claim_photo_triage)** routes motor claims and shows why | **[Catalog image agent](image_video_agents/catalog_image_agent)** fixes listing photos and flags wrong ones |
+| ![A damaged-chair ticket with policy checks, a recommended partial refund and approve buttons](generative_ui_agents/refund_approval_agent/docs/screenshot.png) | ![Revenue by region with totals, a chart and filters](generative_ui_agents/sales_insights_agent/docs/screenshot.png) |
+| **[Refund approval agent](generative_ui_agents/refund_approval_agent)** prepares the case; a person decides | **[Sales insights agent](generative_ui_agents/sales_insights_agent)** answers a question with a live dashboard |
 
-*All four pictures are output from offline runs on synthetic sample data.*
+*All six pictures come from offline runs on synthetic sample data.*
 
 ## What the demos have in common
 
@@ -33,6 +35,11 @@ Each demo starts from a business problem, runs on your laptop **without an API k
 | [Payment reminder outbound call](voice_agents/payment_reminder_outbound_call) | Overdue-payment calls carry compliance risk. Checks consent and local calling hours, confirms the right person, then takes a promise to pay or routes hardship and disputes. |
 | [Call quality scorer](voice_agents/call_quality_scorer) | Quality teams hear only a sample of calls. Scores every transcript for compliance and service, with coaching tips and a check against a human reviewer. |
 | [Conversational IVR router](voice_agents/conversational_ivr_router) | "Press 1 for billing" menus send callers to the wrong team. Asks what the call is about, settles simple jobs and hands over with context. |
+| [Vehicle service booking](voice_agents/vehicle_service_booking) | Workshop booking lines tie up advisors. Turns a described fault into jobs, a price estimate and a slot that has the right bay and technician. |
+| [Retailer voice ordering](voice_agents/retailer_voice_ordering) | Shop owners order by phone in mixed Hindi and English. Matches nicknames to the catalogue, checks stock and credit, and reads the order back. |
+| [Post-visit survey caller](voice_agents/post_call_survey_agent) | Survey scores arrive without reasons. Calls after a repair visit, codes the reason and routes safety issues urgently. |
+| [Live agent assist](voice_agents/live_agent_assist) | Support agents miss disclosures and warning signs mid-call. Prompts them line by line, then writes the summary and wrap-up code. |
+| [Candidate phone screen](voice_agents/candidate_phone_screen) | High-volume hiring stalls at the first call. Asks every applicant the same approved questions and books interviews; recruiters decide. |
 
 ### 🖥️ [Computer use agents](computer_use_agents)
 
@@ -44,6 +51,9 @@ Each demo starts from a business problem, runs on your laptop **without an API k
 | [Helpdesk + CRM agent](computer_use_agents/helpdesk_crm_agent) | Support staff copy customer context between two apps. Triages tickets by the team's written rules and drafts replies for approval. |
 | [Legacy desktop agent](computer_use_agents/legacy_desktop_agent) | Claims get re-typed into a green-screen system. Works from pixels only, with approval before each registration. |
 | [Supplier price monitor](computer_use_agents/supplier_price_monitor) | Distributors change web prices after the contract is signed. Checks two supplier portals against contract prices and drafts a query to each supplier. Read-only. |
+| [Access provisioning agent](computer_use_agents/access_provisioning_agent) | Some software has no admin API, so leavers keep access for days. Handles joiners, movers and leavers in the admin screens. |
+| [Compliance evidence collector](computer_use_agents/compliance_evidence_agent) | Security audits need proof from every admin console each quarter. Tests the settings and builds the evidence pack. |
+| [CRM duplicate cleanup](computer_use_agents/crm_dedupe_agent) | Duplicate accounts split deal history. Finds them by rules and merges them in the CRM's own screen. |
 
 ### 🧰 [Agent skills](agent_skills)
 
@@ -61,6 +71,18 @@ Folders in the open [Agent Skills](https://agentskills.io/specification) format 
 | [PRD and launch brief](agent_skills/skills/prd-launch-brief) | Drafts or reviews a requirements doc for an AI feature and flags missing metrics, evals and kill switches. |
 | [Metric definition check](agent_skills/skills/metric-definition-check) | A dashboard number can differ from its written definition. Tests the metric's SQL against the definition before launch. |
 | [A/B test readout](agent_skills/skills/ab-test-readout) | Experiments get called too early or on broken data. Checks the test before giving a ship, wait or stop recommendation. |
+| [KYC file review](agent_skills/skills/kyc-file-review) | Checks customer identity files for missing, expired or mismatched documents and owners who still need checks. |
+| [Vendor onboarding checks](agent_skills/skills/vendor-onboarding-checks) | Validates a new Indian vendor's tax, bank and registration details, and catches duplicates before the vendor is created. |
+| [Expense claim audit](agent_skills/skills/expense-claim-audit) | Checks expense claims against policy, including split and duplicate claims. |
+| [Collections prioritiser](agent_skills/skills/collections-prioritiser) | Turns an unpaid-invoice list into a ranked worklist with the next reminder drafted for each customer. |
+| [Customer health score](agent_skills/skills/customer-health-score) | Scores accounts from usage, support and relationship signals, and ranks the renewals at risk. |
+| [Pipeline review](agent_skills/skills/pipeline-review) | Prepares the weekly sales forecast call and flags deals with weak or missing data. |
+| [Workforce roster check](agent_skills/skills/workforce-roster-check) | Checks a shift roster against working-time rules, headcount and required skills. |
+| [Cloud cost review](agent_skills/skills/cloud-cost-review) | Finds spend spikes and waste in a cloud bill and projects month-end cost by team. |
+| [LLM cost and latency](agent_skills/skills/llm-cost-latency) | Shows what each AI feature costs per successful call and prices what-if changes. |
+| [Data quality contract](agent_skills/skills/data-quality-contract) | Checks a dataset against its agreed rules and decides whether it can be published. |
+| [Incident postmortem](agent_skills/skills/incident-postmortem) | Merges alerts, deploys and chat into one timeline and drafts a blameless postmortem. |
+| [Release notes writer](agent_skills/skills/release-notes-writer) | Turns merged code changes into customer-facing notes and flags breaking changes with no migration step. |
 
 ### 🧩 [Generative UI agents](generative_ui_agents)
 
@@ -77,6 +99,13 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Service request agent](generative_ui_agents/service_request_agent) | IT and HR requests bounce because of wrong forms and unclear approvers. One message opens the right form and approval chain. |
 | [Incident war room](generative_ui_agents/incident_war_room_agent) | On-call engineers lose the first minutes of an outage gathering context. Groups alerts, names the likely cause and keeps one live screen; people confirm the rollback. |
 | [Procurement quote agent](generative_ui_agents/procurement_quote_agent) | Vendor quotes arrive in shapes that can't be compared. Prices them like for like, checks purchasing policy and drafts the award for a buyer. |
+| [Fraud case review agent](generative_ui_agents/fraud_case_review_agent) | Fraud analysts need the reason behind every alert. Ranks cases, explains each score and requires a second person for high-risk releases. |
+| [Contract review agent](generative_ui_agents/contract_review_agent) | Legal teams re-read the same vendor terms. Grades each clause against a buying playbook and builds the negotiation pack. |
+| [Deal desk agent](generative_ui_agents/deal_desk_agent) | Discount approvals slow deals down. Builds a quote, shows who must approve it and offers structures that need less approval. |
+| [Replenishment planner](generative_ui_agents/replenishment_planner_agent) | Order quantities are often guesses. Plans a warehouse's weekly orders and flags stock-out and excess risks. |
+| [Shift roster agent](generative_ui_agents/shift_roster_agent) | One absence can break a week's roster. Repairs it with the fewest moves, within labour rules. |
+| [Media mix planner](generative_ui_agents/media_mix_planner_agent) | Campaign budgets get split by habit. Splits spend by expected return and shows what a different split would cost. |
+| [Onboarding plan agent](generative_ui_agents/onboarding_plan_agent) | New starters arrive before their laptop does. Plans every team's tasks back from day one and flags what can't finish in time. |
 
 ### 🖼️ [Image and video agents](image_video_agents)
 
@@ -88,6 +117,13 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Claim photo triage](image_video_agents/claim_photo_triage) | Small honest motor claims wait behind suspicious ones. Fast-tracks clean claims and refers reused or edited photos. |
 | [Video ad compliance](image_video_agents/video_ad_compliance) | Fund and finance ads break rules in the small print. Checks each video for banned claims, missing footnotes and disclaimers that are too short or too small. |
 | [Field inspection checker](image_video_agents/field_inspection_checker) | Technicians close jobs with missing or reused photos. Checks each job's photos against the job sheet, then accepts it, returns it or sends it to audit. |
+| [Returns photo grader](image_video_agents/returns_grading_agent) | Online returns wait for manual inspection. Grades condition from a photo, then sets the refund and where the item goes next. |
+| [Parcel label checker](image_video_agents/parcel_label_checker) | Wrong labels send parcels to the wrong place. Checks each label against the dispatch list before the carrier collects. |
+| [Site safety video check](image_video_agents/site_safety_video) | Near misses go unseen in camera footage. Flags missing safety gear and people near forklifts, with every head pixelated. |
+| [Dashboard screenshot QA](image_video_agents/dashboard_qa_agent) | Wrong numbers reach leadership in screenshots. Compares every figure and bar with the source data before it is sent. |
+| [Architecture diagram reviewer](image_video_agents/architecture_diagram_reviewer) | Design risks hide in diagrams. Reads the picture into a graph and checks it for security and reliability gaps. |
+| [UI accessibility audit](image_video_agents/ui_accessibility_audit) | Accessibility failures surface late. Measures contrast, tap targets and labels in a screenshot and gives the exact fix. |
+| [Whiteboard to action items](image_video_agents/whiteboard_actions_agent) | Workshop actions stay on the board. Reads every note and turns it into tickets with owners and working-day dates. |
 
 ## Quick start
 
