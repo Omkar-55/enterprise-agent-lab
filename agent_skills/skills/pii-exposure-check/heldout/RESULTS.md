@@ -22,3 +22,5 @@ First run, before any fix: 8 of 8.
 | company_pan | A company's PAN (fourth letter C), not a person's | pass |
 
 All eight passed on the first run. The same person wrote the script and these files, so this shows it handles the cases it was designed for; it is not a blind test. Known gaps it is not tested on here: names, addresses and health details in free text, landline numbers, and ids from other countries.
+
+After the first run, the Aadhaar-like values in these files were replaced with UIDAI's published test numbers, so that no sample could be a real person's number; the cases and expected results did not change, and all eight still pass.

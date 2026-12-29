@@ -55,7 +55,7 @@
       "kind": "aadhaar",
       "confidence": "low",
       "why": "12 digits that pass the Verhoeff check but the column looks like an id",
-      "sample": "40********05"
+      "sample": "99********47"
     },
     {
       "line": 2,
@@ -79,7 +79,7 @@
       "kind": "aadhaar",
       "confidence": "high",
       "why": "12 digits that pass the Verhoeff check",
-      "sample": "23**********24"
+      "sample": "99**********58"
     },
     {
       "line": 3,

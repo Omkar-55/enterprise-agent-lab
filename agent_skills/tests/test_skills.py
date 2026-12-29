@@ -1487,21 +1487,21 @@ pii = load("pii-exposure-check", "pii_scan.py")
 
 
 def test_pii_check_digits():
-    assert pii.verhoeff_ok("234567890124") and not pii.verhoeff_ok("234567890125")
+    assert pii.verhoeff_ok("999941057058") and not pii.verhoeff_ok("999941057059")
     assert pii.luhn_ok("4111111111111111") and not pii.luhn_ok("4111111111111112")
 
 
 def test_pii_id_column_lowers_confidence():
-    kinds = {(k, c) for k, _, _, c, _ in pii.scan_value("400000000005", "order_id")}
+    kinds = {(k, c) for k, _, _, c, _ in pii.scan_value("999971658847", "order_id")}
     assert kinds == {("aadhaar", "low")}
-    kinds = {(k, c) for k, _, _, c, _ in pii.scan_value("2345 6789 0124", "notes")}
+    kinds = {(k, c) for k, _, _, c, _ in pii.scan_value("9999 4105 7058", "notes")}
     assert kinds == {("aadhaar", "high")}
 
 
 def test_pii_never_prints_full_values():
     r = subprocess.run([sys.executable, "scripts/pii_scan.py", "examples/support_export.csv", "--destination", "llm"],
                        cwd=SKILLS / "pii-exposure-check", capture_output=True, text=True)
-    assert "4111 1111 1111 1111" not in r.stdout and "2345 6789 0124" not in r.stdout and "asha.rao@example.com" not in r.stdout
+    assert "4111 1111 1111 1111" not in r.stdout and "9999 4105 7058" not in r.stdout and "asha.rao@example.com" not in r.stdout
     assert json.loads(r.stdout)["verdict"] == "do_not_share" and r.returncode == 1
 
 
@@ -1515,3 +1515,26 @@ def test_pii_masked_copy_only_when_masking_is_enough(tmp_path):
     r = subprocess.run([sys.executable, "scripts/pii_scan.py", str(src), "--destination", "llm", "--redact-out", str(out)],
                        cwd=SKILLS / "pii-exposure-check", capture_output=True, text=True)
     assert json.loads(r.stdout)["verdict"] == "redact_first" and "[EMAIL]" in out.read_text() and "a.person" not in out.read_text()
+
+
+# ---- sample data must not be able to belong to a real person ----
+
+def test_sample_identifiers_are_reserved_or_test_values():
+    import pathlib
+    sample = [f for f in ROOT.rglob("*") if f.suffix.lower() in (".csv", ".json", ".jsonl", ".md", ".txt")
+              and "eval_results" not in f.parts and f.name != "README.md"]
+    reserved = {"example.com", "example.org", "example.net"}
+    test_cards = {"4111111111111111", "5555555555554444"}
+    uidai_test = {"999941057058", "999971658847", "999933119405", "999955183433", "999990501894"}
+    for f in sample:
+        t = f.read_text(errors="replace")
+        for m in re.finditer(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})", t):
+            assert m.group(1).lower() in reserved, f"{f}: email domain {m.group(1)} is not reserved for examples"
+        for m in re.finditer(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)", t):
+            d = re.sub(r"\D", "", m.group())
+            if 13 <= len(d) <= 19 and pii.luhn_ok(d) and len(d) in (15, 16):
+                assert d in test_cards, f"{f}: {d[:4]}... passes the card check but is not a published test number"
+        for m in re.finditer(r"(?<!\d)([2-9]\d{3})[\s-]?(\d{4})[\s-]?(\d{4})(?!\d)", t):
+            d = "".join(m.groups())
+            if pii.verhoeff_ok(d):
+                assert d in uidai_test, f"{f}: {d[:4]}... passes the Aadhaar check but is not a UIDAI test number"

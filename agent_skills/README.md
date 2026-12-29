@@ -149,7 +149,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 464 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 465 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -581,8 +581,9 @@ The average hasn't moved (interval spans 0), but the new retriever drops every e
 The golden tests check the scripts on the examples they were built with. To see how the featured skills cope with
 data they have not seen, each has a `heldout/` folder of messy inputs written the way real exports arrive (rupee
 signs, Excel artefacts, re-keyed duplicates, bold-text headings, model output still in a code fence). Each round's
-expected results were written and committed before the scripts were run on its files. Once a round is used to make
-fixes it counts as seen, and the next round is the honest number.
+expected results were written and committed before the scripts were run on its files, and each round was pushed
+before any fix that used it, so the commit history shows the test files landing ahead of the fixes. Once a round is
+used to make fixes it counts as seen, and the next round is the honest number.
 
 | Skill | Round 1, before fixes | Round 2 (new files), before fixes | Round 2, after fixes from round 1 |
 |---|---|---|---|
@@ -739,7 +740,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (464 tests, no network):** every script on every example
+- **Tested here (465 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
@@ -754,6 +755,25 @@ Design choices that matter for enterprise use:
   SQL). `harness/skill_eval.py` has 30 cases ready for any OpenAI-compatible
   API; results will be published here once run.
 - All data in `examples/` is synthetic. Names, companies and amounts are made up.
+
+## About the sample data
+
+Every name, company, invoice and amount in the examples, workflows and held-out files is made up. For the
+identifiers a checker has to recognise:
+
+| Identifier | What the samples use | Can it belong to someone? |
+|---|---|---|
+| Email | Addresses at `example.com`, `example.org` and `example.net`, reserved for documentation (RFC 2606) | No |
+| Payment card | 4111 1111 1111 1111 and 5555 5555 5555 4444, widely published test numbers that are not issued to cardholders | No |
+| Aadhaar | UIDAI's published test numbers (999941057058, 999971658847); the "fails the check" cases use numbers that fail the Verhoeff check digit | No |
+| GSTIN | Made-up PANs inside a GSTIN with a correct check digit, so the checks can be tested; the "invalid" cases fail the check digit | Not guaranteed: India has no reserved test range |
+| PAN, Udyam number | Made-up values in the right format | Not guaranteed, for the same reason |
+| Mobile number | Made-up 10-digit numbers | Not guaranteed: no range is reserved for fiction |
+| IFSC | Real-format branch codes; branch codes are public and identify a bank branch, not a person | Branch codes may be real; the account numbers next to them are made up |
+
+None of the values was copied from a real record, and none of the "not guaranteed" ones should be looked up or
+used outside these tests. This covers the `agent_skills/` folder; the other folders in this repository are checked
+by their own READMEs.
 
 ## Layout
 
