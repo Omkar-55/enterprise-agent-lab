@@ -106,9 +106,38 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-11 tests: the scenario eval (development set must pass, no unreviewed errors on the frozen test set), the fail-safe, the rule reader, pricing policy (authority tiers, margin floor, services cap, payment and term effects), option search reaching the ask with less approval, the quote surface and the Use this button, Recalculate with the services cap, the CFO case and bad input, Submit needing a reason and building the chain, the grounding check on model output, and fallback when the model fails.
+13 tests (11 for the A2UI demo, 2 for the MCP server): the scenario eval (development set must pass, no unreviewed errors on the frozen test set), the fail-safe, the rule reader, pricing policy (authority tiers, margin floor, services cap, payment and term effects), option search reaching the ask with less approval, the quote surface and the Use this button, Recalculate with the services cap, the CFO case and bad input, Submit needing a reason and building the chain, the grounding check on model output, and fallback when the model fails.
 
 **Not tested:** this hasn't run against a live model yet, so reading real rep messages (ranges like "150 to 200 users", "same as last year") is unmeasured. Price book and policy are made up and much simpler than a real CPQ.
+
+## Use it from an MCP client
+
+The pricing also runs as an MCP server, `deal-desk`, so you can use it from an MCP client on your own laptop. Its tools are `price_deal` (the priced quote, shown in the view), `structure_options` (other terms and payment schedules that reach the customer's ask with less approval) and `submit_for_approval` (drafts the approval request; nothing is sent). The main tool declares an [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) `ui://` resource, so a client that supports MCP Apps shows an interactive view inside the chat that **changes as the rep acts**: move the discount slider or change the term and the view re-prices through `tools/call`, and the annual value, margin, approver and approval chain update in front of them; a margin under the floor turns its tile amber. "Find structures that need less approval" lists options with a **Use** button that re-prices with that structure. A client without MCP Apps still gets the structured result and can call the same tools.
+
+```bash
+cd generative_ui_agents/deal_desk_agent
+pip install -r requirements.txt          # includes the MCP Python SDK
+python mcp_server.py                      # stdio server; your client starts this itself
+```
+
+To add it to a client that reads a JSON config (for example Claude Desktop's `claude_desktop_config.json`), use absolute paths:
+
+```json
+{
+  "mcpServers": {
+    "deal-desk": {
+      "command": "/absolute/path/to/.venv/bin/python",
+      "args": ["/absolute/path/to/enterprise-agent-lab/generative_ui_agents/deal_desk_agent/mcp_server.py"]
+    }
+  }
+}
+```
+
+With Claude Code: `claude mcp add deal-desk -- /absolute/path/to/.venv/bin/python /absolute/path/to/.../deal_desk_agent/mcp_server.py`. To poke at the raw protocol without a chat client, the MCP Inspector works too: `npx @modelcontextprotocol/inspector python mcp_server.py`.
+
+Then ask something like "Price 6 sites and 180 users with analytics and premium support, the customer wants 25% off". The server calls no model and sends nothing.
+
+**Tested:** 2 protocol tests (`tests/test_mcp_server.py`) run the same session in process and over stdio, the way a desktop client starts the server: list the tools, check that `price_deal` points at the `ui://` resource and has an output schema, read the resource (MCP App MIME type, no external scripts or fetches), and call every tool, covering each approval tier, the margin floor, the services cap, bad input, structure options sorted by approver, and a draft refused without a reason. A jsdom test (`tests/mcp_app_view.test.mjs`) runs the view with a fake host: the handshake, a slider move that re-prices and changes the approver from Account executive to VP sales, options with Use, the draft, and a tool error shown to the rep. **Not tested:** it hasn't been added to a real desktop client yet, so how each client draws the view is unconfirmed.
 
 ## PM notes
 
@@ -148,3 +177,4 @@ pytest -q tests
 | `intake.py` | Rule and model readers for the rep's message, with the grounding check |
 | `agent.py` | Quote surface (configure, lines, options, submit), recalculation, approval request |
 | `app.py`, `static/index.html` | FastAPI app and chat page with protocol inspector |
+| `mcp_server.py`, `mcp_app.html` | The same pricing as an MCP server with an MCP Apps view |

@@ -1,0 +1,129 @@
+{
+ "list": {
+  "structuredContent": {
+   "sites": 6,
+   "users": 180,
+   "addons": [
+    "analytics",
+    "premium_support"
+   ],
+   "term_years": 1,
+   "payment": "annual",
+   "discount_pct": 0.0,
+   "services_discount_pct": 0.0,
+   "lines": [
+    {
+     "item": "Platform, per site",
+     "qty": 6.0,
+     "list_total": "₹36,00,000",
+     "net_total": "₹36,00,000",
+     "note": ""
+    },
+    {
+     "item": "User seats",
+     "qty": 180.0,
+     "list_total": "₹16,20,000",
+     "net_total": "₹15,39,000",
+     "note": "5% volume discount"
+    },
+    {
+     "item": "Analytics add-on",
+     "qty": 6.0,
+     "list_total": "₹9,00,000",
+     "net_total": "₹9,00,000",
+     "note": ""
+    },
+    {
+     "item": "Premium support (24x7)",
+     "qty": 1.0,
+     "list_total": "₹9,18,000",
+     "net_total": "₹9,05,850",
+     "note": "15% of subscription"
+    },
+    {
+     "item": "Implementation",
+     "qty": 6.0,
+     "list_total": "₹24,00,000",
+     "net_total": "₹24,00,000",
+     "note": "One-off"
+    }
+   ],
+   "acv": "₹69,44,850",
+   "tcv": "₹93,44,850",
+   "list_acv": "₹70,38,000",
+   "effective_discount_pct": 1.3,
+   "margin_pct": 66.9,
+   "margin_floor_pct": 60.0,
+   "below_floor": false,
+   "approver": "Account executive",
+   "approval_chain": [],
+   "problems": [],
+   "notes": []
+  }
+ },
+ "d25": {
+  "structuredContent": {
+   "sites": 6,
+   "users": 180,
+   "addons": [
+    "analytics",
+    "premium_support"
+   ],
+   "term_years": 1,
+   "payment": "annual",
+   "discount_pct": 25.0,
+   "services_discount_pct": 0.0,
+   "lines": [
+    {
+     "item": "Platform, per site",
+     "qty": 6.0,
+     "list_total": "₹36,00,000",
+     "net_total": "₹27,00,000",
+     "note": ""
+    },
+    {
+     "item": "User seats",
+     "qty": 180.0,
+     "list_total": "₹16,20,000",
+     "net_total": "₹11,54,250",
+     "note": "5% volume discount"
+    },
+    {
+     "item": "Analytics add-on",
+     "qty": 6.0,
+     "list_total": "₹9,00,000",
+     "net_total": "₹6,75,000",
+     "note": ""
+    },
+    {
+     "item": "Premium support (24x7)",
+     "qty": 1.0,
+     "list_total": "₹9,18,000",
+     "net_total": "₹6,79,388",
+     "note": "15% of subscription"
+    },
+    {
+     "item": "Implementation",
+     "qty": 6.0,
+     "list_total": "₹24,00,000",
+     "net_total": "₹24,00,000",
+     "note": "One-off"
+    }
+   ],
+   "acv": "₹52,08,638",
+   "tcv": "₹76,08,638",
+   "list_acv": "₹70,38,000",
+   "effective_discount_pct": 26.0,
+   "margin_pct": 60.5,
+   "margin_floor_pct": 60.0,
+   "below_floor": false,
+   "approver": "VP sales",
+   "approval_chain": [
+    "Sales manager",
+    "VP sales"
+   ],
+   "problems": [],
+   "notes": []
+  }
+ }
+}

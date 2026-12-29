@@ -1,6 +1,6 @@
 # Generative UI agents
 
-Agents that answer with **interface, not just text**: forms, dashboards, approval cards, war rooms and planning screens built for the person in front of them, and updated in place as the work moves. Twenty-two enterprise use cases, from insurance claims to incident response to contract review, including two whose screens update live while a long job runs. Two of them also run as MCP servers you can add to an MCP client on your own laptop ([below](#use-as-mcp-servers)). All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
+Agents that answer with **interface, not just text**: forms, dashboards, approval cards, war rooms and planning screens built for the person in front of them, and updated in place as the work moves. Twenty-two enterprise use cases, from insurance claims to incident response to contract review, including two whose screens update live while a long job runs. Three of them also run as MCP servers you can add to an MCP client on your own laptop ([below](#use-as-mcp-servers)). All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
 
 ## Start here
 
@@ -17,7 +17,7 @@ Every demo folder has a screenshot at the top of its README, taken from the runn
 
 ## Use as MCP servers
 
-Two demos also ship as MCP servers with an interactive MCP Apps view, so you can add them to an MCP client on your own laptop: [Procurement quote comparison](./procurement_quote_agent#use-it-from-an-mcp-client) (`quote-desk`) and [Access review](./access_review_agent#use-it-from-an-mcp-client) (`access-review`). Each README has the config to paste. [MCP Apps vs A2UI](./mcp_apps_vs_a2ui) shows the same idea side by side with A2UI.
+Three demos also ship as MCP servers with an interactive MCP Apps view, so you can add them to an MCP client on your own laptop: [Procurement quote comparison](./procurement_quote_agent#use-it-from-an-mcp-client) (`quote-desk`), [Access review](./access_review_agent#use-it-from-an-mcp-client) (`access-review`) and [Deal desk](./deal_desk_agent#use-it-from-an-mcp-client) (`deal-desk`, whose view re-prices and changes the approver as you move the discount). Each README has the config to paste. [MCP Apps vs A2UI](./mcp_apps_vs_a2ui) shows the same idea side by side with A2UI.
 
 ## Evals
 
@@ -109,7 +109,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 179 Python tests across the twenty-two demos (mock mode plus scripted fake models for the LLM paths), 25 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and three MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-two servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium.
+- **Tested in a sandbox:** 181 Python tests across the twenty-two demos (mock mode plus scripted fake models for the LLM paths), 26 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and four MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-two servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

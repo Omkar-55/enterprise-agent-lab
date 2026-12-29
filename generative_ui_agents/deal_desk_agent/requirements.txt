@@ -3,6 +3,7 @@ uvicorn[standard]>=0.30
 python-dotenv>=1.0
 a2ui-core==0.10.0     # Google's reference A2UI library; validates every message we send
 openai>=1.40          # OpenAI-compatible client used for OpenRouter and DeepSeek
+mcp>=2.4,<3           # MCP Python SDK, only for mcp_server.py
 # Optional, only if you pick these providers:
 # anthropic
 # google-genai

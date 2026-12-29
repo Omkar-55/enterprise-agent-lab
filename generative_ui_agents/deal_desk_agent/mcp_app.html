@@ -1,0 +1,152 @@
+<!doctype html>
+<!--
+  MCP App view for the deal-desk server (served as ui://deal-desk/quote).
+  The host shows it in a sandboxed iframe and talks JSON-RPC 2.0 over postMessage:
+  ui/initialize -> ui/notifications/initialized -> tool-result. When the rep moves a
+  slider or changes the term, the view calls price_deal through tools/call and redraws:
+  the approver, the chain and the margin warning change as they act. No external
+  scripts or fetches: the default MCP Apps CSP blocks them.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2933; background: #fff; }
+  .wrap { padding: 14px 16px; }
+  h2 { margin: 0; font-size: 17px; } .sub { color: #616e7c; font-size: 12px; margin: 2px 0 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+  .tile { border: 1px solid #e4e7eb; border-radius: 8px; padding: 8px 10px; }
+  .tile .l { color: #616e7c; font-size: 12px; } .tile .v { font-size: 18px; font-weight: 700; }
+  .tile.warn { border-color: #f0b429; background: #fffbea; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 6px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e4e7eb; }
+  th { color: #616e7c; font-weight: 600; } td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  fieldset { border: 1px solid #e4e7eb; border-radius: 8px; margin: 12px 0 0; padding: 8px 12px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  .w { display: grid; grid-template-columns: 150px 1fr 60px; gap: 8px; align-items: center; margin: 4px 0; }
+  select, input[type=text], textarea { font: inherit; padding: 6px; border: 1px solid #cbd2d9; border-radius: 6px; box-sizing: border-box; }
+  input[type=text], textarea { width: 100%; }
+  button { font: 600 13px system-ui, sans-serif; background: #2457d6; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; margin-top: 8px; }
+  button.secondary { background: #fff; color: #2457d6; border: 1px solid #2457d6; }
+  .chain { font-size: 13px; margin-top: 4px; } .notes { font-size: 12px; color: #616e7c; margin: 4px 0 0; padding-left: 18px; }
+  .msg { margin-top: 8px; font-size: 13px; } .msg.err { color: #b3261e; } .msg.ok { color: #1d6b37; }
+  :focus-visible { outline: 3px solid #2457d6; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="sub">Waiting for the host…</p></div>
+<script>
+(() => {
+  let nextId = 1;
+  const pending = new Map();
+  const send = (msg) => window.parent.postMessage({ jsonrpc: "2.0", ...msg }, "*");
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, { resolve, reject });
+    send({ id, method, params });
+  });
+  const notify = (method, params) => send({ method, params });
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const resize = () => notify("ui/notifications/size-changed", { width: document.body.scrollWidth, height: document.body.scrollHeight });
+  const $ = (id) => document.getElementById(id);
+
+  window.addEventListener("message", (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data || {};
+    if (m.id !== undefined && pending.has(m.id)) {
+      const p = pending.get(m.id); pending.delete(m.id);
+      m.error ? p.reject(new Error(m.error.message)) : p.resolve(m.result);
+    } else if (m.method === "ui/notifications/tool-result") {
+      render(m.params.structuredContent);
+    }
+  });
+
+  let q = null;
+  const config = () => ({ sites: q.sites, users: q.users, addons: q.addons, term_years: Number($("term").value),
+    payment: $("payment").value, discount_pct: Number($("disc").value), services_discount_pct: q.services_discount_pct });
+
+  function render(d) {
+    if (!d) return;
+    q = d;
+    const customer = $("customer")?.value || "";
+    const just = $("just")?.value || "";
+    const target = $("target")?.value || "25";
+    $("app").innerHTML = `
+      <h2>Quote · ${d.sites} sites, ${d.users} users${d.addons.length ? " · " + esc(d.addons.join(", ").replace(/_/g, " ")) : ""}</h2>
+      <div class="sub">Volume and multi-year discounts are automatic; your extra discount decides who approves.</div>
+      <div class="tiles" role="group" aria-label="Deal summary">
+        <div class="tile"><div class="l">Annual value</div><div class="v" id="acv">${esc(d.acv)}</div></div>
+        <div class="tile"><div class="l">Off list</div><div class="v">${d.effective_discount_pct}%</div></div>
+        <div class="tile ${d.below_floor ? "warn" : ""}"><div class="l">Gross margin</div><div class="v" id="margin">${d.margin_pct}%</div></div>
+        <div class="tile"><div class="l">Approver</div><div class="v" id="approver" role="status">${esc(d.approver)}</div></div>
+      </div>
+      <div class="chain" id="chain">${d.approval_chain.length ? "Approval chain: " + d.approval_chain.map(esc).join(" → ") : "Within the rep's own authority."}</div>
+      ${d.notes.length ? `<ul class="notes">${d.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+      <fieldset><legend>Shape the deal</legend>
+        <div class="w"><label for="disc">Extra discount</label><input type="range" id="disc" min="0" max="40" step="1" value="${d.discount_pct}"><span id="disc_v">${d.discount_pct}%</span></div>
+        <div class="w"><label for="term">Term</label><select id="term">${[1, 2, 3].map((t) => `<option value="${t}" ${t === d.term_years ? "selected" : ""}>${t} year${t > 1 ? "s" : ""}</option>`).join("")}</select><span></span></div>
+        <div class="w"><label for="payment">Payment</label><select id="payment">${["annual", "quarterly"].map((p) => `<option ${p === d.payment ? "selected" : ""}>${p}</option>`).join("")}</select><span></span></div>
+      </fieldset>
+      <table><tr><th>Line</th><th class="num">List</th><th class="num">Net</th><th>Note</th></tr>
+        ${d.lines.map((l) => `<tr><td>${esc(l.item)}</td><td class="num">${esc(l.list_total)}</td><td class="num">${esc(l.net_total)}</td><td>${esc(l.note)}</td></tr>`).join("")}
+        <tr><th>Total contract value</th><th></th><th class="num">${esc(d.tcv)}</th><th></th></tr></table>
+      <fieldset><legend>Customer asked for a discount?</legend>
+        <div class="w"><label for="target">Their ask (% off list)</label><input type="text" id="target" value="${esc(target)}" inputmode="numeric"><span></span></div>
+        <button class="secondary" id="options">Find structures that need less approval</button>
+        <div id="opts"></div>
+      </fieldset>
+      <fieldset><legend>Approval request (a draft; nothing is sent)</legend>
+        <input type="text" id="customer" placeholder="Customer" value="${esc(customer)}" aria-label="Customer">
+        <textarea id="just" rows="2" placeholder="Why this deal needs the discount (needed above your own authority)" aria-label="Reason">${esc(just)}</textarea>
+        <button id="submit">Draft approval request</button>
+        <div class="msg" id="msg" aria-live="polite"></div>
+      </fieldset>`;
+    $("disc").addEventListener("input", (e) => { $("disc_v").textContent = e.target.value + "%"; });
+    $("disc").addEventListener("change", reprice);
+    $("term").addEventListener("change", reprice);
+    $("payment").addEventListener("change", reprice);
+    $("options").addEventListener("click", options);
+    $("submit").addEventListener("click", submit);
+    resize();
+  }
+
+  async function call(name, args) {
+    const res = await request("tools/call", { name, arguments: args });
+    if (res.isError) throw new Error((res.content?.[0]?.text || "Tool failed").replace(/^Error executing tool \w+: /, ""));
+    return res.structuredContent;
+  }
+
+  async function reprice() {
+    try { render(await call("price_deal", config())); } catch (err) { show(err.message, true); }
+  }
+
+  async function options() {
+    try {
+      const o = await call("structure_options", { ...config(), target_pct: Number($("target").value) });
+      $("opts").innerHTML = o.options.length ? `<table><tr><th>Structure</th><th class="num">Extra</th><th class="num">ACV</th><th>Approver</th><th></th></tr>
+        ${o.options.map((x, i) => `<tr><td>${x.term_years} yr, ${esc(x.payment)}</td><td class="num">${x.discount_pct}%</td><td class="num">${esc(x.acv)}</td><td>${esc(x.approver)}</td>
+        <td><button class="secondary use" data-i="${i}">Use</button></td></tr>`).join("")}</table>` : "<p class='sub'>No structure reaches that within policy.</p>";
+      $("opts").querySelectorAll("button.use").forEach((b) => b.addEventListener("click", () => {
+        const x = o.options[Number(b.dataset.i)];
+        $("disc").value = x.discount_pct; $("term").value = String(x.term_years); $("payment").value = x.payment;
+        reprice();
+      }));
+      resize();
+    } catch (err) { show(err.message, true); }
+  }
+
+  async function submit() {
+    try {
+      const a = await call("submit_for_approval", { ...config(), customer: $("customer").value, justification: $("just").value });
+      show(a.summary, !a.ok);
+    } catch (err) { show(err.message, true); }
+  }
+
+  function show(text, err) { const m = $("msg"); m.className = "msg " + (err ? "err" : "ok"); m.textContent = text; resize(); }
+
+  request("ui/initialize", { protocolVersion: "2026-01-26", appCapabilities: {}, clientInfo: { name: "deal-desk-view", version: "1.0.0" } })
+    .then(() => notify("ui/notifications/initialized", {}));
+})();
+</script>
+</body>
+</html>
