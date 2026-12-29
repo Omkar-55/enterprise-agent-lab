@@ -1,6 +1,6 @@
 ---
 name: bank-statement-underwriting
-description: Analyzes a bank statement (CSV export) for loan underwriting and produces a credit memo - monthly cash flow, average balance, recurring salary or business income, existing EMIs and rent, cheque or NACH bounces, cash-deposit share, unexplained large credits, FOIR and the largest new EMI that fits policy. Use when a user shares a bank statement and asks about loan eligibility, creditworthiness, affordability, FOIR, EMI capacity, bounces, or wants an underwriting or credit summary for a salaried or small-business borrower.
+description: Analyzes a bank statement (CSV export) for loan underwriting and produces a credit memo - monthly cash flow, average balance, recurring salary or business income, existing EMIs and rent, cheque or NACH bounces, cash-deposit share, unexplained large credits, FOIR and the largest new EMI that fits policy. Use when a user shares a bank statement and asks about loan eligibility, creditworthiness, affordability, FOIR, EMI capacity, bounces, or wants an underwriting or credit summary for a salaried or small-business borrower. For a company's P&L and balance sheet ratios use financial-ratio-review.
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only). Works in Claude Code, Claude.ai skills and any agent that can run a local script.
 metadata:

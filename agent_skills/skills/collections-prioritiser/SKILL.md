@@ -1,6 +1,6 @@
 ---
 name: collections-prioritiser
-description: Builds the accounts receivable collections worklist - ages open invoices into buckets, ranks customers by overdue amount, age and risk, flags broken promises to pay and customers over their credit limit, routes disputed invoices to a separate resolution queue, holds off customers contacted in the last few days, and gives each customer the next dunning action with a drafted message. Use when a user shares an AR aging report, open invoices or receivables and asks who to chase first, what to say, which accounts to put on credit hold, or for a collections plan or DSO reduction.
+description: Builds the accounts receivable collections worklist - ages open invoices into buckets, ranks customers by overdue amount, age and risk, flags broken promises to pay and customers over their credit limit, routes disputed invoices to a separate resolution queue, holds off customers contacted in the last few days, and gives each customer the next dunning action with a drafted message. Use when a user shares an AR aging report, open invoices or receivables and asks who to chase first, what to say, which accounts to put on credit hold, or for a collections plan or DSO reduction. This is money customers owe you; vendor bills you pay go to invoice-three-way-match.
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only).
 metadata:

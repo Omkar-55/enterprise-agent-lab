@@ -1,6 +1,6 @@
 ---
 name: financial-ratio-review
-description: Reviews a company's financial health from multi-year P&L, balance sheet and cash flow figures - computes growth, margins, ROE, ROCE, liquidity, leverage, interest coverage, DSCR, DSO/DIO/DPO, cash conversion cycle and free cash flow for every year, rates the latest year green, amber or red against sector bands, flags adverse trends, and writes a credit or vendor-risk note. Use when a user shares financial statements or an annual report extract and asks for a ratio analysis, financial health check, credit review, counterparty or supplier due diligence, or whether a company can service more debt.
+description: Reviews a company's financial health from multi-year P&L, balance sheet and cash flow figures - computes growth, margins, ROE, ROCE, liquidity, leverage, interest coverage, DSCR, DSO/DIO/DPO, cash conversion cycle and free cash flow for every year, rates the latest year green, amber or red against sector bands, flags adverse trends, and writes a credit or vendor-risk note. Use when a user shares financial statements or an annual report extract and asks for a ratio analysis, financial health check, credit review, counterparty or supplier due diligence, or whether a company can service more debt. Works from a company's financial statements; for a borrower's bank statement transactions use bank-statement-underwriting.
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only).
 metadata:

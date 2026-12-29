@@ -1,6 +1,6 @@
 ---
 name: data-quality-contract
-description: Checks a dataset against its data contract before it is published or loaded - primary key uniqueness, required fields, types, allowed values (exact, so stray whitespace fails), business ranges, patterns, references to another table, freshness and row-count change vs the previous run - reports failures with counts and example row numbers, and decides publish, publish with warnings or block; also drafts a contract from a sample file. Use when a user shares a CSV extract or table dump and asks to validate it, check data quality, write data quality rules or a data contract, or find out why a pipeline load or dashboard number looks wrong.
+description: Checks a dataset against its data contract before it is published or loaded - primary key uniqueness, required fields, types, allowed values (exact, so stray whitespace fails), business ranges, patterns, references to another table, freshness and row-count change vs the previous run - reports failures with counts and example row numbers, and decides publish, publish with warnings or block; also drafts a contract from a sample file. Use when a user shares a CSV extract or table dump and asks to validate it, check data quality, write data quality rules or a data contract, or find out why a pipeline load or dashboard number looks wrong. For SQL whose logic may not match a metric's definition, use metric-definition-check.
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only).
 metadata:

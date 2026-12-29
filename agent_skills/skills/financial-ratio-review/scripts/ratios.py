@@ -57,6 +57,8 @@ def read_financials(path: Path):
         key = r[0].strip().lower().replace(" ", "_")
         for y, v in zip(years, r[1:]):
             v = v.strip().replace(",", "")
+            if v.startswith("(") and v.endswith(")"):
+                v = "-" + v[1:-1].strip()  # accounting negative, e.g. (1,200)
             if v:
                 try:
                     data[y][key] = float(v)

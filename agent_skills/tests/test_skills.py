@@ -1038,3 +1038,27 @@ def test_soc2_deprovisioning_window_and_missing():
                   terminations=t, removals=rem)
     dep = [f for f in r["findings"] if f["control"] == "deprovisioning"]
     assert r["deprovisioning"]["leavers_in_window"] == 1 and len(dep) == 1 and "aws" in dep[0]["issue"]
+
+
+def test_metric_custom_fixture_periods_and_inconclusive(tmp_path):
+    cm = load("metric-definition-check", "check_metric.py")
+    (tmp_path / "users.csv").write_text("user_id,is_test,signup_at\n1,0,2025-01-01 00:00:00\n")
+    (tmp_path / "orders.csv").write_text("order_id,user_id,created_at,status,amount_inr\n1,1,2025-03-10 05:00:00,completed,100\n")
+    metrics = json.loads((SKILLS / "metric-definition-check/assets/metrics.json").read_text())
+    sql = (SKILLS / "metric-definition-check/examples/revenue_good.sql").read_text()
+    con = cm.load_fixture(tmp_path)
+    assert cm.check("completed_revenue", sql, metrics, con)["verdict"] == "inconclusive"
+    r = cm.check("completed_revenue", sql, metrics, con, [("Mar", "2025-03-01 00:00:00", "2025-04-01 00:00:00")])
+    assert r["verdict"] == "pass" and r["periods"][0]["reference"] == 100
+
+
+def test_descriptions_point_only_to_skills_that_exist():
+    import re as _re
+    names = {p.name for p in SKILLS.iterdir() if (p / "SKILL.md").exists()}
+    for p in SKILLS.iterdir():
+        md = p / "SKILL.md"
+        if not md.exists():
+            continue
+        desc = next(l for l in md.read_text().splitlines() if l.startswith("description: "))
+        refs = _re.findall(r"(?:use |go to |\()([a-z0-9]+(?:-[a-z0-9]+)+)", desc)
+        assert refs == [r for r in refs if r in names], (p.name, refs)

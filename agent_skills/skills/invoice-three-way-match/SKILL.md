@@ -1,6 +1,6 @@
 ---
 name: invoice-three-way-match
-description: Runs the accounts payable three-way match - purchase order vs goods receipt vs vendor invoice - for a batch of invoices, catching price and tax variances, billing beyond what was received or ordered, invoices with no PO or the wrong vendor, header totals that do not add up and duplicate invoices (including reformatted numbers), then gives each invoice an approve or hold decision with the amount at risk and drafts vendor queries. Use when a user shares POs, GRNs or receipts and invoices and asks to match, validate, approve or clear invoices for payment, find duplicates, or prepare an AP exceptions list.
+description: Runs the accounts payable three-way match - purchase order vs goods receipt vs vendor invoice - for a batch of invoices, catching price and tax variances, billing beyond what was received or ordered, invoices with no PO or the wrong vendor, header totals that do not add up and duplicate invoices (including reformatted numbers), then gives each invoice an approve or hold decision with the amount at risk and drafts vendor queries. Use when a user shares POs, GRNs or receipts and invoices and asks to match, validate, approve or clear invoices for payment, find duplicates, or prepare an AP exceptions list. This is for vendor bills you pay (accounts payable); employee expense claims go to expense-claim-audit and money owed to you goes to collections-prioritiser.
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only).
 metadata:

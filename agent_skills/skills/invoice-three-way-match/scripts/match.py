@@ -25,6 +25,40 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
+
+_NUM_WITH_COMMAS = re.compile(r"-?\d{1,3}(,\d{2,3})+(\.\d+)?")
+_PLAIN_NUM = re.compile(r"\d+(\.\d+)?")
+
+
+class CleanDictReader(csv.DictReader):
+    """csv.DictReader for real exports: headers like ' Invoice Date ' become
+    'invoice_date', cells are trimmed, and grouped numbers like 1,20,000.50
+    lose their commas; (1,200) becomes -1200."""
+
+    @property
+    def fieldnames(self):
+        names = csv.DictReader.fieldnames.fget(self)
+        if not names:
+            return names
+        return [re.sub(r"[\s\-]+", "_", (h or "").strip().lower()) for h in names]
+
+    @fieldnames.setter
+    def fieldnames(self, value):
+        csv.DictReader.fieldnames.fset(self, value)
+
+    def __next__(self):
+        row = super().__next__()
+        out = {}
+        for k, v in row.items():
+            if isinstance(v, str):
+                v = v.strip()
+                neg = v.startswith("(") and v.endswith(")")
+                core = v[1:-1].strip() if neg else v
+                if _NUM_WITH_COMMAS.fullmatch(core) or (neg and _PLAIN_NUM.fullmatch(core)):
+                    v = ("-" if neg else "") + core.replace(",", "")
+            out[k] = v
+        return out
+
 DEFAULT_POLICY = Path(__file__).resolve().parent.parent / "assets" / "match_policy.json"
 
 
@@ -34,7 +68,7 @@ class InputError(ValueError):
 
 def read(path, required):
     with open(path, newline="", encoding="utf-8-sig") as f:
-        r = csv.DictReader(f)
+        r = CleanDictReader(f)
         missing = [c for c in required if c not in (r.fieldnames or [])]
         if missing:
             raise InputError(f"{Path(path).name}: missing columns {missing}")

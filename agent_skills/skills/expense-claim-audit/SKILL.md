@@ -1,6 +1,6 @@
 ---
 name: expense-claim-audit
-description: Audits employee expense claims against a travel and expense policy - daily limits by grade summed per day and category, per-attendee caps for client entertainment, receipts above a threshold, non-reimbursable items such as alcohol or fines, missing pre-approval, late submission, unexplained weekend spend, duplicates and split claims (several claims at one merchant on one day that together break a limit) - and decides approve, query or reject per claim with the amount to hold and the question to send. Use when a user shares expense reports or a claims export and asks to audit, approve, check against policy, or find duplicates or policy breaches.
+description: Audits employee expense claims against a travel and expense policy - daily limits by grade summed per day and category, per-attendee caps for client entertainment, receipts above a threshold, non-reimbursable items such as alcohol or fines, missing pre-approval, late submission, unexplained weekend spend, duplicates and split claims (several claims at one merchant on one day that together break a limit) - and decides approve, query or reject per claim with the amount to hold and the question to send. Use when a user shares expense reports or a claims export and asks to audit, approve, check against policy, or find duplicates or policy breaches. Not for vendor invoices (invoice-three-way-match).
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only).
 metadata:

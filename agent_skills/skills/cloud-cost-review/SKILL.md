@@ -1,6 +1,6 @@
 ---
 name: cloud-cost-review
-description: Runs a weekly cloud cost (FinOps) review from billing exports - finds spend anomalies per project and service against each series' own baseline and groups them into events with extra spend so far, lists waste (idle VMs, unattached disks, old snapshots, unused load balancers) with monthly savings, measures untagged spend, and projects month-end spend per team against budget. Use when a user shares AWS, Azure or GCP cost and usage data or a billing CSV and asks why costs went up, what to cut, whether a team will exceed budget, or for a FinOps or cloud spend report.
+description: Runs a weekly cloud cost (FinOps) review from billing exports - finds spend anomalies per project and service against each series' own baseline and groups them into events with extra spend so far, lists waste (idle VMs, unattached disks, old snapshots, unused load balancers) with monthly savings, measures untagged spend, and projects month-end spend per team against budget. Use when a user shares AWS, Azure or GCP cost and usage data or a billing CSV and asks why costs went up, what to cut, whether a team will exceed budget, or for a FinOps or cloud spend report. For per-feature LLM token costs and latency use llm-cost-latency.
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only).
 metadata:

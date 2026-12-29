@@ -16,7 +16,9 @@ Standard library only (sqlite3).
 
 Usage:
   check_metric.py --metric completed_revenue --sql candidate.sql
-                  [--metrics metrics.json] [--fixture DIR] [--format json|md]
+                  [--metrics metrics.json] [--fixture DIR] [--period START END ...] [--format json|md]
+A fixture folder holds one CSV per table (file name = table name). Exit code
+0 pass, 1 fail, 3 inconclusive (the reference is empty in every period).
 The SQL uses the named parameters :start and :end ('YYYY-MM-DD HH:MM:SS', IST).
 """
 from __future__ import annotations
@@ -43,10 +45,15 @@ FORBIDDEN = re.compile(r"\b(insert|update|delete|drop|alter|create|attach|pragma
 def load_fixture(folder: Path) -> sqlite3.Connection:
     con = sqlite3.connect(":memory:")
     for f in sorted(Path(folder).glob("*.csv")):
-        with open(f, newline="") as fh:
-            rows = list(csv.DictReader(fh))
-        cols = list(rows[0].keys())
-        con.execute(f"CREATE TABLE {f.stem} ({', '.join(cols)})")
+        with open(f, newline="", encoding="utf-8-sig") as fh:
+            reader = csv.reader(fh)
+            header = [h.strip() for h in next(reader, [])]
+            rows = [dict(zip(header, r)) for r in reader if r]
+        if not header:
+            continue
+        cols = header
+        q = lambda name: '"' + name.replace('"', '""') + '"'
+        con.execute(f"CREATE TABLE {q(f.stem)} ({', '.join(q(c) for c in cols)})")
 
         def conv(v):
             try:
@@ -56,8 +63,8 @@ def load_fixture(folder: Path) -> sqlite3.Connection:
                     return float(v)
                 except ValueError:
                     return v
-        con.executemany(f"INSERT INTO {f.stem} VALUES ({', '.join('?' * len(cols))})",
-                        [[conv(r[c]) for c in cols] for r in rows])
+        con.executemany(f"INSERT INTO {q(f.stem)} VALUES ({', '.join('?' * len(cols))})",
+                        [[conv(r.get(c, "")) for c in cols] for r in rows])
     con.execute("PRAGMA query_only = ON")
     return con
 
@@ -101,27 +108,32 @@ def run(con, sql, start, end):
         return None, str(e)
 
 
-def check(metric_name, sql, metrics, con):
+def check(metric_name, sql, metrics, con, period_list=None):
     m = metrics["metrics"].get(metric_name)
     if m is None:
         raise KeyError(f"unknown metric {metric_name!r}; known: {sorted(metrics['metrics'])}")
+    period_list = period_list or [tuple(x) for x in m.get("periods", [])] or PERIODS
     notes = lint(sql, m["requires"])
     periods = []
     if not any(level == "error" for level, _ in notes):
-        for label, start, end in PERIODS:
+        for label, start, end in period_list:
             got, err = run(con, sql, start, end)
             ref, _ = run(con, m["reference_sql"], start, end)
             periods.append({"period": label, "candidate": got, "reference": ref, "match": err is None and got == ref, "error": err})
     matches = bool(periods) and all(p["match"] for p in periods)
+    # A reference of zero or nothing in every period means the fixture does not
+    # exercise this metric (wrong dates or tables), so a match proves nothing.
+    empty = bool(periods) and all(p["reference"] in (None, 0) for p in periods)
     diagnosis = []
     if periods and not matches and not any(p["error"] for p in periods):
         for name, vsql in m["variants"].items():
-            if all(run(con, vsql, s, e)[0] == p["candidate"] for (_, s, e), p in zip(PERIODS, periods)):
+            if all(run(con, vsql, s, e)[0] == p["candidate"] for (_, s, e), p in zip(period_list, periods)):
                 diagnosis.append(name)
     return {
         "metric": metric_name,
         "definition": m["definition"],
-        "verdict": "pass" if matches and not any(l == "error" for l, _ in notes) else "fail",
+        "verdict": ("inconclusive" if empty and matches else
+                    "pass" if matches and not any(l == "error" for l, _ in notes) else "fail"),
         "periods": periods,
         "likely_bug": diagnosis,
         "lint": [{"level": l, "message": msg} for l, msg in notes],
@@ -145,15 +157,20 @@ def main(argv=None):
     p.add_argument("--sql", required=True, type=Path)
     p.add_argument("--metrics", type=Path, default=DEFAULT_METRICS)
     p.add_argument("--fixture", type=Path, default=DEFAULT_FIXTURE)
+    p.add_argument("--period", nargs=2, action="append", metavar=("START", "END"),
+                   help="period to test, 'YYYY-MM-DD HH:MM:SS' IST, half-open; repeat for several "
+                        "(default: the metric's own periods, else the bundled fixture's)")
     p.add_argument("--format", choices=["json", "md"], default="json")
     a = p.parse_args(argv)
+    plist = [(f"{s_} to {e_}", s_, e_) for s_, e_ in a.period] if a.period else None
     try:
-        res = check(a.metric, a.sql.read_text(encoding="utf-8"), json.loads(a.metrics.read_text()), load_fixture(a.fixture))
+        res = check(a.metric, a.sql.read_text(encoding="utf-8"), json.loads(a.metrics.read_text()),
+                    load_fixture(a.fixture), plist)
     except (KeyError, FileNotFoundError, json.JSONDecodeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     print(json.dumps(res, indent=2) if a.format == "json" else to_markdown(res))
-    return 0 if res["verdict"] == "pass" else 1
+    return {"pass": 0, "fail": 1}.get(res["verdict"], 3)
 
 
 if __name__ == "__main__":
