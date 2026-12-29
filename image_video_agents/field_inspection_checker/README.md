@@ -76,6 +76,12 @@ JOB-205  AUDIT           JOB-205_serial.jpg is the same photo as JOB-201_serial.
 Eval: verdict accuracy 1.0, no missed or extra findings
 ```
 
+## Scenario eval: harder jobs
+
+`python evals/run_evals.py` builds 16 meter-replacement jobs (photos with EXIF time and GPS) in two sets. The model's reading of each photo is simulated from what was drawn; EXIF, the geofence, the time window, reuse hashing and sharpness run for real. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
+
+**First run, before any fixes: dev 7/8 (88%), held-out 6/8 (75%).** Full table: [`evals/results.md`](evals/results.md).
+
 ## PM notes
 
 ### Success metrics
