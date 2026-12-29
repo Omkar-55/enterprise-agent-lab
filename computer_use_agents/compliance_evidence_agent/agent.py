@@ -46,14 +46,16 @@ def collect_scripted(browser: Any, urls: dict[str, str], needed: dict[str, list[
         if app == "nimbus":  # values live in form fields: read the outline, which shows field values
             outline = bot.must("read_page", filter="interactive")
             for k in keys:
-                m = re.search(rf'^\s*\w+ "{re.escape(LABELS[app][k])}" value="([^"]*)"', outline, re.MULTILINE)
+                # The label as written, or the same label with words added after it ("... (2SV)"): never a guess between settings.
+                m = re.search(rf'^\s*\w+ "{re.escape(LABELS[app][k])}(?: [^"]*)?" value="([^"]*)"', outline, re.MULTILINE)
                 if m:
                     out.settings[(app, k)] = {"value": m.group(1), "url": url}
         else:  # a summary list: label on one line, value on the next
             lines = [l.strip() for l in bot.must("get_page_text").splitlines() if l.strip()]
             for k in keys:
-                if LABELS[app][k] in lines:
-                    out.settings[(app, k)] = {"value": lines[lines.index(LABELS[app][k]) + 1], "url": url}
+                hit = next((i for i, l in enumerate(lines) if l == LABELS[app][k] or l.startswith(LABELS[app][k] + " ")), None)
+                if hit is not None and hit + 1 < len(lines):
+                    out.settings[(app, k)] = {"value": lines[hit + 1], "url": url}
     for app in urls:
         url = urls[app] + PAGES[app]["users"]
         bot.must("navigate", url=url)

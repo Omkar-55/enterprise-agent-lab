@@ -55,6 +55,15 @@ class ReadOnlyGuard:
         return True
 
 
+def _renewer(app: str, base: str, cookies: dict):
+    """Sign in again for the browser and for the harness's own reads (they share the session); the model never holds it."""
+    def renew() -> dict:
+        cookies[app] = httpx.post(f"{base}/login", data={"username": LOGINS[app][1], "password": PASSWORD},
+                                  follow_redirects=False, timeout=30).cookies
+        return {"name": LOGINS[app][0], "value": cookies[app].get(LOGINS[app][0]), "url": base}
+    return renew
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--orders", type=Path, default=HERE / "orders.csv")
@@ -82,7 +91,8 @@ def main(argv: list[str] | None = None) -> int:
         guard = ReadOnlyGuard(audit)
         bc = [{"name": LOGINS[c][0], "value": cookies[c].get(LOGINS[c][0]), "url": b} for c, b in urls.items()]
         with PlaywrightBrowser(allowed_origins=list(urls.values()), audit=audit, headless=not args.headed, executable_path=default_executable(),
-                               slow_mo_ms=args.slow_mo, cookies=bc, url_policy=make_url_policy(list(urls.values())), confirm=guard) as browser:
+                               slow_mo_ms=args.slow_mo, cookies=bc, url_policy=make_url_policy(list(urls.values())), confirm=guard,
+                               relogin={b: _renewer(c, b, cookies) for c, b in urls.items()}) as browser:
             guard.browser = browser
             print(f"\n[1/3] Tracking {len(orders)} shipments on {len(urls)} carrier portals with the {args.planner} planner")
             if args.planner == "scripted":

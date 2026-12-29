@@ -77,10 +77,22 @@ def triage_scripted(browser: Any, helpdesk: str, crm: str, ticket_id: str) -> Ru
         want = expected(account, subject, body)
 
         bot.must("switch_tab", tab_id=HD_TAB)
-        page = bot.must("read_page", filter="interactive")
-        bot.must("form_input", target=bot.target(bot.ref("combobox", "^Priority$", page)), value=want["priority"])
-        bot.must("form_input", target=bot.target(bot.ref("combobox", "^Queue$", page)), value=want["queue"])
-        bot.must("left_click", target=bot.target(bot.ref("button", "^Save triage$", page)))
+        ticket_url = f"{helpdesk}/tickets/{ticket_id}"
+
+        def save_triage() -> None:
+            if bot.browser.page.url.split("?")[0] != ticket_url:
+                bot.must("navigate", url=ticket_url)
+            page = bot.must("read_page", filter="interactive")
+            bot.must("form_input", target=bot.target(bot.ref("combobox", "^Priority$", page)), value=want["priority"])
+            bot.must("form_input", target=bot.target(bot.ref("combobox", "^Queue$", page)), value=want["queue"])
+            bot.must("left_click", target=bot.target(bot.ref("button", "^Save triage$", page)))
+
+        def triage_saved() -> bool:
+            bot.must("navigate", url=ticket_url)
+            page = bot.must("read_page", filter="interactive")
+            return all(re.search(rf'combobox "{k}"[^\n]*value="{re.escape(want[k.lower()])}"', page) for k in ("Priority", "Queue"))
+
+        submit_once(bot, save_triage, triage_saved, f"triage of {ticket_id}")
 
         if account is None:
             note = f"No CRM match for {email}. Routed to Triage for a person to qualify."
@@ -88,8 +100,6 @@ def triage_scripted(browser: Any, helpdesk: str, crm: str, ticket_id: str) -> Ru
             note = f"{account['company']} | {account['tier']} | Account manager {account['manager']} | Renewal {account['renewal']}"
             if account["overdue_days"] > 60:
                 note += f" | Billing hold: {account['overdue_days']} days overdue"
-        ticket_url = f"{helpdesk}/tickets/{ticket_id}"
-
         def shows(section: str, needle: str) -> bool:
             """The look-up before any redo: is it already on the ticket?"""
             bot.must("navigate", url=ticket_url)

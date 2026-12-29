@@ -37,6 +37,13 @@ def test_session_ended_after_f10_is_checked_in_claims_inquiry_not_rekeyed(tmp_pa
     assert (tmp_path / "report.md").read_text().count("CL26-") <= 4  # two claims, no third registration
 
 
+def test_system_busy_at_f10_is_pressed_again_not_skipped(tmp_path, monkeypatch):
+    monkeypatch.setenv("CUA_FAULTS", json.dumps([{"kind": "busy", "times": 2}]))
+    assert main(["--approval", "approve", "--out", str(tmp_path)]) == 0
+    claims = json.loads((tmp_path / "claims_on_file.json").read_text())
+    assert len(claims) == 2 and len({c["claim_no"] for c in claims}) == 2
+
+
 def test_claims_inquiry_lists_claims_on_a_policy():
     t = Kestrel400()
     t.claims.append({"claim_no": "CL26-0004471", "policy": "MTR4418820", "loss_date": "20/12/2026", "cause": "AC", "amount": 42000})

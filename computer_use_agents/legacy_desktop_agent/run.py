@@ -41,8 +41,15 @@ def main(argv: list[str] | None = None) -> int:
     out = args.out or HERE / "runs" / datetime.now().strftime("%Y%m%d-%H%M%S")
     out.mkdir(parents=True, exist_ok=True)
     audit = AuditLog(out / "audit.jsonl")
-    drop = next((f.get("after_claim", 1) for f in faults_from_env() if f.get("kind") == "session_drop"), 0)
-    app = Kestrel400(drop_after_register=drop)  # CUA_FAULTS='[{"kind": "session_drop", "after_claim": 1}]' drops the session after F10
+    # Failure runs: CUA_FAULTS='[{"kind": "session_drop", "after_claim": 1}]', or "busy" (times), "broadcast" (text), "tab_order".
+    faults = {f.get("kind"): f for f in faults_from_env()}
+    app = Kestrel400(drop_after_register=faults.get("session_drop", {}).get("after_claim", 0),
+                     busy_f10=faults.get("busy", {}).get("times", 0), broadcast=faults.get("broadcast", {}).get("text", ""),
+                     tab_order_changed="tab_order" in faults)
+    if faults:
+        from cua_kit import faults as F
+
+        F.INJECTORS.append(app)  # the failure run reads app.fired to see which faults actually happened
     gate = RegisterApproval(app, mode=args.approval, audit=audit)
     outcomes: list[Outcome] = []
     print(f"\n[1/2] Registering {len(claims)} claims on KESTREL/400 ({args.planner} planner, approval: {args.approval})")
@@ -74,6 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     report = "\n".join(lines) + "\n"
     (out / "report.md").write_text(report)
     (out / "outcomes.json").write_text(json.dumps([o.as_dict() for o in outcomes], indent=2))
+    (out / "claims_on_file.json").write_text(json.dumps(app.claims, indent=2))  # what the terminal now holds
     print(f"\n[2/2] Report: {out / 'report.md'}   Session recording: {out / 'session.gif'}\n\n{report}")
     return 0
 

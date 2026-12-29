@@ -25,23 +25,28 @@ python -m invoice_entry_agent.fault_eval          # the failure-injection run
 The recovery numbers are for the scripted planner and the shared harness; the model planners have not been measured
 under these faults yet. What failed is listed in each report: renamed fields are not guessed, so those runs stop safely.
 
+Every demo has since been run under its own set of injected failures: 133 of 147 recovered across 14 demos, in the
+offline mode. [What broke when we broke the page](WHAT_BROKE.md) sums up the failure types, the duplicate-submission
+finding, the fixes and what still fails.
+
 ## All demos
 
 | Demo | Job it does | Human in the loop | Status |
 |---|---|---|---|
 | [invoice_entry_agent](invoice_entry_agent) | Reads vendor invoice PDFs, checks them, keys clean ones into a legacy AP portal with no API | Approves every "Submit for payment" after a PDF-vs-portal diff | Working |
-| [qa_regression_agent](qa_regression_agent) | Runs a plain-English regression checklist on a release candidate, files bugs with repro steps and screenshots | Approves each new bug; transactions on the app under test are always refused | Working |
+| [qa_regression_agent](qa_regression_agent) | Runs a plain-English regression checklist on a release candidate, files bugs with repro steps and screenshots | Approves each new bug; transactions on the app under test are always refused; recovered 7 of 8 injected failures | Working |
 | [settlement_recon_agent](settlement_recon_agent) | Collects payouts from a payment gateway dashboard and credits from a bank portal, reconciles them in code, lists breaks with next steps | Reads only; a person sends the drafted query to the gateway; recovered 9 of 10 injected failures | Working |
-| [helpdesk_crm_agent](helpdesk_crm_agent) | Triages support tickets using customer context from a CRM in a second tab, by the team's written rules, and drafts replies | Approves every customer reply; internal triage and notes run on their own | Working |
-| [legacy_desktop_agent](legacy_desktop_agent) | Keys web-form insurance claims into a green-screen terminal from screenshots alone (no DOM, no API) | Approves every F10 register after a claim-vs-terminal diff | Working |
+| [helpdesk_crm_agent](helpdesk_crm_agent) | Triages support tickets using customer context from a CRM in a second tab, by the team's written rules, and drafts replies | Approves every customer reply; internal triage and notes run on their own; recovered 11 of 12 injected failures | Working |
+| [legacy_desktop_agent](legacy_desktop_agent) | Keys web-form insurance claims into a green-screen terminal from screenshots alone (no DOM, no API) | Approves every F10 register after a claim-vs-terminal diff; recovered 5 of 6 injected failures | Working |
 | [supplier_price_monitor](supplier_price_monitor) | Reads two distributor catalogs behind trade logins, checks every value against its page, compares with the contract price list, drafts supplier queries | Reads only; cart, order and quote actions are refused; a buyer sends the drafts | Working |
 | [access_provisioning_agent](access_provisioning_agent) | Turns today's HR joiner, mover and leaver events into a plan from the access policy, carries it out in two SaaS admin consoles with no API, verifies the end state | Approves privileged roles and removals; anything outside the plan is refused at the click | Working |
-| [compliance_evidence_agent](compliance_evidence_agent) | Reads security settings and user lists from two SaaS admin consoles, tests them against SOC 2 / ISO 27001 style controls, builds a hashed evidence pack | Reads only; remediation notes are drafts for the control owner | Working |
+| [compliance_evidence_agent](compliance_evidence_agent) | Reads security settings and user lists from two SaaS admin consoles, tests them against SOC 2 / ISO 27001 style controls, builds a hashed evidence pack | Reads only; remediation notes are drafts for the control owner; recovered 9 of 10 injected failures | Working |
 | [crm_dedupe_agent](crm_dedupe_agent) | Finds duplicate CRM accounts by readable rules (tax ID, domain + name, never two tax IDs) and merges them in the CRM's field-by-field merge screen | Approves every merge after a side-by-side diff; unplanned merges or field choices are refused; recovered 11 of 12 injected failures | Working |
-| [shipment_exceptions_agent](shipment_exceptions_agent) | Tracks every open order's waybill on two carrier portals (one page per shipment, and bulk), checks each status on its page, and sorts exceptions by who acts | Read-only: reschedule and change-address requests are refused; customer messages are drafts | Working |
+| [shipment_exceptions_agent](shipment_exceptions_agent) | Tracks every open order's waybill on two carrier portals (one page per shipment, and bulk), checks each status on its page, and sorts exceptions by who acts | Read-only: reschedule and change-address requests are refused; customer messages are drafts; recovered 9 of 10 injected failures | Working |
 | [job_posting_agent](job_posting_agent) | Maps one approved job spec onto two job boards' forms and limits, fills each board up to publish, and checks the board's own preview against the spec | Publishes only after the preview matches the spec field for field and a person approves; live postings checked after; recovered 11 of 12 injected failures | Working |
 | [supplier_certificate_agent](supplier_certificate_agent) | Uploads renewed ISO, insurance and REACH certificates to two customers' supplier portals, holds a renewal for the wrong legal entity and chases a missing one | Each submission only after the portal's review page matches the plan and a person approves; the file on record is checked byte for byte; uploads confined to the planned files; recovered 11 of 12 injected failures | Working |
 | [marketplace_sync_agent](marketplace_sync_agent) | Keeps price, stock and status on two marketplace seller portals in step with the ERP export: an inline grid on one, edit pages on the other | Every save checked against the plan; moves over 15% and delistings need a person's yes; a price below the floor is held as a data error; recovered 11 of 12 injected failures | Working |
+| [payer_claims_agent](payer_claims_agent) | Checks every claim on a clinic's worklist on two health insurers' provider portals, turns status and reason codes into next steps, and sends the treatment notes a payer asked for | Each records send needs a person's yes and only the planned file can be attached; appeals and disputes are drafts; recovered 11 of 12 injected failures | Working |
 
 Every web demo's README shows a GIF recorded from its scripted run. Set `CUA_RECORD=run.gif` on any run to record your own.
 

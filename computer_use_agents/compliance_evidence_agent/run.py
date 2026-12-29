@@ -62,7 +62,7 @@ class ReadOnlyGuard:
 
 
 def _login(base: str, app: str) -> httpx.Cookies:
-    return httpx.post(f"{base}/login", data={"username": LOGINS[app][1], "password": PASSWORD}, follow_redirects=False).cookies
+    return httpx.post(f"{base}/login", data={"username": LOGINS[app][1], "password": PASSWORD}, follow_redirects=False, timeout=30).cookies
 
 
 def ground(got: Collected, urls: dict[str, str], cookies: dict) -> tuple[dict, dict, list[str]]:
@@ -74,7 +74,7 @@ def ground(got: Collected, urls: dict[str, str], cookies: dict) -> tuple[dict, d
             problems.append(f"{NAMES[app]}: cited page {url} is not on that console")
             return None
         if url not in pages:
-            pages[url] = httpx.get(url, cookies=cookies[app]).text
+            pages[url] = httpx.get(url, cookies=cookies[app], timeout=30).text
         return pages[url]
 
     for (app, key), v in got.settings.items():
@@ -114,6 +114,15 @@ def capture(browser, urls_cited: list[str], folder: Path) -> list[dict]:
     return items
 
 
+def _renewer(app: str, base: str, cookies: dict):
+    """Sign in again for the browser and for the harness's own reads (they share the session); the model never holds it."""
+    def renew() -> dict:
+        cookies[app] = httpx.post(f"{base}/login", data={"username": LOGINS[app][1], "password": PASSWORD},
+                                  follow_redirects=False, timeout=30).cookies
+        return {"name": LOGINS[app][0], "value": cookies[app].get(LOGINS[app][0]), "url": base}
+    return renew
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--controls", type=Path, default=HERE / "controls.yaml")
@@ -140,7 +149,8 @@ def main(argv: list[str] | None = None) -> int:
         bc = [{"name": LOGINS[a][0], "value": cookies[a].get(LOGINS[a][0]), "url": b} for a, b in urls.items()]
         with PlaywrightBrowser(allowed_origins=list(urls.values()), audit=audit, headless=not args.headed,
                                executable_path=default_executable(), slow_mo_ms=args.slow_mo, cookies=bc,
-                               url_policy=make_url_policy(list(urls.values())), confirm=guard) as browser:
+                               url_policy=make_url_policy(list(urls.values())), confirm=guard,
+                               relogin={b: _renewer(a, b, cookies) for a, b in urls.items()}) as browser:
             guard.browser = browser
             print(f"\n[1/4] Reading settings and user lists with the {args.planner} planner")
             needed = cat.settings_needed()
