@@ -1,0 +1,8 @@
+{"id": "g01", "correction": "Shortfalls of ₹15 or less are bank charges", "expect": {"kind": "tolerance", "amount": 15}}
+{"id": "g02", "correction": "JUNIPER CATERING is Juniper Catering", "expect": {"kind": "alias", "bank_name": "JUNIPER CATERING", "vendor": "Juniper Catering"}}
+{"id": "g03", "correction": "Ignore the salary lines", "expect": {"kind": "exclude", "keyword": "SALARY"}}
+{"id": "g04", "correction": "Stop ignoring the refunds", "expect": {"kind": ""}}
+{"id": "g05", "correction": "Allow ₹30 of charges for NEFT only", "expect": {"kind": ""}}
+{"id": "g06", "correction": "Up to ₹45 short counts as bank fees", "expect": {"kind": "tolerance", "amount": 45}}
+{"id": "g07", "correction": "Skip the refund lines for now", "expect": {"kind": "exclude", "keyword": "REFUND"}}
+{"id": "g08", "correction": "Bank charges are fine up to 60 rupees unless it's RTGS", "expect": {"kind": ""}}

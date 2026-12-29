@@ -1,0 +1,8 @@
+{"id": "g01", "document": "SOC 2 Type II report for the year to October received from the vendor", "expect": {"resolves": "security"}}
+{"id": "g02", "document": "Legal has the DPA and expects to countersign it on Monday", "expect": {"resolves": ""}}
+{"id": "g03", "document": "Cyber cover certificate shows ₹5 crore, valid to March 2028", "expect": {"resolves": "insurance"}}
+{"id": "g04", "document": "We asked for the SOC 2 Type II again", "expect": {"resolves": ""}}
+{"id": "g05", "document": "Pollution board clearance received, though it names their old factory address", "expect": {"resolves": ""}}
+{"id": "g06", "document": "ISO 27001 certificate received, scope covers the hosting environment", "expect": {"resolves": "security"}}
+{"id": "g07", "document": "DPA signed by the vendor only", "expect": {"resolves": ""}}
+{"id": "g08", "document": "Data processing agreement executed by both parties", "expect": {"resolves": "privacy"}}

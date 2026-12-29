@@ -1,0 +1,8 @@
+{"id": "g01", "text": "Offline mode has to make it this quarter, the field teams keep asking", "expect": {"action": "pin", "item": "R1"}}
+{"id": "g02", "text": "Hold off on recurring maintenance schedules", "expect": {"action": "drop", "item": "R14"}}
+{"id": "g03", "text": "If Platform gets the contractor, pin the ERP sync", "expect": {"action": ""}}
+{"id": "g04", "text": "Two people are joining Web in January", "expect": {"action": "capacity", "team": "Web", "delta": 2}}
+{"id": "g05", "text": "Drop the GPS tracking, nobody uses it", "expect": {"action": "drop", "item": "R8"}}
+{"id": "g06", "text": "Rather than SSO, let's do the audit export first", "expect": {"action": ""}}
+{"id": "g07", "text": "Photo proof of work can't slip again", "expect": {"action": "pin", "item": "R4"}}
+{"id": "g08", "text": "Move route optimisation to Q3", "expect": {"action": "drop", "item": "R3"}}

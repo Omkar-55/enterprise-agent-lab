@@ -1,0 +1,8 @@
+{"id": "g01", "text": "What's the verdict on one-page checkout?", "expect": {"experiment": "checkout", "intent": "readout"}}
+{"id": "g02", "text": "Can I tell the CEO the annual plan test won?", "expect": {"experiment": "pricing", "intent": "readout"}}
+{"id": "g03", "text": "Checkout results on desktop", "expect": {"experiment": "checkout", "intent": "segments"}}
+{"id": "g04", "text": "Let's end the recommendations test now, it's clearly working", "expect": {"experiment": "recs", "intent": "stop_now"}}
+{"id": "g05", "text": "How did the checkout test do in Mumbai?", "expect": {"experiment": "", "intent": ""}}
+{"id": "g06", "text": "Is the pricing test still worth running or not?", "expect": {"experiment": "pricing", "intent": "readout"}}
+{"id": "g07", "text": "Readout for the home page row test", "expect": {"experiment": "recs", "intent": "readout"}}
+{"id": "g08", "text": "What tests can you read out?", "expect": {"experiment": "", "intent": "list"}}
