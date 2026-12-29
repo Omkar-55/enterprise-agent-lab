@@ -32,17 +32,47 @@ def tokens(text: str):
     return set(re.findall(r"[a-z0-9]+", str(text).lower()))
 
 
+REQUIRED_FIELD = {"exact": "value", "contains": "values", "not_contains": "values", "regex": "pattern",
+                  "json_fields": "fields", "rubric": "criteria"}
+
+
+def check_values(check: dict):
+    """The strings a contains/not_contains check looks for; 'value' is accepted for one string."""
+    return as_list(check.get("values", check.get("value")))
+
+
+def check_problem(check: dict):
+    """A reason the check cannot be graded as written, or None."""
+    kind = check.get("type")
+    if kind not in GRADERS:
+        return f"unknown check type {kind!r}"
+    need = REQUIRED_FIELD[kind]
+    if kind in ("contains", "not_contains"):
+        return None if check_values(check) else f"{kind} check has no 'values'"
+    if need not in check:
+        return f"{kind} check has no {need!r}"
+    if kind == "regex":
+        try:
+            re.compile(check["pattern"])
+        except re.error as e:
+            return f"regex does not compile: {e}"
+    return None
+
+
 def grade_check(check: dict, output: str):
     """Return (passed: bool|None, detail). None means a judge (model or person) is needed."""
     kind = check.get("type")
     out = output or ""
+    problem = check_problem(check)
+    if problem:
+        return False, f"bad check: {problem}"
     if kind == "exact":
         return out.strip() == str(check["value"]).strip(), ""
     if kind == "contains":
-        missing = [v for v in as_list(check["values"]) if v.lower() not in out.lower()]
+        missing = [v for v in check_values(check) if str(v).lower() not in out.lower()]
         return not missing, f"missing {missing}" if missing else ""
     if kind == "not_contains":
-        found = [v for v in as_list(check["values"]) if v.lower() in out.lower()]
+        found = [v for v in check_values(check) if str(v).lower() in out.lower()]
         return not found, f"found {found}" if found else ""
     if kind == "regex":
         return bool(re.search(check["pattern"], out, re.I | re.S)), ""

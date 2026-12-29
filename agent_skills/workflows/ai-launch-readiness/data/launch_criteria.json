@@ -1,0 +1,11 @@
+{
+  "_about": "Launch gates for the help desk assistant. Thresholds come from the PRD's evaluation plan and the finance budget; all illustrative.",
+  "feature": "helpdesk_answer",
+  "gates": {
+    "prd": {"min_lint_score": 80, "blocking": false},
+    "answer_quality": {"min_pass_rate": 0.9, "critical_failures_allowed": 0, "blocking": true},
+    "retrieval": {"k": 5, "min_hit_rate": 0.9, "min_hit_rate_per_query_type": 0.9, "blocking": true},
+    "cost": {"launch_scale": 40, "max_monthly_cost": 1000, "currency": "USD", "blocking": true},
+    "latency_reliability": {"max_p95_ms": 6000, "min_success_rate": 0.98, "blocking": false}
+  }
+}

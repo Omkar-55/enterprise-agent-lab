@@ -128,13 +128,13 @@ def lint(md: str):
     heading, body = found.get("eval", (None, ""))
     if heading:
         b = body.lower()
-        if not re.search(r"\d[\d,]*\s+(?:[a-z-]+\s+){0,3}(cases|examples|conversations|tickets|samples|prompts|items|records|queries|documents|disputes|calls|transactions|statements|images|pairs|tasks)\b", b):
+        if not re.search(r"\d[\d,]*\s+(?:[a-z-]+\s+){0,3}(cases|examples|conversations|tickets|samples|prompts|items|records|queries|questions|utterances|chats|emails|messages|scenarios|tests|responses|interactions|searches|documents|disputes|calls|transactions|statements|images|pairs|tasks)\b", b):
             issue("eval", "high", "Eval plan does not say how big the test set is", "State the number of test cases and where they come from.", 5)
         if not re.search(r"\d+(\.\d+)?\s*%|pass (bar|rate|threshold)|threshold", b):
             issue("eval", "high", "Eval plan has no pass bar", "Say the score that must be met before launch, e.g. '>= 92% correct on the golden set'.", 5)
         if not re.search(r"human|reviewer|annotat|label|sme|expert", b):
             issue("eval", "medium", "Eval plan has no human review step", "Say who reviews failures and how often.", 3)
-        if not re.search(r"regress|every release|ci|nightly|weekly|online|production", b):
+        if not re.search(r"regress|every release|\bci\b|nightly|weekly|online|production|re-?run|on every \w+ (or \w+ )*change|each release|deploy", b):
             issue("eval", "low", "Eval plan does not say when it re-runs", "Re-run on every model or prompt change, and sample production weekly.", 2)
 
     heading, body = found.get("rollout", (None, ""))

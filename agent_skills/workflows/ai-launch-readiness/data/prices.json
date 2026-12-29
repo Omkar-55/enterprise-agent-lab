@@ -1,0 +1,9 @@
+{
+  "_note": "EXAMPLE PRICES ONLY. Model names and prices here are placeholders, not any provider's real price list. Replace them with your provider's current prices before using the numbers.",
+  "currency": "USD",
+  "per_million_tokens": {
+    "model-large": {"input": 3.00, "cached_input": 0.30, "output": 15.00},
+    "model-medium": {"input": 0.80, "cached_input": 0.08, "output": 4.00},
+    "model-small": {"input": 0.15, "cached_input": 0.015, "output": 0.60}
+  }
+}

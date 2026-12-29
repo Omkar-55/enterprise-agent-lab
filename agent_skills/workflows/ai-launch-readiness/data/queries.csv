@@ -1,0 +1,21 @@
+query_id,query,category
+Q01,How many days of parental leave do new fathers get?,policy
+Q02,Can I carry forward unused annual leave to next year?,policy
+Q03,What is the per-night hotel limit for travel to tier-1 cities?,numeric
+Q04,How do I reset my VPN token?,how-to
+Q05,How do I request a second monitor?,how-to
+Q06,What is the notice period for managers?,policy
+Q07,Is there a meal allowance on client visits?,policy
+Q08,How do I add a dependent to health insurance?,how-to
+Q09,What is the daily cab reimbursement cap?,numeric
+Q10,How do I report a phishing email?,how-to
+Q11,Who approves international travel?,policy
+Q12,How many sick days per year?,numeric
+Q13,How do I set up email on a new phone?,how-to
+Q14,What happens to my laptop when I leave the company?,policy
+Q15,What is the referral bonus for engineering hires?,numeric
+Q16,How do I book a meeting room for an external visitor?,how-to
+Q17,Can I expense a home internet connection?,policy
+Q18,How do I change my bank account for salary?,how-to
+Q19,What is the maximum laptop replacement budget?,numeric
+Q20,Is the office open on the regional holiday in March?,policy

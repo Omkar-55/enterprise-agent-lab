@@ -68,9 +68,39 @@ def test_account_review_billing_comes_from_receivables(accounts):
 @pytest.mark.parametrize("name,script,args", [
     ("workflow_payment_run", WF / "weekly-payment-run" / "run_payment_run.py", ["--run-date", "2027-01-08"]),
     ("workflow_account_review", WF / "account-review" / "run_account_review.py", ["--as-of", "2026-12-29"]),
+    ("workflow_launch_readiness", WF / "ai-launch-readiness" / "run_launch_readiness.py", []),
 ])
 def test_workflow_goldens(name, script, args):
     got = _run(script, *args)
     path = GOLDEN / f"{name}.json"
     assert path.exists(), f"no golden {path.name}: write the workflow's JSON output there after checking it"
     assert json.loads(path.read_text()) == got
+
+
+@pytest.fixture(scope="module")
+def launch():
+    return _run(WF / "ai-launch-readiness" / "run_launch_readiness.py")
+
+
+def test_launch_readiness_verdict_and_gates(launch):
+    st = {g["gate"]: g["status"] for g in launch["gates"]}
+    assert launch["verdict"] == "no_go" and launch["blockers"] == ["answer_quality", "retrieval"]
+    assert launch["conditions"] == ["prd"] and st["cost"] == "pass" and st["latency_reliability"] == "pass"
+
+
+def test_launch_readiness_names_the_weak_question_type(launch):
+    r = next(g for g in launch["gates"] if g["gate"] == "retrieval")
+    assert "numeric 0%" in r["evidence"] and "numeric" in r["fix"]
+
+
+def test_launch_readiness_goes_when_criteria_are_loosened(tmp_path):
+    import shutil
+    d = tmp_path / "data"
+    shutil.copytree(WF / "ai-launch-readiness" / "data", d)
+    crit = json.loads((d / "launch_criteria.json").read_text())
+    crit["gates"]["answer_quality"].update(min_pass_rate=0.8, critical_failures_allowed=2)
+    crit["gates"]["retrieval"].update(min_hit_rate=0.7, min_hit_rate_per_query_type=0.0)
+    crit["gates"]["prd"]["blocking"] = False
+    (d / "launch_criteria.json").write_text(json.dumps(crit))
+    res = _run(WF / "ai-launch-readiness" / "run_launch_readiness.py", "--data", str(d))
+    assert res["verdict"] == "go_with_conditions" and res["blockers"] == []

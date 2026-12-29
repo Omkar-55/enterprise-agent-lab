@@ -1266,3 +1266,23 @@ def test_feedback_agreement_flags_confused_pair():
              {"response_id": "2", "themes": "speed"}, {"response_id": "3", "themes": "speed"}]
     a = fbt.analyse(resp, FBT_BOOK, model, compare=human)["agreement"]
     assert a["exact_match_pct"] == 50.0 and a["weak_themes"] == ["price", "speed"] and len(a["disagreements"]) == 2
+
+
+def test_prd_eval_size_and_rerun_wording_variants():
+    def msgs(size, rerun):
+        md = "\n".join(["## Evaluation plan", f"- Test set: {size}.", "- Pass bar: 90%.",
+                         "- Review: HR ops reviews failures.", f"- {rerun}", ""])
+        return {i["message"] for i in prd.lint(md)["issues"] if i["section"] == "eval"}
+    assert not any("how big" in m for m in msgs("120 real questions from the inbox", "Re-run on every prompt or index change."))
+    assert not any("re-runs" in m for m in msgs("120 questions", "Run again on every model or prompt change."))
+    # 'ci' inside a word such as 'decision' must not count as a CI re-run
+    assert any("re-runs" in m for m in msgs("120 questions", "A decision is made by the lead."))
+
+
+def test_eval_bad_checks_fail_with_a_reason():
+    ev = load("eval-case-writer", "evalset.py")
+    assert ev.grade_check({"type": "contains", "value": "KB-"}, "see KB-1") == (True, "")
+    ok, why = ev.grade_check({"type": "contains"}, "x")
+    assert not ok and "no 'values'" in why
+    ok, why = ev.grade_check({"type": "regex", "pattern": "("}, "x")
+    assert not ok and "does not compile" in why

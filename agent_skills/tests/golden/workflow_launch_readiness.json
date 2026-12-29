@@ -1,0 +1,52 @@
+{
+  "verdict": "no_go",
+  "blockers": [
+    "answer_quality",
+    "retrieval"
+  ],
+  "conditions": [
+    "prd"
+  ],
+  "gates": [
+    {
+      "gate": "prd",
+      "status": "fail",
+      "blocking": false,
+      "evidence": "lint score 96; 1 high issue(s): No kill switch or rollback",
+      "fix": "Name the flag or switch that turns the AI path off, and who can use it.",
+      "owner": "product manager"
+    },
+    {
+      "gate": "answer_quality",
+      "status": "fail",
+      "blocking": true,
+      "evidence": "pass rate 83% (bar 90%); critical failures: hd-03, hd-05; requirements below bar: R4",
+      "fix": "fix the failing critical cases and re-run the full eval",
+      "owner": "engineering lead"
+    },
+    {
+      "gate": "retrieval",
+      "status": "fail",
+      "blocking": true,
+      "evidence": "hit@5 74% overall; by question type how-to 100%, numeric 0%, policy 100%",
+      "fix": "fix retrieval for numeric questions (if they turn on exact amounts or codes, a keyword path in hybrid search usually helps)",
+      "owner": "search / ML engineer"
+    },
+    {
+      "gate": "cost",
+      "status": "pass",
+      "blocking": true,
+      "evidence": "USD 802 a month at 40x pilot traffic (budget USD 1,000); prices are placeholders until replaced",
+      "fix": null,
+      "owner": null
+    },
+    {
+      "gate": "latency_reliability",
+      "status": "pass",
+      "blocking": false,
+      "evidence": "helpdesk_answer: p95 5,920 ms (max 6,000), success 98.4% (min 98%)",
+      "fix": null,
+      "owner": null
+    }
+  ]
+}
