@@ -1,0 +1,8 @@
+po_id,po_line,vendor,sku,description,qty,unit_price,tax_rate
+PO-7001,1,Apex Industrial Supplies,BRG-6205,Ball bearing 6205,400,185.00,0.18
+PO-7002,1,Apex Industrial Supplies,BLT-M12,Hex bolt M12 (box),50,720.00,0.18
+PO-7003,1,Kaveri Packaging,CTN-5PLY,5-ply carton,3000,41.00,0.12
+PO-7004,1,Delta Fasteners,WSH-M10,Washer M10 (box),200,210.00,0.18
+PO-7005,1,Sunrise Logistics Pvt Ltd,FRT-BLR-CHN,Line haul Bengaluru-Chennai,4,18500.00,0.12
+PO-7006,1,Prakash Electricals,CBL-4MM,Copper cable 4 sq mm (100 m),20,5400.00,0.18
+PO-7007,1,Bluefin Trading Co,GLV-NIT,Nitrile gloves (box),300,260.00,0.12

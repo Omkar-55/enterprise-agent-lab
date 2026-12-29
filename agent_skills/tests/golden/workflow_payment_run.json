@@ -1,0 +1,148 @@
+{
+  "run_date": "2027-01-08",
+  "horizon_end": "2027-01-15",
+  "totals": {
+    "pay": 136880.0,
+    "pay_after_check": 82880.0,
+    "hold_match": 225080.0,
+    "hold_vendor": 127440.0,
+    "block": 98570.0,
+    "schedule": 42480.0
+  },
+  "vendor_checks": {
+    "ready": 1,
+    "needs_review": 2,
+    "reject": 0
+  },
+  "match_summary": {
+    "approve": 6,
+    "hold": 3
+  },
+  "msme_alerts": [
+    {
+      "invoice_id": "KP-6013",
+      "vendor": "Kaveri Packaging",
+      "legal_due": "2027-01-13",
+      "days_left": 5,
+      "blocked_by": "hold_match",
+      "partial_release_possible": 110208.0
+    }
+  ],
+  "invoices": [
+    {
+      "invoice_id": "DF-0915",
+      "vendor": "Delta Fasteners",
+      "total": 49560.0,
+      "vendor_state": "active",
+      "msme": true,
+      "due_date": "2027-01-03",
+      "reasons": [
+        "overdue since 2027-01-03"
+      ],
+      "action": "pay"
+    },
+    {
+      "invoice_id": "AIS/26/2210",
+      "vendor": "Apex Industrial Supplies",
+      "total": 87320.0,
+      "vendor_state": "active",
+      "msme": false,
+      "due_date": "2027-01-05",
+      "reasons": [
+        "overdue since 2027-01-05"
+      ],
+      "action": "pay"
+    },
+    {
+      "invoice_id": "SL-1001",
+      "vendor": "Sunrise Logistics Pvt Ltd",
+      "total": 82880.0,
+      "vendor_state": "new_ready",
+      "msme": false,
+      "due_date": "2027-01-07",
+      "reasons": [
+        "first payment to a newly created vendor: confirm the bank account by penny drop and a call-back to a number from the vendor's own documents",
+        "overdue since 2027-01-07"
+      ],
+      "action": "pay_after_check"
+    },
+    {
+      "invoice_id": "AIS-26-02210",
+      "vendor": "Apex Industrial Supplies",
+      "total": 87320.0,
+      "vendor_state": "active",
+      "msme": false,
+      "due_date": "2027-01-06",
+      "reasons": [
+        "QTY_OVER_RECEIPT: billed 800 so far vs 400 received",
+        "QTY_OVER_PO: billed 800 so far vs 400 ordered",
+        "DUPLICATE_NUMBER: same number as AIS/26/2210"
+      ],
+      "action": "hold_match",
+      "amount_at_risk": 87320.0,
+      "partial_release_possible": 0.0
+    },
+    {
+      "invoice_id": "KP-6013",
+      "vendor": "Kaveri Packaging",
+      "total": 137760.0,
+      "vendor_state": "active",
+      "msme": true,
+      "due_date": "2027-01-13",
+      "reasons": [
+        "QTY_OVER_RECEIPT: billed 3000 so far vs 2400 received"
+      ],
+      "action": "hold_match",
+      "amount_at_risk": 27552.0,
+      "partial_release_possible": 110208.0
+    },
+    {
+      "invoice_id": "PE-311",
+      "vendor": "Prakash Electricals",
+      "total": 127440.0,
+      "vendor_state": "new_review",
+      "msme": true,
+      "due_date": "2027-02-13",
+      "reasons": [
+        "MSME_PAYMENT_TERMS: MSME vendor with 60-day terms; the MSMED Act caps agreed payment terms to MSME suppliers at 45 days."
+      ],
+      "action": "hold_vendor"
+    },
+    {
+      "invoice_id": "BT-4471",
+      "vendor": "Bluefin Trading Co",
+      "total": 87360.0,
+      "vendor_state": "watchlist",
+      "msme": false,
+      "due_date": "2027-03-03",
+      "reasons": [
+        "WATCHLIST_HIT: 'Arvind Lokhande' is close to watchlist entry 'Arvind Lokande' (internal: past invoice fraud case (synthetic)); compliance must clear it."
+      ],
+      "action": "block"
+    },
+    {
+      "invoice_id": "NX-77",
+      "vendor": "Northwind Office Supply",
+      "total": 11210.0,
+      "vendor_state": "unknown",
+      "msme": false,
+      "due_date": null,
+      "reasons": [
+        "vendor is not in the vendor master or this week's onboarding requests"
+      ],
+      "action": "block"
+    },
+    {
+      "invoice_id": "AIS/26/2290",
+      "vendor": "Apex Industrial Supplies",
+      "total": 42480.0,
+      "vendor_state": "active",
+      "msme": false,
+      "due_date": "2027-01-27",
+      "reasons": [
+        "due 2027-01-27, after this run's horizon (2027-01-15)"
+      ],
+      "action": "schedule"
+    }
+  ]
+}

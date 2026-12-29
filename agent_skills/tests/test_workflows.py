@@ -1,0 +1,76 @@
+"""Workflows chain skills through their scripts. These tests pin the decisions,
+so a change to a skill's output that breaks a workflow fails here."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+WF = ROOT / "workflows"
+GOLDEN = ROOT / "tests" / "golden"
+
+
+def _run(script, *args):
+    p = subprocess.run([sys.executable, str(script), *args], capture_output=True, text=True, timeout=120)
+    assert p.returncode == 0, p.stderr
+    return json.loads(p.stdout)
+
+
+@pytest.fixture(scope="module")
+def payment():
+    return _run(WF / "weekly-payment-run" / "run_payment_run.py", "--run-date", "2027-01-08")
+
+
+@pytest.fixture(scope="module")
+def accounts():
+    return _run(WF / "account-review" / "run_account_review.py", "--as-of", "2026-12-29")
+
+
+def test_payment_run_actions(payment):
+    act = {r["invoice_id"]: r["action"] for r in payment["invoices"]}
+    assert act == {"DF-0915": "pay", "AIS/26/2210": "pay", "SL-1001": "pay_after_check",
+                   "AIS-26-02210": "hold_match", "KP-6013": "hold_match", "PE-311": "hold_vendor",
+                   "BT-4471": "block", "NX-77": "block", "AIS/26/2290": "schedule"}
+
+
+def test_payment_run_msme_deadline_alert(payment):
+    a = payment["msme_alerts"]
+    assert [x["invoice_id"] for x in a] == ["KP-6013"]
+    assert a[0]["legal_due"] == "2027-01-13" and a[0]["partial_release_possible"] == 110208.0
+
+
+def test_payment_run_msme_terms_capped_at_45_days(payment):
+    pe = next(r for r in payment["invoices"] if r["invoice_id"] == "PE-311")
+    assert pe["due_date"] == "2027-02-13"  # receipt 29 Dec, invoice 30 Dec, 60-day terms capped at 45
+
+
+def test_payment_run_horizon_moves_schedule_to_pay():
+    res = _run(WF / "weekly-payment-run" / "run_payment_run.py", "--run-date", "2027-01-08", "--horizon-days", "21")
+    assert next(r for r in res["invoices"] if r["invoice_id"] == "AIS/26/2290")["action"] == "pay"
+
+
+def test_account_review_plans(accounts):
+    plan = {p["name"]: p["plan"] for p in accounts["plans"]}
+    assert plan == {"Larkspur Logistics": "joint_save", "Granite Health": "joint_save",
+                    "Orchid Learning": "collect_first", "Copperline Retail": "collect",
+                    "Tidewater Insurance": "expand", "Fernhill Foods": "monitor"}
+    assert accounts["arr_in_joint_save"] == 8000000 and accounts["overdue_on_at_risk_accounts"] == 2420000
+
+
+def test_account_review_billing_comes_from_receivables(accounts):
+    # accounts.csv has no overdue column; the score must still see Granite's 75 days.
+    g = next(p for p in accounts["plans"] if p["name"] == "Granite Health")
+    assert g["oldest_days_overdue"] == 75 and g["tier"] == "amber"
+
+
+@pytest.mark.parametrize("name,script,args", [
+    ("workflow_payment_run", WF / "weekly-payment-run" / "run_payment_run.py", ["--run-date", "2027-01-08"]),
+    ("workflow_account_review", WF / "account-review" / "run_account_review.py", ["--as-of", "2026-12-29"]),
+])
+def test_workflow_goldens(name, script, args):
+    got = _run(script, *args)
+    path = GOLDEN / f"{name}.json"
+    assert path.exists(), f"no golden {path.name}: write the workflow's JSON output there after checking it"
+    assert json.loads(path.read_text()) == got

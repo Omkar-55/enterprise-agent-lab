@@ -1,0 +1,7 @@
+account_id,name,arr,renewal_date,seats_purchased,seats_active_30d,seats_active_prev_30d,core_feature_adoption_pct,tickets_90d,p1_tickets_90d,nps,champion_left,days_since_exec_meeting
+A-201,Larkspur Logistics,5200000,2027-02-20,250,96,152,38,24,2,4,yes,150
+A-202,Copperline Retail,3400000,2027-03-15,140,121,118,70,7,0,8,no,35
+A-203,Tidewater Insurance,6100000,2027-06-30,300,290,270,81,5,0,9,no,20
+A-204,Granite Health,2800000,2027-02-10,90,61,70,52,14,1,6,no,95
+A-205,Fernhill Foods,1900000,2027-09-30,60,33,34,60,4,0,7,no,60
+A-206,Orchid Learning,2300000,2027-04-15,110,106,100,74,3,0,9,no,30

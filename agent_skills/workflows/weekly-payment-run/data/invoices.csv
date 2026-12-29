@@ -1,0 +1,10 @@
+invoice_id,vendor,invoice_date,po_id,po_line,qty,unit_price,tax_rate,invoice_total
+AIS/26/2210,Apex Industrial Supplies,2026-12-06,PO-7001,1,400,185.00,0.18,87320.00
+AIS/26/2290,Apex Industrial Supplies,2026-12-28,PO-7002,1,50,720.00,0.18,42480.00
+KP-6013,Kaveri Packaging,2026-11-29,PO-7003,1,3000,41.00,0.12,137760.00
+DF-0915,Delta Fasteners,2026-12-04,PO-7004,1,200,210.00,0.18,49560.00
+SL-1001,Sunrise Logistics Pvt Ltd,2026-12-31,PO-7005,1,4,18500.00,0.12,82880.00
+PE-311,Prakash Electricals,2026-12-30,PO-7006,1,20,5400.00,0.18,127440.00
+BT-4471,Bluefin Trading Co,2027-01-02,PO-7007,1,300,260.00,0.12,87360.00
+AIS-26-02210,Apex Industrial Supplies,2026-12-07,PO-7001,1,400,185.00,0.18,87320.00
+NX-77,Northwind Office Supply,2026-12-20,,1,10,950.00,0.18,11210.00

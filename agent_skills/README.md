@@ -14,6 +14,67 @@ The skills have not yet been run end to end with a live model; the
 with/without-skill comparison below is ready to run but has no published
 results yet.
 
+## Start here: three skills to try first
+
+Each runs from its own folder with no API key. The output below comes from
+the scripts, trimmed to the lines that matter and lightly reformatted to fit.
+
+**1. [invoice-three-way-match](skills/invoice-three-way-match): which vendor invoices are safe to pay.**
+Six invoices against their purchase orders and goods receipts:
+
+```text
+$ cd skills/invoice-three-way-match
+$ python3 scripts/match.py --pos examples/pos.csv --grns examples/grns.csv --invoices examples/invoices.csv --format md
+Approve: 1 invoices, INR 137,588  Hold: 5 invoices, INR 1,282,338
+AIS-2026-1187 | Apex Industrial Supplies | hold | 137,588.00 | DUPLICATE_NUMBER: same number as AIS/2026/1187
+KP-5521       | Kaveri Packaging         | hold |  25,872.00 | QTY_OVER_RECEIPT: billed 3000 so far vs 2400 received
+SL-220        | Shakti Lubricants        | hold |   8,850.00 | PRICE_VARIANCE: billed 4,450.00/unit vs PO 4,200.00
+```
+
+A model reading the invoices one at a time misses the duplicate, because
+its number is reformatted (`AIS-2026-1187` vs `AIS/2026/1187`). It also
+misses billing that only goes over the receipt when you add up earlier
+invoices.
+
+**2. [contract-obligations](skills/contract-obligations): renewal deadlines, with every date backed by a quote.**
+The model reads the contracts into JSON, and the script checks each key value
+against the contract text before building the calendar:
+
+```text
+$ cd skills/contract-obligations
+$ python3 scripts/obligations.py examples/extractions_with_errors.json --as-of 2026-12-29 --contracts-dir examples --format md
+Act now:
+- 2027-02-01 CT-101 CloudNote Software: renews automatically for 12 months; the notice deadline was 2026-12-02.
+  Notice can no longer be given under the contract. Ask for a negotiated exit, or budget for the renewal.
+Checks:
+- high CT-102: termination_convenience_notice_days has a value but no supporting quote
+```
+
+The second line is the point: an extracted value that the contract doesn't
+support is caught before anyone relies on it.
+
+**3. [rag-retrieval-eval](skills/rag-retrieval-eval): did the new retriever actually help?**
+20 labelled help-desk questions, a keyword retriever against hybrid search
+with a reranker:
+
+```text
+$ cd skills/rag-retrieval-eval
+$ python3 scripts/retrieval_eval.py examples/qrels.csv examples/run_bm25.csv --compare examples/run_hybrid_rerank.csv --queries examples/queries.csv --format md
+ndcg@5 mean change -0.0008 (95% CI [-0.2699, 0.2658]); 7 wins, 6 losses, 6 ties; sign test p = 1.0.
+By category: how-to +0.667, numeric -0.9049, policy -0.0228
+- The 95% interval includes 0, so neither run is better overall on ndcg@5; decide by query type.
+```
+
+The average says nothing changed. The split by query type shows that the new
+retriever fixes how-to questions and loses every question about an amount or
+a limit.
+
+**Then see two skills working together:** [workflows/](workflows) chains
+vendor checks with invoice matching into a weekly payment run, and customer
+health with receivables into one plan per account.
+
+## All skills
+
 26 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
@@ -77,7 +138,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 237 tests: goldens, messy real-world CSV exports, statistics and formulas, retrieval and forecast accuracy, commission tiers and clawbacks, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 245 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, commission tiers and clawbacks, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -496,8 +557,8 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (237 tests, no network):** every script on every example
-  against saved output; every CSV example again as a messy export (title-case
+- **Tested here (245 tests, no network):** every script on every example
+  against saved output; both workflows' decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; edge cases per skill (SLA clocks across weekends and
   holidays, stock-out projection, cumulative invoice billing, GSTIN check
@@ -518,7 +579,7 @@ agent_skills/
 │   ├── bank-statement-underwriting/  SKILL.md, scripts/, references/, assets/policy.json, examples/
 │   ├── support-ticket-triage/        SKILL.md, scripts/, references/taxonomy.md, assets/sla_policy.json, examples/
 │   ├── supply-chain-exceptions/      SKILL.md, scripts/exceptions.py, references/exception_playbook.md, assets/thresholds.json, examples/
-│   └── prd-launch-brief/             SKILL.md, scripts/prd_lint.py, assets/ templates, references/, examples/
+│   ├── prd-launch-brief/             SKILL.md, scripts/prd_lint.py, assets/ templates, references/, examples/
 │   ├── invoice-three-way-match/      SKILL.md, scripts/match.py, references/exception_codes.md, assets/match_policy.json, examples/
 │   ├── contract-obligations/         SKILL.md, scripts/obligations.py, references/extraction_schema.md, examples/contracts/
 │   ├── metric-definition-check/      SKILL.md, scripts/check_metric.py, references/metric_pitfalls.md, assets/metrics.json, examples/fixture/
@@ -538,9 +599,10 @@ agent_skills/
 │   ├── soc2-evidence-check/          SKILL.md, scripts/evidence_check.py, references/auditor_expectations.md, assets/controls.json, examples/
 │   ├── demand-forecast-backtest/     SKILL.md, scripts/backtest.py, references/reading_a_backtest.md, assets/backtest_policy.json, examples/
 │   ├── rag-retrieval-eval/           SKILL.md, scripts/retrieval_eval.py, references/retrieval_metrics.md, examples/
-│   ├── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
+│   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
+├── workflows/                    skills chained into one job: weekly-payment-run, account-review
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
-├── tests/     test_skills.py, golden/
+├── tests/     test_skills.py, test_messy_inputs.py, test_workflows.py, golden/
 ├── install.sh
 ├── .env.example
 └── requirements-dev.txt

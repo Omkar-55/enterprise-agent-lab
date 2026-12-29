@@ -1,0 +1,4 @@
+request_id,legal_name,constitution,pan,gstin,gst_registered,state,ifsc,bank_account,bank_account_name,udyam,payment_terms_days,directors
+VR-31,Sunrise Logistics Pvt Ltd,company,XSRCS3141P,29XSRCS3141P1ZW,yes,Karnataka,HDFC0002468,50200098765432,Sunrise Logistics Private Limited,,7,Meera Pillai
+VR-32,Prakash Electricals,firm,XPRFP2718Q,29XPRFP2718Q1ZS,yes,Karnataka,ICIC0001357,20100024681357,Prakash Electrical Works,UDYAM-KA-01-0027182,60,Ramesh Prakash
+VR-33,Bluefin Trading Co,firm,XBLFB1618R,27XBLFB1618R1ZA,yes,Maharashtra,SBIN0009876,31122233344,Bluefin Trading Co,,60,Arvind Lokhande

@@ -1,0 +1,7 @@
+customer_id,name,credit_limit,risk,avg_days_late_12m,promise_to_pay_date,promise_amount,last_contact_date
+A-201,Larkspur Logistics,2000000,medium,25,,,2026-12-02
+A-202,Copperline Retail,1500000,low,5,,,2026-12-22
+A-203,Tidewater Insurance,3000000,low,1,,,
+A-204,Granite Health,1000000,medium,40,2026-12-15,700000,2026-12-08
+A-205,Fernhill Foods,800000,low,3,,,
+A-206,Orchid Learning,800000,low,8,,,2026-12-01

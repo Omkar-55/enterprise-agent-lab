@@ -1,0 +1,119 @@
+{
+  "as_of": "2026-12-29",
+  "arr_in_joint_save": 8000000.0,
+  "overdue_on_at_risk_accounts": 2420000.0,
+  "total_overdue": 3425000.0,
+  "plans": [
+    {
+      "account_id": "A-201",
+      "name": "Larkspur Logistics",
+      "arr": 5200000.0,
+      "tier": "red",
+      "score": 31.3,
+      "days_to_renewal": 53,
+      "overdue": 1300000.0,
+      "oldest_days_overdue": 59,
+      "disputed": 420000.0,
+      "health_drags": [
+        "usage: 38% of 250 seats active",
+        "usage_trend: active seats -37% vs previous 30 days",
+        "support: 24 tickets in 90 days (2 P1)"
+      ],
+      "collections_flags": [],
+      "plan": "joint_save",
+      "owner": "account owner",
+      "next_step": "pause automated reminders; one call led by the account owner with finance on the line, covering the save plan, a payment date for the overdue amount and the disputed invoice"
+    },
+    {
+      "account_id": "A-204",
+      "name": "Granite Health",
+      "arr": 2800000.0,
+      "tier": "amber",
+      "score": 60.2,
+      "days_to_renewal": 43,
+      "overdue": 700000.0,
+      "oldest_days_overdue": 75,
+      "disputed": 0.0,
+      "health_drags": [
+        "support: 14 tickets in 90 days (1 P1)",
+        "usage_trend: active seats -13% vs previous 30 days",
+        "sentiment: last NPS answer 6/10"
+      ],
+      "collections_flags": [
+        "broken promise: 700,000 promised by 2026-12-15, not received"
+      ],
+      "plan": "joint_save",
+      "owner": "account owner",
+      "next_step": "pause automated reminders; one call led by the account owner with finance on the line, covering the save plan, a payment date for the overdue amount"
+    },
+    {
+      "account_id": "A-206",
+      "name": "Orchid Learning",
+      "arr": 2300000.0,
+      "tier": "green",
+      "score": 91.7,
+      "days_to_renewal": 107,
+      "overdue": 575000.0,
+      "oldest_days_overdue": 40,
+      "disputed": 0.0,
+      "health_drags": [
+        "billing: invoice 40 days overdue"
+      ],
+      "collections_flags": [],
+      "plan": "collect_first",
+      "owner": "collections, then account owner",
+      "next_step": "collect 575,000 (40 days overdue) before the expansion conversation"
+    },
+    {
+      "account_id": "A-202",
+      "name": "Copperline Retail",
+      "arr": 3400000.0,
+      "tier": "green",
+      "score": 90.6,
+      "days_to_renewal": 76,
+      "overdue": 850000.0,
+      "oldest_days_overdue": 9,
+      "disputed": 0.0,
+      "health_drags": [],
+      "collections_flags": [],
+      "plan": "collect",
+      "owner": "collections",
+      "next_step": "reminder email"
+    },
+    {
+      "account_id": "A-203",
+      "name": "Tidewater Insurance",
+      "arr": 6100000.0,
+      "tier": "green",
+      "score": 95.7,
+      "days_to_renewal": 183,
+      "overdue": 0.0,
+      "oldest_days_overdue": 0,
+      "disputed": 0.0,
+      "health_drags": [],
+      "collections_flags": [],
+      "plan": "expand",
+      "owner": "account owner",
+      "next_step": "expansion conversation: seats nearly full and paid up"
+    },
+    {
+      "account_id": "A-205",
+      "name": "Fernhill Foods",
+      "arr": 1900000.0,
+      "tier": "green",
+      "score": 76.1,
+      "days_to_renewal": 275,
+      "overdue": 0.0,
+      "oldest_days_overdue": 0,
+      "disputed": 0.0,
+      "health_drags": [
+        "usage: 55% of 60 seats active",
+        "usage_trend: active seats -3% vs previous 30 days"
+      ],
+      "collections_flags": [],
+      "plan": "monitor",
+      "owner": "account owner",
+      "next_step": "no action this week"
+    }
+  ]
+}
