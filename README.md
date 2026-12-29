@@ -8,14 +8,17 @@ Each demo starts from a business problem, runs on your laptop **without an API k
 
 ## Start here
 
-One demo per theme, if you only have a few minutes.
+One demo per theme, if you only have a few minutes. You can also [play recorded runs](generative_ui_agents/static_demos) of four generative UI demos with nothing but Python installed.
+
+<!-- Live site: after GitHub Pages is on and "Publish recorded demos" has run, replace the sentence above that starts "You can also" with:
+You can also **[click through recorded runs in your browser](https://omkar-55.github.io/enterprise-agent-lab/)** of four generative UI demos, with nothing to install. -->
 
 | See it work | Why start with this one |
 |---|---|
 | <a href="voice_agents/lpg_refill_hinglish_line"><img src="voice_agents/lpg_refill_hinglish_line/docs/screenshot.png" width="420" alt="A caller booking a gas refill in mixed Hindi and English, with the agent's actions alongside"></a> | 🎙️ **Voice**<br>**[Gas refill line](voice_agents/lpg_refill_hinglish_line)** books cooking gas for callers who mix Hindi and English in one sentence, and puts leak reports first.<br>**Held-out calls: 8 of 10** |
 | <a href="computer_use_agents/invoice_entry_agent"><img src="computer_use_agents/invoice_entry_agent/docs/run.gif" width="420" alt="The agent typing vendor invoices into an old finance portal"></a> | 🖥️ **Computer use**<br>**[Invoice entry agent](computer_use_agents/invoice_entry_agent)** reads vendor PDFs and types them into an old finance portal that has no API. A person approves every submit.<br>**Injected failures recovered: 10 of 11** |
 | *A 97-row bank statement goes in. Out comes: fixed obligations at 67.4% of income with the new loan, against a 55% limit, so refer to a credit officer.* | 🧰 **Agent skills**<br>**[Bank statement underwriting](agent_skills/skills/bank-statement-underwriting)** shows the split that makes skills useful: a script gets every number right, and the model writes the credit memo. |
-| <a href="generative_ui_agents/incident_war_room_agent"><img src="generative_ui_agents/incident_war_room_agent/docs/demo.gif" width="420" alt="A burst of alerts becoming one incident screen that updates in place"></a> | 🧩 **Generative UI**<br>**[Incident war room](generative_ui_agents/incident_war_room_agent)** turns a burst of alerts into one live screen that updates in place. People confirm the rollback.<br>**Held-out alert scenarios: 6 of 6** |
+| <a href="generative_ui_agents/roadmap_planner_agent"><img src="generative_ui_agents/roadmap_planner_agent/docs/demo.gif" width="420" alt="Pinning a feature on a quarterly roadmap and seeing what gets bumped"></a> | 🧩 **Generative UI**<br>**[Roadmap planner](generative_ui_agents/roadmap_planner_agent)** fits customer requests to what each team can build this quarter. Pin a feature or lose an engineer, and it shows what gets bumped and why. |
 | <a href="image_video_agents/claim_photo_triage"><img src="image_video_agents/claim_photo_triage/example_output/contact_sheet.png" width="420" alt="Six motor claims, each routed to fast-track, adjuster review or investigation"></a> | 🖼️ **Image and video**<br>**[Claim photo triage](image_video_agents/claim_photo_triage)** fast-tracks clean motor claims and sends reused or edited photos to an investigator, with the reason. |
 
 *Held-out cases were written after the rules were finished and never used to improve them. Injected failures include an expired session, a popup and a changed layout. All scores are for offline mode, without a model.*
@@ -31,12 +34,12 @@ One demo per theme, if you only have a few minutes.
 
 ## Gallery
 
-89 demos and skills: 14 voice, 11 computer use, 28 agent skills, 21 generative UI and 15 image and video.
+97 demos and skills: 16 voice, 12 computer use, 31 agent skills, 23 generative UI and 15 image and video.
 
 ### 🎙️ [Voice agents](voice_agents)
 
 <details>
-<summary><b>See all 14 demos</b></summary>
+<summary><b>See all 16 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -54,15 +57,17 @@ One demo per theme, if you only have a few minutes.
 | [Hotel guest services](voice_agents/hotel_guest_services) | Room requests get lost between departments. Turns a guest's call into the right ticket or booking and never reveals who is staying. |
 | [Motor claim intake](voice_agents/motor_claim_intake) | The first call after an accident is stressful and repetitive. Checks everyone is safe, asks only what is missing, sends a tow truck and registers the claim. |
 | [IT service desk line](voice_agents/it_helpdesk_voice_line) | Password and access calls are a target for impersonators. Changes nothing until the employee approves it on their own registered phone. |
+| [Clinic appointment line](voice_agents/clinic_appointment_line) | Clinic phones mix bookings with emergencies. Checks for warning signs first, then books with the right doctor and never gives medical advice. |
+| [Courier pickup line](voice_agents/courier_pickup_line) | Pickup calls go wrong on weight, address and banned items. Refuses prohibited goods, prices the parcel and reads everything back before booking. |
 
 </details>
 
 ### 🖥️ [Computer use agents](computer_use_agents)
 
-Agents that work through real screens. Three are tested with things going wrong: sessions that expire, popups, slow pages and planted instructions. Recovery from those failures: invoice entry 10 of 11, access provisioning 9 of 10, supplier prices 9 of 10.
+Agents that work through real screens. Four are tested with things going wrong: sessions that expire, popups, slow pages and planted instructions. Recovery from those failures: supplier certificates 11 of 12, invoice entry 10 of 11, access provisioning 9 of 10, supplier prices 9 of 10.
 
 <details>
-<summary><b>See all 11 demos</b></summary>
+<summary><b>See all 12 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -77,6 +82,7 @@ Agents that work through real screens. Three are tested with things going wrong:
 | [CRM duplicate cleanup](computer_use_agents/crm_dedupe_agent) | Duplicate accounts split deal history. Finds them by rules and merges them in the CRM's own screen. |
 | [Shipment exceptions agent](computer_use_agents/shipment_exceptions_agent) | Customers report late deliveries first. Tracks every open order across two carrier portals and says who has to act. |
 | [Job posting agent](computer_use_agents/job_posting_agent) | Copying one opening into several job boards invites slips. Fills each board from the approved spec and checks the preview before a person publishes. |
+| [Supplier certificate agent](computer_use_agents/supplier_certificate_agent) | A lapsed certificate can block a supplier from new orders. Uploads renewed documents to each customer portal and chases missing ones. |
 
 </details>
 
@@ -85,7 +91,7 @@ Agents that work through real screens. Three are tested with things going wrong:
 Folders in the open [Agent Skills](https://agentskills.io/specification) format that an agent loads on demand, usable in Claude Code.
 
 <details>
-<summary><b>See all 28 skills</b></summary>
+<summary><b>See all 31 skills</b></summary>
 
 | Skill | Business problem it solves |
 |---|---|
@@ -117,15 +123,18 @@ Folders in the open [Agent Skills](https://agentskills.io/specification) format 
 | [RAG retrieval eval](agent_skills/skills/rag-retrieval-eval) | Measures whether an enterprise search finds the right documents, and compares two versions query by query. |
 | [Access review](agent_skills/skills/access-review) | Finds leavers, unowned accounts and risky combinations of access in an entitlements export. |
 | [Feedback theme coding](agent_skills/skills/feedback-theme-coding) | Turns open-text feedback into themes with reliable shares and shows which ones move customer scores. |
+| [Supplier quote comparison](agent_skills/skills/rfq-bid-comparison) | Puts supplier quotes on one like-for-like cost, including packs, freight, currency and payment terms. |
+| [GST input credit reconciliation](agent_skills/skills/gst-itc-reconciliation) | Matches purchases with what suppliers filed, so tax credit is claimed only where it is safe. |
+| [Personal data check](agent_skills/skills/pii-exposure-check) | Finds personal data in a file before it goes to an AI model, a vendor or another team. |
 
 </details>
 
 ### 🧩 [Generative UI agents](generative_ui_agents)
 
-Agents that answer with working screens instead of paragraphs, built on the [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/) protocol. [Bank reconciliation](generative_ui_agents/bank_reconciliation_agent) updates its screen live while a long job runs. The [quote comparison](generative_ui_agents/procurement_quote_agent#use-it-from-an-mcp-client) and [access review](generative_ui_agents/access_review_agent#use-it-from-an-mcp-client) demos also run as MCP servers that you can add to your own MCP client.
+Agents that answer with working screens instead of paragraphs, built on the [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/) protocol. [Bank reconciliation](generative_ui_agents/bank_reconciliation_agent) updates its screen live while a long job runs. The [incident war room](generative_ui_agents/incident_war_room_agent) found the right cause in 6 of 6 held-out alert scenarios. Three demos also run as [MCP servers](generative_ui_agents#use-as-mcp-servers) that you can add to your own MCP client.
 
 <details>
-<summary><b>See all 21 demos</b></summary>
+<summary><b>See all 23 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -150,6 +159,8 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Travel request agent](generative_ui_agents/travel_request_agent) | Trips get rejected after booking for policy reasons. Marks each option against policy and shows who approves before anything is submitted. |
 | [Quality deviation agent](generative_ui_agents/quality_deviation_agent) | A failed factory check needs fast containment. Traces the affected batches and plans the fix until the report can close. |
 | [Bank reconciliation](generative_ui_agents/bank_reconciliation_agent) | Month-end matching runs for hours with no visibility. Updates one screen live; the controller can pause it, correct a rule in plain words and resume. |
+| [Roadmap planner](generative_ui_agents/roadmap_planner_agent) | Saying yes to one feature quietly bumps another. Fits scored customer requests to team capacity and shows what each change pushes out. |
+| [Vendor due diligence](generative_ui_agents/vendor_due_diligence_agent) | Vendor checks sit in ten different places. Gathers the evidence on one live screen and stops for a person on a possible sanctions match. |
 
 </details>
 
