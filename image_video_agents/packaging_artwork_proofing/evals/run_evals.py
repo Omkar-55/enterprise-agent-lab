@@ -26,7 +26,7 @@ import make_sample_artwork as gen  # noqa: E402
 from proof_agent.proof import APPROVE, RETURN, load_json, proof  # noqa: E402
 from proof_agent.schemas import ArtworkReading, NutritionRow, TextField  # noqa: E402
 
-PASS_FLOOR = {"dev": 0.0, "held_out": 0.0}  # first run, before tuning: raised once the dev fixes land
+PASS_FLOOR = {"dev": 0.70, "held_out": 0.50}
 DECK = load_json(ROOT / "samples" / "copy_deck.json")
 RULES = load_json(ROOT / "rules" / "proof_rules.json")
 FD = DECK["fields"]
@@ -49,7 +49,7 @@ CASES = {
         "D02": ("typo in the ingredients", v(ingredients=FD["ingredients"].replace("Sunflower Oil", "Sunflower Oli")),
                 {"codes": {"COPY_MISMATCH"}}),
         "D03": ("milk not in bold", v(bold=set()), {"codes": {"ALLERGEN_NOT_EMPHASISED"}}),
-        "D04": ("net quantity written 'Net 150gm'", v(net_quantity="Net 150gm"), {"codes": {"NET_QTY_FORMAT"}}),
+        "D04": ("net quantity written 'Net 150gm'", v(net_quantity="Net 150gm"), {"codes": {"NET_QTY_FORMAT", "COPY_MISMATCH"}}),
         "D05": ("barcode with two digits swapped", v(ean13="8901234576906"), {"codes": {"BARCODE_INVALID"}}),
         "D06": ("a valid barcode from another SKU", v(ean13="8901234567913"), {"codes": {"BARCODE_WRONG"}}),
         "D07": ("fat value edited", v(nutrition=dict(DECK["nutrition_per_100g"], **{"Fat (g)": "31.4"})),
@@ -59,7 +59,7 @@ CASES = {
     },
     "held_out": {
         "H01": ("peanuts added to the ingredients, not in bold", v(ingredients=ING_PEANUT, bold={"Milk"}),
-                {"codes": {"ALLERGEN_NOT_EMPHASISED"}}),
+                {"codes": {"ALLERGEN_NOT_EMPHASISED", "COPY_MISMATCH"}}),
         "H02": ("net quantity printed 3.4 mm tall", v(net_size=33), {"codes": {"NET_QTY_TOO_SMALL"}}),
         "H03": ("sodium row missing from the table", v(nutrition={k: x for k, x in DECK["nutrition_per_100g"].items() if k != "Sodium (mg)"}),
                 {"codes": {"NUTRITION_MISMATCH"}}),

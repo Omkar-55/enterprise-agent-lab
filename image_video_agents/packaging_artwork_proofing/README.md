@@ -83,7 +83,15 @@ Eval: decision accuracy 1.0, finding recall 1.0, nothing approved in error
 
 `python evals/run_evals.py` draws 17 proofs in two sets. The **held-out set was written and pushed together with the dev set before any tuning** and is never used to tune.
 
-**First run, before any fixes: dev 6/9 (67%), held-out 6/8 (75%).** Full table: [`evals/results.md`](evals/results.md).
+**First run, before any fixes: dev 6/9 (67%), held-out 6/8 (75%).** Two dev misses were real:
+- A recoloured brand banner passed. The pixel diff only counted big per-pixel changes, and the banner's changed area overlapped the product name, an approved change, so it was credited to that. Now a second pass compares colours after averaging 8x8 blocks (so JPEG speckle doesn't count), and a change is credited to a field only if most of it sits inside that field.
+- When the model misread one barcode digit on a correct barcode, the proof was sent back as invalid. The bars are now scanned from the pixels; when the scan gives a valid code, it wins over the model's reading.
+
+Two failures, one dev and one held-out, were wrong expectations in the eval: a changed net quantity or ingredients text also differs from the copy deck, so a copy mismatch is correct there. Those expectations were fixed; the checks were not changed for them.
+
+**Now: dev 9/9 (100%), held-out 7/8 (88%).**
+
+**Known miss (held-out).** If the model doesn't notice that an allergen is printed in bold, the proof is sent back with a false "allergen not in bold". Bold is only read by the model; measuring stroke width on the allergen word from the pixels would give a second channel. Full table: [`evals/results.md`](evals/results.md).
 
 ## PM notes
 

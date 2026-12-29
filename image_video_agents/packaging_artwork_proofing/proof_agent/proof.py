@@ -37,6 +37,7 @@ class ProofResult:
     findings: list[Finding] = field(default_factory=list)
     changed: list[tuple[list[int], str]] = field(default_factory=list)  # (box, which field or "")
     unnamed_changes: list[list[int]] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
     cost_usd: float = 0.0
 
     @property
@@ -95,6 +96,55 @@ def changed_regions(old: Path, new: Path, threshold: int, min_area: int, scale: 
     return boxes
 
 
+def colour_regions(old: Path, new: Path, threshold: int = 10, block: int = 8, min_area: int = 4000) -> list[list[int]]:
+    """Boxes of large areas whose colour shifted a little (a recoloured banner or background).
+
+    The grey diff above needs a big change per pixel, so a brand red nudged by 20 levels slips through. Here
+    both artworks are averaged in 8x8 blocks first, which keeps a flat colour change and averages away the
+    speckle a JPEG export leaves around text, then any channel moving more than `threshold` counts.
+    """
+    a, b = Image.open(old).convert("RGB"), Image.open(new).convert("RGB")
+    if a.size != b.size:
+        b = b.resize(a.size)
+    W, H = a.size
+    sa = a.resize((W // block, H // block), Image.BOX)
+    sb = b.resize((W // block, H // block), Image.BOX)
+    w, h = sa.size
+    pa, pb = sa.load(), sb.load()
+    on = [[max(abs(pa[x, y][c] - pb[x, y][c]) for c in range(3)) > threshold for x in range(w)] for y in range(h)]
+    seen = [[False] * w for _ in range(h)]
+    boxes = []
+    for y in range(h):
+        for x in range(w):
+            if not on[y][x] or seen[y][x]:
+                continue
+            q, seen[y][x] = deque([(x, y)]), True
+            x0 = x1 = x
+            y0 = y1 = y
+            n = 0
+            while q:
+                cx, cy = q.popleft()
+                n += 1
+                x0, x1, y0, y1 = min(x0, cx), max(x1, cx), min(y0, cy), max(y1, cy)
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                    if 0 <= nx < w and 0 <= ny < h and on[ny][nx] and not seen[ny][nx]:
+                        seen[ny][nx] = True
+                        q.append((nx, ny))
+            if n * block * block >= min_area:
+                boxes.append([round(y0 * block / H * 1000), round(x0 * block / W * 1000),
+                              round((y1 + 1) * block / H * 1000), round((x1 + 1) * block / W * 1000)])
+    return boxes
+
+
+def _inside(change: list[int], field_box: list[int], pad: int = 15) -> float:
+    """Share of a changed box that falls inside a field's box (padded a little)."""
+    y0, x0 = max(change[0], field_box[0] - pad), max(change[1], field_box[1] - pad)
+    y1, x1 = min(change[2], field_box[2] + pad), min(change[3], field_box[3] + pad)
+    inter = max(0, y1 - y0) * max(0, x1 - x0)
+    area = max(1, (change[2] - change[0]) * (change[3] - change[1]))
+    return inter / area
+
+
 def _overlap(a: list[int], b: list[int]) -> bool:
     return not (a[2] < b[0] or b[2] < a[0] or a[3] < b[1] or b[3] < a[1])
 
@@ -141,11 +191,17 @@ def proof(artwork: Path, previous: Path | None, deck: dict, rules: dict, reading
             out.append(Finding("NET_QTY_TOO_SMALL", "legal", f"net quantity is {h} mm tall, minimum "
                                                              f"{rules['net_quantity_min_height_mm']} mm", nq.box))
 
-    bp = ean.problem(reading.barcode_digits)
+    digits = reading.barcode_digits
+    scanned = ean.decode(artwork, reading.barcode_box) if reading.barcode_box else None
+    if scanned and scanned != "".join(ch for ch in digits if ch.isdigit()):
+        # The bars are the barcode; the printed digits are what the model read. Trust the scan.
+        res.notes.append(f"Barcode bars scan as {scanned}; the model read {digits or 'nothing'}")
+        digits = scanned
+    bp = ean.problem(digits)
     if bp:
         out.append(Finding("BARCODE_INVALID", "legal", bp, reading.barcode_box))
-    elif reading.barcode_digits != deck["ean13"]:
-        out.append(Finding("BARCODE_WRONG", "legal", f"barcode {reading.barcode_digits} is not this SKU's "
+    elif digits != deck["ean13"]:
+        out.append(Finding("BARCODE_WRONG", "legal", f"barcode {digits} is not this SKU's "
                                                      f"({deck['ean13']})", reading.barcode_box))
 
     if deck.get("vegetarian") and "veg_mark" not in reading.symbols:
@@ -165,8 +221,12 @@ def proof(artwork: Path, previous: Path | None, deck: dict, rules: dict, reading
         if reading.barcode_box:
             areas["barcode"] = reading.barcode_box
         grouped: dict[str, list[list[int]]] = {}
-        for box in changed_regions(previous, artwork, rules["diff_threshold"], rules["diff_min_area_px"]):
-            where = next((k for k, b in areas.items() if _overlap(box, b)), "")
+        boxes = changed_regions(previous, artwork, rules["diff_threshold"], rules["diff_min_area_px"])
+        boxes += [c for c in colour_regions(previous, artwork) if not any(_inside(c, b, pad=0) >= 0.6 for b in boxes)]
+        for box in boxes:
+            # credit a change to a field only if it mostly sits inside it: a recoloured banner overlaps the
+            # product name, but the name being an approved change doesn't make the banner one
+            where = next((k for k, b in areas.items() if _inside(box, b) >= 0.6), "")
             res.changed.append((box, where))
             if where not in approved:
                 grouped.setdefault(where, []).append(box)
