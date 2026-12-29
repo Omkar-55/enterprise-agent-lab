@@ -13,6 +13,7 @@ Agents that answer with **interface, not just text**: a claim form built from a 
 | [Service request agent](./service_request_agent) | IT and HR requests: app access, hardware, leave | Right form from one message, approval chain with segregation of duties, approver inbox; one decision updates two surfaces in place | 8107 |
 | [Incident war room](./incident_war_room_agent) | On-call and SRE | Alerts grouped by dependency and time, suspect deploy, severity matrix, typed-confirmation rollback, gated status page, live updates, postmortem draft | 8108 |
 | [Procurement quote comparison](./procurement_quote_agent) | Procurement and finance | Five quote formats priced like for like (GST, FX, warranty, payment terms), RFQ and vendor checks, slider weights, award policy; model numbers must appear in the quote text | 8109 |
+| [Shift roster](./shift_roster_agent) | Store and warehouse operations | Forecast to staffing, a roster that never breaks labour rules, changes in plain words repaired with minimal moves, exceptions need a reason | 8110 |
 
 Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire.
 
@@ -22,7 +23,7 @@ Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator tha
 cd generative_ui_agents/claims_intake_agent      # or any other demo folder
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app:app --port 8101                      # ports 8101 to 8109, see the table
+uvicorn app:app --port 8101                      # ports 8101 to 8110, see the table
 ```
 
 Mock mode needs no key. To use a model, copy `.env.example` to `.env` and set `OPENROUTER_API_KEY` (default model `deepseek/deepseek-v4.1-flash`) or `DEEPSEEK_API_KEY`. Anthropic, Gemini and OpenAI also work through `LLM_PROVIDER`.
@@ -53,7 +54,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 66 Python tests across the nine demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all nine servers started and answered real HTTP requests.
+- **Tested in a sandbox:** 74 Python tests across the ten demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all ten servers started and answered real HTTP requests.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox), and a real browser screenshot. Run the apps locally to see them.
 
 ## Sources
