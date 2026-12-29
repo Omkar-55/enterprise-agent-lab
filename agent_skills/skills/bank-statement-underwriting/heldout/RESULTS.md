@@ -37,7 +37,7 @@ One miss on new files after the fixes: closing lines below the data (End of stat
 
 Round 2 has since been used to make fixes, so it now counts as seen. Round 3 is the honest number.
 
-## Round 3: 1 of 2 pass
+## Round 3: 2 of 2 pass
 
 Round 3: two new statements, written and pushed before the round 2 fix.
 
@@ -45,12 +45,14 @@ First run, before any fix: 0 of 2.
 
 | Case | What is messy about it | Result |
 |---|---|---|
-| summary_footer | A summary block of totals below the transactions | fail: `transactions eq 9` got `null` |
+| summary_footer | A summary block of totals below the transactions | pass |
 | page_break_line | A Page 1 of 2 line in the middle of the transactions | pass |
 
 1 of 2 after the fix from round 2. Text lines with no date and no amount (Page 1 of 2) are now skipped and listed; a summary block of totals below the data still stops the run with an error. That fails safe, but it means a common bank format needs the footer cut by hand.
 
-## Round 4: 2 of 3 pass
+Round 3 has since been used to make a fix, so it now counts as seen. Round 4 is the honest number.
+
+## Round 4: 3 of 3 pass
 
 Round 4: three new statements, written and pushed before the round 3 fix.
 
@@ -58,6 +60,8 @@ First run, before any fix: 2 of 3.
 
 | Case | What is messy about it | Result |
 |---|---|---|
-| totals_block | A block of totals (opening, debits, credits, closing) below the transactions | fail: `transactions eq 9` got `null`; `skipped_lines exists` got `null` |
+| totals_block | A block of totals (opening, debits, credits, closing) below the transactions | pass |
 | summary_key_values | A Statement Summary heading and total lines below the transactions | pass |
 | impossible_date_with_amount | A transaction with an impossible date (31/02/2026) and an amount, among the others | pass |
+
+3 of 3 after the fix from round 3 (2 of 3 before). A totals block (Opening Balance, Total Debits, Statement Summary) ends the table and is skipped and listed. A transaction with an impossible date and an amount still stops the run, because skipping it could change the income.

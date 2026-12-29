@@ -1585,3 +1585,9 @@ def test_sample_pans_and_mobiles_are_patterned():
         for m in re.finditer(r"(?<![\d-])(?:\+91[\s-]?|0)?([6-9]\d{4})[\s-]?(\d{5})(?![\d-])", t):
             if f.parent.name in ("examples", "heldout") or "heldout" in f.parts:
                 assert m.group(1) == "90000", f"{f}: mobile-like {m.group(0)} is not a patterned sample number"
+
+
+def test_expense_merchant_key_and_unknown_grade():
+    ea = load("expense-claim-audit", "audit.py")
+    assert ea.merchant_key("The Harbour Inn") == ea.merchant_key("Harbour Inn.") == ea.merchant_key("Harbour Inn Pvt Ltd")
+    assert ea.merchant_key("Orchid Residency") != ea.merchant_key("Orchid Suites")

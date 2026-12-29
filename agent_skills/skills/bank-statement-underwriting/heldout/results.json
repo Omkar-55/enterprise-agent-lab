@@ -189,19 +189,19 @@
     {
       "id": "summary_footer",
       "what": "A summary block of totals below the transactions",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: Row 12: Unrecognised date: '50000.00'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%d-%m-%y', '%d.%m..."
+          "got": ""
         },
         {
           "check": "transactions eq 9",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 9
         }
       ]
     },
@@ -229,24 +229,27 @@
     {
       "id": "totals_block",
       "what": "A block of totals (opening, debits, credits, closing) below the transactions",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: Row 12: Unrecognised date: '40000.00'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%d-%m-%y', '%d.%m..."
+          "got": ""
         },
         {
           "check": "transactions eq 9",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 9
         },
         {
           "check": "skipped_lines exists",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": [
+            "row 11: start of a summary block (opening balance debits credits closing balance)",
+            "row 12: summary block"
+          ]
         }
       ]
     },

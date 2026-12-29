@@ -77,5 +77,6 @@
    ]
   }
  ],
- "first_run": "1 of 5"
+ "first_run": "1 of 5",
+ "notes": "4 of 5 after the fixes from round 3 (1 of 5 before). Merchants are compared without words like The, Pvt and Ltd, so both duplicate hotel nights are caught, and two different hotels on the same day are still told apart. A grade the policy does not know is now queried instead of skipping the limit. The one miss fails safe: Grade 2 is not read as G2, so the meal is queried as an unknown grade rather than flagged as over the limit; it is not approved."
 }

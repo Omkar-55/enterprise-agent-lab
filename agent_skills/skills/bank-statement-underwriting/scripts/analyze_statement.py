@@ -130,6 +130,7 @@ def _find_header(lines):
 
 
 SKIPPED = []
+SUMMARY_RE = re.compile(r"\b(opening balance|closing balance|total (debits?|credits?|withdrawals?|deposits?)|statement summary|summary)\b")
 
 
 def load_statement(path: Path):
@@ -140,13 +141,23 @@ def load_statement(path: Path):
         reader = csv.DictReader(f)
         m = _map_headers(reader.fieldnames)
         rows = []
+        in_summary = False
         for i, r in enumerate(reader, start=start + 2):
             if not any((v or "").strip() for v in r.values() if isinstance(v, str)):
                 continue
-            # lines that are not transactions (End of statement, Page 1 of 2): no readable date and no amount
+            if in_summary:
+                SKIPPED.append(f"row {i}: summary block")
+                continue
+            # lines that are not transactions (End of statement, Page 1 of 2): no readable date and no amount.
+            # A totals block (Opening Balance, Total Debits, Statement Summary) ends the table: it and what follows are skipped.
             try:
                 _date(r[m["date"]])
             except StatementError:
+                text = " ".join((v or "") for v in r.values() if isinstance(v, str)).lower()
+                if SUMMARY_RE.search(text):
+                    in_summary = True
+                    SKIPPED.append(f"row {i}: start of a summary block ({text.strip()[:50]})")
+                    continue
                 amounts = [(r.get(m[k]) or "").strip() for k in ("debit", "credit")]
                 if not any(re.fullmatch(r"[\d,().\-]+", a) for a in amounts if a):
                     SKIPPED.append(f"row {i}: {(r[m['date']] or '').strip() or (r[m['narration']] or '').strip()}"[:80])

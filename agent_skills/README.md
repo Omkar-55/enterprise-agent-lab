@@ -149,7 +149,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 470 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 471 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -641,10 +641,12 @@ written and pushed before the next fixes:
 | [expense-claim-audit](skills/expense-claim-audit/heldout/RESULTS.md) | 3 of 5 | 2 of 4 | 3 of 4 | 0 of 2 | 0 of 2 |
 | **All six** | **20 of 29** | **10 of 24** | **14 of 24** | **1 of 13** | **10 of 13** |
 
-What is still wrong: the expense audit approves a duplicate hotel night when one claim says The Harbour Inn and the
-other Harbour Inn, and does not read grade G-2 as G2, so a meal over the limit is approved. Those are money misses
-and come next. A bank statement with a block of totals below the transactions stops with an error rather than
-being read.
+A round 4 for the two that still had misses, written and pushed before the fixes: the expense audit went from 1 of 5
+to 4 of 5, and bank statements from 2 of 3 to 3 of 3. The expense audit now compares merchants without words like
+The, Pvt and Ltd (and still tells two different hotels apart), and queries any grade the policy does not know
+instead of skipping the limit. Its one miss fails safe: Grade 2 is queried as an unknown grade, not approved.
+Bank statements now skip a block of totals below the transactions, and still stop on a transaction with an
+impossible date, because skipping it could change the income.
 
 **Limits.** Round 2 was written by the same person who then wrote the fixes, before writing them. They are new files,
 not a blind test. Seven expected results were corrected because the case itself was wrong (an invoice above the
@@ -765,7 +767,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (470 tests, no network):** every script on every example
+- **Tested here (471 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates

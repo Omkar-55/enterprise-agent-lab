@@ -87,9 +87,18 @@ def read(path):
         rows = [{k: (v or "").strip() for k, v in row.items()} for row in r]
     for row in rows:
         # g2, G 2 and G2 are one grade; Local Transport and local-transport one category
-        row["grade"] = re.sub(r"\s+", "", row["grade"]).upper()
+        row["grade"] = re.sub(r"[^A-Za-z0-9]", "", row["grade"]).upper()
         row["category"] = re.sub(r"[^a-z0-9]+", "_", row["category"].lower()).strip("_")
     return rows
+
+
+MERCHANT_STOP = {"the", "pvt", "private", "ltd", "limited", "llp", "inc", "co", "company", "m", "s"}
+
+
+def merchant_key(name):
+    """The Harbour Inn, Harbour Inn. and Harbour Inn Pvt Ltd are one merchant; Lake View and Lakeview too."""
+    words = [w for w in re.findall(r"[a-z0-9]+", name.lower()) if w not in MERCHANT_STOP]
+    return "".join(words)
 
 
 def audit(claims, pol):
@@ -105,6 +114,10 @@ def audit(claims, pol):
         cid, amt = c["claim_id"], float(c["amount"])
         d = date.fromisoformat(c["expense_date"])
         text = f"{c.get('description', '')} {c['merchant']}".lower()
+        grades = {g for lim in pol["daily_limits"].values() for g in lim}
+        if c["grade"] not in grades:
+            find(cid, "query", "UNKNOWN_GRADE", f"grade {c['grade']!r} is not in the policy ({', '.join(sorted(grades))}); "
+                                                "limits could not be checked", amt)
         known = pol.get("categories")
         if known and c["category"] not in known:
             find(cid, "query", "UNKNOWN_CATEGORY", f"category {c['category']!r} is not in the policy; ask which category it is "
@@ -129,8 +142,7 @@ def audit(claims, pol):
             cap = per["per_attendee"] * n
             if amt > cap:
                 find(cid, "query", "OVER_PER_ATTENDEE", f"{amt:,.0f} for {n} attendees is over {cap:,.0f} ({per['per_attendee']:,} each)", amt - cap)
-        # Lake View Residency and Lakeview Residency are the same merchant: compare letters and digits only
-        key = (c["employee_id"], c["expense_date"], round(amt, 2), re.sub(r"[^a-z0-9]", "", c["merchant"].lower()))
+        key = (c["employee_id"], c["expense_date"], round(amt, 2), merchant_key(c["merchant"]))
         if key in seen:
             find(cid, "reject", "DUPLICATE", f"same employee, date, amount and merchant as {seen[key]}", amt)
         else:

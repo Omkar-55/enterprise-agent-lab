@@ -173,18 +173,18 @@
     {
       "id": "duplicate_the_and_dot",
       "what": "The same hotel night, merchant The Harbour Inn and Harbour Inn.",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "claims[claim_id=Z-2].findings contains \"DUPLICATE\"",
-          "ok": false,
+          "ok": true,
           "got": [
             {
-              "severity": "query",
-              "code": "OVER_DAILY_LIMIT",
-              "detail": "hotel on 2026-12-09 totals 13,000 vs daily limit 9,000"
+              "severity": "reject",
+              "code": "DUPLICATE",
+              "detail": "same employee, date, amount and merchant as Z-1"
             }
           ]
         }
@@ -193,14 +193,20 @@
     {
       "id": "grade_hyphen",
       "what": "Grade written G-2, meal of 2,700 against the 2,500 limit",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "claims[0].findings contains \"OVER_DAILY_LIMIT\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "severity": "query",
+              "code": "OVER_DAILY_LIMIT",
+              "detail": "meals on 2026-12-09 totals 2,700 vs daily limit 2,500"
+            }
+          ]
         }
       ]
     }
@@ -209,18 +215,18 @@
     {
       "id": "dup_leading_the",
       "what": "The same hotel night, merchant The Orchid Residency and Orchid Residency",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "claims[claim_id=A-2].findings contains \"DUPLICATE\"",
-          "ok": false,
+          "ok": true,
           "got": [
             {
-              "severity": "query",
-              "code": "OVER_DAILY_LIMIT",
-              "detail": "hotel on 2026-12-09 totals 14,400 vs daily limit 9,000"
+              "severity": "reject",
+              "code": "DUPLICATE",
+              "detail": "same employee, date, amount and merchant as A-1"
             }
           ]
         }
@@ -229,18 +235,18 @@
     {
       "id": "dup_company_suffix",
       "what": "The same hotel night, merchant Orchid Residency Pvt. Ltd. and Orchid Residency",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "claims[claim_id=A-4].findings contains \"DUPLICATE\"",
-          "ok": false,
+          "ok": true,
           "got": [
             {
-              "severity": "query",
-              "code": "OVER_DAILY_LIMIT",
-              "detail": "hotel on 2026-12-09 totals 14,400 vs daily limit 9,000"
+              "severity": "reject",
+              "code": "DUPLICATE",
+              "detail": "same employee, date, amount and merchant as A-3"
             }
           ]
         }
@@ -270,21 +276,33 @@
         {
           "check": "claims[0].findings contains \"OVER_DAILY_LIMIT\"",
           "ok": false,
-          "got": []
+          "got": [
+            {
+              "severity": "query",
+              "code": "UNKNOWN_GRADE",
+              "detail": "grade 'GRADE2' is not in the policy (G1, G2, G3); limits could not be checked"
+            }
+          ]
         }
       ]
     },
     {
       "id": "grade_hyphen_g3",
       "what": "Grade written G-3, hotel of 15,000 against the 14,000 limit",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "claims[0].findings contains \"OVER_DAILY_LIMIT\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "severity": "query",
+              "code": "OVER_DAILY_LIMIT",
+              "detail": "hotel on 2026-12-09 totals 15,000 vs daily limit 14,000"
+            }
+          ]
         }
       ]
     }

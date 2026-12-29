@@ -77,5 +77,6 @@
    ]
   }
  ],
- "first_run": "2 of 3"
+ "first_run": "2 of 3",
+ "notes": "3 of 3 after the fix from round 3 (2 of 3 before). A totals block (Opening Balance, Total Debits, Statement Summary) ends the table and is skipped and listed. A transaction with an impossible date and an amount still stops the run, because skipping it could change the income."
 }
