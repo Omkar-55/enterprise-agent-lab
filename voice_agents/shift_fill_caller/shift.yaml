@@ -1,0 +1,22 @@
+# A fictional store chain, shift and staff. Nothing here is a real company or person.
+company: Marigold Stores
+now: "2026-12-29T18:00"
+shift: {id: SH-2207, store: Koramangala, role: cashier, start: "2026-12-30T07:00", end: "2026-12-30T15:00", hours: 8}
+pay:
+  hourly: 180                  # rupees an hour, same as a normal shift
+  short_notice_bonus: 300      # rupees, for a shift that starts within 24 hours of the call
+  meal: provided               # lunch in the staff room
+rules:
+  max_week_hours: 48
+  min_rest_hours: 11           # between the end of the last shift and the start of this one
+  call_window: ["09:00", "20:00"]
+  partial_shifts: false        # the whole shift or nothing
+staff:
+  S1: {name: Kavya Iyer, phone: "9811000001", roles: [cashier, stock], week_hours: 32, last_shift_end: "2026-12-29T15:00", extras_this_month: 0, on_leave: false, opted_out: false}
+  S2: {name: Arjun Das, phone: "9811000002", roles: [cashier], week_hours: 44, last_shift_end: "2026-12-29T13:00", extras_this_month: 0, on_leave: false, opted_out: false}
+  S3: {name: Meera Pillai, phone: "9811000003", roles: [cashier], week_hours: 24, last_shift_end: "2026-12-29T22:00", extras_this_month: 1, on_leave: false, opted_out: false}
+  S4: {name: Farhan Sheikh, phone: "9811000004", roles: [cashier, stock], week_hours: 30, last_shift_end: "2026-12-28T16:00", extras_this_month: 1, on_leave: false, opted_out: false}
+  S5: {name: Lata Rao, phone: "9811000005", roles: [cashier], week_hours: 20, last_shift_end: "2026-12-27T16:00", extras_this_month: 2, on_leave: false, opted_out: false, call_after: "19:00"}
+  S6: {name: Joseph Mathew, phone: "9811000006", roles: [cashier], week_hours: 16, last_shift_end: "2026-12-26T16:00", extras_this_month: 0, on_leave: true, opted_out: false}
+  S7: {name: Sana Qureshi, phone: "9811000007", roles: [stock], week_hours: 10, last_shift_end: "2026-12-28T12:00", extras_this_month: 0, on_leave: false, opted_out: false}
+  S8: {name: Ravi Gowda, phone: "9811000008", roles: [cashier], week_hours: 28, last_shift_end: "2026-12-28T20:00", extras_this_month: 3, on_leave: false, opted_out: true}

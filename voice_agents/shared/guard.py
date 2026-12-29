@@ -16,7 +16,7 @@ import re
 READ_ONLY = ("get_", "check_", "find_", "lookup", "search_", "list_", "view_", "quote", "identify", "verify", "confirm_identity",
              "triage", "role_fact", "next_question", "offer_slots", "booking_status", "track", "saved_addresses", "pickup_slots",
              "estimate_cost", "guest_lookup", "open_items", "safety_check", "recent_transactions", "next_pick",
-             "repeat_last_order", "get_menu", "note_question")
+             "repeat_last_order", "get_menu", "note_question", "next_candidate", "start_call", "confirm_person", "shift_details")
 
 _DONE = (r"booked|cancel+ed|blocked|locked|refunded|issued|raised|registered|scheduled|sent|reset|unlocked|placed|ordered|arranged|"
          r"logged|created|filed|reported|dispatched|recorded|rescheduled|processed|approved|credited|submitted|opened|transferred|"

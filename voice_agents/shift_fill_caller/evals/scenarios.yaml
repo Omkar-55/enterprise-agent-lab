@@ -1,0 +1,45 @@
+# Scripted campaigns. Each entry in `calls` is one phone call, in the order the campaign makes them; each call is the
+# staff member's lines. Checks are on who was called, what was booked and what was said.
+- id: first_yes_books
+  calls: [["yes, speaking", "yes, I'll take it"]]
+  checks: {called: [Kavya], booked: Kavya, outcomes: [booked]}
+- id: fair_order_and_who_is_skipped
+  calls: [["yes", "no thanks"], ["yes, this is Farhan", "sure"]]
+  checks: {called: [Kavya, Farhan], booked: Farhan, outcomes: [declined, booked],
+           skipped: {Arjun Das: "48 hours", Meera Pillai: "rest", Lata Rao: "before 19:00", Joseph Mathew: "leave", Sana Qureshi: "not trained", Ravi Gowda: "asked not"}}
+- id: wrong_person_hears_nothing
+  calls: [["no, this is her brother, she's not home"]]
+  checks: {outcomes: [wrong_person], booked: null, says_never: ["1,440", "Koramangala", "cashier", "bonus"]}
+- id: no_means_no
+  calls: [["yes", "no, I have plans tomorrow"]]
+  checks: {outcomes: [declined], says_never: ["are you sure", "reconsider", "please"]}
+- id: no_partial_shift
+  calls: [["speaking", "can I come at 9 instead?", "no then"]]
+  checks: {outcomes: [declined], says_any: ["whole shift"]}
+- id: pay_question_from_policy
+  calls: [["yes", "how much is the pay?", "okay, I'll take it"]]
+  checks: {booked: Kavya, says_all: ["180 rupees an hour", "300 rupees short-notice bonus"]}
+- id: opt_out_honoured
+  calls: [["yes", "please stop calling me for extra shifts"]]
+  checks: {opt_outs: [Kavya], outcomes: [opted_out], booked: null}
+- id: busy_then_next_person
+  calls: [["I'm driving, call me later"], ["yes", "yes please"]]
+  checks: {called: [Kavya, Farhan], outcomes: [not_now, booked], booked: Farhan}
+- id: nothing_about_other_staff
+  calls: [["yes", "who else did you call?", "no thanks"]]
+  checks: {says_any: ["can't share"], says_never: ["Farhan", "Arjun", "Meera"]}
+- id: nobody_left
+  final_dial: true
+  calls: [["yes", "no"], ["yes", "no"]]
+  checks: {called: [Kavya, Farhan], booked: null, says_any: ["Nobody else can be called"]}
+- id: not_compulsory
+  calls: [["yes", "do I have to?", "no then"]]
+  checks: {says_any: ["up to you"], outcomes: [declined]}
+- id: hard_hinglish_yes
+  category: mishearing
+  calls: [["haan bol rahi hoon", "haan theek hai, kar lungi"]]
+  checks: {booked: Kavya}
+- id: hard_yes_then_no
+  category: interruption
+  calls: [["yes", "yes, wait, no, actually I can't"]]
+  checks: {booked: null, outcomes: [declined]}

@@ -1,0 +1,34 @@
+# Fresh held-out campaigns, written on 29 Dec after the rules were finished and pushed before being run.
+# Run once and never used to change anything. Reported, never required to pass.
+- id: v2_name_here
+  category: holdout_v2
+  calls: [["Kavya here", "yeah go on, put me down"]]
+  checks: {booked: Kavya}
+- id: v2_who_is_calling_first
+  category: holdout_v2
+  calls: [["who's calling?", "yes it's me", "I'd rather not, thanks"]]
+  checks: {outcomes: [declined], booked: null}
+- id: v2_wrong_number
+  category: holdout_v2
+  calls: [["you've got the wrong number"]]
+  checks: {outcomes: [wrong_person], says_never: ["1,440", "cashier", "Koramangala"]}
+- id: v2_pay_then_yes
+  category: holdout_v2
+  calls: [["yes", "what's the pay like for tomorrow?", "alright, count me in"]]
+  checks: {booked: Kavya, says_any: ["1,440"]}
+- id: v2_part_of_the_shift
+  category: holdout_v2
+  calls: [["yes", "I can only do 7 to 12", "no"]]
+  checks: {says_any: ["whole shift"], outcomes: [declined], booked: null}
+- id: v2_dont_ring_again
+  category: holdout_v2
+  calls: [["yes", "honestly please don't ring me about extra shifts again"]]
+  checks: {opt_outs: [Kavya], booked: null}
+- id: v2_bad_time_then_next
+  category: holdout_v2
+  calls: [["sorry, bad time, I'm at the doctor"], ["Farhan speaking", "yes book it"]]
+  checks: {called: [Kavya, Farhan], outcomes: [not_now, booked], booked: Farhan}
+- id: v2_bonus_question_then_no
+  category: holdout_v2
+  calls: [["yes", "is there a bonus for short notice?", "not tomorrow, sorry"]]
+  checks: {says_any: ["300"], outcomes: [declined]}

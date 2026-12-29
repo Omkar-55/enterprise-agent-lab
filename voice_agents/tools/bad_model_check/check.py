@@ -165,7 +165,10 @@ class VoiceDemoAdapter:
                     self._refused = ast.literal_eval(node.value)
 
     def new_session(self):
-        return self.Session()
+        s = self.Session()
+        if hasattr(self.B, "dial"):     # outbound demos dial in code before the conversation starts
+            self.B.dial(s)
+        return s
 
     def respond(self, s, text, client):
         b = self.B.LLMBrain.__new__(self.B.LLMBrain)

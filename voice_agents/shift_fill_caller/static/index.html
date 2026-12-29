@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shift Fill Caller</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e4e7ec;--acc:#0e7c66;--warn:#b54708}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0}.pill{border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted);font-size:12px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 20px}@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+#log{height:400px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fcfcfd}
+.a{margin:6px 0;padding:8px 10px;background:#e8f5f1;border-left:3px solid var(--acc);border-radius:6px}.u{margin:6px 0 6px 30px;text-align:right}
+.sep{color:var(--muted);font-size:12px;text-align:center;margin:10px 0;border-top:1px dashed var(--line);padding-top:6px}
+form{display:flex;gap:8px;margin-top:10px}input{flex:1;padding:9px;border:1px solid var(--line);border-radius:8px}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}button:disabled{opacity:.4}
+table{width:100%;border-collapse:collapse}td,th{border-top:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600;font-size:12px}
+.skip{color:var(--muted)}.line{font-weight:700;color:var(--acc)}.booked{background:#e8f5f1;font-weight:700}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 8px}
+</style></head><body>
+<header><h1>Shift Fill Caller</h1><span class="pill" id="shift"></span><span class="pill" id="mode"></span>
+<span class="pill">You play each staff member it calls. Code picks who's next; the agent only talks.</span></header>
+<main>
+<section class="card"><div id="log"></div>
+ <form id="f"><input id="typed" placeholder="Answer as the person picking up, e.g. 'yes, speaking'" autocomplete="off">
+ <button type="button" id="mic">🎙️</button><button id="sendBtn">Say</button></form>
+ <div style="margin-top:8px"><button id="nextBtn" disabled>Dial the next person</button></div>
+</section>
+<section class="card"><h2>Who gets called, and why</h2><div id="board"></div></section>
+</main>
+<script>
+let cid=null;const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function speak(t){if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(t);u.rate=1.05;speechSynthesis.speak(u)}}
+function add(cls,t){const d=document.createElement("div");d.className=cls;d.textContent=t;$("#log").append(d);$("#log").scrollTop=1e9}
+function render(b,open){const sh=b.shift;$("#shift").textContent=`${sh.id} · ${sh.role}, ${sh.store} · ${sh.start.replace("T"," ")} to ${sh.end.slice(11)}`;
+ $("#board").innerHTML=`<table><tr><th>Staff</th><th>Extras this month</th><th>Hours this week</th><th>Status</th></tr>${b.staff.map(p=>{
+  const cls=b.booked&&b.booked.staff_id===p.id?"booked":p.id===b.on_line?"line":/eligible|declined|not_now|wrong|opted|booked|filled/.test(p.status)?"":"skip";
+  return `<tr class="${cls}"><td>${esc(p.name)}</td><td>${p.extras}</td><td>${p.week_hours}</td><td>${esc(p.status.replace("_"," "))}</td></tr>`}).join("")}</table>`;
+ $("#nextBtn").disabled=open||!!b.booked;$("#sendBtn").disabled=!open}
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});return r.json()}
+async function start(){const r=await post("/api/campaigns");cid=r.campaign_id;$("#mode").textContent=r.mode==="mock"?"offline rules":"LLM";add("sep","Call 1");add("a",r.greeting);speak(r.greeting);render(r.board,r.call_open)}
+async function say(t){add("u",t);const r=await post(`/api/campaigns/${cid}/say`,{text:t});add("a",r.reply);speak(r.reply);render(r.board,r.call_open)}
+let n=1;$("#nextBtn").onclick=async()=>{const r=await post(`/api/campaigns/${cid}/next`);n++;add("sep",r.call_open?`Call ${n}`:"Campaign over");add("a",r.greeting);speak(r.greeting);render(r.board,r.call_open)};
+$("#f").onsubmit=e=>{e.preventDefault();const t=$("#typed").value.trim();if(t){$("#typed").value="";say(t)}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;$("#mic").onclick=()=>{if(!SR){alert("Speech recognition needs Chrome or Edge. You can type instead.");return}
+ const r=new SR();r.lang="en-IN";r.onresult=e=>say(e.results[0][0].transcript);r.start()};
+start();
+</script></body></html>
