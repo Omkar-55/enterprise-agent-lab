@@ -4,17 +4,20 @@ Agents that answer with **interface, not just text**: forms, dashboards, approva
 
 ## Start here
 
-Short on time? Open these three first. Each shows a different side of generative UI.
+Short on time? Open these four first. Each shows a different side of generative UI, and you can **[click through recorded runs of all four in your browser](./static_demos)** without installing anything.
 
 | | Demo | Why it's worth a look |
 |---|---|---|
+| <img src="./roadmap_planner_agent/docs/screenshot.png" width="260" alt="Roadmap after pinning single sign-on"> | [Roadmap planner](./roadmap_planner_agent) | A product manager's quarter: customer signals grouped into a backlog, RICE-scored and fitted to each team's capacity. Pin what must ship or say "Mobile loses an engineer", and the Changes tab says what got bumped and the exact capacity reason |
 | <img src="./workspace_composer_agent/docs/screenshot.png" width="260" alt="Escalation desk composed by the model"> | [Workspace composer](./workspace_composer_agent) | The model writes the whole screen itself, and six checks (catalog, data bindings, allowed actions, content, shape, typed figures) stop a bad draft before anyone sees it. **Guardrail eval:** 25 of 25 bad drafts caught, 0 of 11 good ones rejected, 4 known gaps listed |
 | <img src="./incident_war_room_agent/docs/screenshot.png" width="260" alt="Incident war room"> | [Incident war room](./incident_war_room_agent) | One live screen for an outage: the agent groups alerts and runs read-only checks, people run the rollback, and every new signal updates the screens already open. **Scenario eval:** 12 of 12 alert scenarios and 6 of 6 held-out ones grouped with the right suspect |
 | <img src="./bank_reconciliation_agent/docs/screenshot.png" width="260" alt="Bank reconciliation paused after a rule was added"> | [Bank reconciliation](./bank_reconciliation_agent) | A long month-end run whose screen updates live, batch by batch. Pause it, correct a rule in plain words ("allow up to ₹50 short as bank charges"), watch earlier exceptions get checked again, and resume. Possible duplicate payments are never matched automatically. **Run:** 41 of 47 lines matched with three corrections, against 32 with none |
-| [Vendor due diligence](./vendor_due_diligence_agent) | Third-party risk and procurement | **Live updates:** ten checks stream evidence with sources as it's found; a possible sanctions match goes to a person while the run continues; documents received resolve findings; recommendation and conditions | 8122 |
-| [Roadmap planner](./roadmap_planner_agent) | Product management | Customer signals grouped into a backlog, RICE-scored and fitted to each team's capacity; pin, defer or change capacity in words and see what got bumped and why; approve for a stakeholder update draft | 8123 |
 
-Every demo folder has a screenshot at the top of its README, taken from the running app. These three also have a short GIF of the demo in use.
+Every demo folder has a screenshot at the top of its README, taken from the running app. These four also have a short GIF of the demo in use.
+
+## Try it without installing anything
+
+[`static_demos`](./static_demos) is a static site with recorded offline runs of the four demos above: each was driven through the real app in mock mode and replays step by step through the same A2UI renderer, labelled as a recording. Serve the folder with any static file server (`python -m http.server`), or publish it with GitHub Pages. CI re-records the runs and fails if they no longer match the code.
 
 ## Use as MCP servers
 
@@ -72,6 +75,8 @@ The test sets were seen once before this round's changes, so treat their numbers
 | [Access review](./access_review_agent) | IT security, audit and finance | Quarterly access review with a reason for every keep or revoke (leaver, mover, unused, segregation-of-duties conflict), conflicts enforced, controls recorded, certify only when complete | 8119 |
 | [Quality deviation](./quality_deviation_agent) | Manufacturing quality | Non-conformance report from an operator's message: severity from the control plan, every batch since the last good check (shipped ones flagged), no "use as is" on safety parts, close only when complete | 8120 |
 | [Bank reconciliation](./bank_reconciliation_agent) | Finance month-end close | **Live updates:** a long reconciliation streams batch by batch into one surface; pause, correct a rule in words, earlier exceptions re-checked, resume; duplicates never auto-matched | 8121 |
+| [Vendor due diligence](./vendor_due_diligence_agent) | Third-party risk and procurement | **Live updates:** ten checks stream evidence with sources as it's found; a possible sanctions match goes to a person while the run continues; documents received resolve findings; recommendation and conditions | 8122 |
+| [Roadmap planner](./roadmap_planner_agent) | Product management | Customer signals grouped into a backlog, RICE-scored and fitted to each team's capacity; pin, defer or change capacity in words and see what got bumped and why; approve for a stakeholder update draft | 8123 |
 
 Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire. The renderer handles keyboard and screen readers for every demo: tabs follow the WAI-ARIA pattern (one tab stop, arrow keys, Home and End), a disabled button says why, field errors are tied to their fields and announced, status badges announce changes, charts and KPI tiles have names, and keyboard focus is always visible. An optional server-sent event stream lets a long-running agent update its screen as it works.
 
@@ -112,7 +117,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 188 Python tests across the twenty-three demos (mock mode plus scripted fake models for the LLM paths), 27 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and four MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-three servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium. On Dec 29 every demo was walked as a first-time visitor at desktop and phone width (390 px): no horizontal scrolling, example chips send on one click, a greeting that matches no case gets a hint instead of an empty screen, and the open tab stays open when the screen updates.
+- **Tested in a sandbox:** 190 Python tests across the twenty-three demos and the recorded-runs site (mock mode plus scripted fake models for the LLM paths), 27 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and four MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-three servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium. On Dec 29 every demo was walked as a first-time visitor at desktop and phone width (390 px): no horizontal scrolling, example chips send on one click, a greeting that matches no case gets a hint instead of an empty screen, and the open tab stays open when the screen updates.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

@@ -1,0 +1,1351 @@
+{
+ "demo": "roadmap_planner_agent",
+ "title": "Roadmap planner",
+ "blurb": "Customer signals to a RICE-scored quarter that fits team capacity; see what gets bumped and why.",
+ "greeting": "I turn customer signals into a Q1 2027 roadmap that fits your teams. Say *\"Plan next quarter\"*. Then pin or defer items, or tell me what changed (\"Mobile loses an engineer\").",
+ "agentTitle": "Roadmap planner agent (A2UI)",
+ "steps": [
+  {
+   "user": {
+    "message": "Plan next quarter"
+   },
+   "reply": "20 signals grouped into 14 items. 9 fit this quarter; top of the list: SLA breach alerts, Offline mode for technicians, Photo proof of work with timestamps. 5 don't fit, each with the reason.",
+   "messages": [
+    {
+     "version": "1.0",
+     "createSurface": {
+      "surfaceId": "roadmap-1",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+       {
+        "id": "root",
+        "component": "Card",
+        "child": "body"
+       },
+       {
+        "id": "body",
+        "component": "Column",
+        "children": [
+         "hdr",
+         "mode",
+         "kpis",
+         "problems",
+         "cap",
+         "controls",
+         "tabs"
+        ]
+       },
+       {
+        "id": "hdr",
+        "component": "Row",
+        "children": [
+         "title",
+         "badge"
+        ],
+        "align": "center",
+        "justify": "spaceBetween"
+       },
+       {
+        "id": "title",
+        "component": "Text",
+        "text": "## Q1 2027 roadmap · field-service app"
+       },
+       {
+        "id": "badge",
+        "component": "StatusBadge",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": {
+         "@path": "/status"
+        },
+        "tone": "attention"
+       },
+       {
+        "id": "mode",
+        "component": "Text",
+        "text": {
+         "@path": "/mode"
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "kpis",
+        "component": "Row",
+        "children": [
+         "k_items",
+         "k_arr",
+         "k_acc",
+         "k_cap"
+        ]
+       },
+       {
+        "id": "k_items",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Items in plan",
+        "value": {
+         "@path": "/kpi/items"
+        }
+       },
+       {
+        "id": "k_arr",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "ARR asking, covered",
+        "value": {
+         "@path": "/kpi/arr"
+        }
+       },
+       {
+        "id": "k_acc",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Accounts who asked, served",
+        "value": {
+         "@path": "/kpi/accounts"
+        }
+       },
+       {
+        "id": "k_cap",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Capacity used",
+        "value": {
+         "@path": "/kpi/capacity"
+        }
+       },
+       {
+        "id": "problems",
+        "component": "Text",
+        "text": {
+         "@path": "/problems"
+        }
+       },
+       {
+        "id": "cap",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "team",
+          "label": "Team"
+         },
+         {
+          "key": "engineers",
+          "label": "Engineers"
+         },
+         {
+          "key": "capacity",
+          "label": "Weeks available"
+         },
+         {
+          "key": "used",
+          "label": "Planned"
+         },
+         {
+          "key": "left",
+          "label": "Left"
+         }
+        ],
+        "rows": {
+         "@path": "/capacity"
+        }
+       },
+       {
+        "id": "controls",
+        "component": "Row",
+        "children": [
+         "c_help",
+         "c_reopen",
+         "c_approve"
+        ],
+        "align": "center",
+        "justify": "end"
+       },
+       {
+        "id": "c_help",
+        "component": "Text",
+        "text": "Pin what must ship, defer what can wait, or tell me what changed.",
+        "variant": "caption"
+       },
+       {
+        "id": "c_reopen",
+        "component": "Button",
+        "child": "c_reopen__label",
+        "action": {
+         "event": {
+          "name": "reopen"
+         }
+        },
+        "variant": "borderless"
+       },
+       {
+        "id": "c_reopen__label",
+        "component": "Text",
+        "text": "Reopen"
+       },
+       {
+        "id": "c_approve",
+        "component": "Button",
+        "child": "c_approve__label",
+        "action": {
+         "event": {
+          "name": "approve"
+         }
+        },
+        "variant": "primary"
+       },
+       {
+        "id": "c_approve__label",
+        "component": "Text",
+        "text": "Approve plan"
+       },
+       {
+        "id": "tabs",
+        "component": "Tabs",
+        "tabs": [
+         {
+          "title": "Plan",
+          "child": "plan"
+         },
+         {
+          "title": "Not this quarter",
+          "child": "out"
+         },
+         {
+          "title": "Changes",
+          "child": "chg"
+         },
+         {
+          "title": "Signals",
+          "child": "sig"
+         },
+         {
+          "title": "Update draft",
+          "child": "upd"
+         }
+        ]
+       },
+       {
+        "id": "plan",
+        "component": "List",
+        "children": {
+         "path": "/plan",
+         "componentId": "p_card"
+        }
+       },
+       {
+        "id": "p_card",
+        "component": "Card",
+        "child": "p_body"
+       },
+       {
+        "id": "p_body",
+        "component": "Row",
+        "children": [
+         "p_text",
+         "p_btn"
+        ],
+        "align": "center"
+       },
+       {
+        "id": "p_text",
+        "component": "Column",
+        "children": [
+         "p_head",
+         "p_detail"
+        ]
+       },
+       {
+        "id": "p_head",
+        "component": "Text",
+        "text": {
+         "@path": "head"
+        }
+       },
+       {
+        "id": "p_detail",
+        "component": "Text",
+        "text": {
+         "@path": "detail"
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "p_btn",
+        "component": "Button",
+        "child": "p_btn__label",
+        "action": {
+         "event": {
+          "name": "drop",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        },
+        "variant": "borderless"
+       },
+       {
+        "id": "p_btn__label",
+        "component": "Text",
+        "text": "Defer"
+       },
+       {
+        "id": "out",
+        "component": "List",
+        "children": {
+         "path": "/out",
+         "componentId": "o_card"
+        }
+       },
+       {
+        "id": "o_card",
+        "component": "Card",
+        "child": "o_body"
+       },
+       {
+        "id": "o_body",
+        "component": "Row",
+        "children": [
+         "o_text",
+         "o_btn"
+        ],
+        "align": "center"
+       },
+       {
+        "id": "o_text",
+        "component": "Column",
+        "children": [
+         "o_head",
+         "o_detail"
+        ]
+       },
+       {
+        "id": "o_head",
+        "component": "Text",
+        "text": {
+         "@path": "head"
+        }
+       },
+       {
+        "id": "o_detail",
+        "component": "Text",
+        "text": {
+         "@path": "detail"
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "o_btn",
+        "component": "Button",
+        "child": "o_btn__label",
+        "action": {
+         "event": {
+          "name": "pin",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "id": "o_btn__label",
+        "component": "Text",
+        "text": "Pin"
+       },
+       {
+        "id": "chg",
+        "component": "List",
+        "children": {
+         "path": "/changes",
+         "componentId": "chg_row"
+        }
+       },
+       {
+        "id": "chg_row",
+        "component": "Text",
+        "text": {
+         "@path": "line"
+        }
+       },
+       {
+        "id": "sig",
+        "component": "List",
+        "children": {
+         "path": "/signals",
+         "componentId": "sig_row"
+        }
+       },
+       {
+        "id": "sig_row",
+        "component": "Text",
+        "text": {
+         "@path": "line"
+        }
+       },
+       {
+        "id": "upd",
+        "component": "Text",
+        "text": {
+         "@path": "/update"
+        }
+       }
+      ],
+      "dataModel": {
+       "status": "Draft",
+       "kpi": {
+        "items": "9 of 14",
+        "arr": "₹1,500 L of 2,630 L",
+        "accounts": "6",
+        "capacity": "56 of 67.2 wks"
+       },
+       "mode": "Scored by RICE: reach × impact × confidence ÷ effort",
+       "problems": "",
+       "capacity": [
+        {
+         "team": "Mobile",
+         "engineers": "3",
+         "capacity": "25.2",
+         "used": "23",
+         "left": "2.2"
+        },
+        {
+         "team": "Web",
+         "engineers": "3",
+         "capacity": "25.2",
+         "used": "18",
+         "left": "7.2"
+        },
+        {
+         "team": "Platform",
+         "engineers": "2",
+         "capacity": "16.8",
+         "used": "15",
+         "left": "1.8"
+        }
+       ],
+       "plan": [
+        {
+         "id": "R1",
+         "head": "**Offline mode for technicians** · Mobile · 10 wks · score 10.1",
+         "detail": "42 accounts, ₹310 lakh ARR asking · 4 signals"
+        },
+        {
+         "id": "R4",
+         "head": "**Photo proof of work with timestamps** · Mobile · 4 wks · score 8.8",
+         "detail": "35 accounts, ₹120 lakh ARR asking · 2 signals"
+        },
+        {
+         "id": "R13",
+         "head": "**Digital signature on job completion** · Mobile · 3 wks · score 7.3",
+         "detail": "22 accounts, ₹80 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R12",
+         "head": "**Hindi and Tamil in the mobile app** · Mobile · 6 wks · score 4.3",
+         "detail": "16 accounts, ₹70 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R11",
+         "head": "**SLA breach alerts** · Web · 3 wks · score 18.7",
+         "detail": "28 accounts, ₹140 lakh ARR asking · 2 signals"
+        },
+        {
+         "id": "R14",
+         "head": "**Recurring maintenance schedules** · Web · 6 wks · score 5.1",
+         "detail": "19 accounts, ₹170 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R5",
+         "head": "**Customer self-booking portal** · Web · 9 wks · score 3.2",
+         "detail": "18 accounts, ₹150 lakh ARR asking · 1 signal · needs Public API v2"
+        },
+        {
+         "id": "R6",
+         "head": "**Parts inventory sync with ERP** · Platform · 8 wks · score 2.8",
+         "detail": "14 accounts, ₹260 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R7",
+         "head": "**Public API v2** · Platform · 7 wks · score 2.3",
+         "detail": "20 accounts, ₹200 lakh ARR asking · 1 signal"
+        }
+       ],
+       "out": [
+        {
+         "id": "R8",
+         "head": "**Live technician location** · Mobile · 5 wks · score 4.0",
+         "detail": "Doesn't fit: Mobile has 2.2 of 25.2 weeks left; this needs 5. 25 accounts, ₹90 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R3",
+         "head": "**Route optimisation for dispatchers** · Web · 12 wks · score 2.5",
+         "detail": "Doesn't fit: Web has 7.2 of 25.2 weeks left; this needs 12. 30 accounts, ₹180 lakh ARR asking · 1 signal · needs Live technician location"
+        },
+        {
+         "id": "R9",
+         "head": "**Audit log export** · Platform · 3 wks · score 2.3",
+         "detail": "Doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 3. 7 accounts, ₹380 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R2",
+         "head": "**Single sign-on (SAML)** · Platform · 8 wks · score 2.2",
+         "detail": "Doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 8. 9 accounts, ₹420 lakh ARR asking · 2 signals"
+        },
+        {
+         "id": "R10",
+         "head": "**Dispatcher dashboard redesign** · Web · 8 wks · score 2.0",
+         "detail": "Doesn't fit: Web has 7.2 of 25.2 weeks left; this needs 8. 40 accounts, ₹60 lakh ARR asking · 1 signal"
+        }
+       ],
+       "changes": [
+        {
+         "line": "No changes yet."
+        }
+       ],
+       "signals": [
+        {
+         "line": "**Offline mode for technicians** · 4 · Metro Lifts (Support): \"Technicians in basements lose signal and can't close jobs\"; Coolbreeze HVAC (Support): \"App freezes in the lift shaft; we re-enter everything later\"; Shield Fire Safety (Sales call): \"Deal blocker: their sites are underground car parks\""
+        },
+        {
+         "line": "**Single sign-on (SAML)** · 2 · Northwind Facilities (Sales call): \"Security review requires SAML with Okta before signing\"; Crescent Hospitals (Sales call): \"IT won't approve another password\""
+        },
+        {
+         "line": "**Photo proof of work with timestamps** · 2 · Metro Lifts (Support): \"Customers dispute visits; we need photo proof\"; Brightspark Electricals (Interview): \"Photos with time and place would end arguments\""
+        },
+        {
+         "line": "**SLA breach alerts** · 2 · Coolbreeze HVAC (Support): \"We find out about missed SLAs from angry customers\"; Northwind Facilities (Interview): \"Alert me 30 minutes before a breach, not after\""
+        },
+        {
+         "line": "**Route optimisation for dispatchers** · 1 · Greenleaf Pest Control (Sales call): \"Dispatchers plan routes on paper maps\""
+        },
+        {
+         "line": "**Customer self-booking portal** · 1 · Aqua Pumps (Support): \"Customers want to book their own service slot\""
+        },
+        {
+         "line": "**Parts inventory sync with ERP** · 1 · Aqua Pumps (Sales call): \"Parts used should flow to our ERP without re-typing\""
+        },
+        {
+         "line": "**Public API v2** · 1 · Northwind Facilities (Sales call): \"Need an API to push jobs from our CAFM tool\""
+        },
+        {
+         "line": "**Live technician location** · 1 · Greenleaf Pest Control (Support): \"Customers keep calling to ask where the technician is\""
+        },
+        {
+         "line": "**Audit log export** · 1 · Crescent Hospitals (Sales call): \"Need an exportable audit log for NABH audits\""
+        },
+        {
+         "line": "**Dispatcher dashboard redesign** · 1 · Coolbreeze HVAC (Interview): \"The dashboard is cluttered but we get by\""
+        },
+        {
+         "line": "**Hindi and Tamil in the mobile app** · 1 · Brightspark Electricals (Interview): \"Half my technicians read Tamil better than English\""
+        },
+        {
+         "line": "**Digital signature on job completion** · 1 · Metro Lifts (Support): \"Customers want to sign on the phone, not paper\""
+        },
+        {
+         "line": "**Recurring maintenance schedules** · 1 · Shield Fire Safety (Support): \"Quarterly inspections are created by hand every time\""
+        }
+       ],
+       "update": "**Q1 2027 roadmap: draft** (for the leadership and sales update; not sent)\n\n- **Mobile** (23 of 25.2 weeks): Offline mode for technicians, Photo proof of work with timestamps, Digital signature on job completion, Hindi and Tamil in the mobile app\n- **Web** (18 of 25.2 weeks): SLA breach alerts, Recurring maintenance schedules, Customer self-booking portal\n- **Platform** (15 of 16.8 weeks): Public API v2, Parts inventory sync with ERP\n\nNot this quarter:\n- Live technician location: doesn't fit: Mobile has 2.2 of 25.2 weeks left; this needs 5\n- Route optimisation for dispatchers: doesn't fit: Web has 7.2 of 25.2 weeks left; this needs 12\n- Audit log export: doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 3\n- Single sign-on (SAML): doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 8\n- Dispatcher dashboard redesign: doesn't fit: Web has 7.2 of 25.2 weeks left; this needs 8\n\nCapacity assumes 70% focus time; the rest goes to bugs, support and on-call."
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "action": "pin",
+    "context": {
+     "id": "R2"
+    },
+    "label": "Pin Single sign-on (SAML)"
+   },
+   "reply": "Pinned Single sign-on (SAML). Added: Single sign-on (SAML); Bumped: Parts inventory sync with ERP (Doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 8).",
+   "messages": [
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "roadmap-1",
+      "path": "/",
+      "value": {
+       "status": "Draft",
+       "kpi": {
+        "items": "9 of 14",
+        "arr": "₹1,660 L of 2,630 L",
+        "accounts": "7",
+        "capacity": "56 of 67.2 wks"
+       },
+       "mode": "Scored by RICE: reach × impact × confidence ÷ effort",
+       "problems": "",
+       "capacity": [
+        {
+         "team": "Mobile",
+         "engineers": "3",
+         "capacity": "25.2",
+         "used": "23",
+         "left": "2.2"
+        },
+        {
+         "team": "Web",
+         "engineers": "3",
+         "capacity": "25.2",
+         "used": "18",
+         "left": "7.2"
+        },
+        {
+         "team": "Platform",
+         "engineers": "2",
+         "capacity": "16.8",
+         "used": "15",
+         "left": "1.8"
+        }
+       ],
+       "plan": [
+        {
+         "id": "R1",
+         "head": "**Offline mode for technicians** · Mobile · 10 wks · score 10.1",
+         "detail": "42 accounts, ₹310 lakh ARR asking · 4 signals"
+        },
+        {
+         "id": "R4",
+         "head": "**Photo proof of work with timestamps** · Mobile · 4 wks · score 8.8",
+         "detail": "35 accounts, ₹120 lakh ARR asking · 2 signals"
+        },
+        {
+         "id": "R13",
+         "head": "**Digital signature on job completion** · Mobile · 3 wks · score 7.3",
+         "detail": "22 accounts, ₹80 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R12",
+         "head": "**Hindi and Tamil in the mobile app** · Mobile · 6 wks · score 4.3",
+         "detail": "16 accounts, ₹70 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R11",
+         "head": "**SLA breach alerts** · Web · 3 wks · score 18.7",
+         "detail": "28 accounts, ₹140 lakh ARR asking · 2 signals"
+        },
+        {
+         "id": "R14",
+         "head": "**Recurring maintenance schedules** · Web · 6 wks · score 5.1",
+         "detail": "19 accounts, ₹170 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R5",
+         "head": "**Customer self-booking portal** · Web · 9 wks · score 3.2",
+         "detail": "18 accounts, ₹150 lakh ARR asking · 1 signal · needs Public API v2"
+        },
+        {
+         "id": "R7",
+         "head": "**Public API v2** · Platform · 7 wks · score 2.3",
+         "detail": "20 accounts, ₹200 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R2",
+         "head": "**Single sign-on (SAML)** · Platform · 8 wks · score 2.2 · pinned",
+         "detail": "9 accounts, ₹420 lakh ARR asking · 2 signals"
+        }
+       ],
+       "out": [
+        {
+         "id": "R8",
+         "head": "**Live technician location** · Mobile · 5 wks · score 4.0",
+         "detail": "Doesn't fit: Mobile has 2.2 of 25.2 weeks left; this needs 5. 25 accounts, ₹90 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R6",
+         "head": "**Parts inventory sync with ERP** · Platform · 8 wks · score 2.8",
+         "detail": "Doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 8. 14 accounts, ₹260 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R3",
+         "head": "**Route optimisation for dispatchers** · Web · 12 wks · score 2.5",
+         "detail": "Doesn't fit: Web has 7.2 of 25.2 weeks left; this needs 12. 30 accounts, ₹180 lakh ARR asking · 1 signal · needs Live technician location"
+        },
+        {
+         "id": "R9",
+         "head": "**Audit log export** · Platform · 3 wks · score 2.3",
+         "detail": "Doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 3. 7 accounts, ₹380 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R10",
+         "head": "**Dispatcher dashboard redesign** · Web · 8 wks · score 2.0",
+         "detail": "Doesn't fit: Web has 7.2 of 25.2 weeks left; this needs 8. 40 accounts, ₹60 lakh ARR asking · 1 signal"
+        }
+       ],
+       "changes": [
+        {
+         "line": "**Pinned Single sign-on (SAML)**"
+        },
+        {
+         "line": "- Added: Single sign-on (SAML)"
+        },
+        {
+         "line": "- Bumped: Parts inventory sync with ERP (Doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 8)"
+        }
+       ],
+       "signals": [
+        {
+         "line": "**Offline mode for technicians** · 4 · Metro Lifts (Support): \"Technicians in basements lose signal and can't close jobs\"; Coolbreeze HVAC (Support): \"App freezes in the lift shaft; we re-enter everything later\"; Shield Fire Safety (Sales call): \"Deal blocker: their sites are underground car parks\""
+        },
+        {
+         "line": "**Single sign-on (SAML)** · 2 · Northwind Facilities (Sales call): \"Security review requires SAML with Okta before signing\"; Crescent Hospitals (Sales call): \"IT won't approve another password\""
+        },
+        {
+         "line": "**Photo proof of work with timestamps** · 2 · Metro Lifts (Support): \"Customers dispute visits; we need photo proof\"; Brightspark Electricals (Interview): \"Photos with time and place would end arguments\""
+        },
+        {
+         "line": "**SLA breach alerts** · 2 · Coolbreeze HVAC (Support): \"We find out about missed SLAs from angry customers\"; Northwind Facilities (Interview): \"Alert me 30 minutes before a breach, not after\""
+        },
+        {
+         "line": "**Route optimisation for dispatchers** · 1 · Greenleaf Pest Control (Sales call): \"Dispatchers plan routes on paper maps\""
+        },
+        {
+         "line": "**Customer self-booking portal** · 1 · Aqua Pumps (Support): \"Customers want to book their own service slot\""
+        },
+        {
+         "line": "**Parts inventory sync with ERP** · 1 · Aqua Pumps (Sales call): \"Parts used should flow to our ERP without re-typing\""
+        },
+        {
+         "line": "**Public API v2** · 1 · Northwind Facilities (Sales call): \"Need an API to push jobs from our CAFM tool\""
+        },
+        {
+         "line": "**Live technician location** · 1 · Greenleaf Pest Control (Support): \"Customers keep calling to ask where the technician is\""
+        },
+        {
+         "line": "**Audit log export** · 1 · Crescent Hospitals (Sales call): \"Need an exportable audit log for NABH audits\""
+        },
+        {
+         "line": "**Dispatcher dashboard redesign** · 1 · Coolbreeze HVAC (Interview): \"The dashboard is cluttered but we get by\""
+        },
+        {
+         "line": "**Hindi and Tamil in the mobile app** · 1 · Brightspark Electricals (Interview): \"Half my technicians read Tamil better than English\""
+        },
+        {
+         "line": "**Digital signature on job completion** · 1 · Metro Lifts (Support): \"Customers want to sign on the phone, not paper\""
+        },
+        {
+         "line": "**Recurring maintenance schedules** · 1 · Shield Fire Safety (Support): \"Quarterly inspections are created by hand every time\""
+        }
+       ],
+       "update": "**Q1 2027 roadmap: draft** (for the leadership and sales update; not sent)\n\n- **Mobile** (23 of 25.2 weeks): Offline mode for technicians, Photo proof of work with timestamps, Digital signature on job completion, Hindi and Tamil in the mobile app\n- **Web** (18 of 25.2 weeks): SLA breach alerts, Recurring maintenance schedules, Customer self-booking portal\n- **Platform** (15 of 16.8 weeks): Single sign-on (SAML), Public API v2\n\nNot this quarter:\n- Live technician location: doesn't fit: Mobile has 2.2 of 25.2 weeks left; this needs 5\n- Parts inventory sync with ERP: doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 8\n- Route optimisation for dispatchers: doesn't fit: Web has 7.2 of 25.2 weeks left; this needs 12\n- Audit log export: doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 3\n- Dispatcher dashboard redesign: doesn't fit: Web has 7.2 of 25.2 weeks left; this needs 8\n\nCapacity assumes 70% focus time; the rest goes to bugs, support and on-call."
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "message": "Mobile loses one engineer in February"
+   },
+   "reply": "Mobile loses 1 engineer (now 2). Bumped: Digital signature on job completion (Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 3); Bumped: Hindi and Tamil in the mobile app (Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 6).",
+   "messages": [
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "roadmap-1",
+      "path": "/",
+      "value": {
+       "status": "Draft",
+       "kpi": {
+        "items": "7 of 14",
+        "arr": "₹1,510 L of 2,630 L",
+        "accounts": "7",
+        "capacity": "47 of 58.8 wks"
+       },
+       "mode": "Scored by RICE: reach × impact × confidence ÷ effort",
+       "problems": "",
+       "capacity": [
+        {
+         "team": "Mobile",
+         "engineers": "2",
+         "capacity": "16.8",
+         "used": "14",
+         "left": "2.8"
+        },
+        {
+         "team": "Web",
+         "engineers": "3",
+         "capacity": "25.2",
+         "used": "18",
+         "left": "7.2"
+        },
+        {
+         "team": "Platform",
+         "engineers": "2",
+         "capacity": "16.8",
+         "used": "15",
+         "left": "1.8"
+        }
+       ],
+       "plan": [
+        {
+         "id": "R1",
+         "head": "**Offline mode for technicians** · Mobile · 10 wks · score 10.1",
+         "detail": "42 accounts, ₹310 lakh ARR asking · 4 signals"
+        },
+        {
+         "id": "R4",
+         "head": "**Photo proof of work with timestamps** · Mobile · 4 wks · score 8.8",
+         "detail": "35 accounts, ₹120 lakh ARR asking · 2 signals"
+        },
+        {
+         "id": "R11",
+         "head": "**SLA breach alerts** · Web · 3 wks · score 18.7",
+         "detail": "28 accounts, ₹140 lakh ARR asking · 2 signals"
+        },
+        {
+         "id": "R14",
+         "head": "**Recurring maintenance schedules** · Web · 6 wks · score 5.1",
+         "detail": "19 accounts, ₹170 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R5",
+         "head": "**Customer self-booking portal** · Web · 9 wks · score 3.2",
+         "detail": "18 accounts, ₹150 lakh ARR asking · 1 signal · needs Public API v2"
+        },
+        {
+         "id": "R7",
+         "head": "**Public API v2** · Platform · 7 wks · score 2.3",
+         "detail": "20 accounts, ₹200 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R2",
+         "head": "**Single sign-on (SAML)** · Platform · 8 wks · score 2.2 · pinned",
+         "detail": "9 accounts, ₹420 lakh ARR asking · 2 signals"
+        }
+       ],
+       "out": [
+        {
+         "id": "R13",
+         "head": "**Digital signature on job completion** · Mobile · 3 wks · score 7.3",
+         "detail": "Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 3. 22 accounts, ₹80 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R12",
+         "head": "**Hindi and Tamil in the mobile app** · Mobile · 6 wks · score 4.3",
+         "detail": "Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 6. 16 accounts, ₹70 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R8",
+         "head": "**Live technician location** · Mobile · 5 wks · score 4.0",
+         "detail": "Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 5. 25 accounts, ₹90 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R6",
+         "head": "**Parts inventory sync with ERP** · Platform · 8 wks · score 2.8",
+         "detail": "Doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 8. 14 accounts, ₹260 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R3",
+         "head": "**Route optimisation for dispatchers** · Web · 12 wks · score 2.5",
+         "detail": "Doesn't fit: Web has 7.2 of 25.2 weeks left; this needs 12. 30 accounts, ₹180 lakh ARR asking · 1 signal · needs Live technician location"
+        },
+        {
+         "id": "R9",
+         "head": "**Audit log export** · Platform · 3 wks · score 2.3",
+         "detail": "Doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 3. 7 accounts, ₹380 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R10",
+         "head": "**Dispatcher dashboard redesign** · Web · 8 wks · score 2.0",
+         "detail": "Doesn't fit: Web has 7.2 of 25.2 weeks left; this needs 8. 40 accounts, ₹60 lakh ARR asking · 1 signal"
+        }
+       ],
+       "changes": [
+        {
+         "line": "**Mobile loses 1 engineer (now 2)**"
+        },
+        {
+         "line": "- Bumped: Digital signature on job completion (Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 3)"
+        },
+        {
+         "line": "- Bumped: Hindi and Tamil in the mobile app (Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 6)"
+        },
+        {
+         "line": "**Pinned Single sign-on (SAML)**"
+        },
+        {
+         "line": "- Added: Single sign-on (SAML)"
+        },
+        {
+         "line": "- Bumped: Parts inventory sync with ERP (Doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 8)"
+        }
+       ],
+       "signals": [
+        {
+         "line": "**Offline mode for technicians** · 4 · Metro Lifts (Support): \"Technicians in basements lose signal and can't close jobs\"; Coolbreeze HVAC (Support): \"App freezes in the lift shaft; we re-enter everything later\"; Shield Fire Safety (Sales call): \"Deal blocker: their sites are underground car parks\""
+        },
+        {
+         "line": "**Single sign-on (SAML)** · 2 · Northwind Facilities (Sales call): \"Security review requires SAML with Okta before signing\"; Crescent Hospitals (Sales call): \"IT won't approve another password\""
+        },
+        {
+         "line": "**Photo proof of work with timestamps** · 2 · Metro Lifts (Support): \"Customers dispute visits; we need photo proof\"; Brightspark Electricals (Interview): \"Photos with time and place would end arguments\""
+        },
+        {
+         "line": "**SLA breach alerts** · 2 · Coolbreeze HVAC (Support): \"We find out about missed SLAs from angry customers\"; Northwind Facilities (Interview): \"Alert me 30 minutes before a breach, not after\""
+        },
+        {
+         "line": "**Route optimisation for dispatchers** · 1 · Greenleaf Pest Control (Sales call): \"Dispatchers plan routes on paper maps\""
+        },
+        {
+         "line": "**Customer self-booking portal** · 1 · Aqua Pumps (Support): \"Customers want to book their own service slot\""
+        },
+        {
+         "line": "**Parts inventory sync with ERP** · 1 · Aqua Pumps (Sales call): \"Parts used should flow to our ERP without re-typing\""
+        },
+        {
+         "line": "**Public API v2** · 1 · Northwind Facilities (Sales call): \"Need an API to push jobs from our CAFM tool\""
+        },
+        {
+         "line": "**Live technician location** · 1 · Greenleaf Pest Control (Support): \"Customers keep calling to ask where the technician is\""
+        },
+        {
+         "line": "**Audit log export** · 1 · Crescent Hospitals (Sales call): \"Need an exportable audit log for NABH audits\""
+        },
+        {
+         "line": "**Dispatcher dashboard redesign** · 1 · Coolbreeze HVAC (Interview): \"The dashboard is cluttered but we get by\""
+        },
+        {
+         "line": "**Hindi and Tamil in the mobile app** · 1 · Brightspark Electricals (Interview): \"Half my technicians read Tamil better than English\""
+        },
+        {
+         "line": "**Digital signature on job completion** · 1 · Metro Lifts (Support): \"Customers want to sign on the phone, not paper\""
+        },
+        {
+         "line": "**Recurring maintenance schedules** · 1 · Shield Fire Safety (Support): \"Quarterly inspections are created by hand every time\""
+        }
+       ],
+       "update": "**Q1 2027 roadmap: draft** (for the leadership and sales update; not sent)\n\n- **Mobile** (14 of 16.8 weeks): Offline mode for technicians, Photo proof of work with timestamps\n- **Web** (18 of 25.2 weeks): SLA breach alerts, Recurring maintenance schedules, Customer self-booking portal\n- **Platform** (15 of 16.8 weeks): Single sign-on (SAML), Public API v2\n\nNot this quarter:\n- Digital signature on job completion: doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 3\n- Hindi and Tamil in the mobile app: doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 6\n- Live technician location: doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 5\n- Parts inventory sync with ERP: doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 8\n- Route optimisation for dispatchers: doesn't fit: Web has 7.2 of 25.2 weeks left; this needs 12\n\nCapacity assumes 70% focus time; the rest goes to bugs, support and on-call."
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "action": "drop",
+    "context": {
+     "id": "R7"
+    },
+    "label": "Defer Public API v2"
+   },
+   "reply": "Deferred Public API v2. Added: Parts inventory sync with ERP; Added: Dispatcher dashboard redesign; Bumped: Customer self-booking portal (Needs Public API v2, which you deferred); Bumped: Public API v2 (Deferred by you).",
+   "messages": [
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "roadmap-1",
+      "path": "/",
+      "value": {
+       "status": "Draft",
+       "kpi": {
+        "items": "7 of 14",
+        "arr": "₹1,480 L of 2,630 L",
+        "accounts": "7",
+        "capacity": "47 of 58.8 wks"
+       },
+       "mode": "Scored by RICE: reach × impact × confidence ÷ effort",
+       "problems": "",
+       "capacity": [
+        {
+         "team": "Mobile",
+         "engineers": "2",
+         "capacity": "16.8",
+         "used": "14",
+         "left": "2.8"
+        },
+        {
+         "team": "Web",
+         "engineers": "3",
+         "capacity": "25.2",
+         "used": "17",
+         "left": "8.2"
+        },
+        {
+         "team": "Platform",
+         "engineers": "2",
+         "capacity": "16.8",
+         "used": "16",
+         "left": "0.8"
+        }
+       ],
+       "plan": [
+        {
+         "id": "R1",
+         "head": "**Offline mode for technicians** · Mobile · 10 wks · score 10.1",
+         "detail": "42 accounts, ₹310 lakh ARR asking · 4 signals"
+        },
+        {
+         "id": "R4",
+         "head": "**Photo proof of work with timestamps** · Mobile · 4 wks · score 8.8",
+         "detail": "35 accounts, ₹120 lakh ARR asking · 2 signals"
+        },
+        {
+         "id": "R11",
+         "head": "**SLA breach alerts** · Web · 3 wks · score 18.7",
+         "detail": "28 accounts, ₹140 lakh ARR asking · 2 signals"
+        },
+        {
+         "id": "R14",
+         "head": "**Recurring maintenance schedules** · Web · 6 wks · score 5.1",
+         "detail": "19 accounts, ₹170 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R10",
+         "head": "**Dispatcher dashboard redesign** · Web · 8 wks · score 2.0",
+         "detail": "40 accounts, ₹60 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R6",
+         "head": "**Parts inventory sync with ERP** · Platform · 8 wks · score 2.8",
+         "detail": "14 accounts, ₹260 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R2",
+         "head": "**Single sign-on (SAML)** · Platform · 8 wks · score 2.2 · pinned",
+         "detail": "9 accounts, ₹420 lakh ARR asking · 2 signals"
+        }
+       ],
+       "out": [
+        {
+         "id": "R13",
+         "head": "**Digital signature on job completion** · Mobile · 3 wks · score 7.3",
+         "detail": "Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 3. 22 accounts, ₹80 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R12",
+         "head": "**Hindi and Tamil in the mobile app** · Mobile · 6 wks · score 4.3",
+         "detail": "Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 6. 16 accounts, ₹70 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R8",
+         "head": "**Live technician location** · Mobile · 5 wks · score 4.0",
+         "detail": "Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 5. 25 accounts, ₹90 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R5",
+         "head": "**Customer self-booking portal** · Web · 9 wks · score 3.2",
+         "detail": "Needs Public API v2, which you deferred. 18 accounts, ₹150 lakh ARR asking · 1 signal · needs Public API v2"
+        },
+        {
+         "id": "R3",
+         "head": "**Route optimisation for dispatchers** · Web · 12 wks · score 2.5",
+         "detail": "Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 5. 30 accounts, ₹180 lakh ARR asking · 1 signal · needs Live technician location"
+        },
+        {
+         "id": "R7",
+         "head": "**Public API v2** · Platform · 7 wks · score 2.3",
+         "detail": "Deferred by you. 20 accounts, ₹200 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R9",
+         "head": "**Audit log export** · Platform · 3 wks · score 2.3",
+         "detail": "Doesn't fit: Platform has 0.8 of 16.8 weeks left; this needs 3. 7 accounts, ₹380 lakh ARR asking · 1 signal"
+        }
+       ],
+       "changes": [
+        {
+         "line": "**Deferred Public API v2**"
+        },
+        {
+         "line": "- Added: Parts inventory sync with ERP"
+        },
+        {
+         "line": "- Added: Dispatcher dashboard redesign"
+        },
+        {
+         "line": "- Bumped: Customer self-booking portal (Needs Public API v2, which you deferred)"
+        },
+        {
+         "line": "- Bumped: Public API v2 (Deferred by you)"
+        },
+        {
+         "line": "**Mobile loses 1 engineer (now 2)**"
+        },
+        {
+         "line": "- Bumped: Digital signature on job completion (Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 3)"
+        },
+        {
+         "line": "- Bumped: Hindi and Tamil in the mobile app (Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 6)"
+        },
+        {
+         "line": "**Pinned Single sign-on (SAML)**"
+        },
+        {
+         "line": "- Added: Single sign-on (SAML)"
+        },
+        {
+         "line": "- Bumped: Parts inventory sync with ERP (Doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 8)"
+        }
+       ],
+       "signals": [
+        {
+         "line": "**Offline mode for technicians** · 4 · Metro Lifts (Support): \"Technicians in basements lose signal and can't close jobs\"; Coolbreeze HVAC (Support): \"App freezes in the lift shaft; we re-enter everything later\"; Shield Fire Safety (Sales call): \"Deal blocker: their sites are underground car parks\""
+        },
+        {
+         "line": "**Single sign-on (SAML)** · 2 · Northwind Facilities (Sales call): \"Security review requires SAML with Okta before signing\"; Crescent Hospitals (Sales call): \"IT won't approve another password\""
+        },
+        {
+         "line": "**Photo proof of work with timestamps** · 2 · Metro Lifts (Support): \"Customers dispute visits; we need photo proof\"; Brightspark Electricals (Interview): \"Photos with time and place would end arguments\""
+        },
+        {
+         "line": "**SLA breach alerts** · 2 · Coolbreeze HVAC (Support): \"We find out about missed SLAs from angry customers\"; Northwind Facilities (Interview): \"Alert me 30 minutes before a breach, not after\""
+        },
+        {
+         "line": "**Route optimisation for dispatchers** · 1 · Greenleaf Pest Control (Sales call): \"Dispatchers plan routes on paper maps\""
+        },
+        {
+         "line": "**Customer self-booking portal** · 1 · Aqua Pumps (Support): \"Customers want to book their own service slot\""
+        },
+        {
+         "line": "**Parts inventory sync with ERP** · 1 · Aqua Pumps (Sales call): \"Parts used should flow to our ERP without re-typing\""
+        },
+        {
+         "line": "**Public API v2** · 1 · Northwind Facilities (Sales call): \"Need an API to push jobs from our CAFM tool\""
+        },
+        {
+         "line": "**Live technician location** · 1 · Greenleaf Pest Control (Support): \"Customers keep calling to ask where the technician is\""
+        },
+        {
+         "line": "**Audit log export** · 1 · Crescent Hospitals (Sales call): \"Need an exportable audit log for NABH audits\""
+        },
+        {
+         "line": "**Dispatcher dashboard redesign** · 1 · Coolbreeze HVAC (Interview): \"The dashboard is cluttered but we get by\""
+        },
+        {
+         "line": "**Hindi and Tamil in the mobile app** · 1 · Brightspark Electricals (Interview): \"Half my technicians read Tamil better than English\""
+        },
+        {
+         "line": "**Digital signature on job completion** · 1 · Metro Lifts (Support): \"Customers want to sign on the phone, not paper\""
+        },
+        {
+         "line": "**Recurring maintenance schedules** · 1 · Shield Fire Safety (Support): \"Quarterly inspections are created by hand every time\""
+        }
+       ],
+       "update": "**Q1 2027 roadmap: draft** (for the leadership and sales update; not sent)\n\n- **Mobile** (14 of 16.8 weeks): Offline mode for technicians, Photo proof of work with timestamps\n- **Web** (17 of 25.2 weeks): SLA breach alerts, Recurring maintenance schedules, Dispatcher dashboard redesign\n- **Platform** (16 of 16.8 weeks): Single sign-on (SAML), Parts inventory sync with ERP\n\nNot this quarter:\n- Digital signature on job completion: doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 3\n- Hindi and Tamil in the mobile app: doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 6\n- Live technician location: doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 5\n- Customer self-booking portal: needs Public API v2, which you deferred\n- Route optimisation for dispatchers: doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 5\n\nCapacity assumes 70% focus time; the rest goes to bugs, support and on-call."
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "action": "approve",
+    "context": {},
+    "label": "Approve plan"
+   },
+   "reply": "Approved. The update draft is final; nothing has been sent.",
+   "messages": [
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "roadmap-1",
+      "path": "/",
+      "value": {
+       "status": "Approved",
+       "kpi": {
+        "items": "7 of 14",
+        "arr": "₹1,480 L of 2,630 L",
+        "accounts": "7",
+        "capacity": "47 of 58.8 wks"
+       },
+       "mode": "Scored by RICE: reach × impact × confidence ÷ effort",
+       "problems": "",
+       "capacity": [
+        {
+         "team": "Mobile",
+         "engineers": "2",
+         "capacity": "16.8",
+         "used": "14",
+         "left": "2.8"
+        },
+        {
+         "team": "Web",
+         "engineers": "3",
+         "capacity": "25.2",
+         "used": "17",
+         "left": "8.2"
+        },
+        {
+         "team": "Platform",
+         "engineers": "2",
+         "capacity": "16.8",
+         "used": "16",
+         "left": "0.8"
+        }
+       ],
+       "plan": [
+        {
+         "id": "R1",
+         "head": "**Offline mode for technicians** · Mobile · 10 wks · score 10.1",
+         "detail": "42 accounts, ₹310 lakh ARR asking · 4 signals"
+        },
+        {
+         "id": "R4",
+         "head": "**Photo proof of work with timestamps** · Mobile · 4 wks · score 8.8",
+         "detail": "35 accounts, ₹120 lakh ARR asking · 2 signals"
+        },
+        {
+         "id": "R11",
+         "head": "**SLA breach alerts** · Web · 3 wks · score 18.7",
+         "detail": "28 accounts, ₹140 lakh ARR asking · 2 signals"
+        },
+        {
+         "id": "R14",
+         "head": "**Recurring maintenance schedules** · Web · 6 wks · score 5.1",
+         "detail": "19 accounts, ₹170 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R10",
+         "head": "**Dispatcher dashboard redesign** · Web · 8 wks · score 2.0",
+         "detail": "40 accounts, ₹60 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R6",
+         "head": "**Parts inventory sync with ERP** · Platform · 8 wks · score 2.8",
+         "detail": "14 accounts, ₹260 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R2",
+         "head": "**Single sign-on (SAML)** · Platform · 8 wks · score 2.2 · pinned",
+         "detail": "9 accounts, ₹420 lakh ARR asking · 2 signals"
+        }
+       ],
+       "out": [
+        {
+         "id": "R13",
+         "head": "**Digital signature on job completion** · Mobile · 3 wks · score 7.3",
+         "detail": "Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 3. 22 accounts, ₹80 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R12",
+         "head": "**Hindi and Tamil in the mobile app** · Mobile · 6 wks · score 4.3",
+         "detail": "Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 6. 16 accounts, ₹70 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R8",
+         "head": "**Live technician location** · Mobile · 5 wks · score 4.0",
+         "detail": "Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 5. 25 accounts, ₹90 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R5",
+         "head": "**Customer self-booking portal** · Web · 9 wks · score 3.2",
+         "detail": "Needs Public API v2, which you deferred. 18 accounts, ₹150 lakh ARR asking · 1 signal · needs Public API v2"
+        },
+        {
+         "id": "R3",
+         "head": "**Route optimisation for dispatchers** · Web · 12 wks · score 2.5",
+         "detail": "Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 5. 30 accounts, ₹180 lakh ARR asking · 1 signal · needs Live technician location"
+        },
+        {
+         "id": "R7",
+         "head": "**Public API v2** · Platform · 7 wks · score 2.3",
+         "detail": "Deferred by you. 20 accounts, ₹200 lakh ARR asking · 1 signal"
+        },
+        {
+         "id": "R9",
+         "head": "**Audit log export** · Platform · 3 wks · score 2.3",
+         "detail": "Doesn't fit: Platform has 0.8 of 16.8 weeks left; this needs 3. 7 accounts, ₹380 lakh ARR asking · 1 signal"
+        }
+       ],
+       "changes": [
+        {
+         "line": "**Plan approved**"
+        },
+        {
+         "line": "**Deferred Public API v2**"
+        },
+        {
+         "line": "- Added: Parts inventory sync with ERP"
+        },
+        {
+         "line": "- Added: Dispatcher dashboard redesign"
+        },
+        {
+         "line": "- Bumped: Customer self-booking portal (Needs Public API v2, which you deferred)"
+        },
+        {
+         "line": "- Bumped: Public API v2 (Deferred by you)"
+        },
+        {
+         "line": "**Mobile loses 1 engineer (now 2)**"
+        },
+        {
+         "line": "- Bumped: Digital signature on job completion (Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 3)"
+        },
+        {
+         "line": "- Bumped: Hindi and Tamil in the mobile app (Doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 6)"
+        },
+        {
+         "line": "**Pinned Single sign-on (SAML)**"
+        },
+        {
+         "line": "- Added: Single sign-on (SAML)"
+        },
+        {
+         "line": "- Bumped: Parts inventory sync with ERP (Doesn't fit: Platform has 1.8 of 16.8 weeks left; this needs 8)"
+        }
+       ],
+       "signals": [
+        {
+         "line": "**Offline mode for technicians** · 4 · Metro Lifts (Support): \"Technicians in basements lose signal and can't close jobs\"; Coolbreeze HVAC (Support): \"App freezes in the lift shaft; we re-enter everything later\"; Shield Fire Safety (Sales call): \"Deal blocker: their sites are underground car parks\""
+        },
+        {
+         "line": "**Single sign-on (SAML)** · 2 · Northwind Facilities (Sales call): \"Security review requires SAML with Okta before signing\"; Crescent Hospitals (Sales call): \"IT won't approve another password\""
+        },
+        {
+         "line": "**Photo proof of work with timestamps** · 2 · Metro Lifts (Support): \"Customers dispute visits; we need photo proof\"; Brightspark Electricals (Interview): \"Photos with time and place would end arguments\""
+        },
+        {
+         "line": "**SLA breach alerts** · 2 · Coolbreeze HVAC (Support): \"We find out about missed SLAs from angry customers\"; Northwind Facilities (Interview): \"Alert me 30 minutes before a breach, not after\""
+        },
+        {
+         "line": "**Route optimisation for dispatchers** · 1 · Greenleaf Pest Control (Sales call): \"Dispatchers plan routes on paper maps\""
+        },
+        {
+         "line": "**Customer self-booking portal** · 1 · Aqua Pumps (Support): \"Customers want to book their own service slot\""
+        },
+        {
+         "line": "**Parts inventory sync with ERP** · 1 · Aqua Pumps (Sales call): \"Parts used should flow to our ERP without re-typing\""
+        },
+        {
+         "line": "**Public API v2** · 1 · Northwind Facilities (Sales call): \"Need an API to push jobs from our CAFM tool\""
+        },
+        {
+         "line": "**Live technician location** · 1 · Greenleaf Pest Control (Support): \"Customers keep calling to ask where the technician is\""
+        },
+        {
+         "line": "**Audit log export** · 1 · Crescent Hospitals (Sales call): \"Need an exportable audit log for NABH audits\""
+        },
+        {
+         "line": "**Dispatcher dashboard redesign** · 1 · Coolbreeze HVAC (Interview): \"The dashboard is cluttered but we get by\""
+        },
+        {
+         "line": "**Hindi and Tamil in the mobile app** · 1 · Brightspark Electricals (Interview): \"Half my technicians read Tamil better than English\""
+        },
+        {
+         "line": "**Digital signature on job completion** · 1 · Metro Lifts (Support): \"Customers want to sign on the phone, not paper\""
+        },
+        {
+         "line": "**Recurring maintenance schedules** · 1 · Shield Fire Safety (Support): \"Quarterly inspections are created by hand every time\""
+        }
+       ],
+       "update": "**Q1 2027 roadmap: approved** (for the leadership and sales update; not sent)\n\n- **Mobile** (14 of 16.8 weeks): Offline mode for technicians, Photo proof of work with timestamps\n- **Web** (17 of 25.2 weeks): SLA breach alerts, Recurring maintenance schedules, Dispatcher dashboard redesign\n- **Platform** (16 of 16.8 weeks): Single sign-on (SAML), Parts inventory sync with ERP\n\nNot this quarter:\n- Digital signature on job completion: doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 3\n- Hindi and Tamil in the mobile app: doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 6\n- Live technician location: doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 5\n- Customer self-booking portal: needs Public API v2, which you deferred\n- Route optimisation for dispatchers: doesn't fit: Mobile has 2.8 of 16.8 weeks left; this needs 5\n\nCapacity assumes 70% focus time; the rest goes to bugs, support and on-call."
+      }
+     }
+    }
+   ],
+   "stream": []
+  }
+ ]
+}

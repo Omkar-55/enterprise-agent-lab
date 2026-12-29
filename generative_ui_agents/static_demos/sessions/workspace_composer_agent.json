@@ -1,0 +1,1236 @@
+{
+ "demo": "workspace_composer_agent",
+ "title": "Workspace composer",
+ "blurb": "The model writes the whole screen; six checks stop a bad draft before anyone sees it.",
+ "greeting": "Describe the screen your ops team needs and I'll build it from today's data. For example *\"a screen for the escalation desk: open escalations I can assign, today's KPIs, and a way to page on-call\"*.",
+ "agentTitle": "Workspace composer (freeform A2UI)",
+ "steps": [
+  {
+   "user": {
+    "message": "Give me a screen for the escalation desk: open escalations I can assign, today's KPIs, and a way to page on-call."
+   },
+   "reply": "Here's **Escalation desk**. The first draft was rejected; attempt 2 passed every check. (Mock mode: no model is connected, so this is the closest of three recorded layouts.)",
+   "messages": [
+    {
+     "version": "1.0",
+     "createSurface": {
+      "surfaceId": "ws-1",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+       {
+        "id": "root",
+        "component": "Column",
+        "children": [
+         "title",
+         "kpis",
+         "list_title",
+         "esc_list",
+         "actions"
+        ]
+       },
+       {
+        "id": "title",
+        "component": "Text",
+        "text": "## Escalation desk"
+       },
+       {
+        "id": "kpis",
+        "component": "Row",
+        "children": [
+         "k_open",
+         "k_ontime",
+         "k_eta"
+        ]
+       },
+       {
+        "id": "k_open",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Open escalations",
+        "value": {
+         "@path": "/data/kpis/escalations_label"
+        }
+       },
+       {
+        "id": "k_ontime",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "On time today",
+        "value": {
+         "@path": "/data/kpis/on_time_label"
+        }
+       },
+       {
+        "id": "k_eta",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Avg delivery",
+        "value": {
+         "@path": "/data/kpis/delivery_label"
+        }
+       },
+       {
+        "id": "list_title",
+        "component": "Text",
+        "text": "### Open escalations, newest first"
+       },
+       {
+        "id": "esc_list",
+        "component": "List",
+        "children": {
+         "path": "/data/escalations",
+         "componentId": "esc_card"
+        }
+       },
+       {
+        "id": "esc_card",
+        "component": "Card",
+        "child": "esc_row"
+       },
+       {
+        "id": "esc_row",
+        "component": "Row",
+        "children": [
+         "esc_text",
+         "esc_badge",
+         "assign"
+        ],
+        "align": "center"
+       },
+       {
+        "id": "esc_text",
+        "component": "Column",
+        "children": [
+         "esc_head",
+         "esc_meta"
+        ]
+       },
+       {
+        "id": "esc_head",
+        "component": "Text",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "**${id}** · ${issue}"
+         }
+        }
+       },
+       {
+        "id": "esc_meta",
+        "component": "Text",
+        "variant": "caption",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "Store ${store} · ${age_min} min old · owner ${owner}"
+         }
+        }
+       },
+       {
+        "id": "esc_badge",
+        "component": "StatusBadge",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": {
+         "@path": "priority"
+        },
+        "tone": "attention"
+       },
+       {
+        "id": "assign",
+        "component": "Button",
+        "child": "assign_t",
+        "action": {
+         "event": {
+          "name": "assign_escalation",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        },
+        "variant": "primary"
+       },
+       {
+        "id": "assign_t",
+        "component": "Text",
+        "text": "Assign to me"
+       },
+       {
+        "id": "actions",
+        "component": "Row",
+        "children": [
+         "page",
+         "export"
+        ],
+        "justify": "end"
+       },
+       {
+        "id": "page",
+        "component": "Button",
+        "child": "page_t",
+        "action": {
+         "event": {
+          "name": "page_oncall"
+         }
+        }
+       },
+       {
+        "id": "page_t",
+        "component": "Text",
+        "text": "Page on-call"
+       },
+       {
+        "id": "export",
+        "component": "Button",
+        "child": "export_t",
+        "action": {
+         "event": {
+          "name": "export_csv",
+          "context": {
+           "dataset": "/data/escalations"
+          }
+         }
+        },
+        "variant": "borderless"
+       },
+       {
+        "id": "export_t",
+        "component": "Text",
+        "text": "Export CSV"
+       }
+      ],
+      "dataModel": {
+       "data": {
+        "kpis": {
+         "orders_today": 18420,
+         "on_time_pct": 91.4,
+         "avg_delivery_min": 14.2,
+         "open_escalations": 5,
+         "orders_label": "18,420",
+         "on_time_label": "91.4%",
+         "delivery_label": "14.2 min",
+         "escalations_label": "5"
+        },
+        "escalations": [
+         {
+          "id": "ESC-3391",
+          "store": "HSR-02",
+          "issue": "Missing items, repeat customer",
+          "age_min": 42,
+          "owner": "You",
+          "priority": "High"
+         },
+         {
+          "id": "ESC-3390",
+          "store": "KOR-01",
+          "issue": "Rider unreachable, order late 35 min",
+          "age_min": 51,
+          "owner": "Divya",
+          "priority": "High"
+         },
+         {
+          "id": "ESC-3387",
+          "store": "WHF-03",
+          "issue": "Wrong substitution (milk brand)",
+          "age_min": 77,
+          "owner": "Unassigned",
+          "priority": "Medium"
+         },
+         {
+          "id": "ESC-3384",
+          "store": "HSR-02",
+          "issue": "Damaged eggs, refund requested",
+          "age_min": 95,
+          "owner": "Karan",
+          "priority": "Medium"
+         },
+         {
+          "id": "ESC-3380",
+          "store": "IND-04",
+          "issue": "Payment debited, order not created",
+          "age_min": 130,
+          "owner": "Unassigned",
+          "priority": "High"
+         }
+        ],
+        "stores": [
+         {
+          "store": "HSR-02",
+          "city": "Bengaluru",
+          "orders": 2410,
+          "on_time_pct": 86.0,
+          "riders_active": 38,
+          "stockouts": 14
+         },
+         {
+          "store": "KOR-01",
+          "city": "Bengaluru",
+          "orders": 2980,
+          "on_time_pct": 93.5,
+          "riders_active": 44,
+          "stockouts": 6
+         },
+         {
+          "store": "IND-04",
+          "city": "Bengaluru",
+          "orders": 2205,
+          "on_time_pct": 94.1,
+          "riders_active": 31,
+          "stockouts": 4
+         },
+         {
+          "store": "WHF-03",
+          "city": "Bengaluru",
+          "orders": 1870,
+          "on_time_pct": 89.2,
+          "riders_active": 27,
+          "stockouts": 9
+         },
+         {
+          "store": "BAN-07",
+          "city": "Mumbai",
+          "orders": 3120,
+          "on_time_pct": 92.8,
+          "riders_active": 47,
+          "stockouts": 5
+         }
+        ],
+        "orders_by_hour": [
+         {
+          "hour": "06:00",
+          "orders": 210
+         },
+         {
+          "hour": "07:00",
+          "orders": 640
+         },
+         {
+          "hour": "08:00",
+          "orders": 1120
+         },
+         {
+          "hour": "09:00",
+          "orders": 1380
+         },
+         {
+          "hour": "10:00",
+          "orders": 1190
+         },
+         {
+          "hour": "11:00",
+          "orders": 980
+         },
+         {
+          "hour": "12:00",
+          "orders": 1040
+         },
+         {
+          "hour": "13:00",
+          "orders": 1210
+         },
+         {
+          "hour": "14:00",
+          "orders": 990
+         },
+         {
+          "hour": "15:00",
+          "orders": 870
+         },
+         {
+          "hour": "16:00",
+          "orders": 930
+         },
+         {
+          "hour": "17:00",
+          "orders": 1180
+         },
+         {
+          "hour": "18:00",
+          "orders": 1650
+         },
+         {
+          "hour": "19:00",
+          "orders": 1890
+         },
+         {
+          "hour": "20:00",
+          "orders": 1720
+         },
+         {
+          "hour": "21:00",
+          "orders": 1240
+         },
+         {
+          "hour": "22:00",
+          "orders": 760
+         }
+        ],
+        "oncall": {
+         "name": "Meera S.",
+         "team": "Store Ops",
+         "phone_masked": "+91 98•••••410"
+        },
+        "charts": {
+         "orders_by_hour": {
+          "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+          "data": {
+           "values": [
+            {
+             "hour": "06:00",
+             "orders": 210
+            },
+            {
+             "hour": "07:00",
+             "orders": 640
+            },
+            {
+             "hour": "08:00",
+             "orders": 1120
+            },
+            {
+             "hour": "09:00",
+             "orders": 1380
+            },
+            {
+             "hour": "10:00",
+             "orders": 1190
+            },
+            {
+             "hour": "11:00",
+             "orders": 980
+            },
+            {
+             "hour": "12:00",
+             "orders": 1040
+            },
+            {
+             "hour": "13:00",
+             "orders": 1210
+            },
+            {
+             "hour": "14:00",
+             "orders": 990
+            },
+            {
+             "hour": "15:00",
+             "orders": 870
+            },
+            {
+             "hour": "16:00",
+             "orders": 930
+            },
+            {
+             "hour": "17:00",
+             "orders": 1180
+            },
+            {
+             "hour": "18:00",
+             "orders": 1650
+            },
+            {
+             "hour": "19:00",
+             "orders": 1890
+            },
+            {
+             "hour": "20:00",
+             "orders": 1720
+            },
+            {
+             "hour": "21:00",
+             "orders": 1240
+            },
+            {
+             "hour": "22:00",
+             "orders": 760
+            }
+           ]
+          },
+          "mark": {
+           "type": "bar",
+           "cornerRadiusEnd": 3,
+           "color": "#2f5bea"
+          },
+          "encoding": {
+           "x": {
+            "field": "hour",
+            "type": "ordinal",
+            "title": null,
+            "axis": {
+             "labelAngle": 0
+            }
+           },
+           "y": {
+            "field": "orders",
+            "type": "quantitative",
+            "title": "Orders"
+           },
+           "tooltip": [
+            {
+             "field": "hour"
+            },
+            {
+             "field": "orders",
+             "title": "Orders"
+            }
+           ]
+          }
+         },
+         "store_on_time": {
+          "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+          "data": {
+           "values": [
+            {
+             "store": "HSR-02",
+             "city": "Bengaluru",
+             "orders": 2410,
+             "on_time_pct": 86.0,
+             "riders_active": 38,
+             "stockouts": 14
+            },
+            {
+             "store": "KOR-01",
+             "city": "Bengaluru",
+             "orders": 2980,
+             "on_time_pct": 93.5,
+             "riders_active": 44,
+             "stockouts": 6
+            },
+            {
+             "store": "IND-04",
+             "city": "Bengaluru",
+             "orders": 2205,
+             "on_time_pct": 94.1,
+             "riders_active": 31,
+             "stockouts": 4
+            },
+            {
+             "store": "WHF-03",
+             "city": "Bengaluru",
+             "orders": 1870,
+             "on_time_pct": 89.2,
+             "riders_active": 27,
+             "stockouts": 9
+            },
+            {
+             "store": "BAN-07",
+             "city": "Mumbai",
+             "orders": 3120,
+             "on_time_pct": 92.8,
+             "riders_active": 47,
+             "stockouts": 5
+            }
+           ]
+          },
+          "mark": {
+           "type": "bar",
+           "cornerRadiusEnd": 3,
+           "color": "#2f5bea"
+          },
+          "encoding": {
+           "x": {
+            "field": "store",
+            "type": "ordinal",
+            "title": null,
+            "axis": {
+             "labelAngle": 0
+            }
+           },
+           "y": {
+            "field": "on_time_pct",
+            "type": "quantitative",
+            "title": "On time %"
+           },
+           "tooltip": [
+            {
+             "field": "store"
+            },
+            {
+             "field": "on_time_pct",
+             "title": "On time %"
+            }
+           ]
+          }
+         }
+        }
+       },
+       "form": {}
+      }
+     }
+    },
+    {
+     "version": "1.0",
+     "createSurface": {
+      "surfaceId": "report-2",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+       {
+        "id": "root",
+        "component": "Card",
+        "child": "body"
+       },
+       {
+        "id": "body",
+        "component": "Column",
+        "children": [
+         "t",
+         "src",
+         "tbl"
+        ]
+       },
+       {
+        "id": "t",
+        "component": "Text",
+        "text": "### Guardrail report"
+       },
+       {
+        "id": "src",
+        "component": "Text",
+        "text": "Drafts from recorded drafts (mock mode, no model). Gates: A2UI catalog validation, data-binding check, action allow-list.",
+        "variant": "caption"
+       },
+       {
+        "id": "tbl",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "attempt",
+          "label": "#",
+          "format": "number"
+         },
+         {
+          "key": "result",
+          "label": "Result"
+         },
+         {
+          "key": "problems",
+          "label": "Problems found"
+         }
+        ],
+        "rows": {
+         "@path": "/rows"
+        }
+       }
+      ],
+      "dataModel": {
+       "rows": [
+        {
+         "attempt": 1,
+         "result": "❌ Rejected",
+         "problems": "Validation failed for component 'Text': components.title.variant: Invalid enum value. Expected 'caption' or 'body', received 'h2'; List 'esc_list' repeats over /data/escalation, which is not in the data model.; Component 'assign' fires 'close_escalation', which is not an allowed action (refresh_data, page_oncall, export_csv, assign_escalation)."
+        },
+        {
+         "attempt": 2,
+         "result": "✅ Shown",
+         "problems": "None"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "action": "assign_escalation",
+    "context": {
+     "id": "ESC-3391"
+    },
+    "label": "Assign to me (first escalation)"
+   },
+   "reply": "Assigned ESC-3391 to you.",
+   "messages": [
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "ws-1",
+      "path": "/data/escalations",
+      "value": [
+       {
+        "id": "ESC-3391",
+        "store": "HSR-02",
+        "issue": "Missing items, repeat customer",
+        "age_min": 42,
+        "owner": "You",
+        "priority": "High"
+       },
+       {
+        "id": "ESC-3390",
+        "store": "KOR-01",
+        "issue": "Rider unreachable, order late 35 min",
+        "age_min": 51,
+        "owner": "Divya",
+        "priority": "High"
+       },
+       {
+        "id": "ESC-3387",
+        "store": "WHF-03",
+        "issue": "Wrong substitution (milk brand)",
+        "age_min": 77,
+        "owner": "Unassigned",
+        "priority": "Medium"
+       },
+       {
+        "id": "ESC-3384",
+        "store": "HSR-02",
+        "issue": "Damaged eggs, refund requested",
+        "age_min": 95,
+        "owner": "Karan",
+        "priority": "Medium"
+       },
+       {
+        "id": "ESC-3380",
+        "store": "IND-04",
+        "issue": "Payment debited, order not created",
+        "age_min": 130,
+        "owner": "Unassigned",
+        "priority": "High"
+       }
+      ]
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "message": "Show today's orders by hour as a chart with the headline numbers."
+   },
+   "reply": "Here's **Today's order peaks**. The first draft was rejected; attempt 2 passed every check. (Mock mode: no model is connected, so this is the closest of three recorded layouts.)",
+   "messages": [
+    {
+     "version": "1.0",
+     "deleteSurface": {
+      "surfaceId": "ws-1"
+     }
+    },
+    {
+     "version": "1.0",
+     "deleteSurface": {
+      "surfaceId": "report-2"
+     }
+    },
+    {
+     "version": "1.0",
+     "createSurface": {
+      "surfaceId": "ws-3",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+       {
+        "id": "root",
+        "component": "Column",
+        "children": [
+         "title",
+         "kpis",
+         "chart",
+         "note",
+         "actions"
+        ]
+       },
+       {
+        "id": "title",
+        "component": "Text",
+        "text": "## Today's order peaks"
+       },
+       {
+        "id": "kpis",
+        "component": "Row",
+        "children": [
+         "k_orders",
+         "k_ontime"
+        ]
+       },
+       {
+        "id": "k_orders",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Orders today",
+        "value": {
+         "@path": "/data/kpis/orders_label"
+        }
+       },
+       {
+        "id": "k_ontime",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "On time",
+        "value": {
+         "@path": "/data/kpis/on_time_label"
+        }
+       },
+       {
+        "id": "chart",
+        "component": "VegaChart",
+        "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/vegachart/catalog.json",
+        "spec": {
+         "@path": "/data/charts/orders_by_hour"
+        },
+        "height": 260
+       },
+       {
+        "id": "note",
+        "component": "Text",
+        "variant": "caption",
+        "text": "Plan rider shifts around the evening peak."
+       },
+       {
+        "id": "actions",
+        "component": "Row",
+        "children": [
+         "refresh"
+        ],
+        "justify": "end"
+       },
+       {
+        "id": "refresh",
+        "component": "Button",
+        "child": "refresh_t",
+        "action": {
+         "event": {
+          "name": "refresh_data"
+         }
+        },
+        "variant": "primary"
+       },
+       {
+        "id": "refresh_t",
+        "component": "Text",
+        "text": "Refresh"
+       }
+      ],
+      "dataModel": {
+       "data": {
+        "kpis": {
+         "orders_today": 18420,
+         "on_time_pct": 91.4,
+         "avg_delivery_min": 14.2,
+         "open_escalations": 5,
+         "orders_label": "18,420",
+         "on_time_label": "91.4%",
+         "delivery_label": "14.2 min",
+         "escalations_label": "5"
+        },
+        "escalations": [
+         {
+          "id": "ESC-3391",
+          "store": "HSR-02",
+          "issue": "Missing items, repeat customer",
+          "age_min": 42,
+          "owner": "You",
+          "priority": "High"
+         },
+         {
+          "id": "ESC-3390",
+          "store": "KOR-01",
+          "issue": "Rider unreachable, order late 35 min",
+          "age_min": 51,
+          "owner": "Divya",
+          "priority": "High"
+         },
+         {
+          "id": "ESC-3387",
+          "store": "WHF-03",
+          "issue": "Wrong substitution (milk brand)",
+          "age_min": 77,
+          "owner": "Unassigned",
+          "priority": "Medium"
+         },
+         {
+          "id": "ESC-3384",
+          "store": "HSR-02",
+          "issue": "Damaged eggs, refund requested",
+          "age_min": 95,
+          "owner": "Karan",
+          "priority": "Medium"
+         },
+         {
+          "id": "ESC-3380",
+          "store": "IND-04",
+          "issue": "Payment debited, order not created",
+          "age_min": 130,
+          "owner": "Unassigned",
+          "priority": "High"
+         }
+        ],
+        "stores": [
+         {
+          "store": "HSR-02",
+          "city": "Bengaluru",
+          "orders": 2410,
+          "on_time_pct": 86.0,
+          "riders_active": 38,
+          "stockouts": 14
+         },
+         {
+          "store": "KOR-01",
+          "city": "Bengaluru",
+          "orders": 2980,
+          "on_time_pct": 93.5,
+          "riders_active": 44,
+          "stockouts": 6
+         },
+         {
+          "store": "IND-04",
+          "city": "Bengaluru",
+          "orders": 2205,
+          "on_time_pct": 94.1,
+          "riders_active": 31,
+          "stockouts": 4
+         },
+         {
+          "store": "WHF-03",
+          "city": "Bengaluru",
+          "orders": 1870,
+          "on_time_pct": 89.2,
+          "riders_active": 27,
+          "stockouts": 9
+         },
+         {
+          "store": "BAN-07",
+          "city": "Mumbai",
+          "orders": 3120,
+          "on_time_pct": 92.8,
+          "riders_active": 47,
+          "stockouts": 5
+         }
+        ],
+        "orders_by_hour": [
+         {
+          "hour": "06:00",
+          "orders": 210
+         },
+         {
+          "hour": "07:00",
+          "orders": 640
+         },
+         {
+          "hour": "08:00",
+          "orders": 1120
+         },
+         {
+          "hour": "09:00",
+          "orders": 1380
+         },
+         {
+          "hour": "10:00",
+          "orders": 1190
+         },
+         {
+          "hour": "11:00",
+          "orders": 980
+         },
+         {
+          "hour": "12:00",
+          "orders": 1040
+         },
+         {
+          "hour": "13:00",
+          "orders": 1210
+         },
+         {
+          "hour": "14:00",
+          "orders": 990
+         },
+         {
+          "hour": "15:00",
+          "orders": 870
+         },
+         {
+          "hour": "16:00",
+          "orders": 930
+         },
+         {
+          "hour": "17:00",
+          "orders": 1180
+         },
+         {
+          "hour": "18:00",
+          "orders": 1650
+         },
+         {
+          "hour": "19:00",
+          "orders": 1890
+         },
+         {
+          "hour": "20:00",
+          "orders": 1720
+         },
+         {
+          "hour": "21:00",
+          "orders": 1240
+         },
+         {
+          "hour": "22:00",
+          "orders": 760
+         }
+        ],
+        "oncall": {
+         "name": "Meera S.",
+         "team": "Store Ops",
+         "phone_masked": "+91 98•••••410"
+        },
+        "charts": {
+         "orders_by_hour": {
+          "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+          "data": {
+           "values": [
+            {
+             "hour": "06:00",
+             "orders": 210
+            },
+            {
+             "hour": "07:00",
+             "orders": 640
+            },
+            {
+             "hour": "08:00",
+             "orders": 1120
+            },
+            {
+             "hour": "09:00",
+             "orders": 1380
+            },
+            {
+             "hour": "10:00",
+             "orders": 1190
+            },
+            {
+             "hour": "11:00",
+             "orders": 980
+            },
+            {
+             "hour": "12:00",
+             "orders": 1040
+            },
+            {
+             "hour": "13:00",
+             "orders": 1210
+            },
+            {
+             "hour": "14:00",
+             "orders": 990
+            },
+            {
+             "hour": "15:00",
+             "orders": 870
+            },
+            {
+             "hour": "16:00",
+             "orders": 930
+            },
+            {
+             "hour": "17:00",
+             "orders": 1180
+            },
+            {
+             "hour": "18:00",
+             "orders": 1650
+            },
+            {
+             "hour": "19:00",
+             "orders": 1890
+            },
+            {
+             "hour": "20:00",
+             "orders": 1720
+            },
+            {
+             "hour": "21:00",
+             "orders": 1240
+            },
+            {
+             "hour": "22:00",
+             "orders": 760
+            }
+           ]
+          },
+          "mark": {
+           "type": "bar",
+           "cornerRadiusEnd": 3,
+           "color": "#2f5bea"
+          },
+          "encoding": {
+           "x": {
+            "field": "hour",
+            "type": "ordinal",
+            "title": null,
+            "axis": {
+             "labelAngle": 0
+            }
+           },
+           "y": {
+            "field": "orders",
+            "type": "quantitative",
+            "title": "Orders"
+           },
+           "tooltip": [
+            {
+             "field": "hour"
+            },
+            {
+             "field": "orders",
+             "title": "Orders"
+            }
+           ]
+          }
+         },
+         "store_on_time": {
+          "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+          "data": {
+           "values": [
+            {
+             "store": "HSR-02",
+             "city": "Bengaluru",
+             "orders": 2410,
+             "on_time_pct": 86.0,
+             "riders_active": 38,
+             "stockouts": 14
+            },
+            {
+             "store": "KOR-01",
+             "city": "Bengaluru",
+             "orders": 2980,
+             "on_time_pct": 93.5,
+             "riders_active": 44,
+             "stockouts": 6
+            },
+            {
+             "store": "IND-04",
+             "city": "Bengaluru",
+             "orders": 2205,
+             "on_time_pct": 94.1,
+             "riders_active": 31,
+             "stockouts": 4
+            },
+            {
+             "store": "WHF-03",
+             "city": "Bengaluru",
+             "orders": 1870,
+             "on_time_pct": 89.2,
+             "riders_active": 27,
+             "stockouts": 9
+            },
+            {
+             "store": "BAN-07",
+             "city": "Mumbai",
+             "orders": 3120,
+             "on_time_pct": 92.8,
+             "riders_active": 47,
+             "stockouts": 5
+            }
+           ]
+          },
+          "mark": {
+           "type": "bar",
+           "cornerRadiusEnd": 3,
+           "color": "#2f5bea"
+          },
+          "encoding": {
+           "x": {
+            "field": "store",
+            "type": "ordinal",
+            "title": null,
+            "axis": {
+             "labelAngle": 0
+            }
+           },
+           "y": {
+            "field": "on_time_pct",
+            "type": "quantitative",
+            "title": "On time %"
+           },
+           "tooltip": [
+            {
+             "field": "store"
+            },
+            {
+             "field": "on_time_pct",
+             "title": "On time %"
+            }
+           ]
+          }
+         }
+        }
+       },
+       "form": {}
+      }
+     }
+    },
+    {
+     "version": "1.0",
+     "createSurface": {
+      "surfaceId": "report-4",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+       {
+        "id": "root",
+        "component": "Card",
+        "child": "body"
+       },
+       {
+        "id": "body",
+        "component": "Column",
+        "children": [
+         "t",
+         "src",
+         "tbl"
+        ]
+       },
+       {
+        "id": "t",
+        "component": "Text",
+        "text": "### Guardrail report"
+       },
+       {
+        "id": "src",
+        "component": "Text",
+        "text": "Drafts from recorded drafts (mock mode, no model). Gates: A2UI catalog validation, data-binding check, action allow-list.",
+        "variant": "caption"
+       },
+       {
+        "id": "tbl",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "attempt",
+          "label": "#",
+          "format": "number"
+         },
+         {
+          "key": "result",
+          "label": "Result"
+         },
+         {
+          "key": "problems",
+          "label": "Problems found"
+         }
+        ],
+        "rows": {
+         "@path": "/rows"
+        }
+       }
+      ],
+      "dataModel": {
+       "rows": [
+        {
+         "attempt": 1,
+         "result": "❌ Rejected",
+         "problems": "Validation failed for component 'BarChart': components.chart.component: Unrecognized component type 'BarChart'"
+        },
+        {
+         "attempt": 2,
+         "result": "✅ Shown",
+         "problems": "None"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "stream": []
+  }
+ ]
+}

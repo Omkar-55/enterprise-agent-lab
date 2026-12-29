@@ -1,0 +1,1363 @@
+{
+ "demo": "incident_war_room_agent",
+ "title": "Incident war room",
+ "blurb": "Alerts grouped into incidents, a suspect deploy, a typed-confirmation rollback and a gated status page.",
+ "greeting": "It's 14:09 and alerts are firing. Say *\"show alerts\"* to see them grouped into likely incidents. Nothing here touches a real system; the clock, alerts and rollback are simulated.",
+ "agentTitle": "Incident war room agent (A2UI)",
+ "steps": [
+  {
+   "user": {
+    "message": "Show alerts"
+   },
+   "reply": "Here's what's firing, grouped by likely cause.",
+   "messages": [
+    {
+     "version": "1.0",
+     "createSurface": {
+      "surfaceId": "triage-1",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+       {
+        "id": "root",
+        "component": "Card",
+        "child": "body"
+       },
+       {
+        "id": "body",
+        "component": "Column",
+        "children": [
+         "hdr",
+         "kpis",
+         "list",
+         "foot"
+        ]
+       },
+       {
+        "id": "hdr",
+        "component": "Row",
+        "children": [
+         "title",
+         "badge"
+        ],
+        "align": "center",
+        "justify": "spaceBetween"
+       },
+       {
+        "id": "title",
+        "component": "Text",
+        "text": "## Alert triage"
+       },
+       {
+        "id": "badge",
+        "component": "StatusBadge",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": {
+         "@call": "formatString",
+         "args": {
+          "value": "Now ${/now}"
+         }
+        },
+        "tone": "attention"
+       },
+       {
+        "id": "kpis",
+        "component": "Row",
+        "children": [
+         "k_firing",
+         "k_groups"
+        ]
+       },
+       {
+        "id": "k_firing",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Alerts firing",
+        "value": {
+         "@path": "/firing"
+        }
+       },
+       {
+        "id": "k_groups",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Likely incidents",
+        "value": {
+         "@path": "/groups"
+        }
+       },
+       {
+        "id": "list",
+        "component": "List",
+        "children": {
+         "path": "/clusters",
+         "componentId": "c_card"
+        }
+       },
+       {
+        "id": "c_card",
+        "component": "Card",
+        "child": "c_body"
+       },
+       {
+        "id": "c_body",
+        "component": "Column",
+        "children": [
+         "c_head",
+         "c_status",
+         "c_svcs",
+         "c_alerts",
+         "c_evidence",
+         "c_why",
+         "c_actions"
+        ]
+       },
+       {
+        "id": "c_head",
+        "component": "Text",
+        "text": {
+         "@path": "headline"
+        }
+       },
+       {
+        "id": "c_status",
+        "component": "StatusBadge",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": {
+         "@path": "status"
+        },
+        "tone": "attention"
+       },
+       {
+        "id": "c_svcs",
+        "component": "Text",
+        "text": {
+         "@path": "services"
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "c_alerts",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "time",
+          "label": "Time"
+         },
+         {
+          "key": "service",
+          "label": "Service"
+         },
+         {
+          "key": "alert",
+          "label": "Alert"
+         },
+         {
+          "key": "state",
+          "label": "State"
+         }
+        ],
+        "rows": {
+         "@path": "alerts"
+        }
+       },
+       {
+        "id": "c_evidence",
+        "component": "Text",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "Evidence: ${evidence}"
+         }
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "c_why",
+        "component": "Text",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "Severity: ${why}"
+         }
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "c_actions",
+        "component": "Row",
+        "children": [
+         "c_declare"
+        ],
+        "justify": "end"
+       },
+       {
+        "id": "c_declare",
+        "component": "Button",
+        "child": "c_declare__label",
+        "action": {
+         "event": {
+          "name": "declare",
+          "userMessage": "Declared an incident",
+          "context": {
+           "cluster_id": {
+            "@path": "id"
+           }
+          }
+         }
+        },
+        "variant": "primary"
+       },
+       {
+        "id": "c_declare__label",
+        "component": "Text",
+        "text": "Declare incident"
+       },
+       {
+        "id": "foot",
+        "component": "Row",
+        "children": [
+         "t_advance"
+        ],
+        "justify": "end"
+       },
+       {
+        "id": "t_advance",
+        "component": "Button",
+        "child": "t_advance__label",
+        "action": {
+         "event": {
+          "name": "advance",
+          "userMessage": "Advanced the clock 5 minutes"
+         }
+        }
+       },
+       {
+        "id": "t_advance__label",
+        "component": "Text",
+        "text": "Advance 5 minutes (simulation)"
+       }
+      ],
+      "dataModel": {
+       "now": "14:09",
+       "firing": "4",
+       "groups": "2",
+       "clusters": [
+        {
+         "id": "C1",
+         "headline": "**SEV2** · suspect **payments-gateway** (Payments team)",
+         "services": "Alerts on: checkout-api, mobile-app, payments-gateway",
+         "alerts": [
+          {
+           "time": "14:05",
+           "service": "payments-gateway",
+           "alert": "5xx rate above 2% for 2 minutes",
+           "state": "🔴 firing"
+          },
+          {
+           "time": "14:06",
+           "service": "checkout-api",
+           "alert": "502 Bad Gateway above 1%",
+           "state": "🔴 firing"
+          },
+          {
+           "time": "14:07",
+           "service": "mobile-app",
+           "alert": "Order placement failures above 1%",
+           "state": "🔴 firing"
+          }
+         ],
+         "evidence": "payments-gateway alerted first · checkout-api, mobile-app call payments-gateway and failed after it · payments-gateway v2.14 deployed 2 min before the first alert (Retry policy for the card network client)",
+         "why": "Payments failing at 6.4%; customers see failed orders.",
+         "status": "3 firing"
+        },
+        {
+         "id": "C2",
+         "headline": "**SEV3** · suspect **search-api** (Search team)",
+         "services": "Alerts on: search-api",
+         "alerts": [
+          {
+           "time": "14:08",
+           "service": "search-api",
+           "alert": "p95 latency above 800 ms",
+           "state": "🔴 firing"
+          }
+         ],
+         "evidence": "search-api alerted first",
+         "why": "Customer-facing service degraded, no failed transactions.",
+         "status": "1 firing"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "action": "declare",
+    "context": {
+     "cluster_id": "C1"
+    },
+    "label": "Declare incident (payments)"
+   },
+   "reply": "Declared **INC-2417** (SEV2). I've run the read-only checks: payments-gateway v2.14 went out 2 minutes before the first alert. The rollback is yours to run.",
+   "messages": [
+    {
+     "version": "1.0",
+     "createSurface": {
+      "surfaceId": "room-2",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+       {
+        "id": "root",
+        "component": "Card",
+        "child": "body"
+       },
+       {
+        "id": "body",
+        "component": "Column",
+        "children": [
+         "hdr",
+         "tabs",
+         "foot"
+        ]
+       },
+       {
+        "id": "hdr",
+        "component": "Row",
+        "children": [
+         "title",
+         "stage"
+        ],
+        "align": "center",
+        "justify": "spaceBetween"
+       },
+       {
+        "id": "title",
+        "component": "Text",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "## ${/title}"
+         }
+        }
+       },
+       {
+        "id": "stage",
+        "component": "StatusBadge",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": {
+         "@path": "/stage"
+        },
+        "tone": "negative"
+       },
+       {
+        "id": "tabs",
+        "component": "Tabs",
+        "tabs": [
+         {
+          "title": "Overview",
+          "child": "ov"
+         },
+         {
+          "title": "Runbook",
+          "child": "rb"
+         },
+         {
+          "title": "Timeline",
+          "child": "tl"
+         },
+         {
+          "title": "Status page",
+          "child": "sp"
+         },
+         {
+          "title": "Resolve",
+          "child": "rs"
+         }
+        ]
+       },
+       {
+        "id": "ov",
+        "component": "Column",
+        "children": [
+         "kpis",
+         "why",
+         "services",
+         "evidence"
+        ]
+       },
+       {
+        "id": "kpis",
+        "component": "Row",
+        "children": [
+         "k_sev",
+         "k_rate",
+         "k_since",
+         "k_now"
+        ]
+       },
+       {
+        "id": "k_sev",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Severity",
+        "value": {
+         "@path": "/kpi/sev"
+        }
+       },
+       {
+        "id": "k_rate",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Payment error rate",
+        "value": {
+         "@path": "/kpi/rate"
+        }
+       },
+       {
+        "id": "k_since",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Since first alert",
+        "value": {
+         "@path": "/kpi/since"
+        }
+       },
+       {
+        "id": "k_now",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Now",
+        "value": {
+         "@path": "/kpi/now"
+        }
+       },
+       {
+        "id": "why",
+        "component": "Text",
+        "text": {
+         "@path": "/why"
+        }
+       },
+       {
+        "id": "services",
+        "component": "Text",
+        "text": {
+         "@path": "/services"
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "evidence",
+        "component": "Text",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "Evidence: ${/evidence}"
+         }
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "rb",
+        "component": "Column",
+        "children": [
+         "steps",
+         "net_card",
+         "rb_card"
+        ]
+       },
+       {
+        "id": "steps",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "step",
+          "label": "Step"
+         },
+         {
+          "key": "who",
+          "label": "Who"
+         },
+         {
+          "key": "state",
+          "label": "Status"
+         },
+         {
+          "key": "finding",
+          "label": "Finding"
+         }
+        ],
+        "rows": {
+         "@path": "/steps"
+        }
+       },
+       {
+        "id": "net_card",
+        "component": "Card",
+        "child": "net_body"
+       },
+       {
+        "id": "net_body",
+        "component": "Column",
+        "children": [
+         "net_title",
+         "net_state",
+         "net_btn"
+        ]
+       },
+       {
+        "id": "net_title",
+        "component": "Text",
+        "text": "### Card network check"
+       },
+       {
+        "id": "net_state",
+        "component": "Text",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "Status: ${/network_state}. Call the provider desk, then mark it done."
+         }
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "net_btn",
+        "component": "Button",
+        "child": "net_btn__label",
+        "action": {
+         "event": {
+          "name": "mark_network",
+          "userMessage": "Marked the card network check done"
+         }
+        }
+       },
+       {
+        "id": "net_btn__label",
+        "component": "Text",
+        "text": "Mark network check done"
+       },
+       {
+        "id": "rb_card",
+        "component": "Card",
+        "child": "rb_body"
+       },
+       {
+        "id": "rb_body",
+        "component": "Column",
+        "children": [
+         "rb_title",
+         "rb_state",
+         "rb_help",
+         "rb_confirm",
+         "rb_btn"
+        ]
+       },
+       {
+        "id": "rb_title",
+        "component": "Text",
+        "text": "### Roll back payments-gateway"
+       },
+       {
+        "id": "rb_state",
+        "component": "Text",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "Status: ${/rollback_state}"
+         }
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "rb_help",
+        "component": "Text",
+        "text": "Type **ROLLBACK payments-gateway** to enable the button. This is simulated; no system is touched."
+       },
+       {
+        "id": "rb_confirm",
+        "component": "TextField",
+        "label": "Confirmation",
+        "value": {
+         "@path": "/confirm"
+        },
+        "placeholder": "ROLLBACK payments-gateway",
+        "@checks": [
+         {
+          "condition": {
+           "@call": "regex",
+           "args": {
+            "value": {
+             "@path": "/confirm"
+            },
+            "pattern": "^ROLLBACK payments-gateway$"
+           }
+          },
+          "message": "Type the confirmation exactly."
+         }
+        ]
+       },
+       {
+        "id": "rb_btn",
+        "component": "Button",
+        "child": "rb_btn__label",
+        "action": {
+         "event": {
+          "name": "rollback",
+          "userMessage": "Ran the rollback",
+          "context": {
+           "confirm": {
+            "@path": "/confirm"
+           }
+          }
+         }
+        },
+        "variant": "primary",
+        "@checks": [
+         {
+          "condition": {
+           "@call": "regex",
+           "args": {
+            "value": {
+             "@path": "/confirm"
+            },
+            "pattern": "^ROLLBACK payments-gateway$"
+           }
+          },
+          "message": "Type the confirmation first."
+         }
+        ]
+       },
+       {
+        "id": "rb_btn__label",
+        "component": "Text",
+        "text": "Run rollback"
+       },
+       {
+        "id": "tl",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "time",
+          "label": "Time"
+         },
+         {
+          "key": "what",
+          "label": "What happened"
+         }
+        ],
+        "rows": {
+         "@path": "/timeline"
+        }
+       },
+       {
+        "id": "sp",
+        "component": "Column",
+        "children": [
+         "sp_help",
+         "sp_stage",
+         "sp_regen",
+         "sp_draft",
+         "sp_source",
+         "sp_publish"
+        ]
+       },
+       {
+        "id": "sp_help",
+        "component": "Text",
+        "text": "Code writes the status and next-update time. The impact sentence comes from the model and is replaced if it promises a time, names a cause or quotes a number.",
+        "variant": "caption"
+       },
+       {
+        "id": "sp_stage",
+        "component": "ChoicePicker",
+        "label": "Stage",
+        "value": {
+         "@path": "/comms/stage"
+        },
+        "options": [
+         {
+          "label": "Investigating",
+          "value": "Investigating"
+         },
+         {
+          "label": "Identified",
+          "value": "Identified"
+         },
+         {
+          "label": "Monitoring",
+          "value": "Monitoring"
+         },
+         {
+          "label": "Resolved",
+          "value": "Resolved"
+         }
+        ],
+        "variant": "mutuallyExclusive",
+        "displayStyle": "chips"
+       },
+       {
+        "id": "sp_regen",
+        "component": "Button",
+        "child": "sp_regen__label",
+        "action": {
+         "event": {
+          "name": "draft_update",
+          "userMessage": "Redrafted the update",
+          "context": {
+           "stage": {
+            "@path": "/comms/stage"
+           }
+          }
+         }
+        }
+       },
+       {
+        "id": "sp_regen__label",
+        "component": "Text",
+        "text": "Redraft for this stage"
+       },
+       {
+        "id": "sp_draft",
+        "component": "TextField",
+        "label": "Status page update",
+        "value": {
+         "@path": "/comms/draft"
+        },
+        "variant": "longText",
+        "@checks": [
+         {
+          "condition": {
+           "@call": "required",
+           "args": {
+            "value": {
+             "@path": "/comms/draft"
+            }
+           }
+          },
+          "message": "The update can't be empty."
+         }
+        ]
+       },
+       {
+        "id": "sp_source",
+        "component": "Text",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "Impact sentence from: ${/comms/source}"
+         }
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "sp_publish",
+        "component": "Button",
+        "child": "sp_publish__label",
+        "action": {
+         "event": {
+          "name": "publish_update",
+          "userMessage": "Published a status page update",
+          "context": {
+           "comms": {
+            "@path": "/comms"
+           }
+          }
+         }
+        },
+        "variant": "primary",
+        "@checks": [
+         {
+          "condition": {
+           "@call": "required",
+           "args": {
+            "value": {
+             "@path": "/comms/draft"
+            }
+           }
+          },
+          "message": "Write the update first."
+         }
+        ]
+       },
+       {
+        "id": "sp_publish__label",
+        "component": "Text",
+        "text": "Publish update (demo)"
+       },
+       {
+        "id": "rs",
+        "component": "Column",
+        "children": [
+         "rs_help",
+         "rs_owner",
+         "rs_btn"
+        ]
+       },
+       {
+        "id": "rs_help",
+        "component": "Text",
+        "text": "You can resolve once the error rate has stayed below 1% for 5 minutes."
+       },
+       {
+        "id": "rs_owner",
+        "component": "TextField",
+        "label": "Postmortem owner",
+        "value": {
+         "@path": "/owner"
+        },
+        "@checks": [
+         {
+          "condition": {
+           "@call": "required",
+           "args": {
+            "value": {
+             "@path": "/owner"
+            }
+           }
+          },
+          "message": "Name a postmortem owner."
+         }
+        ]
+       },
+       {
+        "id": "rs_btn",
+        "component": "Button",
+        "child": "rs_btn__label",
+        "action": {
+         "event": {
+          "name": "resolve",
+          "userMessage": "Resolved the incident",
+          "context": {
+           "owner": {
+            "@path": "/owner"
+           }
+          }
+         }
+        },
+        "variant": "primary",
+        "@checks": [
+         {
+          "condition": {
+           "@call": "required",
+           "args": {
+            "value": {
+             "@path": "/owner"
+            }
+           }
+          },
+          "message": "Name a postmortem owner."
+         }
+        ]
+       },
+       {
+        "id": "rs_btn__label",
+        "component": "Text",
+        "text": "Resolve incident"
+       },
+       {
+        "id": "foot",
+        "component": "Row",
+        "children": [
+         "advance"
+        ],
+        "justify": "end"
+       },
+       {
+        "id": "advance",
+        "component": "Button",
+        "child": "advance__label",
+        "action": {
+         "event": {
+          "name": "advance",
+          "userMessage": "Advanced the clock 5 minutes"
+         }
+        }
+       },
+       {
+        "id": "advance__label",
+        "component": "Text",
+        "text": "Advance 5 minutes (simulation)"
+       }
+      ],
+      "dataModel": {
+       "title": "INC-2417 · SEV2 · payments-gateway",
+       "stage": "Investigating",
+       "kpi": {
+        "sev": "SEV2",
+        "rate": "6.4%",
+        "since": "4 min",
+        "now": "14:09"
+       },
+       "why": "SEV2: payments failing at 6.4% (SEV1 at 10% or more).",
+       "evidence": "payments-gateway alerted first · checkout-api, mobile-app call payments-gateway and failed after it · payments-gateway v2.14 deployed 2 min before the first alert (Retry policy for the card network client)",
+       "services": "Affected: checkout-api, mobile-app, payments-gateway",
+       "steps": [
+        {
+         "step": "Check payments dashboard: error rate and card network status",
+         "who": "Agent checks",
+         "state": "✅ Done",
+         "finding": "Error rate 6.4% (normal is 0.3%)"
+        },
+        {
+         "step": "Compare against the last deploy",
+         "who": "Agent checks",
+         "state": "✅ Done",
+         "finding": "v2.14 went out at 14:03: Retry policy for the card network client"
+        },
+        {
+         "step": "Confirm the card network is healthy (call the provider desk)",
+         "who": "On-call does",
+         "state": "○ To do",
+         "finding": "–"
+        },
+        {
+         "step": "Roll back payments-gateway to the previous version",
+         "who": "On-call, typed confirmation",
+         "state": "○ To do",
+         "finding": "–"
+        },
+        {
+         "step": "Verify error rate below 1% for 5 minutes",
+         "who": "Agent checks",
+         "state": "○ To do",
+         "finding": "Not yet below 1%"
+        }
+       ],
+       "network_state": "Not done yet",
+       "rollback_state": "Ready when you are",
+       "confirm": "",
+       "timeline": [
+        {
+         "time": "14:09",
+         "what": "Agent checked: Compare against the last deploy. v2.14 went out at 14:03: Retry policy for the card network client"
+        },
+        {
+         "time": "14:09",
+         "what": "Agent checked: Check payments dashboard: error rate and card network status. Error rate 6.4% (normal is 0.3%)"
+        },
+        {
+         "time": "14:09",
+         "what": "INC-2417 declared as SEV2: Payments failing at 6.4%; customers see failed orders."
+        }
+       ],
+       "comms": {
+        "stage": [
+         "Investigating"
+        ],
+        "draft": "Investigating: We're looking into a problem\nSome customers can't complete checkout, ordering in the app and card payments.\nNext update in 30 minutes.",
+        "source": "rules (mock mode)"
+       },
+       "owner": ""
+      }
+     }
+    },
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "triage-1",
+      "path": "/",
+      "value": {
+       "now": "14:09",
+       "firing": "4",
+       "groups": "2",
+       "clusters": [
+        {
+         "id": "C1",
+         "headline": "**SEV2** · suspect **payments-gateway** (Payments team)",
+         "services": "Alerts on: checkout-api, mobile-app, payments-gateway",
+         "alerts": [
+          {
+           "time": "14:05",
+           "service": "payments-gateway",
+           "alert": "5xx rate above 2% for 2 minutes",
+           "state": "🔴 firing"
+          },
+          {
+           "time": "14:06",
+           "service": "checkout-api",
+           "alert": "502 Bad Gateway above 1%",
+           "state": "🔴 firing"
+          },
+          {
+           "time": "14:07",
+           "service": "mobile-app",
+           "alert": "Order placement failures above 1%",
+           "state": "🔴 firing"
+          }
+         ],
+         "evidence": "payments-gateway alerted first · checkout-api, mobile-app call payments-gateway and failed after it · payments-gateway v2.14 deployed 2 min before the first alert (Retry policy for the card network client)",
+         "why": "Payments failing at 6.4%; customers see failed orders.",
+         "status": "Incident declared"
+        },
+        {
+         "id": "C2",
+         "headline": "**SEV3** · suspect **search-api** (Search team)",
+         "services": "Alerts on: search-api",
+         "alerts": [
+          {
+           "time": "14:08",
+           "service": "search-api",
+           "alert": "p95 latency above 800 ms",
+           "state": "🔴 firing"
+          }
+         ],
+         "evidence": "search-api alerted first",
+         "why": "Customer-facing service degraded, no failed transactions.",
+         "status": "1 firing"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "action": "rollback",
+    "context": {
+     "confirm": "ROLLBACK payments-gateway"
+    },
+    "label": "Run rollback (with the typed confirmation)"
+   },
+   "reply": "Rollback to v2.13 is running (simulated). Advance the clock to watch the error rate. The status page draft can move to Identified.",
+   "messages": [
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "room-2",
+      "path": "/",
+      "value": {
+       "title": "INC-2417 · SEV2 · payments-gateway",
+       "stage": "Identified",
+       "kpi": {
+        "sev": "SEV2",
+        "rate": "6.4%",
+        "since": "4 min",
+        "now": "14:09"
+       },
+       "why": "SEV2: payments failing at 6.4% (SEV1 at 10% or more).",
+       "evidence": "payments-gateway alerted first · checkout-api, mobile-app call payments-gateway and failed after it · payments-gateway v2.14 deployed 2 min before the first alert (Retry policy for the card network client)",
+       "services": "Affected: checkout-api, mobile-app, payments-gateway",
+       "steps": [
+        {
+         "step": "Check payments dashboard: error rate and card network status",
+         "who": "Agent checks",
+         "state": "✅ Done",
+         "finding": "Error rate 6.4% (normal is 0.3%)"
+        },
+        {
+         "step": "Compare against the last deploy",
+         "who": "Agent checks",
+         "state": "✅ Done",
+         "finding": "v2.14 went out at 14:03: Retry policy for the card network client"
+        },
+        {
+         "step": "Confirm the card network is healthy (call the provider desk)",
+         "who": "On-call does",
+         "state": "○ To do",
+         "finding": "–"
+        },
+        {
+         "step": "Roll back payments-gateway to the previous version",
+         "who": "On-call, typed confirmation",
+         "state": "✅ Done",
+         "finding": "payments-gateway v2.14 → v2.13 at 14:09"
+        },
+        {
+         "step": "Verify error rate below 1% for 5 minutes",
+         "who": "Agent checks",
+         "state": "○ To do",
+         "finding": "Not yet below 1%"
+        }
+       ],
+       "network_state": "Not done yet",
+       "rollback_state": "Rolled back at 14:09",
+       "confirm": "",
+       "timeline": [
+        {
+         "time": "14:09",
+         "what": "On-call rolled back payments-gateway to v2.13 (simulated)"
+        },
+        {
+         "time": "14:09",
+         "what": "Agent checked: Compare against the last deploy. v2.14 went out at 14:03: Retry policy for the card network client"
+        },
+        {
+         "time": "14:09",
+         "what": "Agent checked: Check payments dashboard: error rate and card network status. Error rate 6.4% (normal is 0.3%)"
+        },
+        {
+         "time": "14:09",
+         "what": "INC-2417 declared as SEV2: Payments failing at 6.4%; customers see failed orders."
+        }
+       ],
+       "comms": {
+        "stage": [
+         "Investigating"
+        ],
+        "draft": "Investigating: We're looking into a problem\nSome customers can't complete checkout, ordering in the app and card payments.\nNext update in 30 minutes.",
+        "source": "rules (mock mode)"
+       },
+       "owner": ""
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "action": "advance",
+    "context": {},
+    "label": "Advance 5 minutes (simulation)"
+   },
+   "reply": "It's now 14:14. Cleared: search-api p95 latency above 800 ms",
+   "messages": [
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "triage-1",
+      "path": "/",
+      "value": {
+       "now": "14:14",
+       "firing": "3",
+       "groups": "2",
+       "clusters": [
+        {
+         "id": "C1",
+         "headline": "**SEV2** · suspect **payments-gateway** (Payments team)",
+         "services": "Alerts on: checkout-api, mobile-app, payments-gateway",
+         "alerts": [
+          {
+           "time": "14:05",
+           "service": "payments-gateway",
+           "alert": "5xx rate above 2% for 2 minutes",
+           "state": "🔴 firing"
+          },
+          {
+           "time": "14:06",
+           "service": "checkout-api",
+           "alert": "502 Bad Gateway above 1%",
+           "state": "🔴 firing"
+          },
+          {
+           "time": "14:07",
+           "service": "mobile-app",
+           "alert": "Order placement failures above 1%",
+           "state": "🔴 firing"
+          }
+         ],
+         "evidence": "payments-gateway alerted first · checkout-api, mobile-app call payments-gateway and failed after it · payments-gateway v2.14 deployed 2 min before the first alert (Retry policy for the card network client)",
+         "why": "Payments failing at 2.6%; customers see failed orders.",
+         "status": "Incident declared"
+        },
+        {
+         "id": "C2",
+         "headline": "**SEV4** · suspect **search-api** (Search team)",
+         "services": "Alerts on: search-api",
+         "alerts": [
+          {
+           "time": "14:08",
+           "service": "search-api",
+           "alert": "p95 latency above 800 ms",
+           "state": "⚪ cleared"
+          }
+         ],
+         "evidence": "search-api alerted first",
+         "why": "All alerts in this group have cleared.",
+         "status": "Cleared, no action"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "room-2",
+      "path": "/",
+      "value": {
+       "title": "INC-2417 · SEV2 · payments-gateway",
+       "stage": "Identified",
+       "kpi": {
+        "sev": "SEV2",
+        "rate": "2.6%",
+        "since": "9 min",
+        "now": "14:14"
+       },
+       "why": "SEV2: payments failing at 2.6% (SEV1 at 10% or more).",
+       "evidence": "payments-gateway alerted first · checkout-api, mobile-app call payments-gateway and failed after it · payments-gateway v2.14 deployed 2 min before the first alert (Retry policy for the card network client)",
+       "services": "Affected: checkout-api, mobile-app, payments-gateway",
+       "steps": [
+        {
+         "step": "Check payments dashboard: error rate and card network status",
+         "who": "Agent checks",
+         "state": "✅ Done",
+         "finding": "Error rate 6.4% (normal is 0.3%)"
+        },
+        {
+         "step": "Compare against the last deploy",
+         "who": "Agent checks",
+         "state": "✅ Done",
+         "finding": "v2.14 went out at 14:03: Retry policy for the card network client"
+        },
+        {
+         "step": "Confirm the card network is healthy (call the provider desk)",
+         "who": "On-call does",
+         "state": "○ To do",
+         "finding": "–"
+        },
+        {
+         "step": "Roll back payments-gateway to the previous version",
+         "who": "On-call, typed confirmation",
+         "state": "✅ Done",
+         "finding": "payments-gateway v2.14 → v2.13 at 14:09"
+        },
+        {
+         "step": "Verify error rate below 1% for 5 minutes",
+         "who": "Agent checks",
+         "state": "○ To do",
+         "finding": "Not yet below 1%"
+        }
+       ],
+       "network_state": "Not done yet",
+       "rollback_state": "Rolled back at 14:09",
+       "confirm": "",
+       "timeline": [
+        {
+         "time": "14:09",
+         "what": "On-call rolled back payments-gateway to v2.13 (simulated)"
+        },
+        {
+         "time": "14:09",
+         "what": "Agent checked: Compare against the last deploy. v2.14 went out at 14:03: Retry policy for the card network client"
+        },
+        {
+         "time": "14:09",
+         "what": "Agent checked: Check payments dashboard: error rate and card network status. Error rate 6.4% (normal is 0.3%)"
+        },
+        {
+         "time": "14:09",
+         "what": "INC-2417 declared as SEV2: Payments failing at 6.4%; customers see failed orders."
+        }
+       ],
+       "comms": {
+        "stage": [
+         "Investigating"
+        ],
+        "draft": "Investigating: We're looking into a problem\nSome customers can't complete checkout, ordering in the app and card payments.\nNext update in 30 minutes.",
+        "source": "rules (mock mode)"
+       },
+       "owner": ""
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "action": "draft_update",
+    "context": {
+     "stage": [
+      "Monitoring"
+     ]
+    },
+    "label": "Redraft the status page for Monitoring"
+   },
+   "reply": "Redrafted for **Monitoring**. Edit it if you like, then publish.",
+   "messages": [
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "room-2",
+      "path": "/",
+      "value": {
+       "title": "INC-2417 · SEV2 · payments-gateway",
+       "stage": "Identified",
+       "kpi": {
+        "sev": "SEV2",
+        "rate": "2.6%",
+        "since": "9 min",
+        "now": "14:14"
+       },
+       "why": "SEV2: payments failing at 2.6% (SEV1 at 10% or more).",
+       "evidence": "payments-gateway alerted first · checkout-api, mobile-app call payments-gateway and failed after it · payments-gateway v2.14 deployed 2 min before the first alert (Retry policy for the card network client)",
+       "services": "Affected: checkout-api, mobile-app, payments-gateway",
+       "steps": [
+        {
+         "step": "Check payments dashboard: error rate and card network status",
+         "who": "Agent checks",
+         "state": "✅ Done",
+         "finding": "Error rate 6.4% (normal is 0.3%)"
+        },
+        {
+         "step": "Compare against the last deploy",
+         "who": "Agent checks",
+         "state": "✅ Done",
+         "finding": "v2.14 went out at 14:03: Retry policy for the card network client"
+        },
+        {
+         "step": "Confirm the card network is healthy (call the provider desk)",
+         "who": "On-call does",
+         "state": "○ To do",
+         "finding": "–"
+        },
+        {
+         "step": "Roll back payments-gateway to the previous version",
+         "who": "On-call, typed confirmation",
+         "state": "✅ Done",
+         "finding": "payments-gateway v2.14 → v2.13 at 14:09"
+        },
+        {
+         "step": "Verify error rate below 1% for 5 minutes",
+         "who": "Agent checks",
+         "state": "○ To do",
+         "finding": "Not yet below 1%"
+        }
+       ],
+       "network_state": "Not done yet",
+       "rollback_state": "Rolled back at 14:09",
+       "confirm": "",
+       "timeline": [
+        {
+         "time": "14:09",
+         "what": "On-call rolled back payments-gateway to v2.13 (simulated)"
+        },
+        {
+         "time": "14:09",
+         "what": "Agent checked: Compare against the last deploy. v2.14 went out at 14:03: Retry policy for the card network client"
+        },
+        {
+         "time": "14:09",
+         "what": "Agent checked: Check payments dashboard: error rate and card network status. Error rate 6.4% (normal is 0.3%)"
+        },
+        {
+         "time": "14:09",
+         "what": "INC-2417 declared as SEV2: Payments failing at 6.4%; customers see failed orders."
+        }
+       ],
+       "comms": {
+        "stage": [
+         "Monitoring"
+        ],
+        "draft": "Monitoring: A fix is in place\nCheckout, ordering in the app and card payments are recovering.\nNext update in 30 minutes.",
+        "source": "rules (mock mode)"
+       },
+       "owner": ""
+      }
+     }
+    }
+   ],
+   "stream": []
+  }
+ ]
+}

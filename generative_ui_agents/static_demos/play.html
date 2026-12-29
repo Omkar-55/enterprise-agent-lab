@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recorded run · Generative UI agents</title>
+  <link rel="stylesheet" href="kit/app.css" />
+  <link rel="stylesheet" href="replay.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1><a href="index.html" class="back" aria-label="All recorded demos">←</a> <span id="title">…</span></h1>
+      <div class="sub" id="blurb"></div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill recorded">Recorded offline run</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div id="replay">
+        <p class="label">A recording of the real app in mock mode (no model, no server), replayed through the same A2UI renderer. <a id="live" href="#">Run it yourself</a> for the live version.</p>
+        <div class="bar">
+          <span id="progress"></span>
+          <button id="next" type="button" class="primary">Next</button>
+          <button id="playall" type="button">Play all</button>
+          <button id="restart" type="button">Restart</button>
+        </div>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages (recorded)</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+  <script type="module" src="player.js"></script>
+</body>
+</html>

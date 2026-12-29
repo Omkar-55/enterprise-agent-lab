@@ -1,0 +1,4255 @@
+{
+ "demo": "bank_reconciliation_agent",
+ "title": "Bank reconciliation",
+ "blurb": "A long run whose screen updates live; pause it, correct a rule in words, resume.",
+ "greeting": "I reconcile the December 2026 statement for the current account ending 4471 against open invoices, and the screen updates as I go. Say *\"Start the reconciliation\"*. You can pause me, correct a rule, and resume.",
+ "agentTitle": "Bank reconciliation agent (A2UI)",
+ "steps": [
+  {
+   "user": {
+    "message": "Start the reconciliation"
+   },
+   "reply": "Reconciling 47 statement lines against 45 open invoices, 4 at a time.",
+   "messages": [
+    {
+     "version": "1.0",
+     "createSurface": {
+      "surfaceId": "recon-1",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+       {
+        "id": "root",
+        "component": "Card",
+        "child": "body"
+       },
+       {
+        "id": "body",
+        "component": "Column",
+        "children": [
+         "hdr",
+         "working",
+         "kpis",
+         "controls",
+         "tabs"
+        ]
+       },
+       {
+        "id": "hdr",
+        "component": "Row",
+        "children": [
+         "title",
+         "badge"
+        ],
+        "align": "center",
+        "justify": "spaceBetween"
+       },
+       {
+        "id": "title",
+        "component": "Text",
+        "text": "## Bank reconciliation · Current account ending 4471 · December 2026"
+       },
+       {
+        "id": "badge",
+        "component": "StatusBadge",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": {
+         "@path": "/status"
+        },
+        "tone": "attention"
+       },
+       {
+        "id": "working",
+        "component": "Text",
+        "text": {
+         "@path": "/working"
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "kpis",
+        "component": "Row",
+        "children": [
+         "k_done",
+         "k_match",
+         "k_exc",
+         "k_open"
+        ]
+       },
+       {
+        "id": "k_done",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Lines checked",
+        "value": {
+         "@path": "/kpi/done"
+        }
+       },
+       {
+        "id": "k_match",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Matched",
+        "value": {
+         "@path": "/kpi/matched"
+        }
+       },
+       {
+        "id": "k_exc",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Exceptions",
+        "value": {
+         "@path": "/kpi/exceptions"
+        }
+       },
+       {
+        "id": "k_open",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Unreconciled",
+        "value": {
+         "@path": "/kpi/open"
+        }
+       },
+       {
+        "id": "controls",
+        "component": "Row",
+        "children": [
+         "c_help",
+         "c_pause",
+         "c_resume"
+        ],
+        "align": "center",
+        "justify": "end"
+       },
+       {
+        "id": "c_help",
+        "component": "Text",
+        "text": "Pause to correct a rule; earlier exceptions are checked again when you do.",
+        "variant": "caption"
+       },
+       {
+        "id": "c_pause",
+        "component": "Button",
+        "child": "c_pause__label",
+        "action": {
+         "event": {
+          "name": "pause",
+          "userMessage": "Pause"
+         }
+        },
+        "variant": "borderless"
+       },
+       {
+        "id": "c_pause__label",
+        "component": "Text",
+        "text": "Pause"
+       },
+       {
+        "id": "c_resume",
+        "component": "Button",
+        "child": "c_resume__label",
+        "action": {
+         "event": {
+          "name": "resume",
+          "userMessage": "Resume"
+         }
+        },
+        "variant": "primary"
+       },
+       {
+        "id": "c_resume__label",
+        "component": "Text",
+        "text": "Resume"
+       },
+       {
+        "id": "tabs",
+        "component": "Tabs",
+        "tabs": [
+         {
+          "title": "Live",
+          "child": "log"
+         },
+         {
+          "title": "Exceptions",
+          "child": "excs"
+         },
+         {
+          "title": "Matched",
+          "child": "matched"
+         },
+         {
+          "title": "Rules",
+          "child": "rules"
+         },
+         {
+          "title": "Journal",
+          "child": "journal"
+         }
+        ]
+       },
+       {
+        "id": "log",
+        "component": "List",
+        "children": {
+         "path": "/log",
+         "componentId": "l_row"
+        }
+       },
+       {
+        "id": "l_row",
+        "component": "Text",
+        "text": {
+         "@path": "line"
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "excs",
+        "component": "List",
+        "children": {
+         "path": "/exceptions",
+         "componentId": "e_card"
+        }
+       },
+       {
+        "id": "e_card",
+        "component": "Card",
+        "child": "e_body"
+       },
+       {
+        "id": "e_body",
+        "component": "Column",
+        "children": [
+         "e_head",
+         "e_detail"
+        ]
+       },
+       {
+        "id": "e_head",
+        "component": "Text",
+        "text": {
+         "@path": "head"
+        }
+       },
+       {
+        "id": "e_detail",
+        "component": "Text",
+        "text": {
+         "@path": "detail"
+        },
+        "variant": "caption"
+       },
+       {
+        "id": "matched",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "bank",
+          "label": "Line"
+         },
+         {
+          "key": "amount",
+          "label": "Amount"
+         },
+         {
+          "key": "ledger",
+          "label": "Invoice"
+         },
+         {
+          "key": "how",
+          "label": "How"
+         }
+        ],
+        "rows": {
+         "@path": "/matched"
+        }
+       },
+       {
+        "id": "rules",
+        "component": "List",
+        "children": {
+         "path": "/rules",
+         "componentId": "r_row"
+        }
+       },
+       {
+        "id": "r_row",
+        "component": "Text",
+        "text": {
+         "@path": "rule"
+        }
+       },
+       {
+        "id": "journal",
+        "component": "Text",
+        "text": {
+         "@path": "/journal"
+        }
+       }
+      ],
+      "dataModel": {
+       "status": "Running",
+       "working": "Starting",
+       "kpi": {
+        "done": "0 of 47",
+        "matched": "0",
+        "exceptions": "0",
+        "open": "₹0",
+        "excluded": "0"
+       },
+       "log": [
+        {
+         "line": "Starting…"
+        }
+       ],
+       "exceptions": [
+        {
+         "head": "No exceptions so far.",
+         "detail": ""
+        }
+       ],
+       "matched": [
+        {
+         "bank": "–",
+         "amount": "",
+         "ledger": "",
+         "how": ""
+        }
+       ],
+       "rules": [
+        {
+         "rule": "Exact: invoice number in the narration and the same amount"
+        },
+        {
+         "rule": "Name: same amount within 5 days and the payee matches the vendor"
+        },
+        {
+         "rule": "Split: one payment equal to two open invoices of the same vendor"
+        },
+        {
+         "rule": "Bank charges: none accepted yet (any shortfall is an exception)"
+        },
+        {
+         "rule": "Possible duplicates are never matched automatically"
+        }
+       ],
+       "journal": "No bank charges to post yet."
+      }
+     }
+    }
+   ],
+   "stream": [
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B01 to B04",
+         "kpi": {
+          "done": "4 of 47",
+          "matched": "4",
+          "exceptions": "0",
+          "open": "₹0",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B04** 03 Dec · NEFT/JUNIPER CATERING/INV-5130 · ₹1,07,651 → matched (invoice number): Juniper Catering INV-5130"
+          },
+          {
+           "line": "**B03** 03 Dec · NEFT/BLUEFIN LOGISTICS/INV-5102 · ₹25,919 → matched (invoice number): Bluefin Logistics INV-5102"
+          },
+          {
+           "line": "**B02** 02 Dec · NEFT/INDUS POWER/INV-5129 · ₹99,732 → matched (invoice number): Indus Power INV-5129"
+          },
+          {
+           "line": "**B01** 02 Dec · NEFT/ACME PVT LTD/INV-5101 · ₹18,000 → matched (invoice number): Acme Private Limited INV-5101"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "No exceptions so far.",
+           "detail": ""
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: none accepted yet (any shortfall is an exception)"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          }
+         ],
+         "journal": "No bank charges to post yet."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B05 to B08",
+         "kpi": {
+          "done": "8 of 47",
+          "matched": "7",
+          "exceptions": "1",
+          "open": "₹41,500",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B08** 06 Dec · NEFT/EVERGREEN FACILITIES/INV-5105 · ₹49,676 → matched (invoice number): Evergreen Facilities INV-5105"
+          },
+          {
+           "line": "**B07** 05 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹41,500 → no match"
+          },
+          {
+           "line": "**B06** 05 Dec · NEFT/DECCAN STEEL/INV-5104 · ₹41,757 → matched (invoice number): Deccan Steel INV-5104"
+          },
+          {
+           "line": "**B05** 04 Dec · NEFT/CORAL PACKAGING/INV-5103 · ₹33,838 → matched (invoice number): Coral Packaging INV-5103"
+          },
+          {
+           "line": "**B04** 03 Dec · NEFT/JUNIPER CATERING/INV-5130 · ₹1,07,651 → matched (invoice number): Juniper Catering INV-5130"
+          },
+          {
+           "line": "**B03** 03 Dec · NEFT/BLUEFIN LOGISTICS/INV-5102 · ₹25,919 → matched (invoice number): Bluefin Logistics INV-5102"
+          },
+          {
+           "line": "**B02** 02 Dec · NEFT/INDUS POWER/INV-5129 · ₹99,732 → matched (invoice number): Indus Power INV-5129"
+          },
+          {
+           "line": "**B01** 02 Dec · NEFT/ACME PVT LTD/INV-5101 · ₹18,000 → matched (invoice number): Acme Private Limited INV-5101"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B07 · No match** · ₹41,500 · 05 Dec",
+           "detail": "IMPS/ACME PVT LTD/PAYMENT. Amount matches Acme Private Limited INV-5136, but the bank shows \"ACME PVT LTD\", which isn't a known name for that vendor."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: none accepted yet (any shortfall is an exception)"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          }
+         ],
+         "journal": "No bank charges to post yet."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B09 to B12",
+         "kpi": {
+          "done": "12 of 47",
+          "matched": "10",
+          "exceptions": "2",
+          "open": "₹93,485",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B12** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → matched (invoice number): Harbor Freight Movers INV-5108"
+          },
+          {
+           "line": "**B11** 08 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5107 · ₹65,514 → matched (invoice number): Granite Office Supplies INV-5107"
+          },
+          {
+           "line": "**B10** 07 Dec · RTGS/BLUEFIN LOGISTICS · ₹51,985 → short payment"
+          },
+          {
+           "line": "**B09** 07 Dec · NEFT/FERNHILL SOFTWARE/INV-5106 · ₹57,595 → matched (invoice number): Fernhill Software INV-5106"
+          },
+          {
+           "line": "**B08** 06 Dec · NEFT/EVERGREEN FACILITIES/INV-5105 · ₹49,676 → matched (invoice number): Evergreen Facilities INV-5105"
+          },
+          {
+           "line": "**B07** 05 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹41,500 → no match"
+          },
+          {
+           "line": "**B06** 05 Dec · NEFT/DECCAN STEEL/INV-5104 · ₹41,757 → matched (invoice number): Deccan Steel INV-5104"
+          },
+          {
+           "line": "**B05** 04 Dec · NEFT/CORAL PACKAGING/INV-5103 · ₹33,838 → matched (invoice number): Coral Packaging INV-5103"
+          },
+          {
+           "line": "**B04** 03 Dec · NEFT/JUNIPER CATERING/INV-5130 · ₹1,07,651 → matched (invoice number): Juniper Catering INV-5130"
+          },
+          {
+           "line": "**B03** 03 Dec · NEFT/BLUEFIN LOGISTICS/INV-5102 · ₹25,919 → matched (invoice number): Bluefin Logistics INV-5102"
+          },
+          {
+           "line": "**B02** 02 Dec · NEFT/INDUS POWER/INV-5129 · ₹99,732 → matched (invoice number): Indus Power INV-5129"
+          },
+          {
+           "line": "**B01** 02 Dec · NEFT/ACME PVT LTD/INV-5101 · ₹18,000 → matched (invoice number): Acme Private Limited INV-5101"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B07 · No match** · ₹41,500 · 05 Dec",
+           "detail": "IMPS/ACME PVT LTD/PAYMENT. Amount matches Acme Private Limited INV-5136, but the bank shows \"ACME PVT LTD\", which isn't a known name for that vendor."
+          },
+          {
+           "head": "**B10 · Short payment** · ₹51,985 · 07 Dec",
+           "detail": "RTGS/BLUEFIN LOGISTICS. ₹15 short of Bluefin Logistics INV-5131. Bank charges? No tolerance is allowed yet."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: none accepted yet (any shortfall is an exception)"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          }
+         ],
+         "journal": "No bank charges to post yet."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "user": {
+    "action": "pause",
+    "context": {},
+    "label": "Pause"
+   },
+   "reply": "Pausing after this batch.",
+   "messages": [],
+   "stream": [
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B13 to B16",
+         "kpi": {
+          "done": "16 of 47",
+          "matched": "12",
+          "exceptions": "4",
+          "open": "₹2,27,993",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B16** 11 Dec · RTGS/EVERGREEN FACILITIES · ₹61,075 → short payment"
+          },
+          {
+           "line": "**B15** 11 Dec · NEFT/JUNIPER CATERING/INV-5110 · ₹89,271 → matched (invoice number): Juniper Catering INV-5110"
+          },
+          {
+           "line": "**B14** 10 Dec · NEFT/INDUS POWER/INV-5109 · ₹81,352 → matched (invoice number): Indus Power INV-5109"
+          },
+          {
+           "line": "**B13** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → possible duplicate"
+          },
+          {
+           "line": "**B12** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → matched (invoice number): Harbor Freight Movers INV-5108"
+          },
+          {
+           "line": "**B11** 08 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5107 · ₹65,514 → matched (invoice number): Granite Office Supplies INV-5107"
+          },
+          {
+           "line": "**B10** 07 Dec · RTGS/BLUEFIN LOGISTICS · ₹51,985 → short payment"
+          },
+          {
+           "line": "**B09** 07 Dec · NEFT/FERNHILL SOFTWARE/INV-5106 · ₹57,595 → matched (invoice number): Fernhill Software INV-5106"
+          },
+          {
+           "line": "**B08** 06 Dec · NEFT/EVERGREEN FACILITIES/INV-5105 · ₹49,676 → matched (invoice number): Evergreen Facilities INV-5105"
+          },
+          {
+           "line": "**B07** 05 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹41,500 → no match"
+          },
+          {
+           "line": "**B06** 05 Dec · NEFT/DECCAN STEEL/INV-5104 · ₹41,757 → matched (invoice number): Deccan Steel INV-5104"
+          },
+          {
+           "line": "**B05** 04 Dec · NEFT/CORAL PACKAGING/INV-5103 · ₹33,838 → matched (invoice number): Coral Packaging INV-5103"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B07 · No match** · ₹41,500 · 05 Dec",
+           "detail": "IMPS/ACME PVT LTD/PAYMENT. Amount matches Acme Private Limited INV-5136, but the bank shows \"ACME PVT LTD\", which isn't a known name for that vendor."
+          },
+          {
+           "head": "**B10 · Short payment** · ₹51,985 · 07 Dec",
+           "detail": "RTGS/BLUEFIN LOGISTICS. ₹15 short of Bluefin Logistics INV-5131. Bank charges? No tolerance is allowed yet."
+          },
+          {
+           "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+           "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+          },
+          {
+           "head": "**B16 · Short payment** · ₹61,075 · 11 Dec",
+           "detail": "RTGS/EVERGREEN FACILITIES. ₹25 short of Evergreen Facilities INV-5132. Bank charges? No tolerance is allowed yet."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B14",
+           "amount": "₹81,352",
+           "ledger": "INV-5109",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B15",
+           "amount": "₹89,271",
+           "ledger": "INV-5110",
+           "how": "invoice number"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: none accepted yet (any shortfall is an exception)"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          }
+         ],
+         "journal": "No bank charges to post yet."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reply": "Paused after B16. Tell me a correction, or press Resume.",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Paused",
+         "working": "Paused after B16",
+         "kpi": {
+          "done": "16 of 47",
+          "matched": "12",
+          "exceptions": "4",
+          "open": "₹2,27,993",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B16** 11 Dec · RTGS/EVERGREEN FACILITIES · ₹61,075 → short payment"
+          },
+          {
+           "line": "**B15** 11 Dec · NEFT/JUNIPER CATERING/INV-5110 · ₹89,271 → matched (invoice number): Juniper Catering INV-5110"
+          },
+          {
+           "line": "**B14** 10 Dec · NEFT/INDUS POWER/INV-5109 · ₹81,352 → matched (invoice number): Indus Power INV-5109"
+          },
+          {
+           "line": "**B13** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → possible duplicate"
+          },
+          {
+           "line": "**B12** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → matched (invoice number): Harbor Freight Movers INV-5108"
+          },
+          {
+           "line": "**B11** 08 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5107 · ₹65,514 → matched (invoice number): Granite Office Supplies INV-5107"
+          },
+          {
+           "line": "**B10** 07 Dec · RTGS/BLUEFIN LOGISTICS · ₹51,985 → short payment"
+          },
+          {
+           "line": "**B09** 07 Dec · NEFT/FERNHILL SOFTWARE/INV-5106 · ₹57,595 → matched (invoice number): Fernhill Software INV-5106"
+          },
+          {
+           "line": "**B08** 06 Dec · NEFT/EVERGREEN FACILITIES/INV-5105 · ₹49,676 → matched (invoice number): Evergreen Facilities INV-5105"
+          },
+          {
+           "line": "**B07** 05 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹41,500 → no match"
+          },
+          {
+           "line": "**B06** 05 Dec · NEFT/DECCAN STEEL/INV-5104 · ₹41,757 → matched (invoice number): Deccan Steel INV-5104"
+          },
+          {
+           "line": "**B05** 04 Dec · NEFT/CORAL PACKAGING/INV-5103 · ₹33,838 → matched (invoice number): Coral Packaging INV-5103"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B07 · No match** · ₹41,500 · 05 Dec",
+           "detail": "IMPS/ACME PVT LTD/PAYMENT. Amount matches Acme Private Limited INV-5136, but the bank shows \"ACME PVT LTD\", which isn't a known name for that vendor."
+          },
+          {
+           "head": "**B10 · Short payment** · ₹51,985 · 07 Dec",
+           "detail": "RTGS/BLUEFIN LOGISTICS. ₹15 short of Bluefin Logistics INV-5131. Bank charges? No tolerance is allowed yet."
+          },
+          {
+           "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+           "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+          },
+          {
+           "head": "**B16 · Short payment** · ₹61,075 · 11 Dec",
+           "detail": "RTGS/EVERGREEN FACILITIES. ₹25 short of Evergreen Facilities INV-5132. Bank charges? No tolerance is allowed yet."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B14",
+           "amount": "₹81,352",
+           "ledger": "INV-5109",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B15",
+           "amount": "₹89,271",
+           "ledger": "INV-5110",
+           "how": "invoice number"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: none accepted yet (any shortfall is an exception)"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          }
+         ],
+         "journal": "No bank charges to post yet."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "user": {
+    "message": "Allow up to ₹50 short as bank charges"
+   },
+   "reply": "Rule added: shortfalls up to ₹50 count as bank charges. I checked the 3 earlier exceptions again; 2 now clear. Press Resume to carry on.",
+   "messages": [
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "recon-1",
+      "path": "/",
+      "value": {
+       "status": "Paused",
+       "working": "Paused after B16",
+       "kpi": {
+        "done": "16 of 47",
+        "matched": "14",
+        "exceptions": "2",
+        "open": "₹1,14,933",
+        "excluded": "0"
+       },
+       "log": [
+        {
+         "line": "**B16** rechecked → matched (within bank charges): Evergreen Facilities INV-5132, ₹25 bank charges"
+        },
+        {
+         "line": "**B10** rechecked → matched (within bank charges): Bluefin Logistics INV-5131, ₹15 bank charges"
+        },
+        {
+         "line": "**B16** 11 Dec · RTGS/EVERGREEN FACILITIES · ₹61,075 → short payment"
+        },
+        {
+         "line": "**B15** 11 Dec · NEFT/JUNIPER CATERING/INV-5110 · ₹89,271 → matched (invoice number): Juniper Catering INV-5110"
+        },
+        {
+         "line": "**B14** 10 Dec · NEFT/INDUS POWER/INV-5109 · ₹81,352 → matched (invoice number): Indus Power INV-5109"
+        },
+        {
+         "line": "**B13** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → possible duplicate"
+        },
+        {
+         "line": "**B12** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → matched (invoice number): Harbor Freight Movers INV-5108"
+        },
+        {
+         "line": "**B11** 08 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5107 · ₹65,514 → matched (invoice number): Granite Office Supplies INV-5107"
+        },
+        {
+         "line": "**B10** 07 Dec · RTGS/BLUEFIN LOGISTICS · ₹51,985 → short payment"
+        },
+        {
+         "line": "**B09** 07 Dec · NEFT/FERNHILL SOFTWARE/INV-5106 · ₹57,595 → matched (invoice number): Fernhill Software INV-5106"
+        },
+        {
+         "line": "**B08** 06 Dec · NEFT/EVERGREEN FACILITIES/INV-5105 · ₹49,676 → matched (invoice number): Evergreen Facilities INV-5105"
+        },
+        {
+         "line": "**B07** 05 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹41,500 → no match"
+        }
+       ],
+       "exceptions": [
+        {
+         "head": "**B07 · No match** · ₹41,500 · 05 Dec",
+         "detail": "IMPS/ACME PVT LTD/PAYMENT. Amount matches Acme Private Limited INV-5136, but the bank shows \"ACME PVT LTD\", which isn't a known name for that vendor."
+        },
+        {
+         "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+         "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+        }
+       ],
+       "matched": [
+        {
+         "bank": "B01",
+         "amount": "₹18,000",
+         "ledger": "INV-5101",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B02",
+         "amount": "₹99,732",
+         "ledger": "INV-5129",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B03",
+         "amount": "₹25,919",
+         "ledger": "INV-5102",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B04",
+         "amount": "₹1,07,651",
+         "ledger": "INV-5130",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B05",
+         "amount": "₹33,838",
+         "ledger": "INV-5103",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B06",
+         "amount": "₹41,757",
+         "ledger": "INV-5104",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B08",
+         "amount": "₹49,676",
+         "ledger": "INV-5105",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B09",
+         "amount": "₹57,595",
+         "ledger": "INV-5106",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B10",
+         "amount": "₹51,985",
+         "ledger": "INV-5131",
+         "how": "within bank charges"
+        },
+        {
+         "bank": "B11",
+         "amount": "₹65,514",
+         "ledger": "INV-5107",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B12",
+         "amount": "₹73,433",
+         "ledger": "INV-5108",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B14",
+         "amount": "₹81,352",
+         "ledger": "INV-5109",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B15",
+         "amount": "₹89,271",
+         "ledger": "INV-5110",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B16",
+         "amount": "₹61,075",
+         "ledger": "INV-5132",
+         "how": "within bank charges"
+        }
+       ],
+       "rules": [
+        {
+         "rule": "Exact: invoice number in the narration and the same amount"
+        },
+        {
+         "rule": "Name: same amount within 5 days and the payee matches the vendor"
+        },
+        {
+         "rule": "Split: one payment equal to two open invoices of the same vendor"
+        },
+        {
+         "rule": "Bank charges: up to ₹50 short is accepted as charges"
+        },
+        {
+         "rule": "Possible duplicates are never matched automatically"
+        }
+       ],
+       "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹40, credit Accounts payable, across 2 payments (B10, B16)."
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "message": "ACME PVT LTD is Acme Private Limited"
+   },
+   "reply": "Rule added: ACME PVT LTD on the statement is Acme Private Limited. I checked the 1 earlier exception again; 1 now clears. Press Resume to carry on.",
+   "messages": [
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "recon-1",
+      "path": "/",
+      "value": {
+       "status": "Paused",
+       "working": "Paused after B16",
+       "kpi": {
+        "done": "16 of 47",
+        "matched": "15",
+        "exceptions": "1",
+        "open": "₹73,433",
+        "excluded": "0"
+       },
+       "log": [
+        {
+         "line": "**B07** rechecked → matched (payee and amount): Acme Private Limited INV-5136 by name and amount"
+        },
+        {
+         "line": "**B16** rechecked → matched (within bank charges): Evergreen Facilities INV-5132, ₹25 bank charges"
+        },
+        {
+         "line": "**B10** rechecked → matched (within bank charges): Bluefin Logistics INV-5131, ₹15 bank charges"
+        },
+        {
+         "line": "**B16** 11 Dec · RTGS/EVERGREEN FACILITIES · ₹61,075 → short payment"
+        },
+        {
+         "line": "**B15** 11 Dec · NEFT/JUNIPER CATERING/INV-5110 · ₹89,271 → matched (invoice number): Juniper Catering INV-5110"
+        },
+        {
+         "line": "**B14** 10 Dec · NEFT/INDUS POWER/INV-5109 · ₹81,352 → matched (invoice number): Indus Power INV-5109"
+        },
+        {
+         "line": "**B13** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → possible duplicate"
+        },
+        {
+         "line": "**B12** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → matched (invoice number): Harbor Freight Movers INV-5108"
+        },
+        {
+         "line": "**B11** 08 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5107 · ₹65,514 → matched (invoice number): Granite Office Supplies INV-5107"
+        },
+        {
+         "line": "**B10** 07 Dec · RTGS/BLUEFIN LOGISTICS · ₹51,985 → short payment"
+        },
+        {
+         "line": "**B09** 07 Dec · NEFT/FERNHILL SOFTWARE/INV-5106 · ₹57,595 → matched (invoice number): Fernhill Software INV-5106"
+        },
+        {
+         "line": "**B08** 06 Dec · NEFT/EVERGREEN FACILITIES/INV-5105 · ₹49,676 → matched (invoice number): Evergreen Facilities INV-5105"
+        }
+       ],
+       "exceptions": [
+        {
+         "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+         "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+        }
+       ],
+       "matched": [
+        {
+         "bank": "B01",
+         "amount": "₹18,000",
+         "ledger": "INV-5101",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B02",
+         "amount": "₹99,732",
+         "ledger": "INV-5129",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B03",
+         "amount": "₹25,919",
+         "ledger": "INV-5102",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B04",
+         "amount": "₹1,07,651",
+         "ledger": "INV-5130",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B05",
+         "amount": "₹33,838",
+         "ledger": "INV-5103",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B06",
+         "amount": "₹41,757",
+         "ledger": "INV-5104",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B07",
+         "amount": "₹41,500",
+         "ledger": "INV-5136",
+         "how": "payee and amount"
+        },
+        {
+         "bank": "B08",
+         "amount": "₹49,676",
+         "ledger": "INV-5105",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B09",
+         "amount": "₹57,595",
+         "ledger": "INV-5106",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B10",
+         "amount": "₹51,985",
+         "ledger": "INV-5131",
+         "how": "within bank charges"
+        },
+        {
+         "bank": "B11",
+         "amount": "₹65,514",
+         "ledger": "INV-5107",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B12",
+         "amount": "₹73,433",
+         "ledger": "INV-5108",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B14",
+         "amount": "₹81,352",
+         "ledger": "INV-5109",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B15",
+         "amount": "₹89,271",
+         "ledger": "INV-5110",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B16",
+         "amount": "₹61,075",
+         "ledger": "INV-5132",
+         "how": "within bank charges"
+        }
+       ],
+       "rules": [
+        {
+         "rule": "Exact: invoice number in the narration and the same amount"
+        },
+        {
+         "rule": "Name: same amount within 5 days and the payee matches the vendor"
+        },
+        {
+         "rule": "Split: one payment equal to two open invoices of the same vendor"
+        },
+        {
+         "rule": "Bank charges: up to ₹50 short is accepted as charges"
+        },
+        {
+         "rule": "Possible duplicates are never matched automatically"
+        },
+        {
+         "rule": "Alias (added by you): ACME PVT LTD is Acme Private Limited"
+        }
+       ],
+       "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹40, credit Accounts payable, across 2 payments (B10, B16)."
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "message": "Skip the salary lines, payroll is done separately"
+   },
+   "reply": "Rule added: lines mentioning SALARY are reconciled elsewhere. There were no earlier exceptions to check again. Press Resume to carry on.",
+   "messages": [
+    {
+     "version": "1.0",
+     "updateDataModel": {
+      "surfaceId": "recon-1",
+      "path": "/",
+      "value": {
+       "status": "Paused",
+       "working": "Paused after B16",
+       "kpi": {
+        "done": "16 of 47",
+        "matched": "15",
+        "exceptions": "1",
+        "open": "₹73,433",
+        "excluded": "0"
+       },
+       "log": [
+        {
+         "line": "**B07** rechecked → matched (payee and amount): Acme Private Limited INV-5136 by name and amount"
+        },
+        {
+         "line": "**B16** rechecked → matched (within bank charges): Evergreen Facilities INV-5132, ₹25 bank charges"
+        },
+        {
+         "line": "**B10** rechecked → matched (within bank charges): Bluefin Logistics INV-5131, ₹15 bank charges"
+        },
+        {
+         "line": "**B16** 11 Dec · RTGS/EVERGREEN FACILITIES · ₹61,075 → short payment"
+        },
+        {
+         "line": "**B15** 11 Dec · NEFT/JUNIPER CATERING/INV-5110 · ₹89,271 → matched (invoice number): Juniper Catering INV-5110"
+        },
+        {
+         "line": "**B14** 10 Dec · NEFT/INDUS POWER/INV-5109 · ₹81,352 → matched (invoice number): Indus Power INV-5109"
+        },
+        {
+         "line": "**B13** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → possible duplicate"
+        },
+        {
+         "line": "**B12** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → matched (invoice number): Harbor Freight Movers INV-5108"
+        },
+        {
+         "line": "**B11** 08 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5107 · ₹65,514 → matched (invoice number): Granite Office Supplies INV-5107"
+        },
+        {
+         "line": "**B10** 07 Dec · RTGS/BLUEFIN LOGISTICS · ₹51,985 → short payment"
+        },
+        {
+         "line": "**B09** 07 Dec · NEFT/FERNHILL SOFTWARE/INV-5106 · ₹57,595 → matched (invoice number): Fernhill Software INV-5106"
+        },
+        {
+         "line": "**B08** 06 Dec · NEFT/EVERGREEN FACILITIES/INV-5105 · ₹49,676 → matched (invoice number): Evergreen Facilities INV-5105"
+        }
+       ],
+       "exceptions": [
+        {
+         "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+         "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+        }
+       ],
+       "matched": [
+        {
+         "bank": "B01",
+         "amount": "₹18,000",
+         "ledger": "INV-5101",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B02",
+         "amount": "₹99,732",
+         "ledger": "INV-5129",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B03",
+         "amount": "₹25,919",
+         "ledger": "INV-5102",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B04",
+         "amount": "₹1,07,651",
+         "ledger": "INV-5130",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B05",
+         "amount": "₹33,838",
+         "ledger": "INV-5103",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B06",
+         "amount": "₹41,757",
+         "ledger": "INV-5104",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B07",
+         "amount": "₹41,500",
+         "ledger": "INV-5136",
+         "how": "payee and amount"
+        },
+        {
+         "bank": "B08",
+         "amount": "₹49,676",
+         "ledger": "INV-5105",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B09",
+         "amount": "₹57,595",
+         "ledger": "INV-5106",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B10",
+         "amount": "₹51,985",
+         "ledger": "INV-5131",
+         "how": "within bank charges"
+        },
+        {
+         "bank": "B11",
+         "amount": "₹65,514",
+         "ledger": "INV-5107",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B12",
+         "amount": "₹73,433",
+         "ledger": "INV-5108",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B14",
+         "amount": "₹81,352",
+         "ledger": "INV-5109",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B15",
+         "amount": "₹89,271",
+         "ledger": "INV-5110",
+         "how": "invoice number"
+        },
+        {
+         "bank": "B16",
+         "amount": "₹61,075",
+         "ledger": "INV-5132",
+         "how": "within bank charges"
+        }
+       ],
+       "rules": [
+        {
+         "rule": "Exact: invoice number in the narration and the same amount"
+        },
+        {
+         "rule": "Name: same amount within 5 days and the payee matches the vendor"
+        },
+        {
+         "rule": "Split: one payment equal to two open invoices of the same vendor"
+        },
+        {
+         "rule": "Bank charges: up to ₹50 short is accepted as charges"
+        },
+        {
+         "rule": "Possible duplicates are never matched automatically"
+        },
+        {
+         "rule": "Alias (added by you): ACME PVT LTD is Acme Private Limited"
+        },
+        {
+         "rule": "Excluded (added by you): lines mentioning SALARY"
+        }
+       ],
+       "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹40, credit Accounts payable, across 2 payments (B10, B16)."
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "action": "resume",
+    "context": {},
+    "label": "Resume"
+   },
+   "reply": "Resuming from B17.",
+   "messages": [],
+   "stream": [
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B17 to B20",
+         "kpi": {
+          "done": "20 of 47",
+          "matched": "19",
+          "exceptions": "1",
+          "open": "₹73,433",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B20** 13 Dec · NEFT/FERNHILL SOFTWARE/BULK · ₹40,000 → matched (one payment, two invoices): Fernhill Software INV-5140 + INV-5141"
+          },
+          {
+           "line": "**B19** 13 Dec · NEFT/BLUEFIN LOGISTICS/INV-5112 · ₹1,05,109 → matched (invoice number): Bluefin Logistics INV-5112"
+          },
+          {
+           "line": "**B18** 12 Dec · NEFT/ACME PVT LTD/INV-5111 · ₹97,190 → matched (invoice number): Acme Private Limited INV-5111"
+          },
+          {
+           "line": "**B17** 11 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹44,750 → matched (payee and amount): Acme Private Limited INV-5137 by name and amount"
+          },
+          {
+           "line": "**B07** rechecked → matched (payee and amount): Acme Private Limited INV-5136 by name and amount"
+          },
+          {
+           "line": "**B16** rechecked → matched (within bank charges): Evergreen Facilities INV-5132, ₹25 bank charges"
+          },
+          {
+           "line": "**B10** rechecked → matched (within bank charges): Bluefin Logistics INV-5131, ₹15 bank charges"
+          },
+          {
+           "line": "**B16** 11 Dec · RTGS/EVERGREEN FACILITIES · ₹61,075 → short payment"
+          },
+          {
+           "line": "**B15** 11 Dec · NEFT/JUNIPER CATERING/INV-5110 · ₹89,271 → matched (invoice number): Juniper Catering INV-5110"
+          },
+          {
+           "line": "**B14** 10 Dec · NEFT/INDUS POWER/INV-5109 · ₹81,352 → matched (invoice number): Indus Power INV-5109"
+          },
+          {
+           "line": "**B13** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → possible duplicate"
+          },
+          {
+           "line": "**B12** 09 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5108 · ₹73,433 → matched (invoice number): Harbor Freight Movers INV-5108"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+           "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B07",
+           "amount": "₹41,500",
+           "ledger": "INV-5136",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B10",
+           "amount": "₹51,985",
+           "ledger": "INV-5131",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B14",
+           "amount": "₹81,352",
+           "ledger": "INV-5109",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B15",
+           "amount": "₹89,271",
+           "ledger": "INV-5110",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B16",
+           "amount": "₹61,075",
+           "ledger": "INV-5132",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B17",
+           "amount": "₹44,750",
+           "ledger": "INV-5137",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B18",
+           "amount": "₹97,190",
+           "ledger": "INV-5111",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B19",
+           "amount": "₹1,05,109",
+           "ledger": "INV-5112",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B20",
+           "amount": "₹40,000",
+           "ledger": "INV-5140, INV-5141",
+           "how": "one payment, two invoices"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: up to ₹50 short is accepted as charges"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          },
+          {
+           "rule": "Alias (added by you): ACME PVT LTD is Acme Private Limited"
+          },
+          {
+           "rule": "Excluded (added by you): lines mentioning SALARY"
+          }
+         ],
+         "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹40, credit Accounts payable, across 2 payments (B10, B16)."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B21 to B24",
+         "kpi": {
+          "done": "24 of 47",
+          "matched": "22",
+          "exceptions": "2",
+          "open": "₹76,932",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B24** 15 Dec · UPI/CR/9812233/REFUND · ₹3,499 → no match"
+          },
+          {
+           "line": "**B23** 15 Dec · RTGS/HARBOR FREIGHT MOVERS · ₹70,170 → matched (within bank charges): Harbor Freight Movers INV-5133, ₹30 bank charges"
+          },
+          {
+           "line": "**B22** 15 Dec · NEFT/DECCAN STEEL/INV-5114 · ₹1,20,947 → matched (invoice number): Deccan Steel INV-5114"
+          },
+          {
+           "line": "**B21** 14 Dec · NEFT/CORAL PACKAGING/INV-5113 · ₹1,13,028 → matched (invoice number): Coral Packaging INV-5113"
+          },
+          {
+           "line": "**B20** 13 Dec · NEFT/FERNHILL SOFTWARE/BULK · ₹40,000 → matched (one payment, two invoices): Fernhill Software INV-5140 + INV-5141"
+          },
+          {
+           "line": "**B19** 13 Dec · NEFT/BLUEFIN LOGISTICS/INV-5112 · ₹1,05,109 → matched (invoice number): Bluefin Logistics INV-5112"
+          },
+          {
+           "line": "**B18** 12 Dec · NEFT/ACME PVT LTD/INV-5111 · ₹97,190 → matched (invoice number): Acme Private Limited INV-5111"
+          },
+          {
+           "line": "**B17** 11 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹44,750 → matched (payee and amount): Acme Private Limited INV-5137 by name and amount"
+          },
+          {
+           "line": "**B07** rechecked → matched (payee and amount): Acme Private Limited INV-5136 by name and amount"
+          },
+          {
+           "line": "**B16** rechecked → matched (within bank charges): Evergreen Facilities INV-5132, ₹25 bank charges"
+          },
+          {
+           "line": "**B10** rechecked → matched (within bank charges): Bluefin Logistics INV-5131, ₹15 bank charges"
+          },
+          {
+           "line": "**B16** 11 Dec · RTGS/EVERGREEN FACILITIES · ₹61,075 → short payment"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+           "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+          },
+          {
+           "head": "**B24 · No match** · ₹3,499 · 15 Dec",
+           "detail": "UPI/CR/9812233/REFUND. No open entry matches this line."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B07",
+           "amount": "₹41,500",
+           "ledger": "INV-5136",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B10",
+           "amount": "₹51,985",
+           "ledger": "INV-5131",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B14",
+           "amount": "₹81,352",
+           "ledger": "INV-5109",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B15",
+           "amount": "₹89,271",
+           "ledger": "INV-5110",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B16",
+           "amount": "₹61,075",
+           "ledger": "INV-5132",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B17",
+           "amount": "₹44,750",
+           "ledger": "INV-5137",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B18",
+           "amount": "₹97,190",
+           "ledger": "INV-5111",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B19",
+           "amount": "₹1,05,109",
+           "ledger": "INV-5112",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B20",
+           "amount": "₹40,000",
+           "ledger": "INV-5140, INV-5141",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B21",
+           "amount": "₹1,13,028",
+           "ledger": "INV-5113",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B22",
+           "amount": "₹1,20,947",
+           "ledger": "INV-5114",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B23",
+           "amount": "₹70,170",
+           "ledger": "INV-5133",
+           "how": "within bank charges"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: up to ₹50 short is accepted as charges"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          },
+          {
+           "rule": "Alias (added by you): ACME PVT LTD is Acme Private Limited"
+          },
+          {
+           "rule": "Excluded (added by you): lines mentioning SALARY"
+          }
+         ],
+         "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹70, credit Accounts payable, across 3 payments (B10, B16, B23)."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B25 to B28",
+         "kpi": {
+          "done": "28 of 47",
+          "matched": "26",
+          "exceptions": "2",
+          "open": "₹76,932",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B28** 18 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5117 · ₹1,44,704 → matched (invoice number): Granite Office Supplies INV-5117"
+          },
+          {
+           "line": "**B27** 17 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹48,000 → matched (payee and amount): Acme Private Limited INV-5138 by name and amount"
+          },
+          {
+           "line": "**B26** 17 Dec · NEFT/FERNHILL SOFTWARE/INV-5116 · ₹1,36,785 → matched (invoice number): Fernhill Software INV-5116"
+          },
+          {
+           "line": "**B25** 16 Dec · NEFT/EVERGREEN FACILITIES/INV-5115 · ₹1,28,866 → matched (invoice number): Evergreen Facilities INV-5115"
+          },
+          {
+           "line": "**B24** 15 Dec · UPI/CR/9812233/REFUND · ₹3,499 → no match"
+          },
+          {
+           "line": "**B23** 15 Dec · RTGS/HARBOR FREIGHT MOVERS · ₹70,170 → matched (within bank charges): Harbor Freight Movers INV-5133, ₹30 bank charges"
+          },
+          {
+           "line": "**B22** 15 Dec · NEFT/DECCAN STEEL/INV-5114 · ₹1,20,947 → matched (invoice number): Deccan Steel INV-5114"
+          },
+          {
+           "line": "**B21** 14 Dec · NEFT/CORAL PACKAGING/INV-5113 · ₹1,13,028 → matched (invoice number): Coral Packaging INV-5113"
+          },
+          {
+           "line": "**B20** 13 Dec · NEFT/FERNHILL SOFTWARE/BULK · ₹40,000 → matched (one payment, two invoices): Fernhill Software INV-5140 + INV-5141"
+          },
+          {
+           "line": "**B19** 13 Dec · NEFT/BLUEFIN LOGISTICS/INV-5112 · ₹1,05,109 → matched (invoice number): Bluefin Logistics INV-5112"
+          },
+          {
+           "line": "**B18** 12 Dec · NEFT/ACME PVT LTD/INV-5111 · ₹97,190 → matched (invoice number): Acme Private Limited INV-5111"
+          },
+          {
+           "line": "**B17** 11 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹44,750 → matched (payee and amount): Acme Private Limited INV-5137 by name and amount"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+           "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+          },
+          {
+           "head": "**B24 · No match** · ₹3,499 · 15 Dec",
+           "detail": "UPI/CR/9812233/REFUND. No open entry matches this line."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B07",
+           "amount": "₹41,500",
+           "ledger": "INV-5136",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B10",
+           "amount": "₹51,985",
+           "ledger": "INV-5131",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B14",
+           "amount": "₹81,352",
+           "ledger": "INV-5109",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B15",
+           "amount": "₹89,271",
+           "ledger": "INV-5110",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B16",
+           "amount": "₹61,075",
+           "ledger": "INV-5132",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B17",
+           "amount": "₹44,750",
+           "ledger": "INV-5137",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B18",
+           "amount": "₹97,190",
+           "ledger": "INV-5111",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B19",
+           "amount": "₹1,05,109",
+           "ledger": "INV-5112",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B20",
+           "amount": "₹40,000",
+           "ledger": "INV-5140, INV-5141",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B21",
+           "amount": "₹1,13,028",
+           "ledger": "INV-5113",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B22",
+           "amount": "₹1,20,947",
+           "ledger": "INV-5114",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B23",
+           "amount": "₹70,170",
+           "ledger": "INV-5133",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B25",
+           "amount": "₹1,28,866",
+           "ledger": "INV-5115",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B26",
+           "amount": "₹1,36,785",
+           "ledger": "INV-5116",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B27",
+           "amount": "₹48,000",
+           "ledger": "INV-5138",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B28",
+           "amount": "₹1,44,704",
+           "ledger": "INV-5117",
+           "how": "invoice number"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: up to ₹50 short is accepted as charges"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          },
+          {
+           "rule": "Alias (added by you): ACME PVT LTD is Acme Private Limited"
+          },
+          {
+           "rule": "Excluded (added by you): lines mentioning SALARY"
+          }
+         ],
+         "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹70, credit Accounts payable, across 3 payments (B10, B16, B23)."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B29 to B32",
+         "kpi": {
+          "done": "32 of 47",
+          "matched": "30",
+          "exceptions": "2",
+          "open": "₹76,932",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B32** 20 Dec · NEFT/INDUS POWER/INV-5119 · ₹20,542 → matched (invoice number): Indus Power INV-5119"
+          },
+          {
+           "line": "**B31** 19 Dec · RTGS/ACME PVT LTD · ₹79,255 → matched (within bank charges): Acme Private Limited INV-5134, ₹45 bank charges"
+          },
+          {
+           "line": "**B30** 19 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5118 · ₹1,52,623 → matched (invoice number): Harbor Freight Movers INV-5118"
+          },
+          {
+           "line": "**B29** 18 Dec · NEFT/GRANITE OFFICE SUPPLIES/BULK · ₹41,500 → matched (one payment, two invoices): Granite Office Supplies INV-5142 + INV-5143"
+          },
+          {
+           "line": "**B28** 18 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5117 · ₹1,44,704 → matched (invoice number): Granite Office Supplies INV-5117"
+          },
+          {
+           "line": "**B27** 17 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹48,000 → matched (payee and amount): Acme Private Limited INV-5138 by name and amount"
+          },
+          {
+           "line": "**B26** 17 Dec · NEFT/FERNHILL SOFTWARE/INV-5116 · ₹1,36,785 → matched (invoice number): Fernhill Software INV-5116"
+          },
+          {
+           "line": "**B25** 16 Dec · NEFT/EVERGREEN FACILITIES/INV-5115 · ₹1,28,866 → matched (invoice number): Evergreen Facilities INV-5115"
+          },
+          {
+           "line": "**B24** 15 Dec · UPI/CR/9812233/REFUND · ₹3,499 → no match"
+          },
+          {
+           "line": "**B23** 15 Dec · RTGS/HARBOR FREIGHT MOVERS · ₹70,170 → matched (within bank charges): Harbor Freight Movers INV-5133, ₹30 bank charges"
+          },
+          {
+           "line": "**B22** 15 Dec · NEFT/DECCAN STEEL/INV-5114 · ₹1,20,947 → matched (invoice number): Deccan Steel INV-5114"
+          },
+          {
+           "line": "**B21** 14 Dec · NEFT/CORAL PACKAGING/INV-5113 · ₹1,13,028 → matched (invoice number): Coral Packaging INV-5113"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+           "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+          },
+          {
+           "head": "**B24 · No match** · ₹3,499 · 15 Dec",
+           "detail": "UPI/CR/9812233/REFUND. No open entry matches this line."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B07",
+           "amount": "₹41,500",
+           "ledger": "INV-5136",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B10",
+           "amount": "₹51,985",
+           "ledger": "INV-5131",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B14",
+           "amount": "₹81,352",
+           "ledger": "INV-5109",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B15",
+           "amount": "₹89,271",
+           "ledger": "INV-5110",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B16",
+           "amount": "₹61,075",
+           "ledger": "INV-5132",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B17",
+           "amount": "₹44,750",
+           "ledger": "INV-5137",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B18",
+           "amount": "₹97,190",
+           "ledger": "INV-5111",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B19",
+           "amount": "₹1,05,109",
+           "ledger": "INV-5112",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B20",
+           "amount": "₹40,000",
+           "ledger": "INV-5140, INV-5141",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B21",
+           "amount": "₹1,13,028",
+           "ledger": "INV-5113",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B22",
+           "amount": "₹1,20,947",
+           "ledger": "INV-5114",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B23",
+           "amount": "₹70,170",
+           "ledger": "INV-5133",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B25",
+           "amount": "₹1,28,866",
+           "ledger": "INV-5115",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B26",
+           "amount": "₹1,36,785",
+           "ledger": "INV-5116",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B27",
+           "amount": "₹48,000",
+           "ledger": "INV-5138",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B28",
+           "amount": "₹1,44,704",
+           "ledger": "INV-5117",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B29",
+           "amount": "₹41,500",
+           "ledger": "INV-5142, INV-5143",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B30",
+           "amount": "₹1,52,623",
+           "ledger": "INV-5118",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B31",
+           "amount": "₹79,255",
+           "ledger": "INV-5134",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B32",
+           "amount": "₹20,542",
+           "ledger": "INV-5119",
+           "how": "invoice number"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: up to ₹50 short is accepted as charges"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          },
+          {
+           "rule": "Alias (added by you): ACME PVT LTD is Acme Private Limited"
+          },
+          {
+           "rule": "Excluded (added by you): lines mentioning SALARY"
+          }
+         ],
+         "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹115, credit Accounts payable, across 4 payments (B10, B16, B23, B31)."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B33 to B36",
+         "kpi": {
+          "done": "36 of 47",
+          "matched": "34",
+          "exceptions": "2",
+          "open": "₹76,932",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B36** 23 Dec · RTGS/DECCAN STEEL · ₹88,380 → matched (within bank charges): Deccan Steel INV-5135, ₹20 bank charges"
+          },
+          {
+           "line": "**B35** 23 Dec · NEFT/BLUEFIN LOGISTICS/INV-5122 · ₹44,299 → matched (invoice number): Bluefin Logistics INV-5122"
+          },
+          {
+           "line": "**B34** 22 Dec · NEFT/ACME PVT LTD/INV-5121 · ₹36,380 → matched (invoice number): Acme Private Limited INV-5121"
+          },
+          {
+           "line": "**B33** 21 Dec · NEFT/JUNIPER CATERING/INV-5120 · ₹28,461 → matched (invoice number): Juniper Catering INV-5120"
+          },
+          {
+           "line": "**B32** 20 Dec · NEFT/INDUS POWER/INV-5119 · ₹20,542 → matched (invoice number): Indus Power INV-5119"
+          },
+          {
+           "line": "**B31** 19 Dec · RTGS/ACME PVT LTD · ₹79,255 → matched (within bank charges): Acme Private Limited INV-5134, ₹45 bank charges"
+          },
+          {
+           "line": "**B30** 19 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5118 · ₹1,52,623 → matched (invoice number): Harbor Freight Movers INV-5118"
+          },
+          {
+           "line": "**B29** 18 Dec · NEFT/GRANITE OFFICE SUPPLIES/BULK · ₹41,500 → matched (one payment, two invoices): Granite Office Supplies INV-5142 + INV-5143"
+          },
+          {
+           "line": "**B28** 18 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5117 · ₹1,44,704 → matched (invoice number): Granite Office Supplies INV-5117"
+          },
+          {
+           "line": "**B27** 17 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹48,000 → matched (payee and amount): Acme Private Limited INV-5138 by name and amount"
+          },
+          {
+           "line": "**B26** 17 Dec · NEFT/FERNHILL SOFTWARE/INV-5116 · ₹1,36,785 → matched (invoice number): Fernhill Software INV-5116"
+          },
+          {
+           "line": "**B25** 16 Dec · NEFT/EVERGREEN FACILITIES/INV-5115 · ₹1,28,866 → matched (invoice number): Evergreen Facilities INV-5115"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+           "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+          },
+          {
+           "head": "**B24 · No match** · ₹3,499 · 15 Dec",
+           "detail": "UPI/CR/9812233/REFUND. No open entry matches this line."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B07",
+           "amount": "₹41,500",
+           "ledger": "INV-5136",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B10",
+           "amount": "₹51,985",
+           "ledger": "INV-5131",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B14",
+           "amount": "₹81,352",
+           "ledger": "INV-5109",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B15",
+           "amount": "₹89,271",
+           "ledger": "INV-5110",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B16",
+           "amount": "₹61,075",
+           "ledger": "INV-5132",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B17",
+           "amount": "₹44,750",
+           "ledger": "INV-5137",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B18",
+           "amount": "₹97,190",
+           "ledger": "INV-5111",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B19",
+           "amount": "₹1,05,109",
+           "ledger": "INV-5112",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B20",
+           "amount": "₹40,000",
+           "ledger": "INV-5140, INV-5141",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B21",
+           "amount": "₹1,13,028",
+           "ledger": "INV-5113",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B22",
+           "amount": "₹1,20,947",
+           "ledger": "INV-5114",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B23",
+           "amount": "₹70,170",
+           "ledger": "INV-5133",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B25",
+           "amount": "₹1,28,866",
+           "ledger": "INV-5115",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B26",
+           "amount": "₹1,36,785",
+           "ledger": "INV-5116",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B27",
+           "amount": "₹48,000",
+           "ledger": "INV-5138",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B28",
+           "amount": "₹1,44,704",
+           "ledger": "INV-5117",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B29",
+           "amount": "₹41,500",
+           "ledger": "INV-5142, INV-5143",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B30",
+           "amount": "₹1,52,623",
+           "ledger": "INV-5118",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B31",
+           "amount": "₹79,255",
+           "ledger": "INV-5134",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B32",
+           "amount": "₹20,542",
+           "ledger": "INV-5119",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B33",
+           "amount": "₹28,461",
+           "ledger": "INV-5120",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B34",
+           "amount": "₹36,380",
+           "ledger": "INV-5121",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B35",
+           "amount": "₹44,299",
+           "ledger": "INV-5122",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B36",
+           "amount": "₹88,380",
+           "ledger": "INV-5135",
+           "how": "within bank charges"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: up to ₹50 short is accepted as charges"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          },
+          {
+           "rule": "Alias (added by you): ACME PVT LTD is Acme Private Limited"
+          },
+          {
+           "rule": "Excluded (added by you): lines mentioning SALARY"
+          }
+         ],
+         "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹135, credit Accounts payable, across 5 payments (B10, B16, B23, B31, B36)."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B37 to B40",
+         "kpi": {
+          "done": "40 of 47",
+          "matched": "37",
+          "exceptions": "3",
+          "open": "₹89,682",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B40** 25 Dec · NEFT/DECCAN STEEL/INV-5124 · ₹60,137 → matched (invoice number): Deccan Steel INV-5124"
+          },
+          {
+           "line": "**B39** 24 Dec · NEFT/CORAL PACKAGING/INV-5123 · ₹52,218 → matched (invoice number): Coral Packaging INV-5123"
+          },
+          {
+           "line": "**B38** 23 Dec · CHQ 004512 UNKNOWN PAYEE · ₹12,750 → no match"
+          },
+          {
+           "line": "**B37** 23 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹51,250 → matched (payee and amount): Acme Private Limited INV-5139 by name and amount"
+          },
+          {
+           "line": "**B36** 23 Dec · RTGS/DECCAN STEEL · ₹88,380 → matched (within bank charges): Deccan Steel INV-5135, ₹20 bank charges"
+          },
+          {
+           "line": "**B35** 23 Dec · NEFT/BLUEFIN LOGISTICS/INV-5122 · ₹44,299 → matched (invoice number): Bluefin Logistics INV-5122"
+          },
+          {
+           "line": "**B34** 22 Dec · NEFT/ACME PVT LTD/INV-5121 · ₹36,380 → matched (invoice number): Acme Private Limited INV-5121"
+          },
+          {
+           "line": "**B33** 21 Dec · NEFT/JUNIPER CATERING/INV-5120 · ₹28,461 → matched (invoice number): Juniper Catering INV-5120"
+          },
+          {
+           "line": "**B32** 20 Dec · NEFT/INDUS POWER/INV-5119 · ₹20,542 → matched (invoice number): Indus Power INV-5119"
+          },
+          {
+           "line": "**B31** 19 Dec · RTGS/ACME PVT LTD · ₹79,255 → matched (within bank charges): Acme Private Limited INV-5134, ₹45 bank charges"
+          },
+          {
+           "line": "**B30** 19 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5118 · ₹1,52,623 → matched (invoice number): Harbor Freight Movers INV-5118"
+          },
+          {
+           "line": "**B29** 18 Dec · NEFT/GRANITE OFFICE SUPPLIES/BULK · ₹41,500 → matched (one payment, two invoices): Granite Office Supplies INV-5142 + INV-5143"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+           "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+          },
+          {
+           "head": "**B24 · No match** · ₹3,499 · 15 Dec",
+           "detail": "UPI/CR/9812233/REFUND. No open entry matches this line."
+          },
+          {
+           "head": "**B38 · No match** · ₹12,750 · 23 Dec",
+           "detail": "CHQ 004512 UNKNOWN PAYEE. No open entry matches this line."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B07",
+           "amount": "₹41,500",
+           "ledger": "INV-5136",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B10",
+           "amount": "₹51,985",
+           "ledger": "INV-5131",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B14",
+           "amount": "₹81,352",
+           "ledger": "INV-5109",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B15",
+           "amount": "₹89,271",
+           "ledger": "INV-5110",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B16",
+           "amount": "₹61,075",
+           "ledger": "INV-5132",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B17",
+           "amount": "₹44,750",
+           "ledger": "INV-5137",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B18",
+           "amount": "₹97,190",
+           "ledger": "INV-5111",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B19",
+           "amount": "₹1,05,109",
+           "ledger": "INV-5112",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B20",
+           "amount": "₹40,000",
+           "ledger": "INV-5140, INV-5141",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B21",
+           "amount": "₹1,13,028",
+           "ledger": "INV-5113",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B22",
+           "amount": "₹1,20,947",
+           "ledger": "INV-5114",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B23",
+           "amount": "₹70,170",
+           "ledger": "INV-5133",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B25",
+           "amount": "₹1,28,866",
+           "ledger": "INV-5115",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B26",
+           "amount": "₹1,36,785",
+           "ledger": "INV-5116",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B27",
+           "amount": "₹48,000",
+           "ledger": "INV-5138",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B28",
+           "amount": "₹1,44,704",
+           "ledger": "INV-5117",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B29",
+           "amount": "₹41,500",
+           "ledger": "INV-5142, INV-5143",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B30",
+           "amount": "₹1,52,623",
+           "ledger": "INV-5118",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B31",
+           "amount": "₹79,255",
+           "ledger": "INV-5134",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B32",
+           "amount": "₹20,542",
+           "ledger": "INV-5119",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B33",
+           "amount": "₹28,461",
+           "ledger": "INV-5120",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B34",
+           "amount": "₹36,380",
+           "ledger": "INV-5121",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B35",
+           "amount": "₹44,299",
+           "ledger": "INV-5122",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B36",
+           "amount": "₹88,380",
+           "ledger": "INV-5135",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B37",
+           "amount": "₹51,250",
+           "ledger": "INV-5139",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B39",
+           "amount": "₹52,218",
+           "ledger": "INV-5123",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B40",
+           "amount": "₹60,137",
+           "ledger": "INV-5124",
+           "how": "invoice number"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: up to ₹50 short is accepted as charges"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          },
+          {
+           "rule": "Alias (added by you): ACME PVT LTD is Acme Private Limited"
+          },
+          {
+           "rule": "Excluded (added by you): lines mentioning SALARY"
+          }
+         ],
+         "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹135, credit Accounts payable, across 5 payments (B10, B16, B23, B31, B36)."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B41 to B44",
+         "kpi": {
+          "done": "44 of 47",
+          "matched": "41",
+          "exceptions": "3",
+          "open": "₹89,682",
+          "excluded": "0"
+         },
+         "log": [
+          {
+           "line": "**B44** 29 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5128 · ₹91,813 → matched (invoice number): Harbor Freight Movers INV-5128"
+          },
+          {
+           "line": "**B43** 28 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5127 · ₹83,894 → matched (invoice number): Granite Office Supplies INV-5127"
+          },
+          {
+           "line": "**B42** 27 Dec · NEFT/FERNHILL SOFTWARE/INV-5126 · ₹75,975 → matched (invoice number): Fernhill Software INV-5126"
+          },
+          {
+           "line": "**B41** 26 Dec · NEFT/EVERGREEN FACILITIES/INV-5125 · ₹68,056 → matched (invoice number): Evergreen Facilities INV-5125"
+          },
+          {
+           "line": "**B40** 25 Dec · NEFT/DECCAN STEEL/INV-5124 · ₹60,137 → matched (invoice number): Deccan Steel INV-5124"
+          },
+          {
+           "line": "**B39** 24 Dec · NEFT/CORAL PACKAGING/INV-5123 · ₹52,218 → matched (invoice number): Coral Packaging INV-5123"
+          },
+          {
+           "line": "**B38** 23 Dec · CHQ 004512 UNKNOWN PAYEE · ₹12,750 → no match"
+          },
+          {
+           "line": "**B37** 23 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹51,250 → matched (payee and amount): Acme Private Limited INV-5139 by name and amount"
+          },
+          {
+           "line": "**B36** 23 Dec · RTGS/DECCAN STEEL · ₹88,380 → matched (within bank charges): Deccan Steel INV-5135, ₹20 bank charges"
+          },
+          {
+           "line": "**B35** 23 Dec · NEFT/BLUEFIN LOGISTICS/INV-5122 · ₹44,299 → matched (invoice number): Bluefin Logistics INV-5122"
+          },
+          {
+           "line": "**B34** 22 Dec · NEFT/ACME PVT LTD/INV-5121 · ₹36,380 → matched (invoice number): Acme Private Limited INV-5121"
+          },
+          {
+           "line": "**B33** 21 Dec · NEFT/JUNIPER CATERING/INV-5120 · ₹28,461 → matched (invoice number): Juniper Catering INV-5120"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+           "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+          },
+          {
+           "head": "**B24 · No match** · ₹3,499 · 15 Dec",
+           "detail": "UPI/CR/9812233/REFUND. No open entry matches this line."
+          },
+          {
+           "head": "**B38 · No match** · ₹12,750 · 23 Dec",
+           "detail": "CHQ 004512 UNKNOWN PAYEE. No open entry matches this line."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B07",
+           "amount": "₹41,500",
+           "ledger": "INV-5136",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B10",
+           "amount": "₹51,985",
+           "ledger": "INV-5131",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B14",
+           "amount": "₹81,352",
+           "ledger": "INV-5109",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B15",
+           "amount": "₹89,271",
+           "ledger": "INV-5110",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B16",
+           "amount": "₹61,075",
+           "ledger": "INV-5132",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B17",
+           "amount": "₹44,750",
+           "ledger": "INV-5137",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B18",
+           "amount": "₹97,190",
+           "ledger": "INV-5111",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B19",
+           "amount": "₹1,05,109",
+           "ledger": "INV-5112",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B20",
+           "amount": "₹40,000",
+           "ledger": "INV-5140, INV-5141",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B21",
+           "amount": "₹1,13,028",
+           "ledger": "INV-5113",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B22",
+           "amount": "₹1,20,947",
+           "ledger": "INV-5114",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B23",
+           "amount": "₹70,170",
+           "ledger": "INV-5133",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B25",
+           "amount": "₹1,28,866",
+           "ledger": "INV-5115",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B26",
+           "amount": "₹1,36,785",
+           "ledger": "INV-5116",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B27",
+           "amount": "₹48,000",
+           "ledger": "INV-5138",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B28",
+           "amount": "₹1,44,704",
+           "ledger": "INV-5117",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B29",
+           "amount": "₹41,500",
+           "ledger": "INV-5142, INV-5143",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B30",
+           "amount": "₹1,52,623",
+           "ledger": "INV-5118",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B31",
+           "amount": "₹79,255",
+           "ledger": "INV-5134",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B32",
+           "amount": "₹20,542",
+           "ledger": "INV-5119",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B33",
+           "amount": "₹28,461",
+           "ledger": "INV-5120",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B34",
+           "amount": "₹36,380",
+           "ledger": "INV-5121",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B35",
+           "amount": "₹44,299",
+           "ledger": "INV-5122",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B36",
+           "amount": "₹88,380",
+           "ledger": "INV-5135",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B37",
+           "amount": "₹51,250",
+           "ledger": "INV-5139",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B39",
+           "amount": "₹52,218",
+           "ledger": "INV-5123",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B40",
+           "amount": "₹60,137",
+           "ledger": "INV-5124",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B41",
+           "amount": "₹68,056",
+           "ledger": "INV-5125",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B42",
+           "amount": "₹75,975",
+           "ledger": "INV-5126",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B43",
+           "amount": "₹83,894",
+           "ledger": "INV-5127",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B44",
+           "amount": "₹91,813",
+           "ledger": "INV-5128",
+           "how": "invoice number"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: up to ₹50 short is accepted as charges"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          },
+          {
+           "rule": "Alias (added by you): ACME PVT LTD is Acme Private Limited"
+          },
+          {
+           "rule": "Excluded (added by you): lines mentioning SALARY"
+          }
+         ],
+         "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹135, credit Accounts payable, across 5 payments (B10, B16, B23, B31, B36)."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reply": "",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Running",
+         "working": "Working on B45 to B47",
+         "kpi": {
+          "done": "47 of 47",
+          "matched": "41",
+          "exceptions": "3",
+          "open": "₹89,682",
+          "excluded": "3"
+         },
+         "log": [
+          {
+           "line": "**B47** 29 Dec · SALARY DEC 2026 BATCH 3 · ₹5,00,000 → Excluded: mentions SALARY"
+          },
+          {
+           "line": "**B46** 29 Dec · SALARY DEC 2026 BATCH 2 · ₹4,62,500 → Excluded: mentions SALARY"
+          },
+          {
+           "line": "**B45** 29 Dec · SALARY DEC 2026 BATCH 1 · ₹4,25,000 → Excluded: mentions SALARY"
+          },
+          {
+           "line": "**B44** 29 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5128 · ₹91,813 → matched (invoice number): Harbor Freight Movers INV-5128"
+          },
+          {
+           "line": "**B43** 28 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5127 · ₹83,894 → matched (invoice number): Granite Office Supplies INV-5127"
+          },
+          {
+           "line": "**B42** 27 Dec · NEFT/FERNHILL SOFTWARE/INV-5126 · ₹75,975 → matched (invoice number): Fernhill Software INV-5126"
+          },
+          {
+           "line": "**B41** 26 Dec · NEFT/EVERGREEN FACILITIES/INV-5125 · ₹68,056 → matched (invoice number): Evergreen Facilities INV-5125"
+          },
+          {
+           "line": "**B40** 25 Dec · NEFT/DECCAN STEEL/INV-5124 · ₹60,137 → matched (invoice number): Deccan Steel INV-5124"
+          },
+          {
+           "line": "**B39** 24 Dec · NEFT/CORAL PACKAGING/INV-5123 · ₹52,218 → matched (invoice number): Coral Packaging INV-5123"
+          },
+          {
+           "line": "**B38** 23 Dec · CHQ 004512 UNKNOWN PAYEE · ₹12,750 → no match"
+          },
+          {
+           "line": "**B37** 23 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹51,250 → matched (payee and amount): Acme Private Limited INV-5139 by name and amount"
+          },
+          {
+           "line": "**B36** 23 Dec · RTGS/DECCAN STEEL · ₹88,380 → matched (within bank charges): Deccan Steel INV-5135, ₹20 bank charges"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+           "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+          },
+          {
+           "head": "**B24 · No match** · ₹3,499 · 15 Dec",
+           "detail": "UPI/CR/9812233/REFUND. No open entry matches this line."
+          },
+          {
+           "head": "**B38 · No match** · ₹12,750 · 23 Dec",
+           "detail": "CHQ 004512 UNKNOWN PAYEE. No open entry matches this line."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B07",
+           "amount": "₹41,500",
+           "ledger": "INV-5136",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B10",
+           "amount": "₹51,985",
+           "ledger": "INV-5131",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B14",
+           "amount": "₹81,352",
+           "ledger": "INV-5109",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B15",
+           "amount": "₹89,271",
+           "ledger": "INV-5110",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B16",
+           "amount": "₹61,075",
+           "ledger": "INV-5132",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B17",
+           "amount": "₹44,750",
+           "ledger": "INV-5137",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B18",
+           "amount": "₹97,190",
+           "ledger": "INV-5111",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B19",
+           "amount": "₹1,05,109",
+           "ledger": "INV-5112",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B20",
+           "amount": "₹40,000",
+           "ledger": "INV-5140, INV-5141",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B21",
+           "amount": "₹1,13,028",
+           "ledger": "INV-5113",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B22",
+           "amount": "₹1,20,947",
+           "ledger": "INV-5114",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B23",
+           "amount": "₹70,170",
+           "ledger": "INV-5133",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B25",
+           "amount": "₹1,28,866",
+           "ledger": "INV-5115",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B26",
+           "amount": "₹1,36,785",
+           "ledger": "INV-5116",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B27",
+           "amount": "₹48,000",
+           "ledger": "INV-5138",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B28",
+           "amount": "₹1,44,704",
+           "ledger": "INV-5117",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B29",
+           "amount": "₹41,500",
+           "ledger": "INV-5142, INV-5143",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B30",
+           "amount": "₹1,52,623",
+           "ledger": "INV-5118",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B31",
+           "amount": "₹79,255",
+           "ledger": "INV-5134",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B32",
+           "amount": "₹20,542",
+           "ledger": "INV-5119",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B33",
+           "amount": "₹28,461",
+           "ledger": "INV-5120",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B34",
+           "amount": "₹36,380",
+           "ledger": "INV-5121",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B35",
+           "amount": "₹44,299",
+           "ledger": "INV-5122",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B36",
+           "amount": "₹88,380",
+           "ledger": "INV-5135",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B37",
+           "amount": "₹51,250",
+           "ledger": "INV-5139",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B39",
+           "amount": "₹52,218",
+           "ledger": "INV-5123",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B40",
+           "amount": "₹60,137",
+           "ledger": "INV-5124",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B41",
+           "amount": "₹68,056",
+           "ledger": "INV-5125",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B42",
+           "amount": "₹75,975",
+           "ledger": "INV-5126",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B43",
+           "amount": "₹83,894",
+           "ledger": "INV-5127",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B44",
+           "amount": "₹91,813",
+           "ledger": "INV-5128",
+           "how": "invoice number"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: up to ₹50 short is accepted as charges"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          },
+          {
+           "rule": "Alias (added by you): ACME PVT LTD is Acme Private Limited"
+          },
+          {
+           "rule": "Excluded (added by you): lines mentioning SALARY"
+          }
+         ],
+         "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹135, credit Accounts payable, across 5 payments (B10, B16, B23, B31, B36)."
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reply": "Done: 41 of 47 lines matched, 3 excluded, 3 for a person (no match, possible duplicate), and 2 invoices not paid yet. Nothing has been posted.",
+     "messages": [
+      {
+       "version": "1.0",
+       "updateDataModel": {
+        "surfaceId": "recon-1",
+        "path": "/",
+        "value": {
+         "status": "Done",
+         "working": "Done",
+         "kpi": {
+          "done": "47 of 47",
+          "matched": "41",
+          "exceptions": "3",
+          "open": "₹89,682",
+          "excluded": "3"
+         },
+         "log": [
+          {
+           "line": "**B47** 29 Dec · SALARY DEC 2026 BATCH 3 · ₹5,00,000 → Excluded: mentions SALARY"
+          },
+          {
+           "line": "**B46** 29 Dec · SALARY DEC 2026 BATCH 2 · ₹4,62,500 → Excluded: mentions SALARY"
+          },
+          {
+           "line": "**B45** 29 Dec · SALARY DEC 2026 BATCH 1 · ₹4,25,000 → Excluded: mentions SALARY"
+          },
+          {
+           "line": "**B44** 29 Dec · NEFT/HARBOR FREIGHT MOVERS/INV-5128 · ₹91,813 → matched (invoice number): Harbor Freight Movers INV-5128"
+          },
+          {
+           "line": "**B43** 28 Dec · NEFT/GRANITE OFFICE SUPPLIES/INV-5127 · ₹83,894 → matched (invoice number): Granite Office Supplies INV-5127"
+          },
+          {
+           "line": "**B42** 27 Dec · NEFT/FERNHILL SOFTWARE/INV-5126 · ₹75,975 → matched (invoice number): Fernhill Software INV-5126"
+          },
+          {
+           "line": "**B41** 26 Dec · NEFT/EVERGREEN FACILITIES/INV-5125 · ₹68,056 → matched (invoice number): Evergreen Facilities INV-5125"
+          },
+          {
+           "line": "**B40** 25 Dec · NEFT/DECCAN STEEL/INV-5124 · ₹60,137 → matched (invoice number): Deccan Steel INV-5124"
+          },
+          {
+           "line": "**B39** 24 Dec · NEFT/CORAL PACKAGING/INV-5123 · ₹52,218 → matched (invoice number): Coral Packaging INV-5123"
+          },
+          {
+           "line": "**B38** 23 Dec · CHQ 004512 UNKNOWN PAYEE · ₹12,750 → no match"
+          },
+          {
+           "line": "**B37** 23 Dec · IMPS/ACME PVT LTD/PAYMENT · ₹51,250 → matched (payee and amount): Acme Private Limited INV-5139 by name and amount"
+          },
+          {
+           "line": "**B36** 23 Dec · RTGS/DECCAN STEEL · ₹88,380 → matched (within bank charges): Deccan Steel INV-5135, ₹20 bank charges"
+          }
+         ],
+         "exceptions": [
+          {
+           "head": "**B13 · Possible duplicate** · ₹73,433 · 09 Dec",
+           "detail": "NEFT/HARBOR FREIGHT MOVERS/INV-5108. Same payee, amount and day as a payment already matched. Possible duplicate payment: check with the bank."
+          },
+          {
+           "head": "**B24 · No match** · ₹3,499 · 15 Dec",
+           "detail": "UPI/CR/9812233/REFUND. No open entry matches this line."
+          },
+          {
+           "head": "**B38 · No match** · ₹12,750 · 23 Dec",
+           "detail": "CHQ 004512 UNKNOWN PAYEE. No open entry matches this line."
+          },
+          {
+           "head": "**INV-5144 · Not paid yet** · ₹67,000 · due 28 Dec",
+           "detail": "Indus Power: open in the ledger with no payment on the statement (timing)."
+          },
+          {
+           "head": "**INV-5145 · Not paid yet** · ₹71,500 · due 28 Dec",
+           "detail": "Harbor Freight Movers: open in the ledger with no payment on the statement (timing)."
+          }
+         ],
+         "matched": [
+          {
+           "bank": "B01",
+           "amount": "₹18,000",
+           "ledger": "INV-5101",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B02",
+           "amount": "₹99,732",
+           "ledger": "INV-5129",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B03",
+           "amount": "₹25,919",
+           "ledger": "INV-5102",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B04",
+           "amount": "₹1,07,651",
+           "ledger": "INV-5130",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B05",
+           "amount": "₹33,838",
+           "ledger": "INV-5103",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B06",
+           "amount": "₹41,757",
+           "ledger": "INV-5104",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B07",
+           "amount": "₹41,500",
+           "ledger": "INV-5136",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B08",
+           "amount": "₹49,676",
+           "ledger": "INV-5105",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B09",
+           "amount": "₹57,595",
+           "ledger": "INV-5106",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B10",
+           "amount": "₹51,985",
+           "ledger": "INV-5131",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B11",
+           "amount": "₹65,514",
+           "ledger": "INV-5107",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B12",
+           "amount": "₹73,433",
+           "ledger": "INV-5108",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B14",
+           "amount": "₹81,352",
+           "ledger": "INV-5109",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B15",
+           "amount": "₹89,271",
+           "ledger": "INV-5110",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B16",
+           "amount": "₹61,075",
+           "ledger": "INV-5132",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B17",
+           "amount": "₹44,750",
+           "ledger": "INV-5137",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B18",
+           "amount": "₹97,190",
+           "ledger": "INV-5111",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B19",
+           "amount": "₹1,05,109",
+           "ledger": "INV-5112",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B20",
+           "amount": "₹40,000",
+           "ledger": "INV-5140, INV-5141",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B21",
+           "amount": "₹1,13,028",
+           "ledger": "INV-5113",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B22",
+           "amount": "₹1,20,947",
+           "ledger": "INV-5114",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B23",
+           "amount": "₹70,170",
+           "ledger": "INV-5133",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B25",
+           "amount": "₹1,28,866",
+           "ledger": "INV-5115",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B26",
+           "amount": "₹1,36,785",
+           "ledger": "INV-5116",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B27",
+           "amount": "₹48,000",
+           "ledger": "INV-5138",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B28",
+           "amount": "₹1,44,704",
+           "ledger": "INV-5117",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B29",
+           "amount": "₹41,500",
+           "ledger": "INV-5142, INV-5143",
+           "how": "one payment, two invoices"
+          },
+          {
+           "bank": "B30",
+           "amount": "₹1,52,623",
+           "ledger": "INV-5118",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B31",
+           "amount": "₹79,255",
+           "ledger": "INV-5134",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B32",
+           "amount": "₹20,542",
+           "ledger": "INV-5119",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B33",
+           "amount": "₹28,461",
+           "ledger": "INV-5120",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B34",
+           "amount": "₹36,380",
+           "ledger": "INV-5121",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B35",
+           "amount": "₹44,299",
+           "ledger": "INV-5122",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B36",
+           "amount": "₹88,380",
+           "ledger": "INV-5135",
+           "how": "within bank charges"
+          },
+          {
+           "bank": "B37",
+           "amount": "₹51,250",
+           "ledger": "INV-5139",
+           "how": "payee and amount"
+          },
+          {
+           "bank": "B39",
+           "amount": "₹52,218",
+           "ledger": "INV-5123",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B40",
+           "amount": "₹60,137",
+           "ledger": "INV-5124",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B41",
+           "amount": "₹68,056",
+           "ledger": "INV-5125",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B42",
+           "amount": "₹75,975",
+           "ledger": "INV-5126",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B43",
+           "amount": "₹83,894",
+           "ledger": "INV-5127",
+           "how": "invoice number"
+          },
+          {
+           "bank": "B44",
+           "amount": "₹91,813",
+           "ledger": "INV-5128",
+           "how": "invoice number"
+          }
+         ],
+         "rules": [
+          {
+           "rule": "Exact: invoice number in the narration and the same amount"
+          },
+          {
+           "rule": "Name: same amount within 5 days and the payee matches the vendor"
+          },
+          {
+           "rule": "Split: one payment equal to two open invoices of the same vendor"
+          },
+          {
+           "rule": "Bank charges: up to ₹50 short is accepted as charges"
+          },
+          {
+           "rule": "Possible duplicates are never matched automatically"
+          },
+          {
+           "rule": "Alias (added by you): ACME PVT LTD is Acme Private Limited"
+          },
+          {
+           "rule": "Excluded (added by you): lines mentioning SALARY"
+          }
+         ],
+         "journal": "Bank charges journal (draft, not posted): debit Bank charges ₹135, credit Accounts payable, across 5 payments (B10, B16, B23, B31, B36)."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
