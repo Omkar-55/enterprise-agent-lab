@@ -6,9 +6,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from .safety import CLEAR, COACHING, INCIDENT, ClipResult, Incident
+from .safety import CLEAR, COACHING, INCIDENT, REVIEW, ClipResult, Incident
 
-COLORS = {CLEAR: (21, 128, 61), COACHING: (180, 83, 9), INCIDENT: (185, 28, 28)}
+COLORS = {CLEAR: (21, 128, 61), COACHING: (180, 83, 9), INCIDENT: (185, 28, 28), REVIEW: (75, 85, 99)}
 SEV = {"high": (185, 28, 28), "medium": (180, 83, 9)}
 LABEL = {"NO_HIVIS": "No hi-vis vest", "NO_HARD_HAT": "No hard hat in racking",
          "PEDESTRIAN_IN_FORKLIFT_LANE": "Pedestrian in forklift lane"}
@@ -97,12 +97,13 @@ def write_reports(results: list[ClipResult], out_dir: str | Path) -> dict[str, P
             for k, i in enumerate(r.incidents):
                 w.writerow([i.clip, i.code, i.severity, i.person, i.zone,
                             i.start_s, i.end_s, i.seconds, i.text, snaps[(r.clip, k)].name])
-    counts = {k: sum(r.verdict == k for r in results) for k in (CLEAR, COACHING, INCIDENT)}
+    counts = {k: sum(r.verdict == k for r in results) for k in (CLEAR, COACHING, INCIDENT, REVIEW)}
     body = [f"# Site safety check · {len(results)} camera clips", "",
-            f"**{counts[INCIDENT]} incident · {counts[COACHING]} coaching · {counts[CLEAR]} clear**", "",
+            f"**{counts[INCIDENT]} incident · {counts[COACHING]} coaching · {counts[CLEAR]} clear"
+            + (f" · {counts[REVIEW]} to watch" if counts[REVIEW] else "") + "**", "",
             "People are tracked as numbers within a clip only; nobody is identified, and every head is pixelated in "
             "the snapshots.", "", "![Contact sheet](contact_sheet.png)", ""]
-    for r in sorted(results, key=lambda r: [INCIDENT, COACHING, CLEAR].index(r.verdict)):
+    for r in sorted(results, key=lambda r: [INCIDENT, REVIEW, COACHING, CLEAR].index(r.verdict)):
         body.append(f"## {r.clip} · {r.verdict} ({r.meta.duration_s:.0f} s, {len(r.frames)} frames checked)")
         for k, i in enumerate(r.incidents):
             body.append(f"- **{LABEL.get(i.code, i.code)}** ({i.severity}): person {i.person}, "

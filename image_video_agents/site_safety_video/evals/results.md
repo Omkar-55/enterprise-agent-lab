@@ -19,7 +19,7 @@ Clips are rendered fresh on each run at 5 fps and sampled once a second; the mod
 | S11 | no hard hat in racking for 3 s | COACHING | COACHING | NO_HARD_HAT 6-9s | ✅ |
 | S12 | model's hard-hat call flickers on alternate frames | CLEAR | CLEAR | none | ✅ |
 | S13 | five people, one near miss, one without a hat | INCIDENT | INCIDENT | PEDESTRIAN_IN_FORKLIFT_LANE 9-11s; NO_HARD_HAT 0-19s | ✅ |
-| S14 | model misses the forklift on one frame of the near miss | INCIDENT | INCIDENT | PEDESTRIAN_IN_FORKLIFT_LANE 9-10s | ✅ |
+| S14 | model misses the forklift on one frame of the near miss | INCIDENT | INCIDENT | PEDESTRIAN_IN_FORKLIFT_LANE 8-10s | ✅ |
 | S15 | standing in the lane when a forklift arrives at 10 s | INCIDENT | INCIDENT | PEDESTRIAN_IN_FORKLIFT_LANE 11-19s | ✅ |
 
 ## Known misses

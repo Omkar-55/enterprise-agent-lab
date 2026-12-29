@@ -13,11 +13,13 @@ from pathlib import Path
 
 from PIL import Image
 
+from .guard import too_poor
 from .schemas import FrameReading, PersonSeen
 from .video import ClipMeta, probe, sample_frames
 from .vision import Vision
 
 CLEAR, COACHING, INCIDENT = "CLEAR", "COACHING", "INCIDENT"
+REVIEW = "REVIEW_FOOTAGE"  # the footage itself can't be trusted: a person watches it
 
 
 @dataclass
@@ -49,11 +51,14 @@ class ClipResult:
     incidents: list[Incident] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     cost_usd: float = 0.0
+    flags: list[str] = field(default_factory=list)  # reasons a person must watch the clip
 
     @property
     def verdict(self) -> str:
         if any(i.severity == "high" for i in self.incidents):
             return INCIDENT
+        if self.flags:
+            return REVIEW
         return COACHING if self.incidents else CLEAR
 
 
@@ -101,6 +106,20 @@ def hivis_fraction(png: Path, box: list[int], spec: dict) -> float:
     smin, vmin = spec["min_saturation"] * 255, spec["min_value"] * 255
     hit = sum(1 for i in range(0, n * 3, 3) if h0 <= raw[i] <= h1 and raw[i + 1] >= smin and raw[i + 2] >= vmin)
     return hit / n
+
+
+def paint_fraction(png: Path, zone: list[int], spec: dict) -> float:
+    """Share of a zone in the forklifts' paint colour, by hue and saturation."""
+    img = Image.open(png).convert("HSV")
+    w, h = img.size
+    y0, x0, y1, x1 = zone
+    raw = img.crop((int(x0 / 1000 * w), int(y0 / 1000 * h), int(x1 / 1000 * w), int(y1 / 1000 * h))).tobytes()
+    n = len(raw) // 3
+    if not n:
+        return 0.0
+    h0, h1 = (d / 360 * 255 for d in spec["hue_deg"])
+    smin, vmin = spec["min_saturation"] * 255, spec["min_value"] * 255
+    return sum(1 for i in range(0, n * 3, 3) if h0 <= raw[i] <= h1 and raw[i + 1] >= smin and raw[i + 2] >= vmin) / n
 
 
 def track(readings: dict[float, FrameReading], max_jump: float) -> dict[float, list[tuple[int, PersonSeen]]]:
@@ -153,11 +172,28 @@ def check_clip(clip: str, video: str | Path, vision: Vision, rules: dict, work: 
     tracks = track(readings, rules["track_max_jump"])
     png_at = dict(frames)
     res = ClipResult(clip, meta, frames, readings, tracks, cost_usd=cost)
+    # Footage quality from the pixels: a model can report an empty, safe dock in a frame it can't really see.
+    if "footage_limits" in rules and frames:
+        lim = {k: v for k, v in rules["footage_limits"].items() if not k.startswith("_")}
+        poor = [r for r in (too_poor(png, lim) for _, png in frames) if r]
+        if len(poor) > len(frames) / 2:
+            res.flags.append(f"{len(poor)} of {len(frames)} frames are {poor[len(poor) // 2]}; a person watches the clip")
+    # A forklift in the lane, from its paint colour, when the model saw none.
+    paint = rules.get("forklift_paint")
+    lane = zones.get("forklift_lane")
+    seen_by_pixels = {}
+    if paint and lane:
+        for t, png in frames:
+            if readings[t].forklift is None and paint_fraction(png, lane, paint) >= paint["min_fraction"]:
+                seen_by_pixels[t] = lane
+        if seen_by_pixels:
+            res.notes.append(f"the model saw no forklift in {len(seen_by_pixels)} frame(s) where the pixels show one in "
+                             "the lane: counted as present")
 
     breaches: dict[tuple[str, int], list[tuple[float, list[int]]]] = {}
-    overruled = 0
+    overruled = vest_overruled = 0
     for t, people in tracks.items():
-        fl = readings[t].forklift
+        fl = readings[t].forklift or seen_by_pixels.get(t)
         for tid, p in people:
             for rule in rules["rules"]:
                 zone = zones[rule["zone"]]
@@ -165,7 +201,11 @@ def check_clip(clip: str, video: str | Path, vision: Vision, rules: dict, work: 
                 if not inside:
                     continue
                 broken = False
-                if rule["requires"] == "vest" and not p.vest:
+                if rule["requires"] == "vest" and p.vest and \
+                        hivis_fraction(png_at[t], p.box, rules["hivis"]) < rules["hivis"]["min_fraction"] / 3:
+                    broken = True  # the model says vest, the pixels show no hi-vis on the torso: trust the pixels
+                    vest_overruled += 1
+                elif rule["requires"] == "vest" and not p.vest:
                     frac = hivis_fraction(png_at[t], p.box, rules["hivis"])
                     if frac >= rules["hivis"]["min_fraction"]:
                         overruled += 1  # the pixels show a hi-vis torso: don't report a breach on one signal
@@ -177,6 +217,8 @@ def check_clip(clip: str, video: str | Path, vision: Vision, rules: dict, work: 
                     broken = True
                 if broken:
                     breaches.setdefault((rule["code"], tid), []).append((t, p.box))
+    if vest_overruled:
+        res.notes.append(f"{vest_overruled} frame(s) where the model saw a vest but the pixels show no hi-vis: counted")
     if overruled:
         res.notes.append(f"{overruled} frame(s) where the model saw no vest but the pixels show hi-vis: not counted")
 
