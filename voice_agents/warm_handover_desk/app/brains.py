@@ -39,8 +39,11 @@ _POSTCODE = re.compile(r"(?<!\d)(\d{6})(?!\d)")
 _NO_ACCOUNT = re.compile(r"\b(don'?t (have|know|remember)|no idea|not sure|can'?t find|pata nahi)\b.*\b(account|number)?", re.I)
 _YES = re.compile(r"\b(yes|yeah|yep|i did|already|haan|done that|tried that|kar diya)\b", re.I)
 _NO = re.compile(r"\b(no|not yet|haven'?t|nahi|didn'?t)\b", re.I)
-_FIXED = re.compile(r"\b(it'?s (working|back)|works now|fixed|came back|ho gaya)\b", re.I)
-_LEAVE = re.compile(r"\b(never ?mind|forget it|i'?ll call (back|later)|hang(ing)? up|have to go|bye)\b", re.I)
+_FIXED = re.compile(r"\b(it'?s (working|back)( now)?|works now|(it'?s|got|that) fixed( now)?|came back( on)?|back on now|chal raha hai)\b", re.I)
+_NOT_FIXED = re.compile(r"\b(nobody|no one|not|never|didn'?t|hasn'?t|wasn'?t|isn'?t|still)\b[^.,]{0,25}\b(fix\w*|working|back)\b", re.I)
+_ON_BEHALF = re.compile(r"\b(?:calling|ringing|phoning) (?:for|on behalf of) (?:my|our) (\w+)|\bfor my (mother|mom|mum|father|dad|wife|husband|son|daughter|"
+                        r"brother|sister|grandmother|grandfather|boss|uncle|aunt)\b|\bon (?:my|our) (\w+)'?s behalf\b", re.I)
+_LEAVE = re.compile(r"\b(never ?mind|forget it|i'?ll (call|try) (you )?(back|later|tomorrow|again)|hang(ing)? up|have to go|bye)\b", re.I)
 _WAIT = re.compile(r"\b(i'?ll (wait|hold)|hold|wait|keep me on)\b", re.I)
 _CALLBACK = re.compile(r"\b(call (me )?back|callback|ring me)\b", re.I)
 _WRONG = re.compile(r"\b(wrong number|not kestrel|is this the (bank|hospital))\b", re.I)
@@ -49,7 +52,7 @@ ISSUE_WORDS = {
     "moving_home": r"\b(moving|shifting|new (flat|house|address)|relocat\w*)\b",
     "billing": r"\b(bill|billed|charge[ds]?|overcharg\w*|payment|refund|invoice|paid twice|extra amount)\b",
     "slow_speed": r"\b(slow|buffer\w*|lag\w*|speed|keeps dropping)\b",
-    "no_internet": r"\b(no internet|not working|stopped working|isn'?t working|not connecting|down|no connection|offline|red light|no signal|net (is )?gone|can'?t connect|nothing loads)\b",
+    "no_internet": r"\b(nothing (opens|loads|works)|lights? (are |is )?(all )?(orange|red|blinking|off)|can'?t (browse|open anything)|no internet|not working|stopped working|isn'?t working|not connecting|down|no connection|offline|red light|no signal|net (is )?gone|can'?t connect|nothing loads)\b",
 }
 MOOD_WORDS = {"upset": r"\b(crying|desperate|can'?t take (it|this)|my exam|lose my job|hospital)\b",
               "frustrated": r"\b(third time|again|fed up|ridiculous|useless|waste|every (day|week)|tired of|pathetic|bakwas)\b"}
@@ -68,7 +71,7 @@ def _timed(s, name, args) -> ToolCall:
 
 
 def _clause(text: str, pattern: str) -> str:
-    for cl in re.split(r"[.;!?]|,\s*|\s+but\s+|\s+and\s+", text):
+    for cl in re.split(r"[.;!?]|,\s+|\s+but\s+|\s+and\s+", text):     # "1,200" stays whole
         if cl.strip() and re.search(pattern, cl, re.I):
             return cl.strip()
     return text.strip()
@@ -94,6 +97,10 @@ def take_turn(brain, s: HandoverCall, text: str) -> Turn:
     """A caller turn."""
     t0 = time.perf_counter()
     s.memory["hearing"] = text
+    rel = None if s.st["on_behalf"] else _ON_BEHALF.search(text)
+    if rel:
+        s.st["on_behalf"] = next(g for g in rel.groups() if g).lower()
+        s.st["verified"] = False if s.st["verified"] or s.st["account"] else s.st["verified"]
     c = s.customer
     if not s.ended and s.st["verified"] and c and (who := speaker_change(text, c["first"])):   # checked in code, whichever brain
         s.st.update(verified=False, speaker_note=who if who in ("husband", "wife", "son", "daughter", "mother", "father", "brother", "sister", "friend", "colleague") else "someone else")
@@ -102,6 +109,8 @@ def take_turn(brain, s: HandoverCall, text: str) -> Turn:
                  "specialist will check who they're speaking with. " + reply).strip()
     else:
         reply, calls = brain.respond(s, text)
+    if s.st["on_behalf"] and re.search(r"you'?re verified", reply):
+        reply = re.sub(r"^Thanks, \w+, you're verified\.", "Thanks. As you're calling for the account holder, I can't go into the account, but I'll pass on what you tell me and the specialist will check who they're speaking with.", reply)
     reply = _safe_for_caller(reply, s)
     s.memory["hearing"] = ""
     turn = Turn(text, reply, calls, round((time.perf_counter() - t0) * 1000, 1))
@@ -120,6 +129,8 @@ def _known_answer(s, question: str) -> str | None:
                 return f"{st['troubleshooting'][step]}: {st['tried'][step].replace('_', ' ')}."
             return None
         if key == "verified":
+            if st["on_behalf"]:
+                return f"No. They're calling for the account holder (their {st['on_behalf']})."
             return "Yes, by account number and postcode." if st["verified"] else ("No. " + (f"{st['speaker_note'].capitalize()} took over after verification." if st["speaker_note"] else "Verification didn't succeed."))
         if not st["verified"]:
             return "I can't say: the caller isn't verified."
@@ -204,7 +215,8 @@ class MockBrain:
         if _WRONG.search(low):
             call("end_call", reason="wrong_number")
             return f"This is {st['company']} broadband support, so you may have the wrong number. Take care.", calls
-        if _LEAVE.search(low) and stage not in ("declined",):
+        # the raw words, not the clean-up: its hint reads "I'll call tomorrow" as "call me back later"
+        if _LEAVE.search(low) and not (stage == "declined" and (_CALLBACK.search(text.lower()) or self._slot(low, s.st["teams"][s.st["handover"]["team"]]["callback_slots"]))):
             call("end_call", reason="caller_left")
             return "No problem. You can call back any time, and quote your account number to save time. Bye for now.", calls
 
@@ -224,6 +236,9 @@ class MockBrain:
             if not m.get("postcode"):
                 return "Thanks. And the postcode on the account?", calls
             r, err = call("verify_caller", account_id=m["account"], postcode=m["postcode"])
+            if not err and r.get("reason"):
+                m["stage"] = "issue"
+                return "Thanks. As you're calling for the account holder, I can't go into the account, but I'll pass on what you tell me and the specialist will check who they're speaking with. " + self._issue_or_ask(s, call), calls
             if err or not r["verified"]:
                 m.pop("account", None)
                 m.pop("postcode", None)
@@ -234,22 +249,31 @@ class MockBrain:
             m["stage"] = "issue"
             return f"Thanks, {r['first_name']}, you're verified. " + self._issue_or_ask(s, call), calls
 
-        if stage in ("issue", "tried") and _FIXED.search(low) and not s.st["tried"]:
+        if stage in ("issue", "tried") and _FIXED.search(low) and not _NOT_FIXED.search(low) and not s.st["tried"]:
             if s.st["issue"]:
                 call("record_tried", step="restart_router", result="fixed")
             call("end_call", reason="resolved")
             return "Great, I'm glad it's back. If it drops again, call us and quote your account number. Bye for now.", calls
 
         if stage == "issue":
+            if not st["issue"]:
+                m["unclear"] = m.get("unclear", 0) + 1
+                if m["unclear"] >= 2:                     # still unclear: hand over with their words, to the general team
+                    call("record_issue", category="other", quote=m.get("first_words", text).strip())
+                    return self._brief(s, call), calls
+                m["first_words"] = text
+                return "Sorry, is it no internet, slow speed, a bill, moving home, or something else?", calls
             return self._issue_or_ask(s, call), calls
 
         if stage == "tried":
-            if _FIXED.search(low):
+            if _FIXED.search(low) and not _NOT_FIXED.search(low):
                 call("record_tried", step="restart_router", result="fixed")
                 call("end_call", reason="resolved")
                 return "Great, I'm glad it's back. If it drops again, call us and quote your account number. Bye for now.", calls
             if _YES.search(low) and not re.search(r"\b(no,? i haven'?t|not yet)\b", low):
                 call("record_tried", step="restart_router", result="no_change")
+            elif re.search(r"\b(not sure|don'?t know|no idea|can'?t say|not (at|in) (her|his|their|the) (house|home|place)|pata nahi)\b", low):
+                call("record_tried", step="restart_router", result="unknown")
             elif _NO.search(low):
                 call("record_tried", step="restart_router", result="not_tried")
             else:

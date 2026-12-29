@@ -12,6 +12,6 @@ COMPANY = DESK["company"]
 
 def desk_state() -> dict:
     st = copy.deepcopy(DESK)
-    st.update(account=None, verified=None, tries=0, issue=None, tried={}, line=None, mood=None, speaker_note=None,
+    st.update(account=None, verified=None, tries=0, issue=None, tried={}, line=None, mood=None, speaker_note=None, on_behalf=None,
               handover=None, outcome=None, callback=None, colleague_qa=[], pending_question=None)
     return st

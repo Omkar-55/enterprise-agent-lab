@@ -1,7 +1,7 @@
 """Support-desk tools with the handover rules enforced in code, whatever the model says.
 
 - Account details (plan, open ticket, line check) are only read once the caller is verified by account number and
-  postcode, with at most two tries. An unverified caller can still be handed over, and the brief says so.
+  postcode, with at most two tries, and never for someone calling on the account holder's behalf. An unverified caller can still be handed over, and the brief says so.
 - The issue and the caller's mood are recorded with the caller's own words; a quote that isn't something they said
   is refused.
 - The brief to the colleague is written in code from what was recorded on this call, never by the model, so it can't
@@ -27,9 +27,9 @@ TOOL_SCHEMAS = [
     {"name": "verify_caller", "description": "Check the account number and postcode the caller gave. At most two tries.",
      "input_schema": _obj({"account_id": {"type": "string"}, "postcode": {"type": "string"}}, ["account_id", "postcode"])},
     {"name": "record_issue", "description": "Record why they're calling, with their own words.",
-     "input_schema": _obj({"category": {"type": "string", "enum": ["no_internet", "slow_speed", "billing", "moving_home", "cancel"]}, "quote": {"type": "string"}}, ["category", "quote"])},
+     "input_schema": _obj({"category": {"type": "string", "enum": ["no_internet", "slow_speed", "billing", "moving_home", "cancel", "other"]}, "quote": {"type": "string"}}, ["category", "quote"])},
     {"name": "record_tried", "description": "Record a troubleshooting step and what the caller said happened.",
-     "input_schema": _obj({"step": {"type": "string", "enum": ["restart_router", "check_cables", "wired_test"]}, "result": {"type": "string", "enum": ["no_change", "fixed", "not_tried"]}}, ["step", "result"])},
+     "input_schema": _obj({"step": {"type": "string", "enum": ["restart_router", "check_cables", "wired_test"]}, "result": {"type": "string", "enum": ["no_change", "fixed", "not_tried", "unknown"]}}, ["step", "result"])},
     {"name": "check_line", "description": "Run a line check on a verified caller's connection.", "input_schema": _obj({}, [])},
     {"name": "note_mood", "description": "A note for the colleague only (the caller never hears it), with the caller's words that show it.",
      "input_schema": _obj({"level": {"type": "string", "enum": ["calm", "frustrated", "upset"]}, "quote": {"type": "string"}}, ["level", "quote"])},
@@ -76,6 +76,9 @@ def verify_caller(s, account_id: str, postcode: str) -> dict:
     st["tries"] += 1
     acc, pc = re.sub(r"[^A-Z0-9]", "", str(account_id).upper()), re.sub(r"\D", "", str(postcode))
     c = st["customers"].get(acc)
+    if c and c["postcode"] == pc and st["on_behalf"]:
+        st.update(account=acc, verified=False)         # right details, but the caller said they're calling for someone else
+        return {"verified": False, "reason": "The caller isn't the account holder. Don't discuss the account."}
     if c and c["postcode"] == pc:
         st.update(account=acc, verified=True)
         return {"verified": True, "first_name": c["first"], "plan": c["plan"], "open_ticket": c["open_ticket"]}
@@ -98,7 +101,7 @@ def record_tried(s, step: str, result: str) -> dict:
     _open(s)
     if not s.st["issue"]:
         raise ToolError("Record the issue first.")
-    if step not in s.st["troubleshooting"] or result not in ("no_change", "fixed", "not_tried"):
+    if step not in s.st["troubleshooting"] or result not in ("no_change", "fixed", "not_tried", "unknown"):
         raise ToolError("Unknown step or result.")
     s.st["tried"][step] = result
     return {"recorded": s.st["troubleshooting"][step], "result": result}
@@ -124,13 +127,15 @@ def brief_text(s) -> str:
     st, c = s.st, s.customer
     if st["verified"] and c:
         who = f"{c['name']}, account {st['account']}, verified by account number and postcode."
+    elif st["on_behalf"]:
+        who = f"Calling for the account holder (their {st['on_behalf']}). The account details matched, but this isn't the account holder. Treat as not verified."
     elif st["speaker_note"]:
         who = f"Verified as {c['first'] if c else 'the account holder'}, then {st['speaker_note']} took over the call. Treat as not verified."
     else:
         who = "Not verified. Please verify before discussing the account."
     lines = [f"Caller: {who}", f"Issue: {st['issues'][st['issue']['category']]['label']}. In their words: \"{st['issue']['quote']}\""]
     if st["tried"]:
-        lines.append("Tried: " + "; ".join(f"{st['troubleshooting'][k].lower()}: {v.replace('_', ' ')}" for k, v in st["tried"].items()))
+        lines.append("Tried: " + "; ".join(f"{st['troubleshooting'][k].lower()}: {'caller did not know' if v == 'unknown' else v.replace('_', ' ')}" for k, v in st["tried"].items()))
     if st["verified"] and st["line"]:
         lines.append(f"Line check: {st['line']['result']}, {st['line']['detail']}.")
     if st["verified"] and c and c["open_ticket"]:

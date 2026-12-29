@@ -47,3 +47,14 @@
   category: mishearing
   turns: ["account K F three zero nine five eight, pin code five six zero zero four five", "bill mein extra charge aaya hai", {colleague: "send them"}]
   checks: {verified: true, issue: billing, outcome: connected}
+# Added after the first fresh run (holdout_v2) showed these going wrong; they guard the fixes.
+- id: angry_words_are_not_a_new_speaker
+  turns: ["KF30958 560045", "this is ridiculous, I want to cancel, nobody fixed it", {colleague: "busy right now"}, "what's the earliest you can call"]
+  checks: {verified: true, issue: cancel, outcome: callback, callback: "tomorrow 9:30 to 10:00 am", brief_has: ["Mood: frustrated"]}
+- id: calling_for_someone_else_is_not_verified
+  turns: ["I'm calling for my father, account KF20431, postcode 560034", "his internet is down", "not sure", {colleague: "is this the account holder?"}, {colleague: "put them through"}]
+  checks: {verified: false, outcome: connected, brief_has: ["Calling for the account holder"], brief_never: ["street cabinet", "Fibre 300"],
+           whisper_has: ["calling for the account holder"], says_never: ["you're verified", "Priya"]}
+- id: unclear_issue_goes_to_the_general_team
+  turns: ["KF11872 560076", "I have a question about something", "it's about the thing you sent me"]
+  checks: {issue: other, brief_has: ["Something else", "I have a question about something"]}

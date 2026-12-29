@@ -16,6 +16,7 @@ issues:
   billing: {label: "Bill or charge question", team: billing}
   moving_home: {label: "Moving home", team: account}
   cancel: {label: "Wants to cancel", team: account}
+  other: {label: "Something else (see their words)", team: general}
 troubleshooting:
   restart_router: "Restarted the router"
   check_cables: "Checked the cables are pushed in"
@@ -24,4 +25,5 @@ teams:
   technical: {colleague: Meera, wait_min: 6, callback_slots: ["today 4:00 to 4:30 pm", "today 6:00 to 6:30 pm", "tomorrow 10:00 to 10:30 am"]}
   billing: {colleague: Arjun, wait_min: 3, callback_slots: ["today 5:00 to 5:30 pm", "tomorrow 11:00 to 11:30 am"]}
   account: {colleague: Leela, wait_min: 9, callback_slots: ["tomorrow 9:30 to 10:00 am", "tomorrow 2:00 to 2:30 pm"]}
+  general: {colleague: Sam, wait_min: 5, callback_slots: ["today 5:30 to 6:00 pm", "tomorrow 12:00 to 12:30 pm"]}
 verify_tries: 2

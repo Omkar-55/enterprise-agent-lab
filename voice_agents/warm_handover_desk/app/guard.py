@@ -216,6 +216,13 @@ _NOT_NAMES = {"fine", "ok", "okay", "good", "busy", "driving", "at", "in", "not"
               "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
               "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty",
               "sixty", "seventy", "eighty", "ninety", "hundred", "years", "year", "months", "already", "yet"}
+# Words that describe a thing or a feeling rather than name a person: "this is ridiculous", "it's usually 799",
+# "I'm fed up". Caught by their endings, so new words of the same kind are caught too, plus common short ones.
+_NOT_A_NAME = re.compile(r"(ing|ous|ble|ful|ive|less|ually|ally|ously|fully|ibly|ably|ness)$|^(terrible|bad|awful|crazy|unfair|wrong|"
+                         r"joke|nonsense|enough|slow|down|broken|expensive|too|same|worse|worst|urgent|fed|upset|angry|annoyed|"
+                         r"frustrated|confused|worried|stuck|tired|bored|sad|mad|sick|okay|alright|fine|true|false|bullshit|"
+                         r"rubbish|pathetic|useless|unbelievable|insane|absurd|silly|stupid|weird|strange|odd|normal|usual|"
+                         r"impossible|possible|important|serious|simple|easy|hard|difficult|quick|fast|late|early|wifi|internet)$")
 _RELATION = r"(?:wife|husband|brother|sister|mother|mom|mum|father|dad|son|daughter|friend|colleague|neighbou?r|boss|manager|flatmate|roommate|cousin|uncle|aunt|assistant|driver|maid|secretary)"
 
 
@@ -231,7 +238,7 @@ def speaker_change(text: str, expected_first: str) -> str | None:
     for pat in (r"\b(?:this is|i'?m|i am|my name is|it'?s)\s+([a-z]{3,})\b", r"\b([a-z]{3,})\s+(?:here|speaking)\b"):
         for n in re.finditer(pat, low):
             name = n.group(1)
-            if name not in _NOT_NAMES and name != exp and not name.endswith("ing"):
+            if name not in _NOT_NAMES and name != exp and not _NOT_A_NAME.search(name):
                 return name
     if re.search(r"\b(will answer|is taking the phone|taking over|hand(ing)? (you|the phone) (over )?to|let me give (you|the phone|it) to|passing (you|the phone) to|my (wife|husband|brother|sister|son|daughter|mother|father) will (talk|speak|answer))\b", low):
         return "someone else"

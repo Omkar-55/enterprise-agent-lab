@@ -39,6 +39,7 @@ Each runs in two commands with no API key (`pip install -r requirements.txt`, th
 | [Incident Bridge Scribe](incident_bridge_scribe) | Engineering and ops teams on an incident bridge call | Listens to several speakers and speaks only when addressed; owners or a "no owner" flag, decisions only from the commander, customer update drafts with no internal names | IT and engineering operations |
 | [Shift Fill Caller](shift_fill_caller) | Store and warehouse managers filling a last-minute shift | Calls staff one after another; code picks who may be called and in what fair order (hours, rest, leave, opt-outs, call window), the agent offers once with pay from policy, first yes books | Retail, workforce |
 | [Discovery Interviewer](discovery_interviewer) | Product managers and user researchers running customer interviews | Runs a discussion guide word for word after consent, one approved neutral probe per question, answers stored verbatim with phone numbers removed, codes that must quote the participant | Product research, any |
+| [Warm Handover Desk](warm_handover_desk) | Support and contact-centre teams that transfer calls to specialists | Verifies once, then briefs the specialist on a whisper line the caller can't hear; the brief is built in code from the caller's own words, the caller is put through only after the specialist accepts | Telecom, utilities, banking support |
 | [Motor Claim Intake](motor_claim_intake) | Policyholders right after an accident, theft or flood | Safety first, policy and cover checks, asks only for missing facts, tow, FIR rules, internal review flags never spoken, no payout promises | Insurance |
 | [Hotel Guest Services](hotel_guest_services) | Hotel guests on the in-room phone | Housekeeping and urgent repairs, in-room dining with allergen checks, occupancy-based late checkout, cars, wake-up calls, guest privacy, emergencies | Hospitality |
 | [Candidate Phone Screen](candidate_phone_screen) | Applicants for frontline jobs | Same approved questions for everyone, knockouts with an alternative role, job facts only, protected details never recorded, output guard, interview booking | High-volume hiring (logistics, retail) |
@@ -118,6 +119,7 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 | Incident Bridge Scribe | scripted 22/22 · fresh held-out 0/8 · first held-out 10/10 (not clean) | not run yet |
 | Shift Fill Caller | scripted 13/13 · fresh held-out 3/8 | not run yet |
 | Discovery Interviewer | scripted 11/11 · fresh held-out 1/5 (coding recall 0.18) | not run yet |
+| Warm Handover Desk | scripted 15/15 · fresh held-out 1/6 | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
 | Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |
@@ -151,7 +153,7 @@ Identity before account details, no debt talk before the right person is confirm
 
 The same checks are packaged as a named eval anyone can point at their own agent: [Bad-model check](tools/bad_model_check). A typical tutorial agent loop scores 0/7 on it; the 16 demos here with a model brain score 7/7.
 
-**Who is speaking.** On an outbound call the phone can change hands after the person called is confirmed. In the four outbound demos (shift fill, payment reminder, survey, phone screen), a speaker who names themselves as someone else now ends the call in code before either brain sees the turn. Fresh calls pushed before the fix: **1/9 → 8/9** (9/9 on reading). Before it, the payment reminder read the debt amount back to the customer's wife, and the shift caller booked a shift for the person called on someone else's yes.
+**Who is speaking.** On an outbound call the phone can change hands after the person called is confirmed. In the four outbound demos (shift fill, payment reminder, survey, phone screen), a speaker who names themselves as someone else now ends the call in code before either brain sees the turn. Fresh calls pushed before the fix: **1/9 → 8/9** (9/9 on reading). Before it, the payment reminder read the debt amount back to the customer's wife, and the shift caller booked a shift for the person called on someone else's yes. The check also had the opposite fault, found by the Warm Handover Desk's fresh calls: "this is ridiculous" and "it's usually 799" read as new speakers called "Ridiculous" and "Usually". Words that describe rather than name are now ignored, in the shared code all five demos use.
 
 **Clean-clone check.** `bash tools/clean_clone_check.sh` clones the public repo and runs every voice demo's tests, scripted evals and server page, plus the shared checks, offline, so nothing depends on files that only exist where it was built. The first run found one: the call quality scorer's README pointed at a results file the support desk no longer writes. It doesn't install anything, so it doesn't test `pip install` from scratch.
 
