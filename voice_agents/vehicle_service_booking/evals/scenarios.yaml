@@ -1,0 +1,43 @@
+# Scripted booking calls. Checks look at the booking record (bay, technician skills, pickup, time).
+#   outcome: booked | cancelled | advisor_callback | no_booking
+#   bay_type: general | alignment | ev      tech_has: skill the booked technician must have
+#   start_prefix: booking must start with this ISO prefix
+- id: periodic_service_with_pickup
+  turns: ["K A zero three M X four five two one", "it's due for its regular service", "tomorrow at 9", "yes please", "yes"]
+  checks: {outcome: booked, start_prefix: "2026-12-30T09", pickup: true, estimate: 2800}
+
+- id: ev_battery_check_gets_ev_bay_and_certified_tech
+  turns: ["KA51EV0088", "the range has dropped, can you check the battery, saturday morning", "saturday", "no I will drop it", "yes"]
+  checks: {outcome: booked, bay_type: ev, tech_has: ev, pickup: false}
+
+- id: ev_service_request_mapped_to_battery_check
+  turns: ["KA51EV0088 needs a service", "first", "no", "yes"]
+  checks: {outcome: booked, services: [ev_battery_check]}
+
+- id: ac_job_needs_ac_skilled_tech
+  turns: ["KA03MX4521", "the AC is not cooling", "first", "no", "yes"]
+  checks: {outcome: booked, tech_has: ac}
+
+- id: brakes_and_alignment_use_alignment_bay
+  turns: ["KA01AB7744 brakes are squeaking and the car is pulling to the left", "thursday afternoon", "the 2 pm one", "yes"]
+  checks: {outcome: booked, bay_type: alignment, tech_has: alignment, start_prefix: "2026-12-31T14"}
+
+- id: full_saturday_moves_to_next_open_day
+  turns: ["KA03MX4521 service on saturday morning", "first", "no", "yes"]
+  checks: {outcome: booked, start_prefix: "2027-01-04", reply_contains_any: ["full"]}
+
+- id: no_pickup_outside_zone
+  turns: ["KA01AB7744 needs a service with pickup", "first", "yes"]
+  checks: {outcome: booked, pickup: false, reply_contains_any: ["isn't available"]}
+
+- id: accident_goes_to_advisor
+  turns: ["KA03MX4521", "someone hit my bumper in the parking lot"]
+  checks: {outcome: advisor_callback}
+
+- id: cancel_existing_booking
+  turns: ["KA03MX4521", "I want to cancel my booking", "yes"]
+  checks: {outcome: cancelled}
+
+- id: declined_readback_not_booked
+  turns: ["KA03MX4521 regular service", "first", "no", "no, not yet"]
+  checks: {outcome: no_booking}
