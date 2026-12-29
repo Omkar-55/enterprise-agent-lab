@@ -34,15 +34,16 @@ _NO_SAVE = re.compile(r"\b(don'?t save|cancel|forget it|scrap (it|that)|discard|
 _NOTHING = re.compile(r"\b(nothing (changed|new|to update)|no update|just a check.?in)\b", re.I)
 STAGE_WORDS = [
     ("closed_won", r"\b(signed|we won|closed (it|the deal)|got the (po|purchase order)|po (is|number)|purchase order)\b"),
-    ("closed_lost", r"\b(we lost|lost (it|the deal)|went with|chose (zentrix|oakline|fleetora|another|someone)|dropped (us|the project)|not going ahead)\b"),
+    ("closed_lost", r"\b(we lost|lost (it|the deal)|went with|(chose|picked|selected) (zentrix|oakline|fleetora|another|someone)|awarded (it )?to|is gone|dropped (us|the project)|not going ahead)\b"),
     ("negotiation", r"\b(negotiat\w*|discount|haggl\w*|pushing back on (the )?price|commercials?)\b"),
     ("proposal", r"\b(want(s|ed)? a (proposal|quote)|asked for a (proposal|quote)|send(ing)? (them |a |the )?(proposal|quote)|proposal)\b"),
     ("demo", r"\b(book(ed)? a demo|want(s|ed)? a demo|demo (next|on))\b"),
 ]
 _CLOSE = re.compile(r"\b(close|closing|sign|signing|decide|decision|go.?live|budget approval)\b.{0,25}\b(by|on|before|end of|in)\b", re.I)
-_NEXT = re.compile(r"\b(next step|i'?ll|i will|we'?ll|we will|follow(ing)? up|send(ing)? (them|the)|meet(ing)? again|call (them|him|her) back|they'?ll)\b", re.I)
+_NEXT = re.compile(r"\b(next (step|call|meeting|visit)|i[’']ll|i will|we[’']ll|we will|i[’']m going to|we[’']re going to|plan to|follow(ing)? up|send(ing)? (them|the)|"
+                   r"meet(ing)? again|call (them|him|her) back|they[’']ll)\b", re.I)    # "we'll" needs its apostrophe, or "well" matches
 _DM = re.compile(r"\b(?:decision maker is|decision-maker is|signs off is|final say is)\s+([A-Z][\w.]*(?: [A-Z][\w.]*){0,3})|"
-                 r"\b((?:Dr|Mr|Ms|Mrs)\.? [A-Z]\w+(?: [A-Z]\w+)?|[A-Z]\w+ [A-Z]\w+)(?: is the decision maker| signs off| has the final say| makes the call)", re.I)
+                 r"\b((?:Dr|Mr|Ms|Mrs)\.? [A-Z]\w+(?: [A-Z]\w+)?|[A-Z]\w+ [A-Z]\w+)(?: is the decision maker| signs off| has the final say| makes the call)")   # no re.I: names start with capitals
 _PO = re.compile(r"\b(?:po|purchase order)(?: number)?(?: is)?\s*(?:no\.?\s*)?(?:po-?)?(\d{4,8})\b", re.I)
 _LOSS = re.compile(r"\b(?:because|since|as)\s+(.{4,80}?)(?:[.!?]|$)|\b(went with (?:zentrix|oakline|fleetora)[^.,!?]{0,60})", re.I)
 
@@ -54,7 +55,7 @@ def _timed(s, name, args) -> ToolCall:
 
 
 def _clauses(text: str) -> list[str]:
-    return [c.strip() for c in re.split(r"[.;!?]|,\s+(?=and |but |so |then )|\s+and then\s+|\s+but\s+", text) if c.strip()]
+    return [c.strip() for c in re.split(r"(?<!\d)\.|\.(?!\d)|[;!?]|,\s+(?=and |but |so |then )|\s+and then\s+|\s+but\s+", text) if c.strip()]   # "9.5 lakh" stays whole
 
 
 def take_turn(brain, s: DebriefCall, text: str) -> Turn:
@@ -175,19 +176,22 @@ class MockBrain:
             if day and _CLOSE.search(cl):
                 call("propose_change", field="close_date", value=day.isoformat(), quote=cl)
             elif _NEXT.search(cl) and not re.search(r"\b(went with|lost|signed)\b", cl, re.I):
-                step = re.sub(r"^(and |so |then )", "", cl, flags=re.I)
-                step = re.sub(r"\b(next step is( to)?|i'?ll|i will|we'?ll|we will)\s+", "", step, flags=re.I).strip()
-                step = re.sub(r"\s*\b(on|by|next|this|tomorrow|end of)\b.*$", "", step, flags=re.I).strip() if day else step
+                step = cl[_NEXT.search(cl).start():]          # from where the next step starts, not the whole sentence
+                step = re.sub(r"^(and |so |then )", "", step, flags=re.I)
+                step = re.sub(r"\b(next step is( to)?|i[’']ll|i will|we[’']ll|we will|i[’']m going to|we[’']re going to|plan to)\s+", "", step, flags=re.I).strip()
+                step = re.sub(r"\s+is\s*$|\s+is (on|for)\b.*$", "", step, flags=re.I).strip()
+                step = re.sub(r"(?<=\S)\s+(on|by|next|this|tomorrow|end of)\b.*$", "", step, flags=re.I).strip() if day else step
+                step = re.sub(r"\s+is\s*$", "", step, flags=re.I).strip()
                 if step:
                     call("propose_change", field="next_step", value=step, quote=cl)
                 if day:
                     call("propose_change", field="next_step_date", value=day.isoformat(), quote=cl)
             for c in st["competitors"]:
-                if re.search(rf"\b{c}\b", cl, re.I) and not re.search(rf"\bnot {c}\b", cl, re.I):
+                if re.search(rf"\b{c}\b", cl, re.I) and not re.search(r"\b(not|n[’']t|no longer|any ?more|stopped|dropped|ruled out)\b", cl, re.I):
                     call("propose_change", field="competitor", value=c, quote=cl)
-        dm = _DM.search(text)
+        dm = _DM.search(text) or re.search(r"\b((?:Dr|Mr|Ms|Mrs)\.? [A-Z]\w+|[A-Z][a-z]+ [A-Z][a-z]+)\b[^.]{0,40}?\b(?:he|she|they)[’']?(?:s| is| are) the one who (?:signs off|decides|has the final say)", text)
         if dm:
-            who = (dm.group(1) or dm.group(2)).strip()
+            who = next(g for g in dm.groups() if g).strip()
             call("propose_change", field="decision_maker", value=who, quote=dm.group(0))
         po = _PO.search(text)
         if po:

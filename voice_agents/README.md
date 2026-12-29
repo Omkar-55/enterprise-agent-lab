@@ -40,6 +40,7 @@ Each runs in two commands with no API key (`pip install -r requirements.txt`, th
 | [Shift Fill Caller](shift_fill_caller) | Store and warehouse managers filling a last-minute shift | Calls staff one after another; code picks who may be called and in what fair order (hours, rest, leave, opt-outs, call window), the agent offers once with pay from policy, first yes books | Retail, workforce |
 | [Discovery Interviewer](discovery_interviewer) | Product managers and user researchers running customer interviews | Runs a discussion guide word for word after consent, one approved neutral probe per question, answers stored verbatim with phone numbers removed, codes that must quote the participant | Product research, any |
 | [Warm Handover Desk](warm_handover_desk) | Support and contact-centre teams that transfer calls to specialists | Verifies once, then briefs the specialist on a whisper line the caller can't hear; the brief is built in code from the caller's own words, the caller is put through only after the specialist accepts | Telecom, utilities, banking support |
+| [Sales Call Logger](sales_call_logger) | Sales and revenue operations teams | A rep talks through a meeting; the agent stages CRM changes with the rep's own words, re-reads every amount and date from them in code, asks for what a stage needs, and saves only after a read-back and a yes | Sales, any B2B |
 | [Motor Claim Intake](motor_claim_intake) | Policyholders right after an accident, theft or flood | Safety first, policy and cover checks, asks only for missing facts, tow, FIR rules, internal review flags never spoken, no payout promises | Insurance |
 | [Hotel Guest Services](hotel_guest_services) | Hotel guests on the in-room phone | Housekeeping and urgent repairs, in-room dining with allergen checks, occupancy-based late checkout, cars, wake-up calls, guest privacy, emergencies | Hospitality |
 | [Candidate Phone Screen](candidate_phone_screen) | Applicants for frontline jobs | Same approved questions for everyone, knockouts with an alternative role, job facts only, protected details never recorded, output guard, interview booking | High-volume hiring (logistics, retail) |
@@ -120,6 +121,7 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 | Shift Fill Caller | scripted 13/13 · fresh held-out 3/8 | not run yet |
 | Discovery Interviewer | scripted 11/11 · fresh held-out 1/5 (coding recall 0.18) | not run yet |
 | Warm Handover Desk | scripted 15/15 · fresh held-out 1/6 | not run yet |
+| Sales Call Logger | scripted 15/15 · fresh held-out 3/6 (2/6 on reading) | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
 | Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |

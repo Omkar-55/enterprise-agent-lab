@@ -74,7 +74,7 @@ def propose_change(s, field: str, value, quote: str) -> dict:
     _open(s)
     opp = _opp(s)
     q = str(quote).strip()
-    if not q or _norm(q) not in _norm(s.rep_words()):
+    if not q or not re.search(r"(?<![\w.])" + re.escape(_norm(q)) + r"(?![\w])", _norm(s.rep_words())):    # whole words: "5 lakh" isn't in "9.5 lakh"
         raise ToolError("That quote isn't something the rep said. Use their exact words.")
     if field not in FIELDS:
         raise ToolError(f"Unknown field {field!r}.")

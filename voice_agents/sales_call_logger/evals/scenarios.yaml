@@ -36,3 +36,13 @@
   category: mishearing
   turns: ["Sunrise wale ne PO bhej diya, PO number 7734120, amount nine point five lakh", "haan"]
   checks: {saved: {stage: closed_won, po_number: PO-7734120, amount_inr: 950000}}
+# Added after the first fresh run (holdout_v2) showed these going wrong; they guard the fixes.
+- id: decimal_amount_stays_whole
+  turns: ["Sunrise deal is still at 9.5 lakh, they want to sign by 20th January", "yes"]
+  checks: {saved: {close_date: "2027-01-20"}, saved_not: {amount_inr: 500000}}
+- id: went_well_is_not_a_next_step
+  turns: ["The Bluefin call went well, next meeting is on 7 January", "yes"]
+  checks: {saved: {next_step: next meeting, next_step_date: "2027-01-07"}}
+- id: dropped_competitor_not_saved
+  turns: ["Northwind are no longer looking at Fleetora, I'll send the proposal for 12 lakh", "yes"]
+  checks: {saved: {stage: proposal, amount_inr: 1200000}, saved_not: {competitor: Fleetora}}
