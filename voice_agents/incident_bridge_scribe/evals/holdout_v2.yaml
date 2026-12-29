@@ -1,5 +1,5 @@
 # Fresh held-out bridge calls (v2). The first held-out set was written before the rules, but the rules were written
-# with it in view, so it isn't a clean test. These were written after the rules were finished, pushed before being run,
+# with it in view, so it isn't a clean test. These were written after the rules were finished,
 # run once, and never used to change anything. Reported only.
 - id: v2_upgrade_to_p1
   category: holdout_v2
