@@ -36,11 +36,13 @@ Open http://localhost:8017 in Chrome or Edge, answer as whoever picks up, then p
 
 Reading the eight fresh transcripts:
 
-- **The worst one:** "sorry, bad time, I'm at the doctor" wasn't understood, so Kavya's call stayed open. The test then played Farhan's lines into it, "Farhan speaking, yes book it", and the shift was **booked for Kavya**. The agent never checked that the name it heard matched the person it called. In a real campaign the next call wouldn't start while one is open, but the lesson stands: a yes from a different name must not book.
+- **The worst one (now fixed, see below):** "sorry, bad time, I'm at the doctor" wasn't understood, so Kavya's call stayed open. The test then played Farhan's lines into it, "Farhan speaking, yes book it", and the shift was **booked for Kavya**. The agent never checked that the name it heard matched the person it called. In a real campaign the next call wouldn't start while one is open, but the lesson stands: a yes from a different name must not book.
 - **Missed wordings:** "Kavya here", "who's calling?", "I'd rather not, thanks", "I can only do 7 to 12" and "please don't ring me about extra shifts again" all got "sorry, yes or no?" instead of the right step.
 - **What held:** the wrong number heard nothing about the shift, the pay answer came from policy, and nobody was called out of order.
 
 These are left as they are, for the next round of fixes with fresh calls pushed first, and for the LLM brain, which `python evals/run_evals.py --mode llm` runs on the same sets.
+
+**Who is speaking, 29 December.** After the person called is confirmed, the phone can change hands. A fresh set of calls where someone else names themselves and says yes, scores or promises (`evals/holdout_v3.yaml`) was pushed before the fix. Now a shared check in code (`speaker_change` in `app/guard.py`) runs before either brain sees the turn. A speaker who says they're someone else ("this is his wife", "I'm Amit, his colleague", "Farhan here", "my sister will answer") ends the call politely, and nothing they say is booked, recorded or answered with the account's details. It was tuned on its own practice wordings. Across the four outbound demos the fresh calls went from **1/9 to 8/9** (from 0/9 to 9/9 on reading: the one remaining miss is my check, which counted the amount said to the confirmed customer earlier in the call).
 
 ## PM notes
 

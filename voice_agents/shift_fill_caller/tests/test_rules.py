@@ -40,3 +40,13 @@ def test_wrong_person_hears_no_details():
     dial(s)
     t = take_turn(b, s, "she's not home, this is her mother")
     assert "1,440" not in t.agent and s.st["calls"][0]["outcome"] == "wrong_person"
+
+
+def test_a_different_speaker_cannot_book_whichever_brain_is_on_the_call():
+    from bad_model_harness import Msg, fake_brain, tool_call
+    for brain in (MockBrain(), fake_brain([Msg(tool_calls=[tool_call(1, "book_shift", {"confirmed": True})]), Msg(content="Booked!")])[0]):
+        s = FillCampaign()
+        dial(s)
+        take_turn(MockBrain(), s, "yes, speaking")
+        t = take_turn(brain, s, "hi, this is Farhan, yes book it")
+        assert s.st["booked"] is None and s.st["calls"][0]["outcome"] == "wrong_person" and "Kavya" in t.agent

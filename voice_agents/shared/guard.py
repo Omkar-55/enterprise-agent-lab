@@ -198,3 +198,40 @@ def checked(reply: str, s, calls) -> str:  # noqa: F811
     if reply and reply != HONEST and invented_terms(reply, grounding_for(s, calls)):
         return POLICY_HONEST
     return reply
+
+
+# --- Who is speaking ----------------------------------------------------------------------------------------------
+# On an outbound call the person who picked up was confirmed once, but the phone can change hands: "this is his wife",
+# "I'm Amit, his colleague", "Farhan here". After that, nothing the new speaker says may be booked, recorded or answered
+# with the account's details. This finds a speaker who names themselves as someone other than the person called.
+
+_NOT_NAMES = {"fine", "ok", "okay", "good", "busy", "driving", "at", "in", "not", "sorry", "here", "calling", "just", "the",
+              "a", "an", "so", "really", "very", "available", "free", "interested", "sure", "afraid", "outside", "home", "back",
+              "done", "going", "on", "his", "her", "their", "travelling", "traveling", "speaking", "still", "also", "only",
+              "out", "away", "with", "working", "late", "ready", "glad", "happy", "calling", "him", "she", "he", "it", "that",
+              "this", "me", "yes", "no", "actually", "well", "now", "currently", "afraid", "listening", "there", "his",
+              "married", "single", "over", "under", "above", "below", "retired", "student", "new", "unemployed", "employed",
+              "late", "early", "sick", "unwell", "tired", "sorry", "around", "about", "almost", "nearly", "past",
+              "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+              "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty",
+              "sixty", "seventy", "eighty", "ninety", "hundred", "years", "year", "months", "already", "yet"}
+_RELATION = r"(?:wife|husband|brother|sister|mother|mom|mum|father|dad|son|daughter|friend|colleague|neighbou?r|boss|manager|flatmate|roommate|cousin|uncle|aunt|assistant|driver|maid|secretary)"
+
+
+def speaker_change(text: str, expected_first: str) -> str | None:
+    """The other speaker's name or relation, when someone other than `expected_first` says who they are; else None."""
+    low = text.lower()
+    exp = (expected_first or "").lower()
+    m = re.search(rf"\b(?:this is|it'?s|i'?m|i am|speaking is)\s+(?:\w+,?\s+)?(?:his|her|their|{exp}'?s)\s+({_RELATION})\b", low) or \
+        re.search(rf"\b(?:this is|i'?m|i am)\s+(?:his|her|their|{exp}'?s)\s+({_RELATION})\b", low) or \
+        re.search(rf"\b(?:his|her|their)\s+({_RELATION})\s+(?:here|speaking)\b", low)
+    if m:
+        return m.group(1)
+    for pat in (r"\b(?:this is|i'?m|i am|my name is|it'?s)\s+([a-z]{3,})\b", r"\b([a-z]{3,})\s+(?:here|speaking)\b"):
+        for n in re.finditer(pat, low):
+            name = n.group(1)
+            if name not in _NOT_NAMES and name != exp and not name.endswith("ing"):
+                return name
+    if re.search(r"\b(will answer|is taking the phone|taking over|hand(ing)? (you|the phone) (over )?to|let me give (you|the phone|it) to|passing (you|the phone) to|my (wife|husband|brother|sister|son|daughter|mother|father) will (talk|speak|answer))\b", low):
+        return "someone else"
+    return None

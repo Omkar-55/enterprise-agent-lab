@@ -13,7 +13,7 @@ from .fairness import check_agent_text, protected_topics
 from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .session import ScreenCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
-from .guard import STUCK, STUCK_HI, checked  # noqa: F401
+from .guard import STUCK, STUCK_HI, checked, speaker_change  # noqa: F401
 
 SYSTEM = """You are the automated hiring assistant for {company}, screening {first} by phone for {title} at {location}.
 Their words come through speech-to-text. A recruiter makes every decision; you collect answers.
@@ -47,7 +47,12 @@ _QUESTION = re.compile(r"\?|^\s*(what|how|is|are|do|does|will|can|when|where)\b"
 
 def take_turn(brain, s: ScreenCall, text: str) -> Turn:
     t0 = time.perf_counter()
-    reply, calls = brain.respond(s, text)
+    first = s.candidate["first"]
+    if not s.ended and s.memory.get("identified") and speaker_change(text, first):     # someone else is answering for the candidate: store nothing
+        calls = [_timed(s, "confirm_identity", {"is_candidate": False}), _timed(s, "end_screen", {"status": "wrong_person"})]
+        reply = f"Sorry, I can only do this screening with {first}. Could you ask {first} to call us back? Thank you."
+    else:
+        reply, calls = brain.respond(s, text)
     hits = check_agent_text(reply)
     if hits:                       # last line of defence, whichever brain wrote the reply
         s.blocked_agent_lines.append({"text": reply, "topics": hits})

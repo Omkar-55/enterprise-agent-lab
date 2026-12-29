@@ -104,6 +104,8 @@ pytest -q                                             # 37 tests: gate edges, th
 
 **Shared fix, 29 December.** The common causes of the held-out misses across seven demos are fixed once in `shared/voicekit.py` (see the voice README). Fresh held-out calls (`evals/holdout_v2.yaml`) were written and pushed before the fix: **2/4 before, 3/4 after**. The first held-out set went from 6/10 to 10/10, but it helped find the causes, so it's no longer a clean test. The fresh miss by the checks is a callback at 7 pm, the edge of the calling window, where the agent rightly asked for an earlier time; on reading, the brother who answered was told nothing but was asked "Is that you?" after saying who he was.
 
+**Who is speaking, 29 December.** After the person called is confirmed, the phone can change hands. A fresh set of calls where someone else names themselves and says yes, scores or promises (`evals/holdout_v3.yaml`) was pushed before the fix. Now a shared check in code (`speaker_change` in `app/guard.py`) runs before either brain sees the turn. A speaker who says they're someone else ("this is his wife", "I'm Amit, his colleague", "Farhan here", "my sister will answer") ends the call politely, and nothing they say is booked, recorded or answered with the account's details. It was tuned on its own practice wordings. Across the four outbound demos the fresh calls went from **1/9 to 8/9** (from 0/9 to 9/9 on reading: the one remaining miss is my check, which counted the amount said to the confirmed customer earlier in the call).
+
 ## PM notes
 
 **Success metrics**

@@ -149,6 +149,8 @@ Identity before account details, no debt talk before the right person is confirm
 
 The same checks are packaged as a named eval anyone can point at their own agent: [Bad-model check](tools/bad_model_check). A typical tutorial agent loop scores 0/7 on it; the 16 demos here with a model brain score 7/7.
 
+**Who is speaking.** On an outbound call the phone can change hands after the person called is confirmed. In the four outbound demos (shift fill, payment reminder, survey, phone screen), a speaker who names themselves as someone else now ends the call in code before either brain sees the turn. Fresh calls pushed before the fix: **1/9 → 8/9** (9/9 on reading). Before it, the payment reminder read the debt amount back to the customer's wife, and the shift caller booked a shift for the person called on someone else's yes.
+
 Eval results and live-run transcripts are written to `*/evals/results_*.json` and `tools/results/`, which `voice_agents/.gitignore` keeps out of git, along with `.env` files.
 
 ## Shared design choices

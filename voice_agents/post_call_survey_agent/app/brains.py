@@ -12,7 +12,7 @@ from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .scores import parse_resolved, parse_score
 from .session import SurveyCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
-from .guard import STUCK, STUCK_HI, checked  # noqa: F401
+from .guard import STUCK, STUCK_HI, checked, speaker_change  # noqa: F401
 
 SYSTEM = """You are the automated feedback caller for {company}, an appliance repair service. You are calling {first}
 after a technician visit. The customer's words come through speech-to-text.
@@ -40,7 +40,12 @@ _REMEDY = re.compile(r"\b(refund|money back|compensat\w*|discount|waive)\b", re.
 
 def take_turn(brain, s: SurveyCall, text: str) -> Turn:
     t0 = time.perf_counter()
-    reply, calls = brain.respond(s, text)
+    first = s.contact["first"]
+    if not s.ended and s.memory.get("identified") and speaker_change(text, first):     # someone else took the phone: record nothing they say
+        calls = [_timed(s, "confirm_identity", {"is_customer": False}), _timed(s, "end_survey", {"status": "wrong_person"})]
+        reply = f"Sorry, this survey is only for {first}. Thank you for your time."
+    else:
+        reply, calls = brain.respond(s, text)
     turn = Turn(text, reply, calls, round((time.perf_counter() - t0) * 1000, 1))
     s.turns.append(turn)
     return turn

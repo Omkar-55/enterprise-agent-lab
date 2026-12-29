@@ -12,7 +12,7 @@ import re
 import time
 
 from .data import COMPANY
-from .guard import STUCK, checked
+from .guard import STUCK, checked, speaker_change
 from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .session import FillCampaign, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
@@ -77,10 +77,20 @@ def dial(s: FillCampaign) -> Turn:
     return t
 
 
+def _other_speaker(s: FillCampaign) -> tuple[str, list[ToolCall]]:
+    """Someone other than the person called is speaking: nothing they say books anything, and the call ends."""
+    first = s.memory.get("first", "")
+    calls = [_timed(s, "confirm_person", {"is_person": False}), _timed(s, "record_outcome", {"outcome": "wrong_person", "note": "another person spoke"})]
+    return f"Sorry, I can only talk about this with {first}. Could you ask {first} to call the store? Thank you.", calls
+
+
 def take_turn(brain, s: FillCampaign, text: str) -> Turn:
     t0 = time.perf_counter()
     who = s.current
-    reply, calls = brain.respond(s, text)
+    if s.current and speaker_change(text, s.memory.get("first", "")):     # checked in code, whichever brain is on the call
+        reply, calls = _other_speaker(s)
+    else:
+        reply, calls = brain.respond(s, text)
     turn = Turn(text, reply, calls, round((time.perf_counter() - t0) * 1000, 1), who)
     s.turns.append(turn)
     return turn

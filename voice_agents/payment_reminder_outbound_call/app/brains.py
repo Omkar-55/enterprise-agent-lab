@@ -14,6 +14,7 @@ from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .numbers import words_to_numbers
 from .policy import local_time
 from .voicekit import prepare, third_party
+from .guard import speaker_change
 from .session import CallSession, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
 from .guard import STUCK, STUCK_HI, checked  # noqa: F401
@@ -74,7 +75,13 @@ def third_party_safe(s: CallSession, reply: str) -> str:
 
 def take_turn(brain, s: CallSession, text: str) -> Turn:
     t0 = time.perf_counter()
-    reply, calls = brain.respond(s, text)
+    first = s.account["name"].split()[0]
+    if not s.ended and s.rpc_verified and speaker_change(text, first):     # the phone changed hands: say nothing more about the account
+        s.rpc_verified = False
+        s.ended = True
+        reply, calls = f"Sorry, I can only speak with {first} about this. Please ask {first} to call us back. Thank you.", []
+    else:
+        reply, calls = brain.respond(s, text)
     reply = third_party_safe(s, reply)
     turn = Turn(user=text, agent=reply, tool_calls=calls, latency_ms=round((time.perf_counter() - t0) * 1000, 1))
     s.turns.append(turn)

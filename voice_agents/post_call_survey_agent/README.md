@@ -68,6 +68,8 @@ The harder calls passed 4 of 9 on their first run: a corrected score was dropped
 
 The held-out number is the honest one: the keyword coder is precise but misses comments phrased in ways its list doesn't cover ("came two days after the booked date with no call"). That gap is the case for the LLM coder; `analyze.py --coder llm --coder-eval` measures it on the same sets.
 
+**Who is speaking, 29 December.** After the person called is confirmed, the phone can change hands. A fresh set of calls where someone else names themselves and says yes, scores or promises (`evals/holdout_v3.yaml`) was pushed before the fix. Now a shared check in code (`speaker_change` in `app/guard.py`) runs before either brain sees the turn. A speaker who says they're someone else ("this is his wife", "I'm Amit, his colleague", "Farhan here", "my sister will answer") ends the call politely, and nothing they say is booked, recorded or answered with the account's details. It was tuned on its own practice wordings. Across the four outbound demos the fresh calls went from **1/9 to 8/9** (from 0/9 to 9/9 on reading: the one remaining miss is my check, which counted the amount said to the confirmed customer earlier in the call).
+
 ## PM notes
 
 | Metric | Why |
