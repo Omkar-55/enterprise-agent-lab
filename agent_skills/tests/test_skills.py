@@ -2,6 +2,7 @@
 import csv
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime
@@ -1286,3 +1287,54 @@ def test_eval_bad_checks_fail_with_a_reason():
     assert not ok and "no 'values'" in why
     ok, why = ev.grade_check({"type": "regex", "pattern": "("}, "x")
     assert not ok and "does not compile" in why
+
+
+# ---------- skill triggering eval ----------
+def _trig():
+    path = ROOT / "harness" / "trigger_eval.py"
+    sys.path.insert(0, str(path.parent))
+    try:
+        spec = importlib.util.spec_from_file_location("trigger_eval_mod", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path.pop(0)
+    return mod
+
+
+def test_trigger_cases_cover_every_skill_and_stay_held_out():
+    te = _trig()
+    cat = dict(te.skill_catalog())
+    cases = [json.loads(l) for l in te.CASES.read_text().splitlines() if l.strip()]
+    per = {}
+    for c in cases:
+        per[c["expect"]] = per.get(c["expect"], 0) + 1
+    assert all(per.get(s, 0) >= 3 for s in cat) and per["none"] >= 10
+    assert len({c["id"] for c in cases}) == len(cases)
+    # held out: no request repeats six words in a row from its skill's description
+    for c in cases:
+        if c["expect"] == "none":
+            continue
+        words = re.findall(r"[a-z0-9]+", cat[c["expect"]].lower())
+        shingles = {" ".join(words[i:i + 6]) for i in range(len(words) - 5)}
+        req = " ".join(re.findall(r"[a-z0-9]+", c["request"].lower()))
+        assert not any(sh in req for sh in shingles), c["id"]
+
+
+def test_trigger_parse_and_score():
+    te = _trig()
+    names = {"a-skill", "b-skill"}
+    assert te.parse_choice('{"skill": "a-skill"}', names) == "a-skill"
+    assert te.parse_choice('Sure: {"skill": "none"}', names) == "none"
+    assert te.parse_choice('{"skill": "c-skill"}', names) == "invalid:c-skill"
+    rows = [{"expect": "a-skill", "choice": "a-skill"}, {"expect": "a-skill", "choice": "none"},
+            {"expect": "none", "choice": "b-skill"}, {"expect": "none", "choice": "none"}]
+    s = te.score(rows)
+    assert s["accuracy"] == 0.5 and s["false_trigger_rate"] == 0.5 and s["missed_rate"] == 0.5
+    assert s["precision_by_skill"] == {"a-skill": 1.0, "b-skill": 0.0}
+
+
+def test_trigger_eval_runs_offline():
+    r = subprocess.run([sys.executable, str(ROOT / "harness" / "trigger_eval.py"), "--provider", "mock", "--no-save", "--limit", "10"],
+                       capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0 and "10 requests" in r.stdout

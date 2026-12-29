@@ -145,7 +145,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 347 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 350 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -584,6 +584,38 @@ It works with any OpenAI-compatible API that supports tool calls (OpenRouter,
 DeepSeek). Results are saved to `eval_results/` as JSON and a Markdown table.
 Model IDs follow OpenRouter's naming; check their model list if one is refused.
 
+## Does the right skill fire?
+
+A skill helps only if the agent loads it for the right request and leaves it
+alone otherwise, and the agent decides from the description alone.
+`harness/trigger_cases.jsonl` holds 100 held-out requests, written in users'
+own words after the descriptions and never used to tune them:
+
+- **84 that should fire a skill:** three for each skill. Some sit between two
+  neighbouring skills, such as cloud cost vs LLM cost, or vendor invoices vs
+  employee expenses.
+- **16 near misses that should fire none:** for example, "What does SOC 2
+  stand for?" or "Explain the difference between a P&L and a balance sheet".
+
+```bash
+python3 harness/trigger_eval.py --provider openrouter   # needs OPENROUTER_API_KEY in .env
+python3 harness/trigger_eval.py --provider mock         # offline keyword baseline
+```
+
+The report gives:
+
+- accuracy;
+- how often a skill fires when none should;
+- how often the right skill is missed or the wrong one picked;
+- recall and precision per skill;
+- the most common confusions.
+
+**Baseline without a model:** plain keyword matching between request and
+description scores 78% accuracy. It fires a skill on 56% of the near misses,
+which is the gap a model should close. No live model has been run on this set
+yet. Once a run is used to change a description, the set is no longer held
+out, so add fresh requests before you measure again.
+
 ## PM notes: when is a skill the right tool?
 
 | Use | When | Example here |
@@ -612,7 +644,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (347 tests, no network):** every script on every example
+- **Tested here (350 tests, no network):** every script on every example
   against saved output; both workflows' decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
@@ -661,7 +693,7 @@ agent_skills/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
 ├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, audit-readiness
 ├── .claude-plugin/              marketplace.json: the team plugin bundles
-├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
+├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, trigger_eval.py, trigger_cases.jsonl, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, test_messy_inputs.py, test_awkward_inputs.py, test_workflows.py, test_plugins.py, golden/
 ├── install.sh
 ├── .env.example

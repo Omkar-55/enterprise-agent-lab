@@ -1,0 +1,100 @@
+{"id": "ab-test-readout-1", "request": "Variant B got 4.1% checkout conversion vs 3.8% for control, 52k users each. Can we call it?", "expect": "ab-test-readout"}
+{"id": "ab-test-readout-2", "request": "Our pricing page experiment has three arms and the treatment groups are oddly smaller than control. Is the test broken?", "expect": "ab-test-readout"}
+{"id": "ab-test-readout-3", "request": "How many weeks do I need to run a test to detect a 2% relative lift on a 6% baseline signup rate?", "expect": "ab-test-readout"}
+{"id": "access-review-1", "request": "Attached is the list of who has which role in SAP, Okta and AWS plus the HR leavers file. Who should we cut off?", "expect": "access-review"}
+{"id": "access-review-2", "request": "Our auditors want us to certify user permissions this quarter. Can you prep a packet for each manager?", "expect": "access-review"}
+{"id": "access-review-3", "request": "Check whether anyone in finance can both set up a supplier and approve the payment to it.", "expect": "access-review"}
+{"id": "bank-statement-underwriting-1", "request": "Here's six months of a salaried applicant's HDFC statement export. Can they afford a home loan EMI of 38k?", "expect": "bank-statement-underwriting"}
+{"id": "bank-statement-underwriting-2", "request": "Please go through this small business owner's current account transactions and tell me if the cash flow supports a working-capital loan.", "expect": "bank-statement-underwriting"}
+{"id": "bank-statement-underwriting-3", "request": "Count the cheque returns and EMI debits in this statement and work out the borrower's obligation-to-income ratio.", "expect": "bank-statement-underwriting"}
+{"id": "cloud-cost-review-1", "request": "Our AWS bill jumped 30% this week. Here's the cost and usage export, what happened?", "expect": "cloud-cost-review"}
+{"id": "cloud-cost-review-2", "request": "Find idle VMs and orphaned disks in this GCP billing dump and tell me what we'd save monthly.", "expect": "cloud-cost-review"}
+{"id": "cloud-cost-review-3", "request": "Will the data platform team blow its Azure budget this month at the current run rate?", "expect": "cloud-cost-review"}
+{"id": "collections-prioritiser-1", "request": "We have 1.7 crore outstanding from customers. Who should my two collectors call first today?", "expect": "collections-prioritiser"}
+{"id": "collections-prioritiser-2", "request": "Here's our receivables ageing. Which accounts should go on credit hold and what should the reminder say?", "expect": "collections-prioritiser"}
+{"id": "collections-prioritiser-3", "request": "Customer promised to pay last Friday and didn't. Draft the follow-up and tell me who else is in the same spot.", "expect": "collections-prioritiser"}
+{"id": "contract-obligations-1", "request": "I've uploaded our 12 SaaS vendor agreements. When do I need to send non-renewal notices?", "expect": "contract-obligations"}
+{"id": "contract-obligations-2", "request": "Build a register of price escalations and SLA credits across these MSAs.", "expect": "contract-obligations"}
+{"id": "contract-obligations-3", "request": "What do we owe our logistics provider each month under this contract, and when can we exit it?", "expect": "contract-obligations"}
+{"id": "customer-health-score-1", "request": "Which of our enterprise accounts look likely to churn at renewal next quarter? Usage and support data attached.", "expect": "customer-health-score"}
+{"id": "customer-health-score-2", "request": "Prep me for QBRs: rank accounts by risk and say what's dragging each one down.", "expect": "customer-health-score"}
+{"id": "customer-health-score-3", "request": "Where should account managers push for upsell? I've attached seat usage and NPS by account.", "expect": "customer-health-score"}
+{"id": "data-quality-contract-1", "request": "Before we load this customer extract into the warehouse, check it for duplicate IDs, nulls and bad values.", "expect": "data-quality-contract"}
+{"id": "data-quality-contract-2", "request": "Write validation rules for this loans table from the sample file so the nightly job can block bad loads.", "expect": "data-quality-contract"}
+{"id": "data-quality-contract-3", "request": "The dashboard total dropped overnight; here's yesterday's and today's file. Is the data itself broken?", "expect": "data-quality-contract"}
+{"id": "demand-forecast-backtest-1", "request": "How accurate were our weekly SKU forecasts last quarter compared with what actually sold?", "expect": "demand-forecast-backtest"}
+{"id": "demand-forecast-backtest-2", "request": "Our planners override the statistical forecast a lot. Is the planning process actually adding value?", "expect": "demand-forecast-backtest"}
+{"id": "demand-forecast-backtest-3", "request": "Which products should the demand planning team fix first? Forecast and actuals CSVs attached.", "expect": "demand-forecast-backtest"}
+{"id": "eval-case-writer-1", "request": "We're launching an HR policy chatbot. Write me a golden test set including jailbreak attempts.", "expect": "eval-case-writer"}
+{"id": "eval-case-writer-2", "request": "Here are 200 outputs from our summarisation model and the expected answers. Score them by category.", "expect": "eval-case-writer"}
+{"id": "eval-case-writer-3", "request": "What test cases should we have before shipping our refund assistant? Spec attached.", "expect": "eval-case-writer"}
+{"id": "expense-claim-audit-1", "request": "Here's December's employee reimbursement export. Flag anything that breaks our T&E policy.", "expect": "expense-claim-audit"}
+{"id": "expense-claim-audit-2", "request": "Someone seems to have split a client dinner into three claims to stay under the limit. Can you check the claims file?", "expect": "expense-claim-audit"}
+{"id": "expense-claim-audit-3", "request": "Which of these travel claims should finance approve, query or reject?", "expect": "expense-claim-audit"}
+{"id": "feedback-theme-coding-1", "request": "We got 3,000 open-text answers in our NPS survey. What are customers complaining about most?", "expect": "feedback-theme-coding"}
+{"id": "feedback-theme-coding-2", "request": "An LLM tagged our app reviews with themes; an analyst hand-tagged 50. Can we trust the model's tags?", "expect": "feedback-theme-coding"}
+{"id": "feedback-theme-coding-3", "request": "Group these verbatim comments from the churn survey into themes and compare SMB with enterprise.", "expect": "feedback-theme-coding"}
+{"id": "financial-ratio-review-1", "request": "Here are a supplier's last three years of P&L and balance sheet. Are they financially stable enough to award a big contract?", "expect": "financial-ratio-review"}
+{"id": "financial-ratio-review-2", "request": "Compute leverage, interest cover and the cash conversion cycle from these financials and write a credit note.", "expect": "financial-ratio-review"}
+{"id": "financial-ratio-review-3", "request": "Can this manufacturer take on more debt? Annual report figures attached.", "expect": "financial-ratio-review"}
+{"id": "incident-postmortem-1", "request": "We had a 47-minute payments outage last night. Here are the PagerDuty, deploy and Slack exports. Build the timeline.", "expect": "incident-postmortem"}
+{"id": "incident-postmortem-2", "request": "Review this postmortem draft; it feels like it blames the on-call engineer.", "expect": "incident-postmortem"}
+{"id": "incident-postmortem-3", "request": "What was our time to detect and time to mitigate in this incident, and how much error budget did it burn?", "expect": "incident-postmortem"}
+{"id": "invoice-three-way-match-1", "request": "AP has 40 supplier bills to clear this week. Check them against the POs and goods receipts before we pay.", "expect": "invoice-three-way-match"}
+{"id": "invoice-three-way-match-2", "request": "Did this vendor bill us for more units than the warehouse actually received?", "expect": "invoice-three-way-match"}
+{"id": "invoice-three-way-match-3", "request": "Find duplicate supplier invoices in this batch, even if the invoice numbers are formatted differently.", "expect": "invoice-three-way-match"}
+{"id": "kyc-file-review-1", "request": "Which customer files in this onboarding export are missing documents before we can open the accounts?", "expect": "kyc-file-review"}
+{"id": "kyc-file-review-2", "request": "List the high-risk clients who are overdue for periodic re-KYC.", "expect": "kyc-file-review"}
+{"id": "kyc-file-review-3", "request": "The name on this customer's PAN doesn't match the passport. Review these KYC records for mismatches.", "expect": "kyc-file-review"}
+{"id": "llm-cost-latency-1", "request": "What do our AI features cost per month? Here are the API request logs with token counts.", "expect": "llm-cost-latency"}
+{"id": "llm-cost-latency-2", "request": "Would switching our classifier to a smaller model and caching the system prompt cut the bill much?", "expect": "llm-cost-latency"}
+{"id": "llm-cost-latency-3", "request": "Our chatbot p95 latency is terrible. Which feature and model is responsible? Logs attached.", "expect": "llm-cost-latency"}
+{"id": "metric-definition-check-1", "request": "Finance and product report different monthly active buyers. Here's the definition and both SQL queries.", "expect": "metric-definition-check"}
+{"id": "metric-definition-check-2", "request": "Review this revenue SQL before it goes on the exec dashboard; it should exclude test accounts and refunds.", "expect": "metric-definition-check"}
+{"id": "metric-definition-check-3", "request": "Does this query actually compute refund rate the way our metrics glossary defines it?", "expect": "metric-definition-check"}
+{"id": "pipeline-review-1", "request": "Prep me for Monday's forecast call. Here's the Salesforce opportunity export.", "expect": "pipeline-review"}
+{"id": "pipeline-review-2", "request": "Which deals in the commit category look shaky this quarter and what should I ask each rep?", "expect": "pipeline-review"}
+{"id": "pipeline-review-3", "request": "What's our coverage against quota, and how many deals have close dates in the past?", "expect": "pipeline-review"}
+{"id": "prd-launch-brief-1", "request": "Draft a PRD for an AI assistant that helps merchants answer chargebacks.", "expect": "prd-launch-brief"}
+{"id": "prd-launch-brief-2", "request": "Critique this product spec like a demanding head of product would.", "expect": "prd-launch-brief"}
+{"id": "prd-launch-brief-3", "request": "The spec is signed off. Make a single-page summary that sales and support can use at launch.", "expect": "prd-launch-brief"}
+{"id": "rag-retrieval-eval-1", "request": "We swapped our embeddings model. Here are relevance labels and top-10 results from old and new. Did search get better?", "expect": "rag-retrieval-eval"}
+{"id": "rag-retrieval-eval-2", "request": "Our help-desk bot gives wrong answers; I suspect it isn't finding the right policy pages. Here are retrieval logs with labels.", "expect": "rag-retrieval-eval"}
+{"id": "rag-retrieval-eval-3", "request": "Compute recall@5 and nDCG for our enterprise search on these judged queries.", "expect": "rag-retrieval-eval"}
+{"id": "release-notes-writer-1", "request": "Write customer-facing release notes from the PRs we merged this sprint.", "expect": "release-notes-writer"}
+{"id": "release-notes-writer-2", "request": "Check this changelog draft before we email customers; it may mention internal ticket numbers.", "expect": "release-notes-writer"}
+{"id": "release-notes-writer-3", "request": "What changed for customers in version 4.2? Here's the git log.", "expect": "release-notes-writer"}
+{"id": "sales-commission-calc-1", "request": "Work out Q4 incentive payouts for our account executives using this comp plan and the closed-won deals.", "expect": "sales-commission-calc"}
+{"id": "sales-commission-calc-2", "request": "A rep says her commission statement is wrong because of a deal split. Can you recalculate?", "expect": "sales-commission-calc"}
+{"id": "sales-commission-calc-3", "request": "How much do we claw back for deals that cancelled within 90 days, and what do reps net after draws?", "expect": "sales-commission-calc"}
+{"id": "soc2-evidence-check-1", "request": "SOC 2 fieldwork starts in three weeks. Here's our evidence tracker. What will the auditor flag?", "expect": "soc2-evidence-check"}
+{"id": "soc2-evidence-check-2", "request": "Check whether we have every monthly vulnerability scan and quarterly access review for the observation period.", "expect": "soc2-evidence-check"}
+{"id": "soc2-evidence-check-3", "request": "Did the same person run and approve any of these control evidence items?", "expect": "soc2-evidence-check"}
+{"id": "supply-chain-exceptions-1", "request": "Which SKUs will run out before the next delivery lands? PO, inventory and shipment extracts attached.", "expect": "supply-chain-exceptions"}
+{"id": "supply-chain-exceptions-2", "request": "Give me today's list of late purchase orders and stalled shipments with chase notes for suppliers.", "expect": "supply-chain-exceptions"}
+{"id": "supply-chain-exceptions-3", "request": "Which suppliers have the worst on-time-in-full this month?", "expect": "supply-chain-exceptions"}
+{"id": "support-ticket-triage-1", "request": "Sort this morning's support inbox by urgency and tell me which tickets breach SLA first.", "expect": "support-ticket-triage"}
+{"id": "support-ticket-triage-2", "request": "Route these 60 tickets to the right teams and say which ones should page on-call.", "expect": "support-ticket-triage"}
+{"id": "support-ticket-triage-3", "request": "Which enterprise tickets are about to miss their first-response target, counting business hours and holidays?", "expect": "support-ticket-triage"}
+{"id": "vendor-onboarding-checks-1", "request": "We got five new supplier registration forms. Validate their GSTIN, PAN and bank details before we create them.", "expect": "vendor-onboarding-checks"}
+{"id": "vendor-onboarding-checks-2", "request": "Is this new vendor a duplicate of someone already in our vendor master?", "expect": "vendor-onboarding-checks"}
+{"id": "vendor-onboarding-checks-3", "request": "Check whether these MSME suppliers have payment terms over the legal limit.", "expect": "vendor-onboarding-checks"}
+{"id": "workforce-roster-check-1", "request": "Is next week's warehouse rota compliant with rest-time rules and do we have a forklift driver on every shift?", "expect": "workforce-roster-check"}
+{"id": "workforce-roster-check-2", "request": "How much overtime will this contact centre schedule create, and where are we short-staffed?", "expect": "workforce-roster-check"}
+{"id": "workforce-roster-check-3", "request": "Fix the gaps in this store shift plan without breaking anyone's weekly off.", "expect": "workforce-roster-check"}
+{"id": "none-01", "request": "Write a cover letter for a product manager role at a fintech.", "expect": "none"}
+{"id": "none-02", "request": "Explain the difference between a P&L and a balance sheet in simple words.", "expect": "none"}
+{"id": "none-03", "request": "Translate this paragraph into Hindi.", "expect": "none"}
+{"id": "none-04", "request": "What's a good name for our new analytics team?", "expect": "none"}
+{"id": "none-05", "request": "Summarise this news article about interest rate cuts.", "expect": "none"}
+{"id": "none-06", "request": "Help me write a birthday message for my colleague.", "expect": "none"}
+{"id": "none-07", "request": "What is the capital of Australia?", "expect": "none"}
+{"id": "none-08", "request": "Draft a LinkedIn post about what I learned building AI agents.", "expect": "none"}
+{"id": "none-09", "request": "Write a Python function that reverses a linked list.", "expect": "none"}
+{"id": "none-10", "request": "Plan a three-day team offsite in Goa.", "expect": "none"}
+{"id": "none-11", "request": "What does SOC 2 stand for?", "expect": "none"}
+{"id": "none-12", "request": "Give me five interview questions for a data engineer.", "expect": "none"}
+{"id": "none-13", "request": "Rewrite this email to sound more polite.", "expect": "none"}
+{"id": "none-14", "request": "How does compound interest work?", "expect": "none"}
+{"id": "none-15", "request": "Make a packing list for a business trip to Singapore.", "expect": "none"}
+{"id": "none-16", "request": "What is retrieval-augmented generation, in one paragraph?", "expect": "none"}
