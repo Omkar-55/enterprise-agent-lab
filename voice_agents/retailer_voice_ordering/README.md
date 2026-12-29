@@ -20,7 +20,7 @@ All brands are invented. Runs with **no API key** (offline brain), or with any t
 | Situation | Behaviour (rules in `app/tools.py`) |
 |---|---|
 | Several items in one sentence, English or Hinglish | Split on "and / aur / comma", quantity words in both languages ("do", "paanch", "das") |
-| Nicknames ("chai patti", "namak", "surf") | Alias matching with a score per product |
+| Nicknames ("chai patti", "namak", "tel") | Alias matching with a score per product |
 | "4 cases chaiwala" (two products share the brand) | Asks "Premium Tea 1 kg or Gold Tea 500 g?" instead of guessing |
 | "30 packets of noodles" | Rounds up to whole cases and says so |
 | Stock shortfall | Ships what's there, back-orders the rest, says both |

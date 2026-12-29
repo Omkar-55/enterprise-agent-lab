@@ -74,7 +74,7 @@ def dialogs(router: Router) -> list[dict]:
             fails.append(f"reason '{s.route_reason}' lacks '{e['reason_contains']}'")
         if "reply_contains" in e and not any(e["reply_contains"] in r for r in replies):
             fails.append(f"no reply contained '{e['reply_contains']}'")
-        out.append({"id": d["id"], "passed": not fails, "failures": fails, "turns": len(replies),
+        out.append({"id": d["id"], "category": d.get("category", "core"), "passed": not fails, "failures": fails, "turns": len(replies),
                     "outcome": s.outcome, "queue": s.queue, "handoff": s.handoff(),
                     "transcript": [{"caller": t, "bot": r} for t, r in zip(d["turns"], replies)]})
     return out
@@ -105,7 +105,12 @@ def main() -> None:
         for f in r["failures"]:
             print(f"      - {f}")
     passed = sum(r["passed"] for r in dl)
-    print(f"\n{passed}/{len(dl)} call flows passed")
+    cats: dict = {}
+    for r in dl:
+        cats.setdefault(r["category"], [0, 0])
+        cats[r["category"]][0] += r["passed"]
+        cats[r["category"]][1] += 1
+    print(f"\n{passed}/{len(dl)} call flows passed · " + ", ".join(f"{k} {a}/{b}" for k, (a, b) in cats.items()))
     (ROOT / "evals" / f"results_{clf.name}.json").write_text(json.dumps({"classification": cls, "dialogs": dl}, indent=2))
     sys.exit(0 if passed == len(dl) else 1)
 

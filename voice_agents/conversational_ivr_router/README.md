@@ -38,7 +38,7 @@ pip install -r requirements.txt
 uvicorn server:app --port 8003        # open http://localhost:8003 in Chrome or Edge
 python cli.py                         # terminal version
 python evals/run_evals.py             # classifier metrics + call flows
-pytest -q                             # 14 tests
+pytest -q                             # 16 tests
 ```
 
 For the LLM classifier: `cp .env.example .env`, set `OPENROUTER_API_KEY` or `DEEPSEEK_API_KEY`, then `python evals/run_evals.py --classifier llm`. **The LLM classifier has not been run on a live model yet**; its parsing and guard against invented intents are tested with a fake client.
@@ -65,6 +65,16 @@ The threshold came from a sweep, which the eval prints every run:
 The one confident miss is instructive: "I'm getting only 20 Mbps on a 200 Mbps plan" goes to plan upgrades, because the word "plan" dominates. That's the kind of case an LLM classifier should fix, and the eval will show whether it does.
 
 **Call flows**, 10 scripted calls covering outage self-service, reboot success and failure, a safety report, agent requests with and without a reason, a vague caller who zeroes out, cancellation and relocation: 10/10 pass offline.
+
+**Harder calls**, 9 more flows:
+
+| Group | Calls | Offline |
+|---|---|---|
+| Interruptions | switching to "just cancel" halfway through the reboot steps, asking for a person during them, "wait, let me check" before the PIN code | 3/3 |
+| Mishearing | "five six double zero six six", "my in ternet is not wrking at al", "my bil is to high this munth" | 3/3 |
+| Angry callers | "fifth time I'm calling... connect me now" (straight to tech support, marked as a repeat call), swearing about the router, "I'm switching to another provider" | 3/3 |
+
+The first run passed 3 of 9. Self-service trapped callers who asked for a person or changed their mind, "double zero" wasn't read, garbled words lowered the classifier's confidence, and a repeat caller was asked what it was about like anyone else. The router now cleans speech-to-text damage before classifying (joins split words, corrects near-miss spellings against the taxonomy's own words, drops swearing), lets callers out of self-service, and sends repeat callers straight to the team for their issue. Two training phrases were added for "keeps dropping"; the 49 held-out utterances were not touched and accuracy on them is unchanged at 96%.
 
 ## PM notes
 

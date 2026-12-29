@@ -42,6 +42,8 @@ intents:
       - videos keep buffering
       - wifi is slow in the evening
       - internet keeps dropping every few minutes
+      - the router keeps dropping the connection
+      - wifi keeps disconnecting
       - the connection is unstable
       - net bahut slow hai
 

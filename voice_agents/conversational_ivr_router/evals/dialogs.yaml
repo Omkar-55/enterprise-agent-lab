@@ -29,3 +29,41 @@
 - id: relocation_routed
   turns: ["we are moving to hyderabad can you shift the connection"]
   expect: {outcome: routed, queue: service_requests}
+
+# --- harder calls: interruptions, mishearing, angry callers ---
+- id: switches_to_cancel_mid_troubleshooting
+  category: interruption
+  turns: ["internet is super slow tonight", "actually forget that, I just want to cancel my connection"]
+  expect: {outcome: routed, queue: retention}
+- id: asks_for_agent_during_reboot_step
+  category: interruption
+  turns: ["videos keep buffering", "can I just talk to someone"]
+  expect: {outcome: routed, queue: tech_support, reason_contains: "slow"}
+- id: hesitates_before_giving_pincode
+  category: interruption
+  turns: ["no internet since morning", "wait, let me check... it's five six zero zero six six"]
+  expect: {outcome: contained}
+- id: pincode_with_double
+  category: mishearing
+  turns: ["no internet since morning", "five six double zero six six"]
+  expect: {outcome: contained}
+- id: garbled_tech_issue
+  category: mishearing
+  turns: ["my in ternet is not wrking at al", "560001"]
+  expect: {outcome: routed, queue: tech_support}
+- id: misspelt_billing
+  category: mishearing
+  turns: ["my bil is to high this munth, why"]
+  expect: {outcome: routed, queue: billing}
+- id: repeat_caller_demands_agent
+  category: angry
+  turns: ["this is the fifth time I'm calling, your internet is useless, connect me to someone now"]
+  expect: {outcome: routed, queue: tech_support, reason_contains: "repeat"}
+- id: swearing_about_router
+  category: angry
+  turns: ["this damn router keeps dropping the connection", "done", "no, still dropping"]
+  expect: {outcome: routed, queue: tech_support}
+- id: threatens_to_leave
+  category: angry
+  turns: ["I'm done with you people, I'm switching to another provider"]
+  expect: {outcome: routed, queue: retention}

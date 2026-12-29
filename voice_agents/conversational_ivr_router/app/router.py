@@ -11,6 +11,7 @@ the router decides what the caller experiences:
 
 from __future__ import annotations
 
+import difflib
 import re
 import time
 import uuid
@@ -27,6 +28,13 @@ OUTAGES = {
     "560102": "planned maintenance in HSR Layout until 4 pm",
 }
 URGENT_MIN_CONFIDENCE = 0.30
+_PROFANITY = re.compile(r"\b(damn|bloody|stupid|f\w*ing|crap|bakwas)\b", re.I)
+# "fifth time I'm calling": a repeat caller skips self-service and goes to the team for their issue
+_REPEAT_CALLER = re.compile(r"\b((second|third|fourth|fifth|sixth|\d+(st|nd|rd|th)) time|again and again|keep calling|"
+                            r"called (so )?many times|calling (since|for) (days|a week))\b", re.I)
+_AGENT_WORDS = re.compile(r"\b(connect me( to (someone|a person|an agent))?|talk to (someone|a person|a human|an agent)|"
+                          r"real person|human|agent|someone now)\b", re.I)
+_SWITCH = re.compile(r"\b(actually|forget (that|it)|instead|just want|rather)\b", re.I)
 _LABEL_STOP = {"about", "your", "with", "question", "changing", "problem", "something", "talking", "there"}
 _YES = re.compile(r"\b(yes|yeah|yep|working|fixed|better|it works|haan|ok now)\b", re.I)
 _NO = re.compile(r"\b(no|nope|still|not|didn'?t|same|nahi)\b", re.I)
@@ -72,7 +80,27 @@ class Router:
         self.clf = classifier
         self.threshold = taxonomy["confidence_threshold"]
         self.max_clar = taxonomy["max_clarifications"]
+        self.vocab = {w for spec in taxonomy["intents"].values() for ex in spec.get("examples", [])
+                      for w in re.findall(r"[a-z]+", ex.lower())}
 
+    def clean(self, text: str) -> str:
+        """Undo common speech-to-text damage before classifying: split words ('in ternet'),
+        near-miss spellings ('wrking', 'munth') and swearing. Unknown words are left alone."""
+        t = _PROFANITY.sub(" ", text.lower())
+        words = re.findall(r"[a-z]+|\d+", t)
+        out, i = [], 0
+        while i < len(words):
+            if i + 1 < len(words) and (words[i] not in self.vocab or words[i + 1] not in self.vocab) and words[i] + words[i + 1] in self.vocab:
+                out.append(words[i] + words[i + 1])
+                i += 2
+                continue
+            w = words[i]
+            if len(w) >= 3 and w not in self.vocab and not w.isdigit():
+                near = difflib.get_close_matches(w, self.vocab, n=1, cutoff=0.8)
+                w = near[0] if near else w
+            out.append(w)
+            i += 1
+        return " ".join(out)
     def greeting(self) -> str:
         return f"Welcome to {self.tx['company']}. This call is recorded. In a few words, what are you calling about?"
 
@@ -100,7 +128,26 @@ class Router:
             return "This call has already been transferred."
         s.heard.append(text)
         if s.self_serve:
+            if _AGENT_WORDS.search(text) and not re.search(r"\d", text):
+                label = self._label(s.intent) if s.intent in self.tx["intents"] else "their issue"
+                s.self_serve = None
+                return self._route(s, s.intent or "speak_to_agent", f"Asked for a person during self-service ({label})")
+            if _SWITCH.search(text):
+                pred = self.clf.predict(self.clean(_SWITCH.sub(" ", text)))
+                if pred.intent not in {s.intent, "out_of_scope", "speak_to_agent"} and pred.confidence >= self.threshold:
+                    s.self_serve = None
+                    self._log(s, text, pred, "switched_intent")
+                    return self._act_on(s, pred.intent, text)
             return self._self_serve_step(s, text)
+
+        if _REPEAT_CALLER.search(text):
+            pred = self.clf.predict(self.clean(_AGENT_WORDS.sub(" ", _REPEAT_CALLER.sub(" ", text))))
+            intent = pred.intent if pred.intent not in {"out_of_scope", "speak_to_agent"} and pred.confidence >= 0.4 else "speak_to_agent"
+            self._log(s, text, pred, "repeat_caller_route")
+            s.slots["repeat_caller"] = True
+            self._route(s, intent, f"Repeat caller ({self._label(intent)}); skip self-service, asked for a person")
+            return ("I'm sorry you've had to call again. I'm putting you through to a person in our "
+                    f"{s.queue.replace('_', ' ')} team now, and they'll see this is a repeat call.")
 
         # Answer to an either/or question: accept "the first one", "billing", etc. before re-classifying.
         if s.candidates:
@@ -112,7 +159,7 @@ class Router:
                 s.confidence = max(s.confidence, self.threshold)
                 return self._act_on(s, pick, text, clarified=True)
 
-        pred = self.clf.predict(text)
+        pred = self.clf.predict(self.clean(text))
         s.confidence = pred.confidence
 
         spec = self.tx["intents"].get(pred.intent, {})
@@ -222,9 +269,15 @@ class Router:
         return self._route(s, s.intent or "speak_to_agent", "Self-service ended")
 
 
-_DIGITS = {"zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
+_DIGITS = {"double": "double", "zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
            "seven": "7", "eight": "8", "nine": "9"}
 
 
 def _spoken_digits(text: str) -> str:
-    return " ".join(_DIGITS.get(w, w) for w in re.findall(r"[a-zA-Z]+|\d+", text.lower()))
+    out, words = [], re.findall(r"[a-zA-Z]+|\d+", text.lower())
+    for i, w in enumerate(words):
+        if w == "double" and i + 1 < len(words):  # "double zero" -> 00
+            out.append(_DIGITS.get(words[i + 1], words[i + 1]))
+            continue
+        out.append(_DIGITS.get(w, w))
+    return " ".join(out)
