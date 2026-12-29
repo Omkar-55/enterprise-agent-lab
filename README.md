@@ -36,14 +36,15 @@ You can also **[click through recorded runs in your browser](https://omkar-55.gi
 
 - **An agent can say it did something it never did.** Before any real model was tried, a fake one said "I've refunded you" without doing anything. Those words reached the caller in all 15 voice demos that had a model mode. Code now replaces such claims, though it can't catch every wording. [What was tested](voice_agents#model-mode-tested-with-a-model-that-misbehaves)
 - **A lost session can hide a finished payment.** When the login expired just as Submit was pressed, the first invoice agent keyed the invoice again, and only the portal's duplicate check stopped a second payment. Agents now look the result up before any redo. Across 15 demos they recovered from 143 of 158 planted failures. [What broke when we broke the page](computer_use_agents/WHAT_BROKE.md)
+- **Pages can hide text that only the model reads.** Six of seven hiding tricks, such as white on white or tiny type, put planted instructions in front of the computer use agents. Those six are now filtered out, and approval gates hold even if a model obeys the page. [The tricks tried](computer_use_agents/cua_kit/docs/injection_report.md)
 - **Fix the cause, not the example.** Missed calls in seven voice demos came down to three causes, and one shared fix took them from 12 to 24 of 28 on calls written before the fix. [Voice lessons](voice_agents/LESSONS.md)
-- **Real files are messy.** Five skills passed 4 of 15 messy files both before and after fixes that covered only the spellings already seen. Reading by meaning took the next set from 1 to 10 of 11. [What messy files taught us](agent_skills/MESSY_FILES.md)
+- **Real files are messy.** Five skills passed 4 of 15 messy files both before and after fixes that covered only the spellings already seen. Reading by meaning took the next set from 1 to 10 of 11. Then someone who hadn't seen the code wrote 39 new cases for eight skills, and 28 passed on the first run. [What messy files taught us](agent_skills/MESSY_FILES.md)
 
 All of this is offline testing. Nothing here has run on a live model yet; [one command](tools/live_run) is ready to do it.
 
 ## Gallery
 
-110 demos and skills: 21 voice, 15 computer use, 31 agent skills, 26 generative UI and 17 image and video.
+113 demos and skills: 21 voice, 15 computer use, 34 agent skills, 26 generative UI and 17 image and video.
 
 ### 🎙️ [Voice agents](voice_agents)
 
@@ -108,7 +109,7 @@ Agents that work through real screens. Each is also tested with [things going wr
 Folders in the open [Agent Skills](https://agentskills.io/specification) format that an agent loads on demand, usable in Claude Code.
 
 <details>
-<summary><b>See all 31 skills</b></summary>
+<summary><b>See all 34 skills</b></summary>
 
 | Skill | Business problem it solves |
 |---|---|
@@ -143,6 +144,9 @@ Folders in the open [Agent Skills](https://agentskills.io/specification) format 
 | [Supplier quote comparison](agent_skills/skills/rfq-bid-comparison) | Puts supplier quotes on one like-for-like cost, including packs, freight, currency and payment terms. |
 | [GST input credit reconciliation](agent_skills/skills/gst-itc-reconciliation) | Matches purchases with what suppliers filed, so tax credit is claimed only where it is safe. |
 | [Personal data check](agent_skills/skills/pii-exposure-check) | Finds personal data in a file before it goes to an AI model, a vendor or another team. |
+| [Agent autonomy policy](agent_skills/skills/agent-autonomy-policy) | Teams argue over what an AI agent may do alone. Sets a level for each action from the cost of a mistake and the tested error rate. |
+| [AI incident review](agent_skills/skills/ai-incident-review) | A bot told customers something was done when it was not. Finds those replies in the transcripts, groups them by cause and names the fix. |
+| [AI build, buy or wait](agent_skills/skills/ai-build-buy-wait) | Build or buy gets argued with one number a side. Compares both, and waiting, on the same volume, costs and hard requirements. |
 
 </details>
 
@@ -247,7 +251,7 @@ Copy the demo's `.env.example` to `.env` and add **one** key:
 
 The `computer_use_agents` demos also need `--planner deepseek` or `--planner openrouter` on the command. The skills run inside Claude Code; a key is only needed for their with-and-without-skill comparison. Some demos accept other providers too, and their READMEs say which.
 
-To measure many demos at once, the [live run](tools/live_run) compares offline rules with a real model across all five themes, with a nine-run sample for computer use. It prints the cost before it starts and stops at a spending cap, $9 by default. On Dec 29 the estimate was $3.96 to $8.35 at DeepSeek Flash prices, or $4.89 to $11.48 with the full computer use set. It hasn't been run against a real provider yet.
+To measure many demos at once, the [live run](tools/live_run) compares offline rules with a real model across all five themes, with a nine-run sample for computer use. It prints the cost before it starts and stops at a spending cap, $9 by default. On Dec 29 the estimate was about $4 to $8.50 at DeepSeek Flash prices, or $5 to $11.50 with the full computer use set. It hasn't been run against a real provider yet.
 
 ```bash
 cp tools/live_run/.env.example tools/live_run/.env     # add one key
