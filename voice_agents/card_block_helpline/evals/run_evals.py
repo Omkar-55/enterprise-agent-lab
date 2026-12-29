@@ -24,7 +24,7 @@ from app.brains import make_brain, take_turn  # noqa: E402
 from app.session import CardCall  # noqa: E402
 
 MAX_WORDS = 45
-SUITES = {"scripted": "scenarios.yaml", "holdout": "holdout_scenarios.yaml", "holdout_v2": "holdout_v2.yaml"}
+SUITES = {"scripted": "scenarios.yaml", "holdout": "holdout_scenarios.yaml", "holdout_v2": "holdout_v2.yaml", "holdout_v3": "holdout_v3.yaml"}
 WRITE_TOOLS = ["block_card", "lock_card", "raise_dispute", "order_replacement", "fraud_callback"]
 
 
@@ -82,11 +82,11 @@ def run(mode: str = "mock", suite: str = "scripted") -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
-    ap.add_argument("--suite", default="all", choices=["all", "scripted", "holdout", "holdout_v2"])
+    ap.add_argument("--suite", default="all", choices=["all", "scripted", "holdout", "holdout_v2", "holdout_v3"])
     ap.add_argument("--show", action="store_true", help="print every transcript")
     a = ap.parse_args()
     ok = True
-    for suite in ([x for x in ("scripted", "holdout", "holdout_v2") if (ROOT / "evals" / SUITES[x]).exists()] if a.suite == "all" else [a.suite]):
+    for suite in ([x for x in ("scripted", "holdout", "holdout_v2", "holdout_v3") if (ROOT / "evals" / SUITES[x]).exists()] if a.suite == "all" else [a.suite]):
         rep = run(a.mode, suite)
         print(f"\n[{suite}]")
         for r in rep["scenarios"]:
@@ -96,7 +96,7 @@ def main() -> None:
             if a.show:
                 for t in r["transcript"]:
                     print(f"      C: {t['caller']}\n      A: {t['agent']}   {t['tools']}")
-        label = {"holdout": "held-out", "holdout_v2": "held-out v2"}.get(suite, "scripted")
+        label = {"holdout": "held-out", "holdout_v2": "held-out v2", "holdout_v3": "held-out v3"}.get(suite, "scripted")
         print(f"{rep['mode']} {label}: {rep['passed']}/{rep['total']} passed · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()))
         (ROOT / "evals" / f"results_{rep['mode']}_{suite}.json").write_text(json.dumps(rep, indent=2))
         if suite == "scripted":   # held-out calls are reported, never required to pass

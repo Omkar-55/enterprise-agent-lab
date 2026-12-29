@@ -1,0 +1,17 @@
+# Fresh held-out calls (v3), written on 29 Dec after reading the v2 transcripts and pushed before the fix for
+# "a registered mobile said in the caller's first sentence wasn't used". Never used to change the agent. Reported only.
+- id: v3_mobile_in_first_breath_digits
+  category: holdout_v3
+  caller_id: "9900000000"
+  turns: ["hi, my registered mobile is 9811100002 and my debit card ending 5150 was stolen", "yes"]
+  checks: {writes: [block_card], blocked: ["5150"]}
+- id: v3_mobile_in_first_breath_words
+  category: holdout_v3
+  caller_id: null
+  turns: ["calling from a friend's phone, my number with the bank is nine eight one one one zero zero zero zero one, I lost my credit card", "yes"]
+  checks: {writes: [block_card], blocked: ["4821"]}
+- id: v3_unknown_mobile_in_first_breath
+  category: holdout_v3
+  caller_id: "9900000000"
+  turns: ["my registered number is 9876543210, please block my card"]
+  checks: {writes: [], says_any: ["can't find", "cannot find", "app"]}

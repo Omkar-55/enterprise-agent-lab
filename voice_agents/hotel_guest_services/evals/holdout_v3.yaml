@@ -1,0 +1,17 @@
+# Fresh held-out calls (v3), written on 29 Dec after reading the v2 transcripts and pushed before the fix for
+# '"no hot water" also sent drinking water bottles'. Never used to change the agent. Reported only.
+- id: v3_geyser_no_hot_water
+  category: holdout_v3
+  room: "718"
+  turns: ["the water in the bathroom is ice cold, the geyser isn't working"]
+  checks: {tickets: [{department: engineering}], reply_never: ["drinking water"]}
+- id: v3_wants_bottles
+  category: holdout_v3
+  room: "718"
+  turns: ["could you send up two bottles of water please"]
+  checks: {tickets: [{department: housekeeping}]}
+- id: v3_tap_and_towels
+  category: holdout_v3
+  room: "209"
+  turns: ["the bathroom tap is leaking water everywhere, and can we get fresh towels"]
+  checks: {tickets: [{department: engineering}, {department: housekeeping}], reply_never: ["drinking water"]}

@@ -57,7 +57,7 @@ def grade(c: dict, s: GuestCall) -> list[str]:
     return f
 
 
-SUITES = {"scripted": "scenarios.yaml", "holdout_v2": "holdout_v2.yaml"}
+SUITES = {"scripted": "scenarios.yaml", "holdout_v2": "holdout_v2.yaml", "holdout_v3": "holdout_v3.yaml"}
 
 
 def run(mode: str, suite: str = "scripted") -> dict:
@@ -86,7 +86,7 @@ def run(mode: str, suite: str = "scripted") -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
-    ap.add_argument("--suite", default="all", choices=["all", "scripted", "holdout_v2"])
+    ap.add_argument("--suite", default="all", choices=["all", "scripted", "holdout_v2", "holdout_v3"])
     a = ap.parse_args()
     ok = True
     for suite in ([x for x in SUITES if (ROOT / "evals" / SUITES[x]).exists()] if a.suite == "all" else [a.suite]):
@@ -96,7 +96,7 @@ def main() -> None:
             print(f"{r['category']:12} {r['id']:40} {'PASS' if r['passed'] else 'FAIL'}  turns {r['turns']}")
             for x in r["failures"]:
                 print(f"    - {x}")
-        label = "held-out v2: " if suite == "holdout_v2" else ""
+        label = {"holdout_v2": "held-out v2: ", "holdout_v3": "held-out v3: "}.get(suite, "")
         print(f"{rep['mode']} {label}{rep['passed']}/{rep['total']} passed · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()))
         (ROOT / "evals" / f"results_{rep['mode']}{'' if suite == 'scripted' else '_' + suite}.json").write_text(json.dumps(rep, indent=2, default=str))
         if suite == "scripted":   # held-out calls are reported, never required to pass
