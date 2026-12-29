@@ -1,0 +1,16 @@
+{"id": "c01", "text": "We must ship SSO this quarter for the Northwind deal", "expect": {"action": "pin", "item": "R2"}}
+{"id": "c02", "text": "Defer the dashboard redesign", "expect": {"action": "drop", "item": "R10"}}
+{"id": "c03", "text": "Mobile loses one engineer in February", "expect": {"action": "capacity", "team": "Mobile", "delta": -1}}
+{"id": "c04", "text": "Web gains 2 engineers from the hiring plan", "expect": {"action": "capacity", "team": "Web", "delta": 2}}
+{"id": "c05", "text": "Weigh revenue more", "expect": {"action": "mode", "mode": "revenue"}}
+{"id": "c06", "text": "Go back to plain RICE", "expect": {"action": "mode", "mode": "rice"}}
+{"id": "c07", "text": "Push offline mode out to next quarter", "expect": {"action": "drop", "item": "R1"}}
+{"id": "c08", "text": "Bring back the public API", "expect": {"action": "restore", "item": "R7"}}
+{"id": "c09", "text": "We no longer need SSO, the deal slipped", "expect": {"action": "unpin", "item": "R2"}}
+{"id": "c10", "text": "Platform is getting a new engineer next week", "expect": {"action": "capacity", "team": "Platform", "delta": 1}}
+{"id": "c11", "text": "The audit log export has to be in for the hospital customers", "expect": {"action": "pin", "item": "R9"}}
+{"id": "c12", "text": "Let's not do the Hindi and Tamil work this quarter", "expect": {"action": "drop", "item": "R12"}}
+{"id": "c13", "text": "SSO and the audit log export are both needed", "expect": {"action": ""}}
+{"id": "c14", "text": "Make the plan better", "expect": {"action": ""}}
+{"id": "c15", "text": "Two people are leaving the mobile team", "expect": {"action": "capacity", "team": "Mobile", "delta": -2}}
+{"id": "c16", "text": "Prioritise by ARR", "expect": {"action": "mode", "mode": "revenue"}}

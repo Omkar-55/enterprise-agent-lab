@@ -84,6 +84,22 @@ pytest -q tests
 
 **Not tested:** this hasn't run against a live model yet. Signals are a small canned set; a real build would pull them from the support tool, CRM notes and interview tags, with grouping done by a model and confirmed by a person.
 
+## Eval
+
+```bash
+python eval_changes.py            # rules, no key needed
+python eval_changes.py --model    # the model reader from your .env, with its checks
+```
+
+How well plain words are turned into a change to the plan: pins, defers, bringing items back, capacity up and down, and the scoring mode. The mistake that matters is a wrong change applied without anyone noticing (the wrong item pinned, a team's capacity cut by mistake); a sentence the reader can't make out, or one naming two items, goes back to the person, so it counts as "to a person".
+
+| Set | Right | To a person | Wrong and unreviewed |
+|---|---|---|---|
+| Practice (16 cases) | 16 | 2 | 0 |
+| Held out, frozen (12 cases, run once) | 5 | 6 | 2 |
+
+The practice set found five wordings the rules missed ("push offline mode out", "has to be in", "let's not do", "two people are leaving the mobile team", "is getting a new engineer"), now fixed. The held-out set shows the limit of keyword rules on this kind of language: most misses went back to the person, which is safe, but two were applied wrongly. "What happens if we drop everything except SLA alerts?" was read as deferring SLA alerts, and "**Keep** live technician location out of this quarter" was read as a pin. Both are left unfixed so the number stays honest. They're the case for running the model reader (which has to name the item from the message, and whose engineer counts must be written in it), and for the Changes tab, which lists every change so a wrong one is visible and can be undone with one press.
+
 ## PM notes
 
 **Success metrics**
@@ -118,5 +134,6 @@ pytest -q tests
 |---|---|
 | `roadmap.py` | Backlog, signals, teams, the score, the capacity fit and the diff |
 | `intake.py` | Rule and model readers for changes, with checks |
+| `eval_changes.py`, `eval/` | Change-reading eval: practice and frozen held-out sets |
 | `agent.py` | Roadmap surface, pin and defer, changes, approval and the update draft |
 | `app.py`, `static/index.html` | FastAPI app and chat page with protocol inspector |

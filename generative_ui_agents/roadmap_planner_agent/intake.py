@@ -44,11 +44,17 @@ def rule_change(text: str) -> Change:
         return Change(action="mode", mode="revenue")
     if re.search(r"\b(plain|pure|just|back to)\b.*\brice\b|\brice only\b", t):
         return Change(action="mode", mode="rice")
-    m = re.search(r"\b(mobile|web|platform)\b[^.]*?\b(loses|lose|losing|gains|gain|gets|adds|add|hires?)\b[^.]*?\b(\d+|one|an|a|two|three)\s+(?:more\s+)?(engineers?|devs?|developers?|people|persons?)\b", t)
+    people = r"(\d+|one|an|a|two|three)\s+(?:more\s+|new\s+|extra\s+)?(?:engineers?|devs?|developers?|people|persons?)"
+    m = re.search(r"\b(mobile|web|platform)\b[^.]*?\b(loses|lose|losing|gains|gain|gets|getting|adds|add|adding|hires?|hiring)\b[^.]*?\b" + people + r"\b", t)
     if m:
         n = int(m.group(3)) if m.group(3).isdigit() else NUM[m.group(3)]
         sign = -1 if m.group(2).startswith("los") else 1
         return Change(action="capacity", team=m.group(1).capitalize(), delta=sign * n)
+    m = re.search(r"\b" + people + r"\b[^.]*?\b(leaving|leave|leaves|left|quit|joining|join|joins|moving to|move to)\b[^.]*?\b(mobile|web|platform)\b", t)
+    if m:
+        n = int(m.group(1)) if m.group(1).isdigit() else NUM[m.group(1)]
+        sign = -1 if m.group(2).startswith(("leav", "left", "quit")) else 1
+        return Change(action="capacity", team=m.group(3).capitalize(), delta=sign * n)
     items = find_items(text)
     if not items:
         return Change()
@@ -58,9 +64,10 @@ def rule_change(text: str) -> Change:
         return Change(action="unpin", item=items[0])
     if re.search(r"\b(bring back|restore|reconsider|un-?defer)\b", t):
         return Change(action="restore", item=items[0])
-    if re.search(r"\b(drop|defer|cut|remove|exclude|skip|park|push out|not this quarter)\b", t):
+    if re.search(r"\b(drop|defer|cut|remove|exclude|skip|park|postpone|delay|hold off|push\b.*\bout|next quarter|"
+                 r"not this quarter|let's not|not do|won't do)\b", t):
         return Change(action="drop", item=items[0])
-    if re.search(r"\b(pin|must|commit|include|need|add|ship|keep)\b", t):
+    if re.search(r"\b(pin|must|commit|include|need|needs|add|ship|keep|has to|have to|required|essential|critical)\b", t):
         return Change(action="pin", item=items[0])
     return Change()
 

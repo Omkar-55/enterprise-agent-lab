@@ -1,0 +1,12 @@
+{"id": "t01", "text": "Sales says SAML single sign-on is non-negotiable for Crescent Hospitals", "expect": {"action": "pin", "item": "R2"}}
+{"id": "t02", "text": "Park the route optimisation work", "expect": {"action": "drop", "item": "R3"}}
+{"id": "t03", "text": "One web engineer is moving to the platform team", "expect": {"action": ""}}
+{"id": "t04", "text": "We're hiring 2 more developers for Mobile", "expect": {"action": "capacity", "team": "Mobile", "delta": 2}}
+{"id": "t05", "text": "Score by revenue instead", "expect": {"action": "mode", "mode": "revenue"}}
+{"id": "t06", "text": "Actually, put photo proof of work back on the table", "expect": {"action": "restore", "item": "R4"}}
+{"id": "t07", "text": "We don't need the ERP sync pinned anymore", "expect": {"action": "unpin", "item": "R6"}}
+{"id": "t08", "text": "Recurring maintenance schedules can wait", "expect": {"action": "drop", "item": "R14"}}
+{"id": "t09", "text": "Platform team is down an engineer from March", "expect": {"action": "capacity", "team": "Platform", "delta": -1}}
+{"id": "t10", "text": "Digital signature is a must for Metro Lifts", "expect": {"action": "pin", "item": "R13"}}
+{"id": "t11", "text": "What happens if we drop everything except SLA alerts?", "expect": {"action": ""}}
+{"id": "t12", "text": "Keep live technician location out of this quarter", "expect": {"action": "drop", "item": "R8"}}
