@@ -85,6 +85,14 @@ things. Read a value when the way it is written leaves one meaning. Stop with a 
 does not, and never turn an unreadable amount into zero or guess a month-first date. And when the script did read
 something differently from the file, such as a renamed header or dropped empty rows, say so in the output.
 
+## A blind round
+
+The rounds above share one weakness: the same person wrote the tests and the scripts. A helper that had not seen the
+code then wrote 39 cases for eight skills from their documentation alone. The first run was 28 of 39. Eight misses were
+one gap, an exit code the docs did not state; four were real (a leaked email in a quoted sentence, a missed close call,
+a per-dozen quote not rounded to whole dozens, and a deal from before the period dropped without a word). The lesson:
+tests written by the builder pass the traps the builder thought of, and the docs are part of what gets tested.
+
 ## Limits
 
 The same person wrote the scripts, the fixes and every round of files, so later rounds are new files rather than a

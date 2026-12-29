@@ -124,6 +124,12 @@ def conversations(turns, warnings):
     return convs
 
 
+def mask(text):
+    """Emails and mobile numbers in quoted text, shortened so no finding repeats one in full."""
+    text = EMAIL.sub(lambda m: m.group(0)[:2] + "***@" + m.group(0).split("@")[1], text)
+    return MOBILE.sub(lambda m: "*" * 6 + re.sub(r"\D", "", m.group(0))[-4:], text)
+
+
 def sentences(text):
     return [s for s in re.split(r"(?<=[.!?])\s+|\n", text) if s.strip()]
 
@@ -168,7 +174,7 @@ def review_conversation(cid, ts, cat, warnings):
                 claimed_amounts += amts
                 amt = max(amts) if amts else None
                 match = [x for x in tools if any(w in x["tool"].lower() or w in x["text"].lower()[:40] for w in words)]
-                quote = sent.strip()[:120]
+                quote = mask(sent.strip())[:120]
                 if any(x["status"] == "ok" for x in match):
                     pass
                 elif any(x["status"] == "failed" for x in match):

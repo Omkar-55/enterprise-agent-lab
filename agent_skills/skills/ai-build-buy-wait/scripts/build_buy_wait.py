@@ -136,10 +136,11 @@ def assess(f, horizon):
             why.append(f"{n}: " + ("; ".join(r["gates_failed"]) if r["gates_failed"] else
                                    f"worth {result[best]['net_value_inr'] - r['net_value_inr']:,.0f} less"))
         rec = {"option": best, "why": why}
-        if others and result[others[0]]["gates_passed"]:
-            gap = result[best]["net_value_inr"] - result[others[0]]["net_value_inr"]
+        runner = next((n for n in others if result[n]["gates_passed"]), None)  # the best option that also passes
+        if runner:
+            gap = result[best]["net_value_inr"] - result[runner]["net_value_inr"]
             if abs(result[best]["net_value_inr"]) > 0 and gap < 0.05 * abs(result[best]["net_value_inr"]):
-                rec["close_call"] = (f"{best} leads {others[0]} by {gap:,.0f}, under 5% of its value; "
+                rec["close_call"] = (f"{best} leads {runner} by {gap:,.0f}, under 5% of its value; "
                                      "a small change in the assumptions could reverse it")
     else:
         rec = {"option": "none", "why": [f"{n}: " + "; ".join(r["gates_failed"]) for n, r in result.items()]}

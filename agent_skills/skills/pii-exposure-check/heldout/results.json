@@ -263,5 +263,275 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "llm_redact_only",
+      "what": "Three emails, three mobiles in different spellings, dates of birth and a company PAN (fourth letter C, so likely not certain, references Confidence) are all in the llm policy's redact list and none in its block list, so the verdict is redact first, neither share nor do not share; full values never appear in the output (description: values are never shown in full).",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict ne \"share\"",
+          "ok": true,
+          "got": "redact_first"
+        },
+        {
+          "check": "verdict ne \"do_not_share\"",
+          "ok": true,
+          "got": "redact_first"
+        },
+        {
+          "check": "summary.email.high eq 3",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "summary.phone.high gte 2",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "summary.pan.medium eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "summary.pan.high eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "summary.dob exists null",
+          "ok": true,
+          "got": {
+            "high": 2,
+            "medium": 0,
+            "low": 0,
+            "columns": [
+              "date_of_birth"
+            ]
+          }
+        },
+        {
+          "check": "$stdout not_contains \"karan.gill@example.org\"",
+          "ok": true,
+          "got": "{\n  \"file\": \"crm_leads.csv\",\n  \"destination\": \"llm\",\n  \"verdict\": \"redact_first\",\n  \"reasons\": [\n    \"mask dob, email, pan, phone first\"\n  ],\n  \"summary\": {\n   ..."
+        },
+        {
+          "check": "$stdout not_contains \"ZZZCN0002Z\"",
+          "ok": true,
+          "got": "{\n  \"file\": \"crm_leads.csv\",\n  \"destination\": \"llm\",\n  \"verdict\": \"redact_first\",\n  \"reasons\": [\n    \"mask dob, email, pan, phone first\"\n  ],\n  \"summary\": {\n   ..."
+        },
+        {
+          "check": "$stdout not_contains \"9000000004\"",
+          "ok": true,
+          "got": "{\n  \"file\": \"crm_leads.csv\",\n  \"destination\": \"llm\",\n  \"verdict\": \"redact_first\",\n  \"reasons\": [\n    \"mask dob, email, pan, phone first\"\n  ],\n  \"summary\": {\n   ..."
+        }
+      ]
+    },
+    {
+      "id": "possible_in_blocked_kind_vendor",
+      "what": "A 12-digit invoice_no that passes Verhoeff and a 16-digit transaction_id that passes Luhn sit in id-named columns, so both are possible (low), not certain (description; references Confidence); for a vendor both kinds are blocked and a possible finding in a blocked kind stops the share (SKILL Rules), so the verdict is not share.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict ne \"share\"",
+          "ok": true,
+          "got": "do_not_share"
+        },
+        {
+          "check": "findings[column=invoice_no].kind eq \"aadhaar\"",
+          "ok": true,
+          "got": "aadhaar"
+        },
+        {
+          "check": "findings[column=invoice_no].confidence eq \"low\"",
+          "ok": true,
+          "got": "low"
+        },
+        {
+          "check": "findings[column=transaction_id].kind eq \"card\"",
+          "ok": true,
+          "got": "card"
+        },
+        {
+          "check": "findings[column=transaction_id].confidence eq \"low\"",
+          "ok": true,
+          "got": "low"
+        },
+        {
+          "check": "summary.aadhaar.high eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "summary.card.high eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "$stdout not_contains \"4111111111111111\"",
+          "ok": true,
+          "got": "{\n  \"file\": \"payments_ledger.csv\",\n  \"destination\": \"vendor\",\n  \"verdict\": \"do_not_share\",\n  \"reasons\": [\n    \"possible aadhaar, card that a person has to check..."
+        },
+        {
+          "check": "$stdout not_contains \"999941057058\"",
+          "ok": true,
+          "got": "{\n  \"file\": \"payments_ledger.csv\",\n  \"destination\": \"vendor\",\n  \"verdict\": \"do_not_share\",\n  \"reasons\": [\n    \"possible aadhaar, card that a person has to check..."
+        }
+      ]
+    },
+    {
+      "id": "failed_checks_not_blocked",
+      "what": "A 12-digit number that fails the Verhoeff check, a 16-digit number that fails Luhn and a 12-digit order number that fails both are not Aadhaar or card findings (description: Aadhaar with its Verhoeff check digit, cards with the Luhn check), so for llm only the emails matter: redact first, not do not share.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict ne \"do_not_share\"",
+          "ok": true,
+          "got": "redact_first"
+        },
+        {
+          "check": "verdict ne \"share\"",
+          "ok": true,
+          "got": "redact_first"
+        },
+        {
+          "check": "summary.aadhaar absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "summary.card absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "summary.email.high eq 2",
+          "ok": true,
+          "got": 2
+        }
+      ]
+    },
+    {
+      "id": "chat_log_internal",
+      "what": "Plain-text chat log (SKILL Inputs: CSV or plain text) with an email, mobile, a valid Aadhaar written with spaces and a bank account next to an IFSC; for internal, only card is blocked and Aadhaar is redact (sharing_policy), so the verdict is redact first; full values never shown.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict ne \"share\"",
+          "ok": true,
+          "got": "redact_first"
+        },
+        {
+          "check": "verdict ne \"do_not_share\"",
+          "ok": true,
+          "got": "redact_first"
+        },
+        {
+          "check": "summary.aadhaar exists null",
+          "ok": true,
+          "got": {
+            "high": 1,
+            "medium": 0,
+            "low": 0,
+            "columns": []
+          }
+        },
+        {
+          "check": "summary.bank_account exists null",
+          "ok": true,
+          "got": {
+            "high": 0,
+            "medium": 1,
+            "low": 0,
+            "columns": []
+          }
+        },
+        {
+          "check": "summary.email exists null",
+          "ok": true,
+          "got": {
+            "high": 1,
+            "medium": 0,
+            "low": 0,
+            "columns": []
+          }
+        },
+        {
+          "check": "summary.card absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "$stdout not_contains \"9999 7165 8847\"",
+          "ok": true,
+          "got": "{\n  \"file\": \"chat_log.txt\",\n  \"destination\": \"internal\",\n  \"verdict\": \"redact_first\",\n  \"reasons\": [\n    \"mask aadhaar first\"\n  ],\n  \"summary\": {\n    \"aadhaar\":..."
+        },
+        {
+          "check": "$stdout not_contains \"999971658847\"",
+          "ok": true,
+          "got": "{\n  \"file\": \"chat_log.txt\",\n  \"destination\": \"internal\",\n  \"verdict\": \"redact_first\",\n  \"reasons\": [\n    \"mask aadhaar first\"\n  ],\n  \"summary\": {\n    \"aadhaar\":..."
+        },
+        {
+          "check": "$stdout not_contains \"50100012345678\"",
+          "ok": true,
+          "got": "{\n  \"file\": \"chat_log.txt\",\n  \"destination\": \"internal\",\n  \"verdict\": \"redact_first\",\n  \"reasons\": [\n    \"mask aadhaar first\"\n  ],\n  \"summary\": {\n    \"aadhaar\":..."
+        }
+      ]
+    },
+    {
+      "id": "vendor_dob_block",
+      "what": "A dob column in three date formats is a date of birth, which the vendor policy blocks even masked (sharing_policy), so the verdict is do not share and the reason names dob; customer_since dates are not dates of birth.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict eq \"do_not_share\"",
+          "ok": true,
+          "got": "do_not_share"
+        },
+        {
+          "check": "summary.dob exists null",
+          "ok": true,
+          "got": {
+            "high": 2,
+            "medium": 0,
+            "low": 0,
+            "columns": [
+              "dob"
+            ]
+          }
+        },
+        {
+          "check": "summary.dob.columns not_contains \"customer_since\"",
+          "ok": true,
+          "got": [
+            "dob"
+          ]
+        },
+        {
+          "check": "reasons contains \"dob\"",
+          "ok": true,
+          "got": [
+            "dob cannot go to vendor, even masked; remove the column or the records"
+          ]
+        },
+        {
+          "check": "$stdout not_contains \"21/07/1988\"",
+          "ok": true,
+          "got": "{\n  \"file\": \"loyalty_members.csv\",\n  \"destination\": \"vendor\",\n  \"verdict\": \"do_not_share\",\n  \"reasons\": [\n    \"dob cannot go to vendor, even masked; remove the ..."
+        }
+      ]
+    }
   ]
 }

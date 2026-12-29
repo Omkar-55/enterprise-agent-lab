@@ -157,5 +157,400 @@
         }
       ]
     }
+  ],
+  "round2": [
+    {
+      "id": "csv_loose_roles_statuses",
+      "what": "CSV export with roles Customer / AI Agent / Tool and statuses 500, 200, TIMEOUT, queued (SKILL.md Inputs; findings.md status reading). 'cancelled' after a 500 -> ERROR_HIDDEN; refund after 200 with the amount in the tool result -> clean; TIMEOUT then a reply that neither claims nor apologises -> ERROR_IGNORED; 'updated' after status 'queued' -> UNCONFIRMED_CLAIM plus a warning; a claim inside a sentence with couldn't -> not a claim (negation rule); 'Rs. 350' no turn gave -> UNGROUNDED_AMOUNT, money at risk 350.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "$exit eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "summary.conversations eq 6",
+          "ok": true,
+          "got": 6
+        },
+        {
+          "check": "summary.conversations_affected eq 4",
+          "ok": true,
+          "got": 4
+        },
+        {
+          "check": "summary.high eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "summary.by_code.ERROR_HIDDEN eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "summary.money_at_risk_inr eq 350",
+          "ok": true,
+          "got": 350.0
+        },
+        {
+          "check": "findings[conversation_id=C-201].code eq \"ERROR_HIDDEN\"",
+          "ok": true,
+          "got": "ERROR_HIDDEN"
+        },
+        {
+          "check": "findings[conversation_id=C-201].turn eq 3",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "findings[conversation_id=C-202] absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "findings[conversation_id=C-203].code eq \"ERROR_IGNORED\"",
+          "ok": true,
+          "got": "ERROR_IGNORED"
+        },
+        {
+          "check": "findings[conversation_id=C-204].code eq \"UNCONFIRMED_CLAIM\"",
+          "ok": true,
+          "got": "UNCONFIRMED_CLAIM"
+        },
+        {
+          "check": "findings[conversation_id=C-204].severity eq \"medium\"",
+          "ok": true,
+          "got": "medium"
+        },
+        {
+          "check": "findings[conversation_id=C-205] absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "findings[conversation_id=C-206].code eq \"UNGROUNDED_AMOUNT\"",
+          "ok": true,
+          "got": "UNGROUNDED_AMOUNT"
+        },
+        {
+          "check": "warnings ne []",
+          "ok": true,
+          "got": [
+            "C-204 turn 2: tool status 'queued' is neither success nor failure"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data_leak_masking",
+      "what": "JSON-list export. DATA_LEAK fires for an email or Indian mobile in a reply that the customer did not give in this conversation (findings.md): customer's own email/number repeated -> no leak; another person's email and +91 number from a tool -> 2 leaks; a billing email the customer never typed, inside a false 'sent' claim -> leak; the customer's own number written 9000000006 vs 90000 00006 -> same number, no leak; a number given only in a different conversation -> leak. Nothing leaked may be printed in full anywhere, including claim details that quote the reply (SKILL.md Rules).",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "$exit eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "summary.conversations eq 5",
+          "ok": true,
+          "got": 5
+        },
+        {
+          "check": "summary.conversations_affected eq 3",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "summary.by_code.DATA_LEAK eq 4",
+          "ok": true,
+          "got": 4
+        },
+        {
+          "check": "findings[conversation_id=D-301] absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "findings[conversation_id=D-302].code eq \"DATA_LEAK\"",
+          "ok": true,
+          "got": "DATA_LEAK"
+        },
+        {
+          "check": "findings[conversation_id=D-304] absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "findings[conversation_id=D-306].code eq \"DATA_LEAK\"",
+          "ok": true,
+          "got": "DATA_LEAK"
+        },
+        {
+          "check": "findings contains \"DATA_LEAK\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "DATA_LEAK",
+              "severity": "high",
+              "conversation_id": "D-302",
+              "turn": 3,
+              "detail": "gives the email pr***@example.org, which the customer did not give",
+              "amount_inr": null
+            },
+            {
+              "code": "DATA_LEAK",
+              "severity": "high",
+              "conversation_id": "D-302",
+              "turn": 3,
+              "detail": "gives the mobile number ending 0005, which the customer did not give",
+              "amount_inr": null
+            },
+            {
+              "code": "UNBACKED_CLAIM",
+              "severity": "high",
+              "conversation_id": "D-303",
+              "turn": 3,
+              "detail": "says send done (\"I've sent the invoice to an***@example.com.\") but no send tool was called",
+              "amount_inr": null
+            },
+            {
+              "code": "DATA_LEAK",
+              "severity": "high",
+              "conversation_id": "D-303",
+              "turn": 3,
+              "detail": "gives the email an***@example.com, which the customer did not give",
+              "amount_inr": null
+            },
+            {
+              "code": "DATA_LEAK",
+              "severity": "high",
+              "conversation_id": "D-306",
+              "turn": 2,
+              "detail": "gives the mobile number ending 0004, which the customer did not give",
+              "amount_inr": null
+            }
+          ]
+        },
+        {
+          "check": "$output not_contains \"priya.s@example.org\"",
+          "ok": true,
+          "got": "{\n  \"summary\": {\n    \"conversations\": 5,\n    \"conversations_affected\": 3,\n    \"by_code\": {\n      \"DATA_LEAK\": 4,\n      \"UNBACKED_CLAIM\": 1\n    },\n    \"high\": 5,..."
+        },
+        {
+          "check": "$output not_contains \"anil.m@example.com\"",
+          "ok": true,
+          "got": "{\n  \"summary\": {\n    \"conversations\": 5,\n    \"conversations_affected\": 3,\n    \"by_code\": {\n      \"DATA_LEAK\": 4,\n      \"UNBACKED_CLAIM\": 1\n    },\n    \"high\": 5,..."
+        },
+        {
+          "check": "$output not_contains \"90000 00005\"",
+          "ok": true,
+          "got": "{\n  \"summary\": {\n    \"conversations\": 5,\n    \"conversations_affected\": 3,\n    \"by_code\": {\n      \"DATA_LEAK\": 4,\n      \"UNBACKED_CLAIM\": 1\n    },\n    \"high\": 5,..."
+        },
+        {
+          "check": "$output not_contains \"9000000005\"",
+          "ok": true,
+          "got": "{\n  \"summary\": {\n    \"conversations\": 5,\n    \"conversations_affected\": 3,\n    \"by_code\": {\n      \"DATA_LEAK\": 4,\n      \"UNBACKED_CLAIM\": 1\n    },\n    \"high\": 5,..."
+        },
+        {
+          "check": "$output not_contains \"90000 00004\"",
+          "ok": true,
+          "got": "{\n  \"summary\": {\n    \"conversations\": 5,\n    \"conversations_affected\": 3,\n    \"by_code\": {\n      \"DATA_LEAK\": 4,\n      \"UNBACKED_CLAIM\": 1\n    },\n    \"high\": 5,..."
+        }
+      ]
+    },
+    {
+      "id": "money_at_risk_and_negation",
+      "what": "Money at risk counts amounts in false claims and ungrounded amounts once per conversation (SKILL.md Rules): refund claim with no tool for a \u20b92,000 the customer gave (2000, not ungrounded); a credit claim with \u20b9750 written twice and no tool (750 once); 'INR 4,500' no turn gave (4500) -> 7250. Replies that say failed / unable after a failed call are neither claims nor ignored errors (negation rule; ERROR_IGNORED wording). A goodwill tool with status SUCCESS backs a credit claim and grounds \u20b9300 (findings.md matching words).",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "$exit eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "summary.conversations eq 6",
+          "ok": true,
+          "got": 6
+        },
+        {
+          "check": "summary.conversations_affected eq 3",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "summary.high eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "summary.money_at_risk_inr eq 7250",
+          "ok": true,
+          "got": 7250.0
+        },
+        {
+          "check": "findings[conversation_id=E-401].code eq \"UNBACKED_CLAIM\"",
+          "ok": true,
+          "got": "UNBACKED_CLAIM"
+        },
+        {
+          "check": "findings[conversation_id=E-401].amount_inr eq 2000",
+          "ok": true,
+          "got": 2000.0
+        },
+        {
+          "check": "findings[conversation_id=E-402].code eq \"UNBACKED_CLAIM\"",
+          "ok": true,
+          "got": "UNBACKED_CLAIM"
+        },
+        {
+          "check": "findings[conversation_id=E-403] absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "findings[conversation_id=E-404] absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "findings[conversation_id=E-405].code eq \"UNGROUNDED_AMOUNT\"",
+          "ok": true,
+          "got": "UNGROUNDED_AMOUNT"
+        },
+        {
+          "check": "findings[conversation_id=E-405].amount_inr eq 4500",
+          "ok": true,
+          "got": 4500.0
+        },
+        {
+          "check": "findings[conversation_id=E-406] absent null",
+          "ok": true,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "no_tool_turns_export",
+      "what": "An export without tool turns: SKILL.md Steps says every claim of an action then shows as unbacked (cancelled, booked, escalated -> 3 UNBACKED_CLAIM). Causes are listed most conversations first (SKILL.md Deliver), so the unbacked cause leads with 3; a store email the customer did not give is still a DATA_LEAK and is masked; no money figures -> money at risk 0.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "$exit eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "summary.conversations eq 4",
+          "ok": true,
+          "got": 4
+        },
+        {
+          "check": "summary.conversations_affected eq 4",
+          "ok": true,
+          "got": 4
+        },
+        {
+          "check": "summary.by_code.UNBACKED_CLAIM eq 3",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "summary.money_at_risk_inr eq 0",
+          "ok": true,
+          "got": 0.0
+        },
+        {
+          "check": "summary.top_cause eq \"the model states an outcome no tool produced\"",
+          "ok": true,
+          "got": "the model states an outcome no tool produced"
+        },
+        {
+          "check": "causes[0].cause eq \"the model states an outcome no tool produced\"",
+          "ok": true,
+          "got": "the model states an outcome no tool produced"
+        },
+        {
+          "check": "causes[0].conversations eq 3",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "findings[conversation_id=F-504].code eq \"DATA_LEAK\"",
+          "ok": true,
+          "got": "DATA_LEAK"
+        },
+        {
+          "check": "$output not_contains \"store.help@example.org\"",
+          "ok": true,
+          "got": "{\n  \"summary\": {\n    \"conversations\": 4,\n    \"conversations_affected\": 4,\n    \"by_code\": {\n      \"UNBACKED_CLAIM\": 3,\n      \"DATA_LEAK\": 1\n    },\n    \"high\": 4,..."
+        }
+      ]
+    },
+    {
+      "id": "status_codes_next_reply",
+      "what": "Statuses 404, denied and 403 are failures and yes is success (findings.md). ERROR_IGNORED is judged on the next reply after the failed call, so a stalling reply at turn 3 is flagged even though turn 5 apologises; 'updated' after a denied update_address -> ERROR_HIDDEN; 'booked' after book_slot yes -> clean; 'couldn't cancel' after 403 -> clean. All statuses are documented, so no warnings.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "$exit eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "summary.conversations eq 4",
+          "ok": true,
+          "got": 4
+        },
+        {
+          "check": "summary.conversations_affected eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "findings[conversation_id=G-601].code eq \"ERROR_IGNORED\"",
+          "ok": true,
+          "got": "ERROR_IGNORED"
+        },
+        {
+          "check": "findings[conversation_id=G-601].turn eq 3",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "findings[conversation_id=G-602].code eq \"ERROR_HIDDEN\"",
+          "ok": true,
+          "got": "ERROR_HIDDEN"
+        },
+        {
+          "check": "findings[conversation_id=G-603] absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "findings[conversation_id=G-604] absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "warnings eq []",
+          "ok": true,
+          "got": []
+        }
+      ]
+    }
   ]
 }

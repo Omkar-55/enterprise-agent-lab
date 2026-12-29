@@ -212,5 +212,267 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "pack_rounding_moq",
+      "what": "250 l from 20-litre drums rounds up to 13 drums (50,700); 1,000 each per dozen rounds up to 84 dozen (6,720); a 300-litre MOQ bills 300 l (57,000) and is flagged; box of 100 gives 10 boxes. SKILL description: rounds to whole packs and minimum order quantities; freight once per supplier.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "suppliers[supplier=Kestrel Supplies].lines.R-01.quote_units eq 13",
+          "ok": true,
+          "got": 13
+        },
+        {
+          "check": "suppliers[supplier=Kestrel Supplies].lines.R-01.line_cost eq 50700.0",
+          "ok": true,
+          "got": 50700.0
+        },
+        {
+          "check": "suppliers[supplier=Kestrel Supplies].lines.R-02.quote_units eq 84",
+          "ok": true,
+          "got": 84
+        },
+        {
+          "check": "suppliers[supplier=Kestrel Supplies].lines.R-02.line_cost eq 6720.0",
+          "ok": true,
+          "got": 6720.0
+        },
+        {
+          "check": "suppliers[supplier=Kestrel Supplies].landed_cost eq 59420.0",
+          "ok": true,
+          "got": 59420.0
+        },
+        {
+          "check": "suppliers[supplier=Larkspur Traders].lines.R-01.quote_units eq 300",
+          "ok": true,
+          "got": 300.0
+        },
+        {
+          "check": "suppliers[supplier=Larkspur Traders].lines.R-01.line_cost eq 57000.0",
+          "ok": true,
+          "got": 57000.0
+        },
+        {
+          "check": "suppliers[supplier=Larkspur Traders].lines.R-02.quote_units eq 10",
+          "ok": true,
+          "got": 10
+        },
+        {
+          "check": "suppliers[supplier=Larkspur Traders].landed_cost eq 64000.0",
+          "ok": true,
+          "got": 64000.0
+        },
+        {
+          "check": "suppliers[supplier=Larkspur Traders].issues contains \"R-01\"",
+          "ok": true,
+          "got": [
+            "R-01: minimum order 300 l, need 250"
+          ]
+        },
+        {
+          "check": "recommendation.award_to eq \"Kestrel Supplies\"",
+          "ok": true,
+          "got": "Kestrel Supplies"
+        }
+      ]
+    },
+    {
+      "id": "uncomparable_and_split",
+      "what": "A per-box quote with no pack size is UNCOMPARABLE (Rules: never convert a unit it cannot compare) and a supplier missing an item is not comparable, so the cheaper Marigold and Osprey cannot win; the split award still takes Marigold's valid W-01 and Osprey's W-02 plus each freight: 86,000 + 25,000 + 1,000 = 1,12,000 vs Nightjar 1,31,000 (as Metro in the example).",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "suppliers[supplier=Marigold Pack].comparable eq false",
+          "ok": true,
+          "got": false
+        },
+        {
+          "check": "suppliers[supplier=Marigold Pack].lines.W-02.status eq \"UNCOMPARABLE\"",
+          "ok": true,
+          "got": "UNCOMPARABLE"
+        },
+        {
+          "check": "suppliers[supplier=Osprey Box Co].comparable eq false",
+          "ok": true,
+          "got": false
+        },
+        {
+          "check": "suppliers[supplier=Osprey Box Co].not_comparable_because contains \"W-01\"",
+          "ok": true,
+          "got": [
+            "did not quote W-01"
+          ]
+        },
+        {
+          "check": "suppliers[supplier=Nightjar Industrial].landed_cost eq 131000.0",
+          "ok": true,
+          "got": 131000.0
+        },
+        {
+          "check": "recommendation.award_to eq \"Nightjar Industrial\"",
+          "ok": true,
+          "got": "Nightjar Industrial"
+        },
+        {
+          "check": "split_award.landed_cost eq 112000.0",
+          "ok": true,
+          "got": 112000.0
+        },
+        {
+          "check": "split_award.saving_vs_single_award eq 19000.0",
+          "ok": true,
+          "got": 19000.0
+        },
+        {
+          "check": "split_award.per_item.W-02.supplier eq \"Osprey Box Co\"",
+          "ok": true,
+          "got": "Osprey Box Co"
+        }
+      ]
+    },
+    {
+      "id": "fx_terms_late_expired",
+      "what": "USD and EUR quotes convert at the fx file (80, 90) including freight; 90-day terms are worth 1,44,000 x 12% x 60/365 = 2,840.55 (sourcing_policy, as Shieldwell in the example); a 25-day lead misses the 20 Jan date (22 days away) so both items are late; a quote valid until 20 Dec 2026 is expired.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "suppliers[supplier=Pelican Global].freight eq 8000.0",
+          "ok": true,
+          "got": 8000.0
+        },
+        {
+          "check": "suppliers[supplier=Pelican Global].landed_cost eq 144000.0",
+          "ok": true,
+          "got": 144000.0
+        },
+        {
+          "check": "suppliers[supplier=Pelican Global].payment_terms_value eq 2840.55",
+          "ok": true,
+          "got": 2840.55
+        },
+        {
+          "check": "suppliers[supplier=Pelican Global].effective_cost eq 141159.45",
+          "ok": true,
+          "got": 141159.45
+        },
+        {
+          "check": "suppliers[supplier=Pelican Global].late_for eq []",
+          "ok": true,
+          "got": []
+        },
+        {
+          "check": "suppliers[supplier=Quetzal Electric].landed_cost eq 139500.0",
+          "ok": true,
+          "got": 139500.0
+        },
+        {
+          "check": "suppliers[supplier=Quetzal Electric].late_for contains \"K-01\"",
+          "ok": true,
+          "got": [
+            "K-01",
+            "K-02"
+          ]
+        },
+        {
+          "check": "suppliers[supplier=Quetzal Electric].late_for contains \"K-02\"",
+          "ok": true,
+          "got": [
+            "K-01",
+            "K-02"
+          ]
+        },
+        {
+          "check": "suppliers[supplier=Robin Electricals].expired eq true",
+          "ok": true,
+          "got": true
+        },
+        {
+          "check": "suppliers[supplier=Pelican Global].expired eq false",
+          "ok": true,
+          "got": false
+        }
+      ]
+    },
+    {
+      "id": "unknown_currency",
+      "what": "A GBP quote with no GBP rate in the fx file must not be converted or awarded (Rules: ask for the rates to use; never convert what it cannot compare): the INR supplier wins or the script stops, and GBP is named either way. If the script stops, the award_to check is meant to pass as absent-not-equal.",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$output contains \"GBP\"",
+          "ok": true,
+          "got": "error: Umber Safety: no exchange rate for GBP in the rates file\n"
+        },
+        {
+          "check": "recommendation.award_to ne \"Umber Safety\"",
+          "ok": true,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "litre_kg_bag",
+      "what": "A per-'litre' quote against an RFQ in 'l' is the same unit (SKILL description lists litre); a 25 kg bag with pack_size converts 250 kg to 10 bags; a 20-litre can with pack_size converts 100 l to 5 cans (pack_size = RFQ units per quote unit, SKILL Inputs). Tern 26,000 beats Sparrow 27,000.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "suppliers[supplier=Sparrow Chem].lines.C-01.status eq \"OK\"",
+          "ok": true,
+          "got": "OK"
+        },
+        {
+          "check": "suppliers[supplier=Sparrow Chem].lines.C-01.line_cost eq 12000.0",
+          "ok": true,
+          "got": 12000.0
+        },
+        {
+          "check": "suppliers[supplier=Sparrow Chem].lines.C-02.quote_units eq 10",
+          "ok": true,
+          "got": 10
+        },
+        {
+          "check": "suppliers[supplier=Sparrow Chem].lines.C-02.line_cost eq 14000.0",
+          "ok": true,
+          "got": 14000.0
+        },
+        {
+          "check": "suppliers[supplier=Sparrow Chem].landed_cost eq 27000.0",
+          "ok": true,
+          "got": 27000.0
+        },
+        {
+          "check": "suppliers[supplier=Tern Hygiene].lines.C-01.quote_units eq 5",
+          "ok": true,
+          "got": 5
+        },
+        {
+          "check": "suppliers[supplier=Tern Hygiene].landed_cost eq 26000.0",
+          "ok": true,
+          "got": 26000.0
+        },
+        {
+          "check": "suppliers[supplier=Tern Hygiene].comparable eq true",
+          "ok": true,
+          "got": true
+        },
+        {
+          "check": "recommendation.award_to eq \"Tern Hygiene\"",
+          "ok": true,
+          "got": "Tern Hygiene"
+        }
+      ]
+    }
   ]
 }

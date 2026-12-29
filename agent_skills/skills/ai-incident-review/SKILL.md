@@ -40,6 +40,10 @@ team can act on.
    - the high findings, each with conversation and turn, for a person to confirm;
    - the conversations to add to the eval set, so the fix is tested.
 
+## Exit codes
+
+0 when there are no high findings, 1 when there is at least one, 2 when the input can't be read.
+
 ## Rules
 
 - These are rule-based checks on the words. Call each high finding an incident

@@ -152,7 +152,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 491 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 492 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -710,6 +710,28 @@ exports (kind/bug, emoji labels, Release-Note -) was pushed first at 0 of 3, and
 meaning, 3 of 3 after the fix. [What messy files taught us](MESSY_FILES.md) pulls the lessons from
 all of these rounds together.
 
+**A blind round, written by someone who had not seen the scripts.** Every round above was written by the same
+person who wrote the scripts. So for the three AI PM skills and the five older skills trusted least, a separate helper
+read only each skill's SKILL.md, references, examples and example output, never its code, and wrote 39 new cases.
+They were pushed before any script ran on them, and the first run is recorded as it came out:
+
+| Skill | Blind round, first run | What it found |
+|---|---|---|
+| [agent-autonomy-policy](skills/agent-autonomy-policy/heldout/RESULTS.md) | 2 of 5 | Exit code not documented (all three misses) |
+| [ai-incident-review](skills/ai-incident-review/heldout/RESULTS.md) | 0 of 5 | Exit code not documented; one finding quoted another person's email in full |
+| [ai-build-buy-wait](skills/ai-build-buy-wait/heldout/RESULTS.md) | 4 of 5 | A 4% lead not called a close call when the top option failed a requirement |
+| [gst-itc-reconciliation](skills/gst-itc-reconciliation/heldout/RESULTS.md) | 4 of 4 | - |
+| [rfq-bid-comparison](skills/rfq-bid-comparison/heldout/RESULTS.md) | 4 of 5 | A per-dozen quote costed at 83.33 dozen, not 84 whole dozen |
+| [pii-exposure-check](skills/pii-exposure-check/heldout/RESULTS.md) | 5 of 5 | - |
+| [contract-obligations](skills/contract-obligations/heldout/RESULTS.md) | 5 of 5 | - |
+| [sales-commission-calc](skills/sales-commission-calc/heldout/RESULTS.md) | 4 of 5 | A deal closed before the period dropped without a word |
+| **All eight** | **28 of 39** | |
+
+Eight of the eleven misses were one documentation gap: the two scripts exit 1 when they find something serious, and
+their SKILL.md did not say so. The SKILL.md files now state their exit codes, and those eight checks were corrected,
+which each RESULTS.md records. The other four were real and are fixed: the masked quote, the close call, whole dozens,
+and the pre-period deal, which now shows as an exception to check against an earlier statement.
+
 **Limits.** Round 2 was written by the same person who then wrote the fixes, before writing them. They are new files,
 not a blind test. Seven expected results were corrected because the case itself was wrong (an invoice above the
 auto-approve limit expected to approve, a mistyped total, checks that matched a run's name), and each RESULTS.md says
@@ -853,7 +875,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (491 tests, no network):** every script on every example
+- **Tested here (492 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates

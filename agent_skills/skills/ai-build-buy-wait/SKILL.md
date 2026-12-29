@@ -41,6 +41,10 @@ Waiting is an option too, because model and vendor prices fall.
    - the assumptions the answer is most sensitive to (value per task, the wait
      price drop), and what to check before deciding.
 
+## Exit codes
+
+0 when it gives a recommendation (including none), 2 when the input can't be read or a figure is blank.
+
 ## Rules
 
 - A blank figure is not zero. Ask for it.

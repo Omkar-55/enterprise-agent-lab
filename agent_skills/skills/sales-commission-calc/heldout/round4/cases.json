@@ -231,5 +231,7 @@
     ]
    ]
   }
- ]
+ ],
+ "first_run": "4 of 5",
+ "notes": "First run 4 of 5. Real miss: a deal closed before the period, and not cancelled, was dropped without a word, though the description promises deals outside the period are listed as exceptions. It is now an exception (check it was paid on an earlier statement), a deal with no close date is too, and a pre-period cancellation outside the clawback window gets a line saying so. Also, a duplicate line no longer counts twice towards the split check. Fixes were made from this round, so it now counts as seen."
 }

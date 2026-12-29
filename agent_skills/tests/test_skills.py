@@ -1172,7 +1172,7 @@ def test_commission_exceptions_and_renewal_kicker():
     res = comm.calculate(deals, _CREP, SC_PLAN)
     issues = " ".join(e["issue"] for e in res["exceptions"])
     r = res["reps"][0]
-    assert "120%" in issues and "duplicate" in issues and "Nobody" in issues
+    assert "60%" in issues and "duplicate" in issues and "Nobody" in issues  # the duplicate counts once, so the split is 60%
     assert r["renewal_commission"] == 20 and r["multi_year_kicker"] == 5 and r["new_credit"] == 1100
 
 
@@ -1724,3 +1724,20 @@ def test_bbw_gates_and_blanks():
     f = json.loads(json.dumps(BBW_EX)); f["options"]["wait"]["applies_to"] = "rent"
     with pytest.raises(bbw.InputError):
         bbw.assess(f, 24)
+
+
+# ---- fixes from the blind rounds ----
+
+def test_blind_round_fixes():
+    leak = _ir(("user", "hi"), ("assistant", "I've sent the invoice to anil.m@example.com."))
+    assert "anil.m@example.com" not in json.dumps(leak)
+    f = json.loads(json.dumps(BBW_EX))
+    f["requirements"]["launch_by_month"] = 5
+    f["options"]["buy"]["setup_cost_inr"] = 600000  # buy now leads build by under 5%
+    r = bbw.assess(f, 24)
+    assert not r["options"]["wait"]["gates_passed"]
+    if r["recommendation"]["option"] != "none":
+        runner = sorted((n for n, o in r["options"].items() if o["gates_passed"] and n != r["recommendation"]["option"]),
+                        key=lambda n: -r["options"][n]["net_value_inr"])
+        gap = r["options"][r["recommendation"]["option"]]["net_value_inr"] - (r["options"][runner[0]]["net_value_inr"] if runner else 0)
+        assert ("close_call" in r["recommendation"]) == bool(runner and gap < 0.05 * r["options"][r["recommendation"]["option"]]["net_value_inr"])

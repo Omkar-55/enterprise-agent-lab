@@ -200,8 +200,9 @@ def compare(rfq, quotes, fx, policy, as_of):
         if n is None:
             s["lines"][iid] = {"status": "UNCOMPARABLE", "detail": f"quoted per {q.get('quote_unit')!r}, RFQ asks for {it['unit']!r}; give a pack size"}
             continue
-        if pack:
-            n = math.ceil(n - 1e-9)  # whole packs
+        qu, nu = unit(q.get("quote_unit") or it["unit"]), unit(it["unit"])
+        if pack or (qu and nu and qu[0] == "count" and qu[1] > nu[1]):
+            n = math.ceil(n - 1e-9)  # whole packs: a box, or a dozen against pieces, is bought whole
         moq = num(q.get("moq"), f"{name} {iid} moq", 0.0)
         if moq and n < moq:
             s["issues"].append(f"{iid}: minimum order {moq:g} {q.get('quote_unit') or it['unit']}, need {n:g}")

@@ -119,5 +119,377 @@
         }
       ]
     }
+  ],
+  "round2": [
+    {
+      "id": "loose_figures_buy_wins",
+      "what": "Figures written loosely (\"20,000\", \u20b912, \u20b96,00,000, Rs. 2, 92%, Yes, \"3 months\", \"40%\") must read as numbers (SKILL.md Inputs). method.md sums over the 24-month horizon the example output uses: build monthly 20000x(12-2)-80000=120000, net 21x120000-600000=1,920,000, payback month 8; buy 110000/month, net 23x110000-50000=2,480,000, payback month 2; wait-for-build cost 1.2, 136000/month, launch 4+3=7, net 17x136000-600000=1,712,000, payback month 12. Buy leads by 22.6%, not a close call. Crossover 49T=1,540,000 -> about 31,428-31,429 tasks, above it build (lower cost per task). Not differentiating, so no competitor caution.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "recommendation.option eq \"buy\"",
+          "ok": true,
+          "got": "buy"
+        },
+        {
+          "check": "options.build.monthly_net_after_launch_inr eq 120000",
+          "ok": true,
+          "got": 120000.0
+        },
+        {
+          "check": "options.build.net_value_inr eq 1920000",
+          "ok": true,
+          "got": 1920000.0
+        },
+        {
+          "check": "options.build.payback_month eq 8",
+          "ok": true,
+          "got": 8
+        },
+        {
+          "check": "options.build.launch_month eq 3",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "options.buy.monthly_net_after_launch_inr eq 110000",
+          "ok": true,
+          "got": 110000.0
+        },
+        {
+          "check": "options.buy.net_value_inr eq 2480000",
+          "ok": true,
+          "got": 2480000.0
+        },
+        {
+          "check": "options.buy.payback_month eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "options.buy.gates_passed eq true",
+          "ok": true,
+          "got": true
+        },
+        {
+          "check": "options.buy.notes contains \"200,000\"",
+          "ok": true,
+          "got": [
+            "leaving the vendor later costs 200,000"
+          ]
+        },
+        {
+          "check": "options.wait.launch_month eq 7",
+          "ok": true,
+          "got": 7
+        },
+        {
+          "check": "options.wait.net_value_inr gte 1711999",
+          "ok": true,
+          "got": 1712000.0
+        },
+        {
+          "check": "options.wait.net_value_inr lte 1712001",
+          "ok": true,
+          "got": 1712000.0
+        },
+        {
+          "check": "options.wait.payback_month eq 12",
+          "ok": true,
+          "got": 12
+        },
+        {
+          "check": "options.wait.waits_for.then eq \"build\"",
+          "ok": true,
+          "got": "build"
+        },
+        {
+          "check": "build_overtakes_buy.tasks_per_month gte 31428",
+          "ok": true,
+          "got": 31429
+        },
+        {
+          "check": "build_overtakes_buy.tasks_per_month lte 31429",
+          "ok": true,
+          "got": 31429
+        },
+        {
+          "check": "build_overtakes_buy.above_it eq \"build\"",
+          "ok": true,
+          "got": "build"
+        },
+        {
+          "check": "build_overtakes_buy.now eq 20000",
+          "ok": true,
+          "got": 20000
+        },
+        {
+          "check": "$stdout not_contains \"competitors\"",
+          "ok": true,
+          "got": "{\n  \"feature\": \"Invoice field extraction assistant\",\n  \"horizon_months\": 24,\n  \"recommendation\": {\n    \"option\": \"buy\",\n    \"why\": [\n      \"worth 2,480,000 over..."
+        }
+      ]
+    },
+    {
+      "id": "data_residency_gate",
+      "what": "Requirements are gates (SKILL.md Rules): the vendor keeps data outside India while the requirement says yes, so buy (net 23x370000-100000=8,410,000) and wait-for-buy (the same vendor tool after the wait, method.md; net 20x410000-100000=8,100,000) both miss a gate and must not be recommended however much they are worth; build (18x200000-2,000,000=1,600,000, payback month 16) is the only option that meets every requirement.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "recommendation.option eq \"build\"",
+          "ok": true,
+          "got": "build"
+        },
+        {
+          "check": "options.build.gates_passed eq true",
+          "ok": true,
+          "got": true
+        },
+        {
+          "check": "options.build.net_value_inr eq 1600000",
+          "ok": true,
+          "got": 1600000.0
+        },
+        {
+          "check": "options.build.payback_month eq 16",
+          "ok": true,
+          "got": 16
+        },
+        {
+          "check": "options.buy.gates_passed eq false",
+          "ok": true,
+          "got": false
+        },
+        {
+          "check": "options.buy.gates_failed ne []",
+          "ok": true,
+          "got": [
+            "data is not kept in India"
+          ]
+        },
+        {
+          "check": "options.buy.net_value_inr eq 8410000",
+          "ok": true,
+          "got": 8410000.0
+        },
+        {
+          "check": "options.wait.gates_passed eq false",
+          "ok": true,
+          "got": false
+        },
+        {
+          "check": "options.wait.launch_month eq 4",
+          "ok": true,
+          "got": 4
+        },
+        {
+          "check": "options.wait.net_value_inr eq 8100000",
+          "ok": true,
+          "got": 8100000.0
+        }
+      ]
+    },
+    {
+      "id": "deadline_gate_close_call",
+      "what": "Wait-for-buy launches at 5+1=6, after launch_by_month 5, so it misses the deadline gate even though it is worth most (18 x 1,44,500 - 60,000=2,541,000). Of the rest, buy 23 x 95,000 - 60,000=2,125,000 leads build 21 x 1,40,000 - 9,00,000=2,040,000 by 85,000 = 4% of the best value, under 5%, so it is a close call (method.md; SKILL.md Rules). The feature is differentiating and a bought tool is recommended, so the competitor caution shows (as in the example output). Crossover 64.5T=2,020,000 -> about 31,317-31,318, above it build; now 30,000.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "recommendation.option eq \"buy\"",
+          "ok": true,
+          "got": "buy"
+        },
+        {
+          "check": "recommendation.close_call contains \"5%\"",
+          "ok": true,
+          "got": "buy leads build by 85,000, under 5% of its value; a small change in the assumptions could reverse it"
+        },
+        {
+          "check": "recommendation.caution contains \"competitors\"",
+          "ok": true,
+          "got": "the feature is marked differentiating: a bought tool is also available to competitors"
+        },
+        {
+          "check": "options.build.net_value_inr eq 2040000",
+          "ok": true,
+          "got": 2040000.0
+        },
+        {
+          "check": "options.build.payback_month eq 10",
+          "ok": true,
+          "got": 10
+        },
+        {
+          "check": "options.buy.net_value_inr eq 2125000",
+          "ok": true,
+          "got": 2125000.0
+        },
+        {
+          "check": "options.buy.gates_passed eq true",
+          "ok": true,
+          "got": true
+        },
+        {
+          "check": "options.wait.launch_month eq 6",
+          "ok": true,
+          "got": 6
+        },
+        {
+          "check": "options.wait.gates_passed eq false",
+          "ok": true,
+          "got": false
+        },
+        {
+          "check": "options.wait.gates_failed ne []",
+          "ok": true,
+          "got": [
+            "launches in month 6, after the month 5 deadline"
+          ]
+        },
+        {
+          "check": "options.wait.net_value_inr gte 2540999",
+          "ok": true,
+          "got": 2541000.0
+        },
+        {
+          "check": "options.wait.net_value_inr lte 2541001",
+          "ok": true,
+          "got": 2541000.0
+        },
+        {
+          "check": "build_overtakes_buy.tasks_per_month gte 31317",
+          "ok": true,
+          "got": 31318
+        },
+        {
+          "check": "build_overtakes_buy.tasks_per_month lte 31318",
+          "ok": true,
+          "got": 31318
+        },
+        {
+          "check": "build_overtakes_buy.above_it eq \"build\"",
+          "ok": true,
+          "got": "build"
+        },
+        {
+          "check": "build_overtakes_buy.now eq 30000",
+          "ok": true,
+          "got": 30000
+        }
+      ]
+    },
+    {
+      "id": "blank_value_per_task",
+      "what": "value_per_task_inr is blank. SKILL.md Rules: 'A blank figure is not zero. Ask for it.' Every option's value depends on it, so the run must stop rather than produce a recommendation from a zero, and the message should name the field.",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit ne 0",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$output contains \"value_per_task\"",
+          "ok": true,
+          "got": "error: feature: value_per_task_inr is blank; give a figure (0 if it really is nothing)\n"
+        }
+      ]
+    },
+    {
+      "id": "wait_inherits_quality_gate",
+      "what": "Build is worth most (22x400000-500000=8,300,000) but its 87% is under the 90% bar; waiting for build is the same build started later (method.md), so it misses the same gate despite 19x425000-500000=7,575,000 (launch 3+2=5). Only buy (23x250000-200000=5,550,000, payback month 2) passes, so it is recommended (SKILL.md Rules: gates). Exit cost is noted, not subtracted, as in the example output.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "recommendation.option eq \"buy\"",
+          "ok": true,
+          "got": "buy"
+        },
+        {
+          "check": "options.build.gates_passed eq false",
+          "ok": true,
+          "got": false
+        },
+        {
+          "check": "options.build.gates_failed ne []",
+          "ok": true,
+          "got": [
+            "quality 87% is below the 90% minimum"
+          ]
+        },
+        {
+          "check": "options.build.net_value_inr eq 8300000",
+          "ok": true,
+          "got": 8300000.0
+        },
+        {
+          "check": "options.build.payback_month eq 4",
+          "ok": true,
+          "got": 4
+        },
+        {
+          "check": "options.wait.gates_passed eq false",
+          "ok": true,
+          "got": false
+        },
+        {
+          "check": "options.wait.launch_month eq 5",
+          "ok": true,
+          "got": 5
+        },
+        {
+          "check": "options.wait.net_value_inr eq 7575000",
+          "ok": true,
+          "got": 7575000.0
+        },
+        {
+          "check": "options.buy.net_value_inr eq 5550000",
+          "ok": true,
+          "got": 5550000.0
+        },
+        {
+          "check": "options.buy.payback_month eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "options.buy.notes contains \"500,000\"",
+          "ok": true,
+          "got": [
+            "leaving the vendor later costs 500,000"
+          ]
+        }
+      ]
+    }
   ]
 }

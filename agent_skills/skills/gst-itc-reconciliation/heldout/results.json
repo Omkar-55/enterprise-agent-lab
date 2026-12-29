@@ -226,5 +226,280 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "messy_formats",
+      "what": "Day-first dates, Rs./INR/rupee-sign amounts with Indian grouping, and invoice numbers differing only in case, slashes, hyphens, spaces and leading zeros (AP/26-27/0045 vs ap-26-27-45, BF 0778 vs BF-778) must all MATCH (SKILL Inputs; reading_the_recon Cautions: ignores case, spaces, slashes, leading zeros); a 0.40 gap is inside the 1.0 tolerance.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "summary.counts.MATCHED eq 3",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "rows[invoice_no=AP/26-27/0045].status eq \"MATCHED\"",
+          "ok": true,
+          "got": "MATCHED"
+        },
+        {
+          "check": "rows[invoice_no=AP/26-27/0101].status eq \"MATCHED\"",
+          "ok": true,
+          "got": "MATCHED"
+        },
+        {
+          "check": "rows[invoice_no=BF 0778].status eq \"MATCHED\"",
+          "ok": true,
+          "got": "MATCHED"
+        },
+        {
+          "check": "summary.itc_in_books eq 49500.4",
+          "ok": true,
+          "got": 49500.4
+        },
+        {
+          "check": "summary.itc_in_2b eq 49500.0",
+          "ok": true,
+          "got": 49500.0
+        },
+        {
+          "check": "summary.itc_claimable_now gte 49500.0",
+          "ok": true,
+          "got": 49500.4
+        },
+        {
+          "check": "summary.itc_claimable_now lte 49500.4",
+          "ok": true,
+          "got": 49500.4
+        },
+        {
+          "check": "summary.counts not_contains \"PROBABLE_MATCH\"",
+          "ok": true,
+          "got": {
+            "MATCHED": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "claim_window_fy_boundary",
+      "what": "Invoices missing from 2B dated 31 Mar 2026 and 15 Dec 2025 (FY 2025-26, deadline 30 Nov 2026 per recon_policy) are CLAIM_WINDOW_PASSED; one dated 1 Apr 2026 (FY 2026-27) is only MISSING_IN_2B; a 2B row marked N is ITC_NOT_AVAILABLE and never claimable (SKILL Rules); a 2B-only invoice is NOT_IN_BOOKS, not claimed.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "rows[invoice_no=CT-2526-318].status eq \"CLAIM_WINDOW_PASSED\"",
+          "ok": true,
+          "got": "CLAIM_WINDOW_PASSED"
+        },
+        {
+          "check": "rows[invoice_no=CT-2526-201].status eq \"CLAIM_WINDOW_PASSED\"",
+          "ok": true,
+          "got": "CLAIM_WINDOW_PASSED"
+        },
+        {
+          "check": "rows[invoice_no=CT-2627-002].status eq \"MISSING_IN_2B\"",
+          "ok": true,
+          "got": "MISSING_IN_2B"
+        },
+        {
+          "check": "rows[invoice_no=DH/1190].status eq \"ITC_NOT_AVAILABLE\"",
+          "ok": true,
+          "got": "ITC_NOT_AVAILABLE"
+        },
+        {
+          "check": "rows[invoice_no=DH/1190].itc_claimable_now eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "rows[invoice_no=DH/1201].status eq \"MATCHED\"",
+          "ok": true,
+          "got": "MATCHED"
+        },
+        {
+          "check": "rows[invoice_no=DH/1215].status eq \"NOT_IN_BOOKS\"",
+          "ok": true,
+          "got": "NOT_IN_BOOKS"
+        },
+        {
+          "check": "rows[invoice_no=DH/1215].itc_claimable_now eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "summary.itc_window_passed eq 9000.0",
+          "ok": true,
+          "got": 9000.0
+        },
+        {
+          "check": "summary.itc_claimable_now eq 5400.0",
+          "ok": true,
+          "got": 5400.0
+        },
+        {
+          "check": "chase_suppliers contains \"29ZZZPD0013Z1ZN\"",
+          "ok": true,
+          "got": [
+            {
+              "supplier_gstin": "29ZZZPD0013Z1ZN",
+              "supplier": "Cedar Tools",
+              "invoices": 1,
+              "itc_at_risk": 3600.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gstin_and_probable",
+      "what": "Same supplier and tax with a different number 2 days apart is PROBABLE_MATCH (policy probable_match_days 3), 5 days apart is not (MISSING_IN_2B plus NOT_IN_BOOKS); a GSTIN with a wrong check digit and a 14-character GSTIN are INVALID_GSTIN, the latter naming the 2B GSTIN; none of these is claimable and needs review = probable + invalid, as in the SKILL example.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "rows[invoice_no=EE-5490].status eq \"MATCHED\"",
+          "ok": true,
+          "got": "MATCHED"
+        },
+        {
+          "check": "rows[invoice_no=EE-5521].status eq \"PROBABLE_MATCH\"",
+          "ok": true,
+          "got": "PROBABLE_MATCH"
+        },
+        {
+          "check": "rows[invoice_no=EE-5521].detail contains \"EE-5512\"",
+          "ok": true,
+          "got": "2B has EE-5512"
+        },
+        {
+          "check": "rows[invoice_no=EE-5521].itc_claimable_now eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "rows[invoice_no=EE-5600].status eq \"MISSING_IN_2B\"",
+          "ok": true,
+          "got": "MISSING_IN_2B"
+        },
+        {
+          "check": "rows[invoice_no=EE-5606].status eq \"NOT_IN_BOOKS\"",
+          "ok": true,
+          "got": "NOT_IN_BOOKS"
+        },
+        {
+          "check": "rows[invoice_no=FC-88].status eq \"INVALID_GSTIN\"",
+          "ok": true,
+          "got": "INVALID_GSTIN"
+        },
+        {
+          "check": "rows[invoice_no=GM-12].status eq \"INVALID_GSTIN\"",
+          "ok": true,
+          "got": "INVALID_GSTIN"
+        },
+        {
+          "check": "rows[invoice_no=GM-12].detail contains \"29ZZZFK0018Z1ZW\"",
+          "ok": true,
+          "got": "fails the GSTIN format or check digit; 2B has this invoice under 29ZZZFK0018Z1ZW, so the books likely have a typo"
+        },
+        {
+          "check": "summary.itc_claimable_now eq 7200.0",
+          "ok": true,
+          "got": 7200.0
+        },
+        {
+          "check": "summary.itc_needs_review eq 19800.0",
+          "ok": true,
+          "got": 19800.0
+        }
+      ]
+    },
+    {
+      "id": "tax_head_value_chase",
+      "what": "2B higher than books (HL-301) is VALUE_MISMATCH and claims the books' lower 9,000; 2B lower (AP-780) claims the 2B's 1,400; IGST in books vs CGST+SGST in 2B is TAX_HEAD_MISMATCH with nothing claimable; a 0.50 gap is MATCHED within tolerance; Hibiscus and Aster go on the chase list (reading_the_recon table: claim the lower amount; chase list as in the example).",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "rows[invoice_no=HL-301].status eq \"VALUE_MISMATCH\"",
+          "ok": true,
+          "got": "VALUE_MISMATCH"
+        },
+        {
+          "check": "rows[invoice_no=HL-301].itc_claimable_now eq 9000.0",
+          "ok": true,
+          "got": 9000.0
+        },
+        {
+          "check": "rows[invoice_no=HL-302].status eq \"TAX_HEAD_MISMATCH\"",
+          "ok": true,
+          "got": "TAX_HEAD_MISMATCH"
+        },
+        {
+          "check": "rows[invoice_no=HL-302].itc_claimable_now eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "rows[invoice_no=HL-310].status eq \"MISSING_IN_2B\"",
+          "ok": true,
+          "got": "MISSING_IN_2B"
+        },
+        {
+          "check": "rows[invoice_no=AP-777].status eq \"MATCHED\"",
+          "ok": true,
+          "got": "MATCHED"
+        },
+        {
+          "check": "rows[invoice_no=AP-780].status eq \"VALUE_MISMATCH\"",
+          "ok": true,
+          "got": "VALUE_MISMATCH"
+        },
+        {
+          "check": "rows[invoice_no=AP-780].itc_claimable_now eq 1400.0",
+          "ok": true,
+          "got": 1400.0
+        },
+        {
+          "check": "summary.itc_claimable_now gte 14900.0",
+          "ok": true,
+          "got": 14900.0
+        },
+        {
+          "check": "summary.itc_claimable_now lte 14900.5",
+          "ok": true,
+          "got": 14900.0
+        },
+        {
+          "check": "chase_suppliers[supplier_gstin=36ZZZCL0019Z1Z5].itc_at_risk gte 11700.0",
+          "ok": true,
+          "got": 13500.0
+        },
+        {
+          "check": "chase_suppliers contains \"29ZZZCA0011Z1ZJ\"",
+          "ok": true,
+          "got": [
+            {
+              "supplier_gstin": "36ZZZCL0019Z1Z5",
+              "supplier": "Hibiscus Logistics",
+              "invoices": 3,
+              "itc_at_risk": 13500.0
+            },
+            {
+              "supplier_gstin": "29ZZZCA0011Z1ZJ",
+              "supplier": "Aster Packaging Pvt Ltd",
+              "invoices": 1,
+              "itc_at_risk": 400.0
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

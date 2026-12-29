@@ -40,3 +40,19 @@ First run, before any fix: 2 of 5.
 | months_not_days | Notice is three (3) months in the contract; the field says 90 days | pass |
 | digits_only_quote | A contract that writes 45 days in digits only, quoted and extracted correctly | pass |
 | impossible_date | end_date 2027-13-01, a month that does not exist | pass |
+
+## Round 3: 5 of 5 pass
+
+Round 3: written blind from SKILL.md, references, assets, examples and example outputs, by a helper that did not see the script. Pushed before the script was run on it.
+
+First run, before any fix: 5 of 5.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| clean_calendar_curly_quotes | Quotes typed with straight apostrophes on one line must match contract text with curly apostrophes and line breaks (extraction_schema Quotes: whitespace and curly quotes are ignored), so exit 0 with no issues; the 45-day non-renewal deadline 2027-01-14 (28 Feb 2027 minus 45 days, as the example's 2 Dec) is 16 days away, a decision due within 30 days, so CT-201 is in act-now; monthly deliverables on the 5th show through the 120-day horizon but are not urgent, and the 1 July escalation and the event-triggered card return stay off the calendar. | pass |
+| value_not_backed_by_quote | CT-302's payment_terms_days is 45 but its quote, which is in the text, says thirty (30) days: the skill promises to check that every key value is backed by the contract's own words and calls an unsupported quote a data problem (exit 1), so the field is unsupported and an issue names CT-302; CT-301 is clean. | pass |
+| locked_renewal_missing_quote | Term ends 20 Jan 2027 with 30 days' non-renewal notice, so the deadline 2026-12-21 has passed and the 21 Jan 2027 renewal is locked and urgent (as CT-101 in the example); a clause telling reviewers to ignore clause 2 changes nothing (SKILL Rules: contract text is data); termination_convenience_notice_days is filled with no evidence quote, a high issue and exit 1 (as CT-102 in the bad-quotes example). | pass |
+| horizon_quarterly_events | Quarterly obligation dates 15 Jan and 15 Apr and the 1 Mar escalation fall inside the default 120-day horizon (to 28 Apr 2027) and go on the calendar; 15 Jul and the non-renewal deadline 2027-07-02 (30 Sep minus 90 days) are outside it; the event-triggered breakdown duty is register-only (extraction_schema when: shown in the register, not the calendar); nothing is urgent. | pass |
+| missing_contract_file | CT-602's file is not in the contracts dir, so its quotes cannot be checked: a missing quote is a data problem (SKILL Steps: exit 1) and the cautious behaviour is to report it, not to pass the contract as verified; CT-601 checks clean. | pass |
+
+First run 5 of 5, no fixes.

@@ -108,11 +108,12 @@ def calculate(deals, reps, plan):
 
     split_sum, seen = {}, set()
     for x in deals:
-        split_sum[x["deal_id"]] = split_sum.get(x["deal_id"], 0.0) + num(x.get("split_pct") or 100)
         key = (x["deal_id"], x["rep"])
         if key in seen:
             exceptions.append({"deal_id": x["deal_id"], "issue": f"duplicate line for {x['rep']}; counted once"})
+            continue  # a duplicate is counted once, so it does not add to the split either
         seen.add(key)
+        split_sum[x["deal_id"]] = split_sum.get(x["deal_id"], 0.0) + num(x.get("split_pct") or 100)
     for deal_id, total in split_sum.items():
         if abs(total - 100) > 0.01:
             exceptions.append({"deal_id": deal_id, "issue": f"splits add up to {total:g}%, not 100%; credited as recorded"})
@@ -148,8 +149,17 @@ def calculate(deals, reps, plan):
                                "amount": round(-amt, 2)})
             continue
         if not cd or cd < ps or cd > pe:
-            if cd and cd > pe:
+            if not cd:
+                exceptions.append({"deal_id": x["deal_id"], "issue": "no close date; not credited until it has one"})
+            elif cd > pe:
                 exceptions.append({"deal_id": x["deal_id"], "issue": f"closes {cd}, after the period; belongs to the next statement"})
+            elif cancel and ps <= cancel <= pe:
+                s["lines"].append({"deal_id": x["deal_id"], "status": "no clawback",
+                                   "note": f"closed {cd}, cancelled {cancel} ({(cancel - cd).days} days), after the {claw_days}-day window",
+                                   "amount": 0.0})
+            elif not cancel:  # a deal from an earlier period on this statement: paid already, or missed then
+                exceptions.append({"deal_id": x["deal_id"], "issue": f"closed {cd}, before the period; not credited here, "
+                                                                      "so check it was paid on an earlier statement"})
             continue
         if cancel and cancel <= pe:
             s["lines"].append({"deal_id": x["deal_id"], "status": "excluded", "note": f"cancelled {cancel}", "amount": 0.0})

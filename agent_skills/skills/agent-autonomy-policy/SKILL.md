@@ -40,6 +40,10 @@ is about the limits, not each action.
    - the expected monthly cost of errors for steps that move money;
    - any warnings: values the script read as the riskier option.
 
+## Exit codes
+
+0 when no action is never-alone, 1 when at least one is (so a pipeline can stop on it), 2 when the input can't be read.
+
 ## Rules
 
 - The blast radius sets the level; the evidence can only make it stricter. Never

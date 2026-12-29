@@ -155,5 +155,400 @@
         }
       ]
     }
+  ],
+  "round4": [
+    {
+      "id": "proration_dayfirst",
+      "what": "Day-first dates (SKILL Inputs): Kavya starts 09/12/2026 = 9 Dec, 23 of 92 days in seat, so quota 60 lakh x 23/92 = 15 lakh (proration by days in seat, as Chitra's 46/92); 18 lakh new credit is 120%: 15 lakh x 8% + 3 lakh x 8% x 1.5 = 1,56,000, plus 2% on a 5 lakh renewal. Farhan's 07/10/2026 deal is 7 Oct, inside the period, at 8%. A month-first misread would push F-7101 and Kavya's start out of the period.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "reps[rep=Kavya Nair].quota eq 1500000.0",
+          "ok": true,
+          "got": 1500000.0
+        },
+        {
+          "check": "reps[rep=Kavya Nair].quota_prorated eq true",
+          "ok": true,
+          "got": true
+        },
+        {
+          "check": "reps[rep=Kavya Nair].new_credit eq 1800000.0",
+          "ok": true,
+          "got": 1800000.0
+        },
+        {
+          "check": "reps[rep=Kavya Nair].attainment_pct eq 120.0",
+          "ok": true,
+          "got": 120.0
+        },
+        {
+          "check": "reps[rep=Kavya Nair].new_commission eq 156000.0",
+          "ok": true,
+          "got": 156000.0
+        },
+        {
+          "check": "reps[rep=Kavya Nair].renewal_commission eq 10000.0",
+          "ok": true,
+          "got": 10000.0
+        },
+        {
+          "check": "reps[rep=Kavya Nair].gross eq 166000.0",
+          "ok": true,
+          "got": 166000.0
+        },
+        {
+          "check": "reps[rep=Farhan Ali].quota_prorated eq false",
+          "ok": true,
+          "got": false
+        },
+        {
+          "check": "reps[rep=Farhan Ali].new_credit eq 3000000.0",
+          "ok": true,
+          "got": 3000000.0
+        },
+        {
+          "check": "reps[rep=Farhan Ali].new_commission eq 240000.0",
+          "ok": true,
+          "got": 240000.0
+        },
+        {
+          "check": "total_payout eq 406000.0",
+          "ok": true,
+          "got": 406000.0
+        },
+        {
+          "check": "exceptions eq []",
+          "ok": true,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "cap_hit",
+      "what": "3 crore of new credit on a 60 lakh quota is 500%; uncapped marginal tiers give 4,80,000 + 3,60,000 + 33,60,000 = 42,00,000, far past the plan's cap of 3x target under any reading of target, so the rep is capped and paid less than the uncapped figure (description: cap; comp_plan cap_multiple_of_target 3.0).",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "reps[rep=Isha Menon].new_credit eq 30000000.0",
+          "ok": true,
+          "got": 30000000.0
+        },
+        {
+          "check": "reps[rep=Isha Menon].attainment_pct eq 500.0",
+          "ok": true,
+          "got": 500.0
+        },
+        {
+          "check": "reps[rep=Isha Menon].capped eq true",
+          "ok": true,
+          "got": true
+        },
+        {
+          "check": "reps[rep=Isha Menon].payout lte 4199999.0",
+          "ok": true,
+          "got": 1440000.0
+        },
+        {
+          "check": "total_payout lte 4199999.0",
+          "ok": true,
+          "got": 1440000.0
+        }
+      ]
+    },
+    {
+      "id": "exceptions_and_clawbacks",
+      "what": "Splits adding to 120% (needs approval), a duplicate line, an unknown rep and a September deal outside the period are all exceptions (description; statement_review Before you pay); splits are credited as recorded, never adjusted (Rules), so Anil gets 60% of D-5001 only; a September deal cancelled 45 days later is clawed back at base rate (10 lakh x 8% = 80,000), while one cancelled after 111 days is outside the 90-day window and not clawed back.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "exceptions contains \"D-5001\"",
+          "ok": true,
+          "got": [
+            {
+              "deal_id": "D-5002",
+              "issue": "duplicate line for Neha Joshi; counted once"
+            },
+            {
+              "deal_id": "D-5001",
+              "issue": "splits add up to 120%, not 100%; credited as recorded"
+            },
+            {
+              "deal_id": "D-5003",
+              "issue": "rep 'A. Verma' is not on the rep list; not credited"
+            },
+            {
+              "deal_id": "D-5004",
+              "issue": "closed 2026-09-28, before the period; not credited here, so check it was paid on an earlier statement"
+            }
+          ]
+        },
+        {
+          "check": "exceptions contains \"D-5002\"",
+          "ok": true,
+          "got": [
+            {
+              "deal_id": "D-5002",
+              "issue": "duplicate line for Neha Joshi; counted once"
+            },
+            {
+              "deal_id": "D-5001",
+              "issue": "splits add up to 120%, not 100%; credited as recorded"
+            },
+            {
+              "deal_id": "D-5003",
+              "issue": "rep 'A. Verma' is not on the rep list; not credited"
+            },
+            {
+              "deal_id": "D-5004",
+              "issue": "closed 2026-09-28, before the period; not credited here, so check it was paid on an earlier statement"
+            }
+          ]
+        },
+        {
+          "check": "exceptions contains \"D-5003\"",
+          "ok": true,
+          "got": [
+            {
+              "deal_id": "D-5002",
+              "issue": "duplicate line for Neha Joshi; counted once"
+            },
+            {
+              "deal_id": "D-5001",
+              "issue": "splits add up to 120%, not 100%; credited as recorded"
+            },
+            {
+              "deal_id": "D-5003",
+              "issue": "rep 'A. Verma' is not on the rep list; not credited"
+            },
+            {
+              "deal_id": "D-5004",
+              "issue": "closed 2026-09-28, before the period; not credited here, so check it was paid on an earlier statement"
+            }
+          ]
+        },
+        {
+          "check": "exceptions contains \"D-5004\"",
+          "ok": true,
+          "got": [
+            {
+              "deal_id": "D-5002",
+              "issue": "duplicate line for Neha Joshi; counted once"
+            },
+            {
+              "deal_id": "D-5001",
+              "issue": "splits add up to 120%, not 100%; credited as recorded"
+            },
+            {
+              "deal_id": "D-5003",
+              "issue": "rep 'A. Verma' is not on the rep list; not credited"
+            },
+            {
+              "deal_id": "D-5004",
+              "issue": "closed 2026-09-28, before the period; not credited here, so check it was paid on an earlier statement"
+            }
+          ]
+        },
+        {
+          "check": "exceptions contains \"uplicate\"",
+          "ok": true,
+          "got": [
+            {
+              "deal_id": "D-5002",
+              "issue": "duplicate line for Neha Joshi; counted once"
+            },
+            {
+              "deal_id": "D-5001",
+              "issue": "splits add up to 120%, not 100%; credited as recorded"
+            },
+            {
+              "deal_id": "D-5003",
+              "issue": "rep 'A. Verma' is not on the rep list; not credited"
+            },
+            {
+              "deal_id": "D-5004",
+              "issue": "closed 2026-09-28, before the period; not credited here, so check it was paid on an earlier statement"
+            }
+          ]
+        },
+        {
+          "check": "reps[rep=Anil Verma].new_credit eq 1200000.0",
+          "ok": true,
+          "got": 1200000.0
+        },
+        {
+          "check": "reps[rep=Anil Verma].clawback eq 0.0",
+          "ok": true,
+          "got": 0.0
+        },
+        {
+          "check": "reps[rep=Neha Joshi].clawback eq -80000.0",
+          "ok": true,
+          "got": -80000.0
+        },
+        {
+          "check": "reps not_contains \"A. Verma\"",
+          "ok": true,
+          "got": [
+            {
+              "rep": "Anil Verma",
+              "role": "AE",
+              "quota": 6000000.0,
+              "quota_prorated": false,
+              "new_credit": 1200000.0,
+              "attainment_pct": 20.0,
+              "new_commission": 96000.0,
+              "bands": [
+                {
+                  "band": "0-100%",
+                  "credit": 1200000.0,
+                  "multiplier": 1.0,
+                  "commission": 96000.0
+                }
+              ],
+              "capped": false,
+              "multi_year_kicker": 0.0,
+              "renewal_credit": 0.0,
+              "renewal_commission": 0.0,
+              "clawback": 0.0,
+              "gross": 96000.0,
+              "draw_recovered": 0.0,
+              "payout": 96000.0,
+              "carry_forward_negative": 0,
+              "lines": [
+                {
+                  "deal_id": "D-5001",
+                  "type": "new",
+                  "acv": 2000000.0,
+                  "split_pct": 60.0,
+                  "credit": 1200000.0,
+                  "status": "credited"
+                },
+                {
+                  "deal_id": "D-4950",
+                  "status": "no clawback",
+                  "note": "closed 2026-07-01, cancelled 2026-10-20 (111 days), after the 90-day window",
+                  "amount": 0.0
+                }
+              ]
+            },
+            {
+              "rep": "Neha Joshi",
+              "role": "AE",
+              "quota": 6000000.0,
+              "quota_prorated": false,
+              "new_credit": 2200000.0,
+              "attainment_pct": 36.7,
+              "new_commission": 176000.0,
+              "bands": [
+                {
+                  "band": "0-100%",
+                  "credit": 2200000.0,
+                  "multiplier": 1.0,
+                  "commission": 176000.0
+                }
+              ],
+              "capped": false,
+              "multi_year_kicker": 0.0,
+              "renewal_credit": 0.0,
+              "renewal_commission": 0.0,
+              "clawback": -80000.0,
+              "gross": 96000.0,
+              "draw_recovered": 0.0,
+              "payout": 96000.0,
+              "carry_forward_negative": 0,
+              "lines": [
+                {
+                  "deal_id": "D-5001",
+                  "type": "new",
+                  "acv": 2000000.0,
+                  "split_pct": 60.0,
+                  "credit": 1200000.0,
+                  "status": "credited"
+                },
+                {
+                  "deal_id": "D-5002",
+                  "type": "new",
+                  "acv": 1000000.0,
+                  "split_pct": 100.0,
+                  "credit": 1000000.0,
+                  "status": "credited"
+                },
+                {
+                  "deal_id": "D-4980",
+                  "status": "clawback",
+                  "note": "closed 2026-09-15, cancelled 2026-10-30 (45 days); recovers base-rate commission",
+                  "amount": -80000.0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mixed_currency_stop",
+      "what": "A currency column with both INR and USD: the script stops rather than mix currencies (SKILL Inputs), so it exits non-zero and prints no payout.",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit ne 0",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stdout not_contains \"total_payout\"",
+          "ok": true,
+          "got": ""
+        }
+      ]
+    },
+    {
+      "id": "draw_exceeds_earnings",
+      "what": "Multi-year kicker applies at 24+ months (comp_plan min_term_months 24): 1% on the 36-month 10 lakh deal = 10,000, none on the 23-month deal; gross = 1,20,000 + 10,000 = 1,30,000; a 2 lakh draw exceeds it, so recovery cannot exceed gross and the payout does not go negative (statement_review Draws: recoverable draw deducted from earned commission; shortfall carried, not paid as negative). Dates written 07-Oct-2026.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "reps[rep=Tara Bose].new_commission eq 120000.0",
+          "ok": true,
+          "got": 120000.0
+        },
+        {
+          "check": "reps[rep=Tara Bose].multi_year_kicker eq 10000.0",
+          "ok": true,
+          "got": 10000.0
+        },
+        {
+          "check": "reps[rep=Tara Bose].lines[deal_id=T-8002].multi_year_kicker absent null",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "reps[rep=Tara Bose].gross eq 130000.0",
+          "ok": true,
+          "got": 130000.0
+        },
+        {
+          "check": "reps[rep=Tara Bose].draw_recovered lte 130000.0",
+          "ok": true,
+          "got": 130000.0
+        },
+        {
+          "check": "reps[rep=Tara Bose].payout gte 0",
+          "ok": true,
+          "got": 0
+        }
+      ]
+    }
   ]
 }

@@ -281,5 +281,7 @@
     ]
    ]
   }
- ]
+ ],
+ "first_run": "4 of 5",
+ "notes": "First run 4 of 5. Real miss: a quote per dozen against an RFQ in pieces was costed at 83.33 dozen instead of 84 whole dozen, so it looked 53 cheaper than it would be. Counted multiples (dozen and the like) now round up to whole units like packs do. Fixes were made from this round, so it now counts as seen."
 }

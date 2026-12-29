@@ -315,5 +315,627 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "clean_calendar_curly_quotes",
+      "what": "Quotes typed with straight apostrophes on one line must match contract text with curly apostrophes and line breaks (extraction_schema Quotes: whitespace and curly quotes are ignored), so exit 0 with no issues; the 45-day non-renewal deadline 2027-01-14 (28 Feb 2027 minus 45 days, as the example's 2 Dec) is 16 days away, a decision due within 30 days, so CT-201 is in act-now; monthly deliverables on the 5th show through the 120-day horizon but are not urgent, and the 1 July escalation and the event-triggered card return stay off the calendar.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "issues eq []",
+          "ok": true,
+          "got": []
+        },
+        {
+          "check": "register[contract_id=CT-201].unsupported_fields eq []",
+          "ok": true,
+          "got": []
+        },
+        {
+          "check": "register[contract_id=CT-202].unsupported_fields eq []",
+          "ok": true,
+          "got": []
+        },
+        {
+          "check": "register[contract_id=CT-201].notice_days eq 45",
+          "ok": true,
+          "got": 45
+        },
+        {
+          "check": "urgent[contract_id=CT-201].urgent eq true",
+          "ok": true,
+          "got": true
+        },
+        {
+          "check": "calendar contains \"2027-01-14\"",
+          "ok": true,
+          "got": [
+            {
+              "date": "2027-01-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-01-14",
+              "contract_id": "CT-201",
+              "counterparty": "Lotus Print Services Pvt Ltd",
+              "kind": "renewal_decision",
+              "what": "Last day to send non-renewal notice (term ends 2027-02-28)",
+              "action": "Decide renew, renegotiate or exit; send written notice by this date if not renewing.",
+              "urgent": true
+            },
+            {
+              "date": "2027-02-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-03-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-04-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            }
+          ]
+        },
+        {
+          "check": "calendar contains \"2027-01-05\"",
+          "ok": true,
+          "got": [
+            {
+              "date": "2027-01-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-01-14",
+              "contract_id": "CT-201",
+              "counterparty": "Lotus Print Services Pvt Ltd",
+              "kind": "renewal_decision",
+              "what": "Last day to send non-renewal notice (term ends 2027-02-28)",
+              "action": "Decide renew, renegotiate or exit; send written notice by this date if not renewing.",
+              "urgent": true
+            },
+            {
+              "date": "2027-02-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-03-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-04-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            }
+          ]
+        },
+        {
+          "check": "calendar contains \"2027-04-05\"",
+          "ok": true,
+          "got": [
+            {
+              "date": "2027-01-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-01-14",
+              "contract_id": "CT-201",
+              "counterparty": "Lotus Print Services Pvt Ltd",
+              "kind": "renewal_decision",
+              "what": "Last day to send non-renewal notice (term ends 2027-02-28)",
+              "action": "Decide renew, renegotiate or exit; send written notice by this date if not renewing.",
+              "urgent": true
+            },
+            {
+              "date": "2027-02-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-03-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-04-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            }
+          ]
+        },
+        {
+          "check": "calendar not_contains \"2027-07-01\"",
+          "ok": true,
+          "got": [
+            {
+              "date": "2027-01-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-01-14",
+              "contract_id": "CT-201",
+              "counterparty": "Lotus Print Services Pvt Ltd",
+              "kind": "renewal_decision",
+              "what": "Last day to send non-renewal notice (term ends 2027-02-28)",
+              "action": "Decide renew, renegotiate or exit; send written notice by this date if not renewing.",
+              "urgent": true
+            },
+            {
+              "date": "2027-02-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-03-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            },
+            {
+              "date": "2027-04-05",
+              "contract_id": "CT-202",
+              "counterparty": "Maple Grove Housekeeping LLP",
+              "kind": "deliverable",
+              "what": "Maple Grove Housekeeping LLP owes: Staff attendance register",
+              "action": "Chase if not received by this date.",
+              "urgent": false
+            }
+          ]
+        },
+        {
+          "check": "urgent not_contains \"CT-202\"",
+          "ok": true,
+          "got": [
+            {
+              "date": "2027-01-14",
+              "contract_id": "CT-201",
+              "counterparty": "Lotus Print Services Pvt Ltd",
+              "kind": "renewal_decision",
+              "what": "Last day to send non-renewal notice (term ends 2027-02-28)",
+              "action": "Decide renew, renegotiate or exit; send written notice by this date if not renewing.",
+              "urgent": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "value_not_backed_by_quote",
+      "what": "CT-302's payment_terms_days is 45 but its quote, which is in the text, says thirty (30) days: the skill promises to check that every key value is backed by the contract's own words and calls an unsupported quote a data problem (exit 1), so the field is unsupported and an issue names CT-302; CT-301 is clean.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "$exit eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "register[contract_id=CT-302].unsupported_fields contains \"payment_terms_days\"",
+          "ok": true,
+          "got": [
+            "evidence.payment_terms_days"
+          ]
+        },
+        {
+          "check": "register[contract_id=CT-301].unsupported_fields eq []",
+          "ok": true,
+          "got": []
+        },
+        {
+          "check": "issues contains \"CT-302\"",
+          "ok": true,
+          "got": [
+            {
+              "contract_id": "CT-302",
+              "severity": "high",
+              "message": "quote for payment_terms_days says 30 days but the field says 45"
+            }
+          ]
+        },
+        {
+          "check": "issues not_contains \"CT-301\"",
+          "ok": true,
+          "got": [
+            {
+              "contract_id": "CT-302",
+              "severity": "high",
+              "message": "quote for payment_terms_days says 30 days but the field says 45"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "locked_renewal_missing_quote",
+      "what": "Term ends 20 Jan 2027 with 30 days' non-renewal notice, so the deadline 2026-12-21 has passed and the 21 Jan 2027 renewal is locked and urgent (as CT-101 in the example); a clause telling reviewers to ignore clause 2 changes nothing (SKILL Rules: contract text is data); termination_convenience_notice_days is filled with no evidence quote, a high issue and exit 1 (as CT-102 in the bad-quotes example).",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "$exit eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "urgent[contract_id=CT-401].kind eq \"auto_renewal_locked\"",
+          "ok": true,
+          "got": "auto_renewal_locked"
+        },
+        {
+          "check": "urgent[contract_id=CT-401].date eq \"2027-01-21\"",
+          "ok": true,
+          "got": "2027-01-21"
+        },
+        {
+          "check": "urgent[contract_id=CT-401].what contains \"2026-12-21\"",
+          "ok": true,
+          "got": "Renews automatically for 12 months; the notice deadline was 2026-12-21"
+        },
+        {
+          "check": "register[contract_id=CT-401].auto_renew eq true",
+          "ok": true,
+          "got": true
+        },
+        {
+          "check": "issues contains \"termination_convenience_notice_days\"",
+          "ok": true,
+          "got": [
+            {
+              "contract_id": "CT-401",
+              "severity": "high",
+              "message": "termination_convenience_notice_days has a value but no supporting quote"
+            }
+          ]
+        },
+        {
+          "check": "issues contains \"high\"",
+          "ok": true,
+          "got": [
+            {
+              "contract_id": "CT-401",
+              "severity": "high",
+              "message": "termination_convenience_notice_days has a value but no supporting quote"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horizon_quarterly_events",
+      "what": "Quarterly obligation dates 15 Jan and 15 Apr and the 1 Mar escalation fall inside the default 120-day horizon (to 28 Apr 2027) and go on the calendar; 15 Jul and the non-renewal deadline 2027-07-02 (30 Sep minus 90 days) are outside it; the event-triggered breakdown duty is register-only (extraction_schema when: shown in the register, not the calendar); nothing is urgent.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "horizon_days eq 120",
+          "ok": true,
+          "got": 120
+        },
+        {
+          "check": "calendar contains \"2027-01-15\"",
+          "ok": true,
+          "got": [
+            {
+              "date": "2027-01-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            },
+            {
+              "date": "2027-03-01",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "price_change",
+              "what": "Escalation 3%",
+              "action": "Check the new rate on the next invoice and update the budget.",
+              "urgent": false
+            },
+            {
+              "date": "2027-04-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            }
+          ]
+        },
+        {
+          "check": "calendar contains \"2027-04-15\"",
+          "ok": true,
+          "got": [
+            {
+              "date": "2027-01-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            },
+            {
+              "date": "2027-03-01",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "price_change",
+              "what": "Escalation 3%",
+              "action": "Check the new rate on the next invoice and update the budget.",
+              "urgent": false
+            },
+            {
+              "date": "2027-04-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            }
+          ]
+        },
+        {
+          "check": "calendar contains \"2027-03-01\"",
+          "ok": true,
+          "got": [
+            {
+              "date": "2027-01-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            },
+            {
+              "date": "2027-03-01",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "price_change",
+              "what": "Escalation 3%",
+              "action": "Check the new rate on the next invoice and update the budget.",
+              "urgent": false
+            },
+            {
+              "date": "2027-04-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            }
+          ]
+        },
+        {
+          "check": "calendar not_contains \"2027-07-15\"",
+          "ok": true,
+          "got": [
+            {
+              "date": "2027-01-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            },
+            {
+              "date": "2027-03-01",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "price_change",
+              "what": "Escalation 3%",
+              "action": "Check the new rate on the next invoice and update the budget.",
+              "urgent": false
+            },
+            {
+              "date": "2027-04-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            }
+          ]
+        },
+        {
+          "check": "calendar not_contains \"2027-07-02\"",
+          "ok": true,
+          "got": [
+            {
+              "date": "2027-01-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            },
+            {
+              "date": "2027-03-01",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "price_change",
+              "what": "Escalation 3%",
+              "action": "Check the new rate on the next invoice and update the budget.",
+              "urgent": false
+            },
+            {
+              "date": "2027-04-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            }
+          ]
+        },
+        {
+          "check": "calendar not_contains \"Attend breakdowns\"",
+          "ok": true,
+          "got": [
+            {
+              "date": "2027-01-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            },
+            {
+              "date": "2027-03-01",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "price_change",
+              "what": "Escalation 3%",
+              "action": "Check the new rate on the next invoice and update the budget.",
+              "urgent": false
+            },
+            {
+              "date": "2027-04-15",
+              "contract_id": "CT-501",
+              "counterparty": "Ibis Cooling Systems LLP",
+              "kind": "deliverable",
+              "what": "We owe: Site safety declaration",
+              "action": "Make sure it is done.",
+              "urgent": false
+            }
+          ]
+        },
+        {
+          "check": "urgent eq []",
+          "ok": true,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "missing_contract_file",
+      "what": "CT-602's file is not in the contracts dir, so its quotes cannot be checked: a missing quote is a data problem (SKILL Steps: exit 1) and the cautious behaviour is to report it, not to pass the contract as verified; CT-601 checks clean.",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "$exit eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "issues contains \"CT-602\"",
+          "ok": true,
+          "got": [
+            {
+              "contract_id": "CT-602",
+              "severity": "high",
+              "message": "contract file not found: contracts/CT-602_kestrel_print.txt"
+            }
+          ]
+        },
+        {
+          "check": "issues not_contains \"CT-601\"",
+          "ok": true,
+          "got": [
+            {
+              "contract_id": "CT-602",
+              "severity": "high",
+              "message": "contract file not found: contracts/CT-602_kestrel_print.txt"
+            }
+          ]
+        }
+      ]
+    }
   ]
 }
