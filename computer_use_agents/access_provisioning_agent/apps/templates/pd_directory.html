@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Directory - PeopleDesk</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#f5f6f8;color:#222}header{background:#5b21b6;color:#fff;padding:12px 24px;font-weight:600}main{max-width:1000px;margin:20px auto;background:#fff;border-radius:8px;padding:18px 24px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;border-bottom:1px solid #eee;text-align:left}nav a{color:#fff;margin-left:18px;font-weight:400}</style></head>
+<body><header>PeopleDesk <nav style="display:inline"><a href="/lifecycle">Lifecycle events</a><a href="/directory">Directory</a></nav></header>
+<main><h1 style="font-size:20px">Employee directory</h1>
+<table id="people"><tr><th>Name</th><th>Work email</th><th>Department</th><th>Job role</th><th>Manager</th><th>Status</th></tr>
+{% for p in people %}<tr><td>{{ p.name }}</td><td>{{ p.email }}</td><td>{{ p.dept }}</td><td>{{ p.role }}</td><td>{{ p.manager }}</td><td>{{ p.status }}</td></tr>{% endfor %}
+</table><p id="count">{{ people|length }} employees</p></main></body></html>

@@ -1,0 +1,16 @@
+# Role-based access policy for Orbis Freight (fictional), owned by IT and approved by Finance and Engineering leads.
+# Each job role gets exactly one role per app; an app not listed means no account.
+roles:
+  Finance Analyst:   {ledgerly: AP Clerk, tracklane: Member}
+  Finance Manager:   {ledgerly: Approver, tracklane: Manager}
+  Engineer:          {tracklane: Member}
+  Engineering Manager: {tracklane: Manager}
+
+# Granting these needs a named human approval at the moment of the change, plus a ticket reference.
+privileged:
+  ledgerly: [Approver, Admin]
+  tracklane: [Admin]
+
+# Removing access (leavers, or a mover's old role) also waits for a human: it is reversible, but it
+# locks someone out, so a person confirms it is the right account on the right day.
+approve_removals: true

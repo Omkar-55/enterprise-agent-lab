@@ -12,6 +12,7 @@ to end on a laptop, with an offline mode that needs no API key.
 | [helpdesk_crm_agent](helpdesk_crm_agent) | Triages support tickets using customer context from a CRM in a second tab, by the team's written rules, and drafts replies | Approves every customer reply; internal triage and notes run on their own | Working |
 | [legacy_desktop_agent](legacy_desktop_agent) | Keys web-form insurance claims into a green-screen terminal from screenshots alone (no DOM, no API) | Approves every F10 register after a claim-vs-terminal diff | Working |
 | [supplier_price_monitor](supplier_price_monitor) | Reads two distributor catalogs behind trade logins, checks every value against its page, compares with the contract price list, drafts supplier queries | Reads only; cart, order and quote actions are refused; a buyer sends the drafts | Working |
+| [access_provisioning_agent](access_provisioning_agent) | Turns today's HR joiner, mover and leaver events into a plan from the access policy, carries it out in two SaaS admin consoles with no API, verifies the end state | Approves privileged roles and removals; anything outside the plan is refused at the click | Working |
 
 Common pattern across all of them: the model does the browser work, plain code does anything that must be
 exact (maths, matching, totals), and a person approves anything that leaves the building.

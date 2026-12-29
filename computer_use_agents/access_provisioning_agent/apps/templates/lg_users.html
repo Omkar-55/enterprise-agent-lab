@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Users - Ledgerly admin</title><style>body{font-family:Inter,system-ui,sans-serif;margin:0;background:#eef6ff;color:#14213d}header{background:#1d4ed8;color:#fff;padding:12px 24px;font-weight:600}main{max-width:900px;margin:20px auto;background:#fff;border-radius:10px;padding:18px 24px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;border-bottom:1px solid #e5edf7;text-align:left}button,.btn{padding:7px 12px;background:#1d4ed8;color:#fff;border:0;border-radius:6px;text-decoration:none}.danger{background:#b91c1c}.msg{background:#ecfdf5;padding:8px;border-radius:6px}.err{background:#fef2f2;padding:8px;border-radius:6px}label{display:block;font-size:13px;margin-top:10px}input,select{padding:6px;width:320px}</style></head>
+<body><header>Ledgerly &middot; Admin console</header><main>
+{% if msg %}<p class="msg">{{ msg }}</p>{% endif %}
+<h1 style="font-size:20px">Users <a class="btn" href="/admin/users/new" style="font-size:13px;margin-left:12px">Invite user</a></h1>
+<table id="users"><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ u.status }}</td><td><a href="/admin/users/{{ u.id }}" aria-label="Edit {{ u.email }}">Edit</a></td></tr>{% endfor %}
+</table><p id="count">{{ users|length }} users</p></main></body></html>

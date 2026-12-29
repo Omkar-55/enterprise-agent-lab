@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Members - Tracklane settings</title>
+<style>body{font-family:"Segoe UI",system-ui,sans-serif;margin:0;background:#111827;color:#e5e7eb}header{background:#0f766e;padding:12px 24px;font-weight:600}
+main{max-width:860px;margin:20px auto;background:#1f2937;border-radius:10px;padding:18px 24px}.row{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #374151}
+.row .email{flex:1}select,input{padding:6px;background:#111827;color:#e5e7eb;border:1px solid #4b5563}button{padding:6px 12px;background:#0f766e;color:#fff;border:0;border-radius:6px}.rm{background:#7f1d1d}.msg{background:#064e3b;padding:8px;border-radius:6px}</style></head>
+<body><header>Tracklane &middot; Workspace settings &middot; Members</header><main>
+{% if msg %}<p class="msg">{{ msg }}</p>{% endif %}
+<h2 style="font-size:16px">Add a member</h2>
+<form method="post" action="/settings/members" class="row"><label for="new-email">Email address</label><input id="new-email" name="email">
+<label for="new-role">Role for new member</label><select id="new-role" name="role"><option value="">Pick</option>{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select>
+<button type="submit" data-action="add-member">Add member</button></form>
+<h2 style="font-size:16px">Members ({{ members|length }})</h2>
+{% for m in members %}<div class="row"><span class="email">{{ m.email }} &middot; {{ m.role }}</span>
+<form method="post" action="/settings/members/role"><input type="hidden" name="email" value="{{ m.email }}">
+<select name="role" aria-label="Role for {{ m.email }}">{% for r in roles %}<option{% if r == m.role %} selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+<button type="submit" aria-label="Update {{ m.email }}" data-action="update-member">Update</button></form>
+<form method="post" action="/settings/members/remove"><input type="hidden" name="email" value="{{ m.email }}"><button type="submit" class="rm" aria-label="Remove {{ m.email }}" data-action="remove-member">Remove</button></form>
+</div>{% endfor %}
+</main></body></html>

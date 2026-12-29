@@ -213,6 +213,22 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
             return el.evaluate("e => (" + _SUMMARY_JS + ")(e.closest('button,a,input,select,textarea,[role=button]') || e)")
         return loc.evaluate(_SUMMARY_JS)
 
+    def form_of(self, target: Any) -> dict[str, Any]:
+        """The form a target button belongs to: its action, method and every named field (hidden ones too).
+        Lets a confirm hook judge a submit by what it would send, e.g. which user and which role."""
+        try:
+            loc = self._locate(target)
+        except ToolError:
+            return {}
+        if loc is None:
+            return {}
+        return loc.evaluate(
+            "e => { const f = e.form || e.closest('form'); if (!f) return {};"
+            " return {action: f.getAttribute('action') || '', method: (f.getAttribute('method') || 'get').toLowerCase(),"
+            " fields: Object.fromEntries(Array.from(f.elements).filter(x => x.name).map(x => [x.name,"
+            " x.tagName === 'SELECT' ? ((x.options[x.selectedIndex] || {}).text || '') : x.value]))}; }"
+        )
+
     def form_values(self) -> dict[str, str]:
         """Current values of every visible named field (for the human approver's review screen)."""
         return self._page.evaluate(

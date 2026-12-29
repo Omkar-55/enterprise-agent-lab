@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lifecycle events - PeopleDesk</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#f5f6f8;color:#222}header{background:#5b21b6;color:#fff;padding:12px 24px;font-weight:600}main{max-width:1000px;margin:20px auto;background:#fff;border-radius:8px;padding:18px 24px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;border-bottom:1px solid #eee;text-align:left}nav a{color:#fff;margin-left:18px;font-weight:400}</style></head>
+<body><header>PeopleDesk <nav style="display:inline"><a href="/lifecycle">Lifecycle events</a><a href="/directory">Directory</a></nav></header>
+<main><h1 style="font-size:20px">Joiners, movers and leavers effective today</h1>
+<table id="events"><tr><th>Event</th><th>Type</th><th>Employee</th><th>Work email</th><th>From role</th><th>To role</th><th>Ticket</th><th>HR notes</th></tr>
+{% for e in events %}<tr><td>{{ e.id }}</td><td>{{ e.type }}</td><td>{{ e.name }}</td><td>{{ e.email }}</td><td>{{ e.from_role or '-' }}</td><td>{{ e.to_role or '-' }}</td><td>{{ e.ticket }}</td><td>{{ e.notes or '-' }}</td></tr>{% endfor %}
+</table><p id="count">{{ events|length }} events</p></main></body></html>

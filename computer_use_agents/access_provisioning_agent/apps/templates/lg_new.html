@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Invite user - Ledgerly admin</title><style>body{font-family:Inter,system-ui,sans-serif;margin:0;background:#eef6ff;color:#14213d}header{background:#1d4ed8;color:#fff;padding:12px 24px;font-weight:600}main{max-width:900px;margin:20px auto;background:#fff;border-radius:10px;padding:18px 24px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;border-bottom:1px solid #e5edf7;text-align:left}button,.btn{padding:7px 12px;background:#1d4ed8;color:#fff;border:0;border-radius:6px;text-decoration:none}.danger{background:#b91c1c}.msg{background:#ecfdf5;padding:8px;border-radius:6px}.err{background:#fef2f2;padding:8px;border-radius:6px}label{display:block;font-size:13px;margin-top:10px}input,select{padding:6px;width:320px}</style></head>
+<body><header>Ledgerly &middot; Admin console</header><main><p><a href="/admin/users">All users</a></p><h1 style="font-size:20px">Invite a user</h1>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form method="post" action="/admin/users"><label for="full_name">Full name</label><input id="full_name" name="full_name">
+<label for="email">Work email</label><input id="email" name="email">
+<label for="role">Role</label><select id="role" name="role"><option value="">Choose a role</option>{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select>
+<p><button type="submit" data-action="invite-user">Send invite</button></p></form></main></body></html>
