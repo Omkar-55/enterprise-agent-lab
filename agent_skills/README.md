@@ -149,7 +149,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 472 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 476 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -618,14 +618,17 @@ labels and scores them with the higher grade, and stops on a grade written as te
 **New skills, held out from the start.** The three skills added after this test (GST input credit, supplier
 quotes, personal data check) each had a held-out set written and committed before the script was run on it:
 
-| Skill | First run |
-|---|---|
-| [gst-itc-reconciliation](skills/gst-itc-reconciliation/heldout/RESULTS.md) | 7 of 7 |
-| [rfq-bid-comparison](skills/rfq-bid-comparison/heldout/RESULTS.md) | 8 of 8 |
-| [pii-exposure-check](skills/pii-exposure-check/heldout/RESULTS.md) | 8 of 8 |
+| Skill | First run | Round 2, first run |
+|---|---|---|
+| [gst-itc-reconciliation](skills/gst-itc-reconciliation/heldout/RESULTS.md) | 7 of 7 | 3 of 3 |
+| [rfq-bid-comparison](skills/rfq-bid-comparison/heldout/RESULTS.md) | 8 of 8 | 3 of 3 |
+| [pii-exposure-check](skills/pii-exposure-check/heldout/RESULTS.md) | 8 of 8 | 3 of 3 |
 
 All passing on the first run says less than it seems: the same person wrote the scripts and these files, so the
-files test the traps the scripts were built for. The real test is a second round from real exports.
+files test the traps the scripts were built for. The real test is a second round from real exports. Round 2 for
+these three (lower-case GSTINs, amounts with rupee signs, units in capitals, day-first dates, phone numbers with
+dashes) also passed with no fixes. One of its files was corrected before it was run against any fix: it had turned a
+landline into a mobile-shaped number, which the sample-number test caught.
 
 **Six more skills, the same way.** Rounds 1 and 2 for six more skills were written and pushed together, before
 any fix. Fixes were made from round 1 only, and round 2 measures them. Where misses were left, a round 3 was
@@ -667,6 +670,40 @@ ignoring case, punctuation and spacing, amounts like 48 lakh stopped with a clea
 holding. Those word lists were written by the same person who wrote round 3, so round 3 is new files rather than a
 blind test. The SOC 2 check had one crash (a day-first date), now a one-line error. Its remaining miss fails safe:
 "Signed off" is reported as not approved.
+
+**The last eleven skills, with shared readers.** By now the same causes kept coming back in every skill, so the
+readers became one shared, tested file, [`shared/_messy.py`](shared/_messy.py): names and codes compared ignoring
+case and spacing, day-first dates and month names, times like 6:00 AM, amounts with commas, currency marks and
+brackets, percent signs, yes and no written as words, labels written another way, and files with a byte-order mark,
+Windows line ends, blank rows or code fences. It reads a value only when the way it is written leaves one meaning, and
+otherwise stops with a one-line error naming the value. A Claude Code plugin installs each skill on its own, so each
+skill carries an identical copy, and a test fails if any copy drifts from the shared one.
+
+Rounds 1 and 2 for the remaining eleven skills were written and pushed together, before any change. The fixes then
+used both rounds, so both now count as seen. Round 3, with new slips, was written after the fixes and run once, with
+nothing fixed since:
+
+| Skill | Round 1, before | Round 2, before | Rounds 1 and 2, after fixes | Round 3, run once |
+|---|---|---|---|---|
+| [financial-ratio-review](skills/financial-ratio-review/heldout/RESULTS.md) | 3 of 3 | 1 of 2 | 5 of 5 | 2 of 2 |
+| [supply-chain-exceptions](skills/supply-chain-exceptions/heldout/RESULTS.md) | 2 of 3 | 2 of 2 | 5 of 5 | 1 of 2 |
+| [cloud-cost-review](skills/cloud-cost-review/heldout/RESULTS.md) | 2 of 3 | 1 of 2 | 5 of 5 | 2 of 2 |
+| [data-quality-contract](skills/data-quality-contract/heldout/RESULTS.md) | 2 of 3 | 0 of 2 | 5 of 5 | 2 of 2 |
+| [workforce-roster-check](skills/workforce-roster-check/heldout/RESULTS.md) | 0 of 3 | 1 of 2 | 5 of 5 | 2 of 2 |
+| [demand-forecast-backtest](skills/demand-forecast-backtest/heldout/RESULTS.md) | 1 of 3 | 2 of 2 | 5 of 5 | 2 of 2 |
+| [kyc-file-review](skills/kyc-file-review/heldout/RESULTS.md) | 1 of 3 | 1 of 2 | 5 of 5 | 2 of 2 |
+| [metric-definition-check](skills/metric-definition-check/heldout/RESULTS.md) | 1 of 3 | 2 of 2 | 5 of 5 | 2 of 2 |
+| [ab-test-readout](skills/ab-test-readout/heldout/RESULTS.md) | 0 of 3 | 0 of 2 | 5 of 5 | 2 of 2 |
+| [release-notes-writer](skills/release-notes-writer/heldout/RESULTS.md) | 1 of 3 | 2 of 2 | 5 of 5 | 0 of 2 |
+| [feedback-theme-coding](skills/feedback-theme-coding/heldout/RESULTS.md) | 1 of 3 | 0 of 2 | 5 of 5 | 2 of 2 |
+| **All eleven** | **14 of 33** | **12 of 22** | **55 of 55** | **19 of 22** |
+
+Each case rewrites the skill's clean example the way exports arrive, without changing what it says, so the expected
+answer is the clean answer. Of the three round 3 misses, two fail safe: a scan time written 27/12/2026 18:00 stops
+the supply chain run with an error naming the shipment, and a note marker written Release-note: leaves the PR on the
+list of notes to ask for. One would mislead: PR labels written with a prefix (type: bug) put two breaking changes
+under Improved. It is left open and recorded. [What messy files taught us](MESSY_FILES.md) pulls the lessons from
+all of these rounds together.
 
 **Limits.** Round 2 was written by the same person who then wrote the fixes, before writing them. They are new files,
 not a blind test. Seven expected results were corrected because the case itself was wrong (an invoice above the
@@ -787,7 +824,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (472 tests, no network):** every script on every example
+- **Tested here (476 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
@@ -827,6 +864,7 @@ by their own READMEs.
 
 ```
 agent_skills/
+├── MESSY_FILES.md                what the held-out messy files taught: shared causes, before and after, what fails safe
 ├── skills/
 │   ├── bank-statement-underwriting/  SKILL.md, scripts/, references/, assets/policy.json, examples/
 │   ├── support-ticket-triage/        SKILL.md, scripts/, references/taxonomy.md, assets/sla_policy.json, examples/
@@ -859,8 +897,9 @@ agent_skills/
 │   ├── pii-exposure-check/           SKILL.md, scripts/pii_scan.py, references/what_to_do.md, assets/sharing_policy.json, examples/, heldout/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
 ├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, audit-readiness, sales-quarter-close, outage-follow-up
-├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, trigger_eval.py, trigger_cases.jsonl, heldout_eval.py, examples.json, make_fixtures.py
-├── tests/     test_skills.py, test_messy_inputs.py, test_awkward_inputs.py, test_workflows.py, test_plugins.py, golden/
+├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, trigger_eval.py, trigger_cases.jsonl, heldout_eval.py, sync_messy.py, examples.json, make_fixtures.py
+├── shared/    _messy.py: the shared readers for messy files (each skill that uses them carries a checked copy)
+├── tests/     test_skills.py, test_messy_helpers.py, test_messy_inputs.py, test_awkward_inputs.py, test_workflows.py, test_plugins.py, golden/
 ├── install.sh
 ├── .env.example
 └── requirements-dev.txt
