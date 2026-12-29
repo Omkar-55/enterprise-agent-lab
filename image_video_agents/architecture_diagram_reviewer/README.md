@@ -75,6 +75,12 @@ loan_assistant_B.png: risk score 0 · 10 components, 9 connections read
 Eval: precision 1.0, recall 1.0
 ```
 
+## Scenario eval: one change at a time
+
+`python evals/run_evals.py` takes the reviewed design from the samples, makes one change to it per case (a bypass around the gateway, a second path to the LLM, a single load balancer), and checks that exactly the right risk appears. The model's part, transcribing a diagram into a graph, is assumed right here; this tests the rules. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
+
+**First run, before any fixes: dev 7/8 (88%), held-out 6/8 (75%).** Full table: [`evals/results.md`](evals/results.md).
+
 ## PM notes
 
 ### Success metrics
