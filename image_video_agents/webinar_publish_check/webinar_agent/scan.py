@@ -41,7 +41,8 @@ def sampled(path: str | Path, fps: float):
 
 
 def _grey(a: np.ndarray, size=(160, 90)) -> np.ndarray:
-    return np.asarray(Image.fromarray(a).convert("L").resize(size), dtype=np.float32)
+    """Small colour signature. Colour, not grey: two section slides in blue and purple are the same grey."""
+    return np.asarray(Image.fromarray(a).resize(size), dtype=np.float32)
 
 
 def dhash(a: np.ndarray) -> int:
@@ -107,9 +108,10 @@ def scan(path: str | Path, rules: dict) -> ScanResult:
         sig = _grey(masked)
         title = _grey(screen[:tb], (160, 18))
         zone = _grey(screen[zy0:zy1, zx0:zx1], (64, 18))
-        new_scene = cur is None or (float(np.abs(sig - anchor).mean()) >= rules["scene_change"]
-                                    and float(np.abs(title - anchor_title).mean()) >= rules["title_change"]) \
-            or float(np.abs(sig - anchor).mean()) >= 3 * rules["scene_change"]
+        # A new slide changes the title band, or most of the screen. A build (a bullet appearing) does neither.
+        # White slide to white slide changes little overall, so the title band alone is enough.
+        new_scene = cur is None or float(np.abs(title - anchor_title).mean()) >= rules["title_change"] \
+            or float(np.abs(sig - anchor).mean()) >= rules["scene_change"]
         if new_scene:
             if cur:
                 cur.end = t

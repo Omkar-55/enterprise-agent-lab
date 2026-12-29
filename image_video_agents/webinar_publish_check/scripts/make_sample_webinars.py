@@ -135,7 +135,7 @@ def truth(wb: Webinar) -> dict:
         if s.title not in unique:
             unique.append(s.title)
     return {"segments": segs, "unique_slides": len(unique), "cuts": sorted(cuts, key=lambda c: c["start"]),
-            "chapters": [a["title"] for a in segs if a["section"]]}
+            "chapters": [a["title"] for a in segs if a["section"] and not a["internal"]]}
 
 
 INTRO = Slide("Northwind Live: forecasting with less guesswork", section=True)

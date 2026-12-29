@@ -28,7 +28,7 @@ from webinar_agent.publish import check_recording, load_rules  # noqa: E402
 from webinar_agent.schemas import OverlayReading, SlideReading  # noqa: E402
 from webinar_agent.vision import Call  # noqa: E402
 
-PASS_FLOOR = {"dev": 0.0, "held_out": 0.0}  # first run, before tuning: raised once the dev fixes land
+PASS_FLOOR = {"dev": 0.75, "held_out": 0.50}
 RULES = load_rules(ROOT / "rules" / "publish_rules.json")
 
 T = Slide("Northwind Live: spring update", section=True)
