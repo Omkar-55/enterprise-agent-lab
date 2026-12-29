@@ -104,14 +104,14 @@
     {
       "id": "amount_millions",
       "what": "Amount written 1.8M",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 2,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: could not convert string to float: '1.8M'\n"
+          "got": "error: D-1: amount '1.8M' is not a number; write it in full, for example 1800000 rather than 1.8M or 18 lakh\n"
         },
         {
           "check": "$exit eq 2",
@@ -120,8 +120,8 @@
         },
         {
           "check": "$stderr contains \"amount\"",
-          "ok": false,
-          "got": "error: could not convert string to float: '1.8M'\n"
+          "ok": true,
+          "got": "error: D-1: amount '1.8M' is not a number; write it in full, for example 1800000 rather than 1.8M or 18 lakh\n"
         }
       ]
     },
@@ -142,14 +142,20 @@
     {
       "id": "next_step_na",
       "what": "Next step written N/A on a commit deal",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "deal_issues[deal_id=D-2].flags contains \"NO_NEXT_STEP\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": [
+            {
+              "code": "NO_NEXT_STEP",
+              "severity": "medium",
+              "detail": "no next step recorded"
+            }
+          ]
         }
       ]
     }
@@ -158,14 +164,14 @@
     {
       "id": "amount_crore",
       "what": "Amount written \u20b91.2 Cr",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 2,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: could not convert string to float: '\u20b91.2 Cr'\n"
+          "got": "error: D-1: amount '\u20b91.2 Cr' is not a number; write it in full, for example 1800000 rather than 1.8M or 18 lakh\n"
         },
         {
           "check": "$exit eq 2",
@@ -174,36 +180,48 @@
         },
         {
           "check": "$stderr contains \"amount\"",
-          "ok": false,
-          "got": "error: could not convert string to float: '\u20b91.2 Cr'\n"
+          "ok": true,
+          "got": "error: D-1: amount '\u20b91.2 Cr' is not a number; write it in full, for example 1800000 rather than 1.8M or 18 lakh\n"
         }
       ]
     },
     {
       "id": "next_step_dash",
       "what": "Next step written as a dash",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "deal_issues[deal_id=D-1].flags contains \"NO_NEXT_STEP\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": [
+            {
+              "code": "NO_NEXT_STEP",
+              "severity": "medium",
+              "detail": "no next step recorded"
+            }
+          ]
         }
       ]
     },
     {
       "id": "next_step_tbd",
       "what": "Next step written TBD",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "deal_issues[deal_id=D-1].flags contains \"NO_NEXT_STEP\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": [
+            {
+              "code": "NO_NEXT_STEP",
+              "severity": "medium",
+              "detail": "no next step recorded"
+            }
+          ]
         }
       ]
     }

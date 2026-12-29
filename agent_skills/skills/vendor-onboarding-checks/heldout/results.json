@@ -97,32 +97,32 @@
     {
       "id": "gstin_inner_spaces",
       "what": "GSTIN written in groups with spaces inside it",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "vendors[0].status eq \"ready\"",
-          "ok": false,
-          "got": "needs_review"
+          "ok": true,
+          "got": "ready"
         }
       ]
     },
     {
       "id": "dashed_bank_account",
       "what": "Bank account written with dashes, the same as one already on file",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "vendors[0].findings contains \"DUPLICATE_VENDOR\"",
-          "ok": false,
+          "ok": true,
           "got": [
             {
               "severity": "high",
-              "code": "ACCOUNT_FORMAT",
-              "detail": "Bank account number should be 9 to 18 digits."
+              "code": "DUPLICATE_VENDOR",
+              "detail": "Same bank account as existing vendor V-2001 (Pinewood Interiors LLP)."
             }
           ]
         }
@@ -145,14 +145,20 @@
     {
       "id": "watchlist_surname_first",
       "what": "A watchlist director written surname first: Lokande, Arvind",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "vendors[0].findings contains \"WATCHLIST_HIT\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "code": "WATCHLIST_HIT",
+              "detail": "'Lokande, Arvind' is close to watchlist entry 'Arvind Lokande' (internal: past invoice fraud case (synthetic)); compliance must clear it."
+            }
+          ]
         }
       ]
     }
@@ -161,14 +167,14 @@
     {
       "id": "gstin_hyphens",
       "what": "GSTIN written with hyphens between its parts",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "vendors[0].status eq \"ready\"",
-          "ok": false,
-          "got": "needs_review"
+          "ok": true,
+          "got": "ready"
         }
       ]
     },
@@ -195,14 +201,20 @@
     {
       "id": "watchlist_caps_reversed",
       "what": "Watchlist director written LOKANDE ARVIND",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "vendors[0].findings contains \"WATCHLIST_HIT\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "code": "WATCHLIST_HIT",
+              "detail": "'LOKANDE ARVIND' is close to watchlist entry 'Arvind Lokande' (internal: past invoice fraud case (synthetic)); compliance must clear it."
+            }
+          ]
         }
       ]
     }

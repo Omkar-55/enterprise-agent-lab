@@ -192,14 +192,20 @@
     {
       "id": "dispute_word_disputed",
       "what": "Disputed written as Disputed and y",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "dispute_queue contains \"J-1\"",
-          "ok": false,
+          "ok": true,
           "got": [
+            {
+              "invoice_id": "J-1",
+              "amount": 40000.0,
+              "days_overdue": 29,
+              "customer_id": "C-11"
+            },
             {
               "invoice_id": "J-2",
               "amount": 10000.0,
@@ -213,6 +219,12 @@
           "ok": true,
           "got": [
             {
+              "invoice_id": "J-1",
+              "amount": 40000.0,
+              "days_overdue": 29,
+              "customer_id": "C-11"
+            },
+            {
               "invoice_id": "J-2",
               "amount": 10000.0,
               "days_overdue": 29,
@@ -225,7 +237,7 @@
     {
       "id": "overpaid",
       "what": "One invoice paid more than its amount",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -236,7 +248,7 @@
         },
         {
           "check": "$stdout contains \"overpaid\"",
-          "ok": false,
+          "ok": true,
           "got": "{\n  \"as_of\": \"2026-12-29\",\n  \"total_open\": 20000.0,\n  \"aging\": {\n    \"current\": 0.0,\n    \"1-30\": 20000.0,\n    \"31-60\": 0.0,\n    \"61-90\": 0.0,\n    \"90+\": 0.0\n  }..."
         }
       ]
@@ -244,14 +256,14 @@
     {
       "id": "customer_id_case",
       "what": "Invoice says c-12, the customer file says C-12",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "worklist[0].name eq \"Granite Works\"",
-          "ok": false,
-          "got": ""
+          "ok": true,
+          "got": "Granite Works"
         }
       ]
     },
@@ -274,21 +286,28 @@
     {
       "id": "in_dispute",
       "what": "Disputed column says In dispute",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "dispute_queue contains \"K-1\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "invoice_id": "K-1",
+              "amount": 30000.0,
+              "days_overdue": 29,
+              "customer_id": "C-21"
+            }
+          ]
         }
       ]
     },
     {
       "id": "overpaid_2",
       "what": "Customer paid 30,000 on a 25,000 invoice",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -299,7 +318,7 @@
         },
         {
           "check": "$stdout contains \"overpaid\"",
-          "ok": false,
+          "ok": true,
           "got": "{\n  \"as_of\": \"2026-12-29\",\n  \"total_open\": 50000.0,\n  \"aging\": {\n    \"current\": 0.0,\n    \"1-30\": 0.0,\n    \"31-60\": 50000.0,\n    \"61-90\": 0.0,\n    \"90+\": 0.0\n  }..."
         }
       ]
@@ -307,14 +326,14 @@
     {
       "id": "id_lower_spaces",
       "what": "Invoice customer id written ' c-22 '",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "worklist[0].name eq \"Oakline Builders\"",
-          "ok": false,
-          "got": ""
+          "ok": true,
+          "got": "Oakline Builders"
         }
       ]
     }

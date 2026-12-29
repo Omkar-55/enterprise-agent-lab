@@ -64,5 +64,6 @@
    ]
   }
  ],
- "first_run": "0 of 3"
+ "first_run": "0 of 3",
+ "notes": "3 of 3 after the fixes from round 2 (0 of 3 before): any disputed value containing dispute counts, and one it cannot place stops the run; overpaid invoices are reported, not netted; customer ids match ignoring case and spaces."
 }

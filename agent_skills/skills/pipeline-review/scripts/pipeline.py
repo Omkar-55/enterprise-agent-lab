@@ -108,6 +108,9 @@ def one_currency(rows, name):
         raise ValueError(f"{name}: amounts are in several currencies ({', '.join(cur)}); "
                          "run one currency at a time or convert first, so totals are not mixed")
 
+PLACEHOLDERS = {"n/a", "na", "-", "--", "none", "nil", "tbd", "tba", "?", "."}
+
+
 def read(path, required=(), what=None):
     with open(path, newline="", encoding="utf-8-sig") as f:
         r = CleanDictReader(f)
@@ -121,6 +124,14 @@ def read(path, required=(), what=None):
         for col in ("stage", "forecast_category"):
             if col in x:
                 x[col] = re.sub(r"[^a-z0-9]+", "_", x[col].lower()).strip("_")
+        if "next_step" in x and x["next_step"].strip().lower() in PLACEHOLDERS:
+            x["next_step"] = ""  # N/A, TBD and a dash say there is no next step
+        if "amount" in x and x["amount"]:
+            try:
+                float(x["amount"])
+            except ValueError:
+                raise InputError(f"{x.get('deal_id', '?')}: amount {x['amount']!r} is not a number; write it in full, "
+                                 "for example 1800000 rather than 1.8M or 18 lakh") from None
     if what and not rows:
         raise InputError(f"{Path(path).name}: no {what} rows")
     return rows

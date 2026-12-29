@@ -68,5 +68,5 @@
   }
  ],
  "first_run": "2 of 4",
- "notes": "One miss on new files after the fixes: the same hotel night claimed twice is not caught when the merchant is written Lake View in one and Lakeview in the other."
+ "notes": "One miss on new files after the fixes: the same hotel night claimed twice is not caught when the merchant is written Lake View in one and Lakeview in the other.\n\nRound 2 has since been used to make fixes, so it now counts as seen. Round 3 is the honest number."
 }

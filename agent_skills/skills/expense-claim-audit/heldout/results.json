@@ -118,18 +118,18 @@
     {
       "id": "duplicate_spacing",
       "what": "The same hotel night, merchant written Lake View Residency and Lakeview Residency",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "claims[claim_id=Y-3].findings contains \"DUPLICATE\"",
-          "ok": false,
+          "ok": true,
           "got": [
             {
-              "severity": "query",
-              "code": "OVER_DAILY_LIMIT",
-              "detail": "hotel on 2026-12-09 totals 14,000 vs daily limit 9,000"
+              "severity": "reject",
+              "code": "DUPLICATE",
+              "detail": "same employee, date, amount and merchant as Y-2"
             }
           ]
         }

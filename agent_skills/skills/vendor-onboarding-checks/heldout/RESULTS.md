@@ -20,7 +20,7 @@ First run, before any fix: 5 of 5.
 
 Round 1 passed in full, so it gave nothing to fix.
 
-## Round 2: 1 of 4 pass
+## Round 2: 4 of 4 pass
 
 Round 2: four new vendor requests, written and pushed with round 1, before any fix.
 
@@ -28,14 +28,16 @@ First run, before any fix: 1 of 4.
 
 | Case | What is messy about it | Result |
 |---|---|---|
-| gstin_inner_spaces | GSTIN written in groups with spaces inside it | fail: `vendors[0].status eq "ready"` got `"needs_review"` |
-| dashed_bank_account | Bank account written with dashes, the same as one already on file | fail: `vendors[0].findings contains "DUPLICATE_VENDOR"` got `[{"severity": "high", "code": "ACCOUNT_FORMAT", "detail": "Bank account number should be 9 to 18 digits."}]` |
+| gstin_inner_spaces | GSTIN written in groups with spaces inside it | pass |
+| dashed_bank_account | Bank account written with dashes, the same as one already on file | pass |
 | ms_prefix | Account name M/s Kestrel Fabrication Pvt Ltd | pass |
-| watchlist_surname_first | A watchlist director written surname first: Lokande, Arvind | fail: `vendors[0].findings contains "WATCHLIST_HIT"` got `[]` |
+| watchlist_surname_first | A watchlist director written surname first: Lokande, Arvind | pass |
 
 Three misses on new files, none found by round 1: a GSTIN typed in groups with spaces is rejected, a bank account written with dashes is not matched to the same account already on file, and a watchlist name written surname first is not matched. Round 2 is now used for fixes, and round 3 measures them.
 
-## Round 3: 1 of 3 pass
+Round 2 has since been used to make fixes, so it now counts as seen. Round 3 is the honest number.
+
+## Round 3: 3 of 3 pass
 
 Round 3: three new vendor requests, written and pushed before the round 2 fixes.
 
@@ -43,6 +45,8 @@ First run, before any fix: 1 of 3.
 
 | Case | What is messy about it | Result |
 |---|---|---|
-| gstin_hyphens | GSTIN written with hyphens between its parts | fail: `vendors[0].status eq "ready"` got `"needs_review"` |
+| gstin_hyphens | GSTIN written with hyphens between its parts | pass |
 | account_spaces | Bank account written in groups of four, the same as one on file | pass |
-| watchlist_caps_reversed | Watchlist director written LOKANDE ARVIND | fail: `vendors[0].findings contains "WATCHLIST_HIT"` got `[]` |
+| watchlist_caps_reversed | Watchlist director written LOKANDE ARVIND | pass |
+
+3 of 3 after the fixes from round 2 (1 of 3 before): PAN, GSTIN and IFSC are compared with spaces, hyphens and dots removed; bank accounts likewise; names are compared in any word order.

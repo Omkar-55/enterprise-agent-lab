@@ -101,7 +101,16 @@ def name_key(name: str) -> str:
 
 
 def similar(a: str, b: str) -> float:
-    return difflib.SequenceMatcher(None, name_key(a), name_key(b)).ratio()
+    """Name similarity that does not depend on word order: 'Lokande, Arvind' and 'Arvind Lokande' match."""
+    ka, kb = name_key(a), name_key(b)
+    in_order = difflib.SequenceMatcher(None, ka, kb).ratio()
+    sorted_words = difflib.SequenceMatcher(None, " ".join(sorted(ka.split())), " ".join(sorted(kb.split()))).ratio()
+    return max(in_order, sorted_words)
+
+
+def ident(v: str) -> str:
+    """PAN, GSTIN and IFSC as typed: drop spaces, hyphens and dots, and use capitals."""
+    return re.sub(r"[^A-Z0-9]", "", (v or "").upper())
 
 
 def read(path, required=(), what=None):
@@ -124,8 +133,8 @@ def check_vendor(v, master, watchlist, ref):
     def find(sev, code, msg):
         F.append({"severity": sev, "code": code, "detail": msg})
 
-    pan = v.get("pan", "").upper()
-    gstin = v.get("gstin", "").upper()
+    pan = ident(v.get("pan", ""))
+    gstin = ident(v.get("gstin", ""))
     name = v.get("legal_name", "")
     constitution = v.get("constitution", "").lower()
 
@@ -162,8 +171,8 @@ def check_vendor(v, master, watchlist, ref):
         find("high", "GSTIN_MISSING", "Vendor says it is GST registered but gave no GSTIN.")
 
     # Bank
-    ifsc = v.get("ifsc", "").upper()
-    acct = re.sub(r"\s", "", v.get("bank_account", ""))
+    ifsc = ident(v.get("ifsc", ""))
+    acct = re.sub(r"[\s\-.]", "", v.get("bank_account", ""))
     if not IFSC_RE.match(ifsc):
         find("high", "IFSC_FORMAT", f"IFSC {ifsc or '(blank)'} is not 4 letters + 0 + 6 characters.")
     if not re.fullmatch(r"[0-9]{9,18}", acct):
@@ -183,11 +192,11 @@ def check_vendor(v, master, watchlist, ref):
     # Duplicates
     for m in master:
         same = []
-        if pan and m.get("pan", "").upper() == pan:
+        if pan and ident(m.get("pan", "")) == pan:
             same.append("PAN")
-        if gstin and m.get("gstin", "").upper() == gstin:
+        if gstin and ident(m.get("gstin", "")) == gstin:
             same.append("GSTIN")
-        if acct and re.sub(r"\s", "", m.get("bank_account", "")) == acct:
+        if acct and re.sub(r"[\s\-.]", "", m.get("bank_account", "")) == acct:
             same.append("bank account")
         if same:
             sev = "high" if "bank account" in same and "PAN" not in same else "medium"

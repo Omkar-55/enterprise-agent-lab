@@ -129,7 +129,8 @@ def audit(claims, pol):
             cap = per["per_attendee"] * n
             if amt > cap:
                 find(cid, "query", "OVER_PER_ATTENDEE", f"{amt:,.0f} for {n} attendees is over {cap:,.0f} ({per['per_attendee']:,} each)", amt - cap)
-        key = (c["employee_id"], c["expense_date"], round(amt, 2), c["merchant"].lower())
+        # Lake View Residency and Lakeview Residency are the same merchant: compare letters and digits only
+        key = (c["employee_id"], c["expense_date"], round(amt, 2), re.sub(r"[^a-z0-9]", "", c["merchant"].lower()))
         if key in seen:
             find(cid, "reject", "DUPLICATE", f"same employee, date, amount and merchant as {seen[key]}", amt)
         else:

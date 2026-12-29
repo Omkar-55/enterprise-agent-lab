@@ -59,5 +59,6 @@
    ]
   }
  ],
- "first_run": "1 of 3"
+ "first_run": "1 of 3",
+ "notes": "3 of 3 after the fixes from round 2 (1 of 3 before): PAN, GSTIN and IFSC are compared with spaces, hyphens and dots removed; bank accounts likewise; names are compared in any word order."
 }

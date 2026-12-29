@@ -46,5 +46,6 @@
    ]
   }
  ],
- "first_run": "0 of 2"
+ "first_run": "0 of 2",
+ "notes": "1 of 2 after the fix from round 2. Text lines with no date and no amount (Page 1 of 2) are now skipped and listed; a summary block of totals below the data still stops the run with an error. That fails safe, but it means a common bank format needs the footer cut by hand."
 }

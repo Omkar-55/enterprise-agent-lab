@@ -32,5 +32,6 @@
    ]
   }
  ],
- "first_run": "0 of 2"
+ "first_run": "0 of 2",
+ "notes": "0 of 2 after the fix from round 2. The fix compared merchants by letters and digits, which catches Lake View against Lakeview but not The Harbour Inn against Harbour Inn; and grade G-2 is still not read as G2. Both are money misses: a duplicate hotel night is approved, and a meal over the limit is approved. They need a fix and a round 4."
 }

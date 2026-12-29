@@ -1556,3 +1556,16 @@ def test_rag_conflicting_labels_are_reported(tmp_path):
     out = subprocess.run([sys.executable, str(SKILLS / "rag-retrieval-eval/scripts/retrieval_eval.py"), str(q), str(r)],
                          capture_output=True, text=True)
     assert "conflicting labels for Q1 / D1" in out.stdout
+
+
+def test_vendor_names_match_in_any_word_order_and_ids_ignore_separators():
+    vc = load("vendor-onboarding-checks", "check_vendors.py")
+    assert vc.similar("Lokande, Arvind", "Arvind Lokande") > 0.95
+    assert vc.ident(" 29-xkfck1111a-1z1 ") == "29XKFCK1111A1Z1"
+
+
+def test_collections_dispute_words():
+    ar = load("collections-prioritiser", "ar_worklist.py")
+    assert [ar.is_disputed(v, "I") for v in ("Disputed", "In dispute", "y", "", "no")] == [True, True, True, False, False]
+    with pytest.raises(ValueError, match="cannot tell"):
+        ar.is_disputed("maybe", "I-1")

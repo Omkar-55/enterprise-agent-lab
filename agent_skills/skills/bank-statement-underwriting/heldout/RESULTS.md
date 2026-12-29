@@ -20,7 +20,7 @@ First run, before any fix: 3 of 5.
 
 Round 1 was used for fixes (two-digit years read; the header row found below account details), so it now counts as seen.
 
-## Round 2: 3 of 4 pass
+## Round 2: 4 of 4 pass
 
 Round 2: four new statements, written and pushed with round 1, before any fix.
 
@@ -30,12 +30,14 @@ First run, before any fix: 3 of 4.
 |---|---|---|
 | extra_columns | Reference and value-date columns between the usual ones | pass |
 | month_names | Dates written 01 Jun 2026 | pass |
-| preamble_and_footer | Account details above the header and closing lines below the data | fail: `transactions eq 12` got `null` |
+| preamble_and_footer | Account details above the header and closing lines below the data | pass |
 | cheque_return | A cheque returned unpaid | pass |
 
 One miss on new files after the fixes: closing lines below the data (End of statement) stop the run instead of being skipped.
 
-## Round 3: 0 of 2 pass
+Round 2 has since been used to make fixes, so it now counts as seen. Round 3 is the honest number.
+
+## Round 3: 1 of 2 pass
 
 Round 3: two new statements, written and pushed before the round 2 fix.
 
@@ -44,4 +46,6 @@ First run, before any fix: 0 of 2.
 | Case | What is messy about it | Result |
 |---|---|---|
 | summary_footer | A summary block of totals below the transactions | fail: `transactions eq 9` got `null` |
-| page_break_line | A Page 1 of 2 line in the middle of the transactions | fail: `transactions eq 9` got `null` |
+| page_break_line | A Page 1 of 2 line in the middle of the transactions | pass |
+
+1 of 2 after the fix from round 2. Text lines with no date and no amount (Page 1 of 2) are now skipped and listed; a summary block of totals below the data still stops the run with an error. That fails safe, but it means a common bank format needs the footer cut by hand.

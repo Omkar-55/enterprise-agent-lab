@@ -133,19 +133,42 @@ def bucket(days, pol):
     return pol["buckets"][-1][2]
 
 
+NO_WORDS = {"", "no", "n", "false", "0", "none", "-"}
+YES_WORDS = {"yes", "y", "true", "1"}
+
+
+def is_disputed(v, inv_id):
+    t = (v or "").strip().lower()
+    if t in NO_WORDS:
+        return False
+    if t in YES_WORDS or "disput" in t:
+        return True
+    raise ValueError(f"invoice {inv_id}: cannot tell whether disputed value {v!r} means yes or no")
+
+
+def cid_key(v):
+    return (v or "").strip().casefold()
+
+
 def worklist(invoices, customers, pol, as_of):
-    cust = {c["customer_id"]: c for c in customers}
+    cust = {cid_key(c["customer_id"]): c for c in customers}
+    warnings = []
     aging = defaultdict(float)
     per = defaultdict(lambda: {"open": 0.0, "overdue": 0.0, "oldest_days": 0, "weighted": 0.0, "disputed": [], "buckets": defaultdict(float), "invoices": []})
     for inv in invoices:
         open_amt = _amount(inv, "amount") - _amount(inv, "paid", 0.0)
+        if open_amt < -0.005:
+            warnings.append(f"invoice {inv['invoice_id']}: overpaid by {-open_amt:,.2f}; apply it as a credit or refund it. "
+                            "It is not set against the customer's other invoices here")
         if open_amt <= 0.005:
             continue
+        c_ = cust.get(cid_key(inv["customer_id"]))
+        inv["customer_id"] = c_["customer_id"] if c_ else inv["customer_id"].strip()
         days = max(0, (as_of - parse_date(inv["due_date"], f"invoice {inv.get('invoice_id')} due_date")).days)
         b = bucket(days, pol)
         p = per[inv["customer_id"]]
         p["open"] += open_amt
-        if inv.get("disputed", "").lower() in ("yes", "y", "true"):
+        if is_disputed(inv.get("disputed"), inv["invoice_id"]):
             p["disputed"].append({"invoice_id": inv["invoice_id"], "amount": open_amt, "days_overdue": days})
             continue
         aging[b] += open_amt
@@ -157,7 +180,7 @@ def worklist(invoices, customers, pol, as_of):
             p["weighted"] += open_amt * days
     rows = []
     for cid, p in per.items():
-        c = cust.get(cid, {})
+        c = cust.get(cid_key(cid), {})
         risk = c.get("risk", "medium")
         score = p["weighted"] * pol["risk_weight"].get(risk, 1.5) / 1e6
         flags = []
@@ -193,7 +216,7 @@ def worklist(invoices, customers, pol, as_of):
     return {"as_of": as_of.isoformat(), "total_open": round(total_open, 2),
             "aging": {b: round(aging.get(b, 0.0), 2) for b in order},
             "overdue_share": round(sum(r["overdue"] for r in rows) / total_open, 3) if total_open else 0,
-            "worklist": rows, "dispute_queue": disputed}
+            "worklist": rows, "dispute_queue": disputed, **({"data_warnings": warnings} if warnings else {})}
 
 
 def to_markdown(res):
@@ -206,6 +229,8 @@ def to_markdown(res):
         L.append(f"| {i} | {r['customer_id']} {r['name']} ({r['risk']}) | {r['overdue']:,.0f} | {r['oldest_days_overdue']} | {r['next_action']} | {'; '.join(notes) or '-'} |")
     if res["dispute_queue"]:
         L += ["", "## Disputes (resolve, do not chase)", ""] + [f"- {d['customer_id']} {d['invoice_id']}: {d['amount']:,.0f}, {d['days_overdue']} days past due" for d in res["dispute_queue"]]
+    for w_ in res.get("data_warnings", []):
+        L += ["", f"**Check:** {w_}"]
     return "\n".join(L) + "\n"
 
 

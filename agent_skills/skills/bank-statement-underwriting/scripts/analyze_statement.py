@@ -129,6 +129,9 @@ def _find_header(lines):
     return 0
 
 
+SKIPPED = []
+
+
 def load_statement(path: Path):
     with open(path, newline="", encoding="utf-8-sig") as f:
         lines = f.read().splitlines()
@@ -140,6 +143,14 @@ def load_statement(path: Path):
         for i, r in enumerate(reader, start=start + 2):
             if not any((v or "").strip() for v in r.values() if isinstance(v, str)):
                 continue
+            # lines that are not transactions (End of statement, Page 1 of 2): no readable date and no amount
+            try:
+                _date(r[m["date"]])
+            except StatementError:
+                amounts = [(r.get(m[k]) or "").strip() for k in ("debit", "credit")]
+                if not any(re.fullmatch(r"[\d,().\-]+", a) for a in amounts if a):
+                    SKIPPED.append(f"row {i}: {(r[m['date']] or '').strip() or (r[m['narration']] or '').strip()}"[:80])
+                    continue
             try:
                 rows.append({
                     "date": _date(r[m["date"]]),
@@ -380,6 +391,8 @@ def main(argv=None):
     try:
         policy = json.loads(a.policy.read_text())
         res = analyze(load_statement(a.statement), policy, a.proposed_emi)
+        if SKIPPED:
+            res["skipped_lines"] = list(SKIPPED)
     except (StatementError, FileNotFoundError, json.JSONDecodeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

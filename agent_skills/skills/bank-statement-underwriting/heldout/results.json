@@ -143,19 +143,19 @@
     {
       "id": "preamble_and_footer",
       "what": "Account details above the header and closing lines below the data",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: Row 17: Unrecognised date: '*** End of statement ***'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%..."
+          "got": ""
         },
         {
           "check": "transactions eq 12",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 12
         }
       ]
     },
@@ -196,7 +196,7 @@
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: Row 11: Unrecognised date: 'Opening Balance'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%d-%m-%y',..."
+          "got": "error: Row 12: Unrecognised date: '50000.00'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%d-%m-%y', '%d.%m..."
         },
         {
           "check": "transactions eq 9",
@@ -208,19 +208,19 @@
     {
       "id": "page_break_line",
       "what": "A Page 1 of 2 line in the middle of the transactions",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: Row 6: Unrecognised date: 'Page 1 of 2'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%d-%m-%y', '%d...."
+          "got": ""
         },
         {
           "check": "transactions eq 9",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 9
         }
       ]
     }
