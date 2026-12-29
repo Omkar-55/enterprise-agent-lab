@@ -239,6 +239,9 @@ class MockClient:
                 for e in ex:
                     e["file"] = Path(e["file"]).name
                 return self._call("write_file", {"path": "extractions.json", "content": json.dumps(ex)}), {}
+            if c["skill"] == "vendor-onboarding-checks":
+                return self._call("run_skill_script", {"skill": c["skill"], "script": "check_vendors.py", "args": [
+                    "input/vendor_requests.csv", "--master", "input/vendor_master.csv", "--watchlist", "input/watchlist.csv", "--format", "md"]}), {}
             if c["skill"] == "ab-test-readout":
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "readout.py", "args": [
                     "readout", f"input/{Path(c['input_file']).name}", "--format", "md"]}), {}

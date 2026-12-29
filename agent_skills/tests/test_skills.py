@@ -483,3 +483,52 @@ def test_ab_guardrail_harm_blocks_ship():
 def test_ab_holm_correction():
     assert ab.holm({"a": 0.01, "b": 0.04}, 0.05) == {"a": True, "b": True}
     assert ab.holm({"a": 0.03, "b": 0.04}, 0.05) == {"a": False, "b": False}
+
+
+# ---------- vendor onboarding checks ----------
+vc = load("vendor-onboarding-checks", "check_vendors.py")
+VC_REF = json.loads((SKILLS / "vendor-onboarding-checks/assets/reference_data.json").read_text())
+
+
+def _gst(state, pan):
+    s = state + pan + "1Z"
+    return s + vc.gstin_check_digit(s)
+
+
+def _vendor(**kw):
+    base = dict(request_id="R", legal_name="Nilgiri Packaging Pvt Ltd", constitution="company", pan="XQKCN4821C",
+                gstin=_gst("29", "XQKCN4821C"), state="Karnataka", ifsc="HDFC0001234", bank_account="50200012345678",
+                bank_account_name="Nilgiri Packaging Pvt Ltd", udyam="", payment_terms_days="30", directors="")
+    base.update(kw)
+    return base
+
+
+def _codes(v, master=(), wl=()):
+    return {f["code"] for f in vc.check_vendor(v, list(master), list(wl), VC_REF)["findings"]}
+
+
+def test_vc_gstin_checksum_known_valid():
+    assert vc.gstin_check_digit("27AAPFU0939F1Z") == "V"
+
+
+def test_vc_clean_vendor_is_ready():
+    assert vc.check_vendor(_vendor(), [], [], VC_REF)["status"] == "ready"
+
+
+def test_vc_single_typo_in_gstin_caught():
+    good = _gst("29", "XQKCN4821C")
+    typo = good[:14] + ("0" if good[14] != "0" else "1")
+    assert "GSTIN_CHECKSUM" in _codes(_vendor(gstin=typo))
+
+
+def test_vc_pan_rules():
+    assert "PAN_ENTITY_MISMATCH" in _codes(_vendor(constitution="firm"))
+    assert "PAN_NAME_LETTER" in _codes(_vendor(legal_name="Zenith Packaging Pvt Ltd"))
+    assert "PAN_FORMAT" in _codes(_vendor(pan="XQKCN48210"))
+
+
+def test_vc_duplicate_and_watchlist():
+    master = [{"vendor_id": "V1", "legal_name": "Other Co", "pan": "", "gstin": "", "bank_account": "50200012345678"}]
+    assert "DUPLICATE_VENDOR" in _codes(_vendor(), master)
+    wl = [{"name": "Kavya Iyar", "reason": "test"}]
+    assert "WATCHLIST_HIT" in _codes(_vendor(directors="Kavya Iyer"), wl=wl)

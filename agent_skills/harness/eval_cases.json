@@ -422,5 +422,52 @@
         "regex_a": true
       }
     ]
+  },
+  {
+    "id": "vendor_onboarding_batch",
+    "skill": "vendor-onboarding-checks",
+    "input_file": "examples/vendor_requests.csv",
+    "extra_files": [
+      "examples/vendor_master.csv",
+      "examples/watchlist.csv"
+    ],
+    "task": "Procurement sent six new vendor requests. Check them against our vendor master and watchlist and tell me which we can create, which need review and which to reject, with reasons.",
+    "graders": [
+      {
+        "type": "near",
+        "label": "VR-03 GSTIN typo (check digit)",
+        "a": "VR-03",
+        "b": "(check ?digit|checksum|typo|invalid GSTIN)",
+        "window": 300
+      },
+      {
+        "type": "near",
+        "label": "VR-04 third-party / shared bank account",
+        "a": "VR-04",
+        "b": "(Rohan|individual|personal|third[- ]party|V-1042|same (bank )?account)",
+        "window": 300
+      },
+      {
+        "type": "near",
+        "label": "VR-05 PAN inside GSTIN mismatch",
+        "a": "VR-05",
+        "b": "(PAN)",
+        "window": 300
+      },
+      {
+        "type": "near",
+        "label": "VR-02 MSME 45-day rule",
+        "a": "VR-02",
+        "b": "(45|MSME|Udyam)",
+        "window": 400
+      },
+      {
+        "type": "near",
+        "label": "VR-06 watchlist",
+        "a": "VR-06",
+        "b": "(watchlist|Lokande|Lokhande)",
+        "window": 300
+      }
+    ]
   }
 ]

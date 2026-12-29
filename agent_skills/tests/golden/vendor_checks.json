@@ -1,0 +1,90 @@
+{
+  "counts": {
+    "ready": 1,
+    "needs_review": 3,
+    "reject": 2
+  },
+  "vendors": [
+    {
+      "request_id": "VR-01",
+      "legal_name": "Nilgiri Packaging Pvt Ltd",
+      "status": "ready",
+      "findings": []
+    },
+    {
+      "request_id": "VR-02",
+      "legal_name": "Rathore Steel Traders",
+      "status": "needs_review",
+      "findings": [
+        {
+          "severity": "medium",
+          "code": "GSTIN_STATE_MISMATCH",
+          "detail": "GSTIN is registered in Maharashtra, address is in Gujarat; ask for the GSTIN of that state."
+        },
+        {
+          "severity": "medium",
+          "code": "MSME_PAYMENT_TERMS",
+          "detail": "MSME vendor with 60-day terms; the MSMED Act caps agreed payment terms to MSME suppliers at 45 days."
+        }
+      ]
+    },
+    {
+      "request_id": "VR-03",
+      "legal_name": "Meridian Facility Cleaning LLP",
+      "status": "needs_review",
+      "findings": [
+        {
+          "severity": "high",
+          "code": "GSTIN_CHECKSUM",
+          "detail": "GSTIN 29XMQFM5562J1ZA fails the check digit (expected 8); likely a typo."
+        },
+        {
+          "severity": "medium",
+          "code": "SIMILAR_NAME",
+          "detail": "Name is close to existing vendor V-1001 (Meridian Facility Cleaning Services); check it is not a duplicate."
+        }
+      ]
+    },
+    {
+      "request_id": "VR-04",
+      "legal_name": "Kestrel IT Solutions Pvt Ltd",
+      "status": "reject",
+      "findings": [
+        {
+          "severity": "high",
+          "code": "ACCOUNT_NAME_MISMATCH",
+          "detail": "Account holder 'Rohan Mehta' does not match legal name 'Kestrel IT Solutions Pvt Ltd'; third-party accounts are a fraud risk."
+        },
+        {
+          "severity": "high",
+          "code": "DUPLICATE_VENDOR",
+          "detail": "Same bank account as existing vendor V-1042 (Orbit Hardware Mart)."
+        }
+      ]
+    },
+    {
+      "request_id": "VR-05",
+      "legal_name": "Vistara Office Supplies Pvt Ltd",
+      "status": "reject",
+      "findings": [
+        {
+          "severity": "high",
+          "code": "GSTIN_PAN_MISMATCH",
+          "detail": "PAN inside GSTIN is XPVCV3319K, PAN given is XPVCV3318K."
+        }
+      ]
+    },
+    {
+      "request_id": "VR-06",
+      "legal_name": "Glacier Cold Chain Pvt Ltd",
+      "status": "needs_review",
+      "findings": [
+        {
+          "severity": "high",
+          "code": "WATCHLIST_HIT",
+          "detail": "'Arvind Lokhande' is close to watchlist entry 'Arvind Lokande' (internal: past invoice fraud case (synthetic)); compliance must clear it."
+        }
+      ]
+    }
+  ]
+}

@@ -241,5 +241,18 @@
       "0.05"
     ],
     "exit": 0
+  },
+  {
+    "id": "vendor_checks",
+    "skill": "vendor-onboarding-checks",
+    "args": [
+      "scripts/check_vendors.py",
+      "examples/vendor_requests.csv",
+      "--master",
+      "examples/vendor_master.csv",
+      "--watchlist",
+      "examples/watchlist.csv"
+    ],
+    "exit": 0
   }
 ]
