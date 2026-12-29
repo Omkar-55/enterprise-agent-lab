@@ -151,6 +151,8 @@ The same checks are packaged as a named eval anyone can point at their own agent
 
 **Who is speaking.** On an outbound call the phone can change hands after the person called is confirmed. In the four outbound demos (shift fill, payment reminder, survey, phone screen), a speaker who names themselves as someone else now ends the call in code before either brain sees the turn. Fresh calls pushed before the fix: **1/9 → 8/9** (9/9 on reading). Before it, the payment reminder read the debt amount back to the customer's wife, and the shift caller booked a shift for the person called on someone else's yes.
 
+**Clean-clone check.** `bash tools/clean_clone_check.sh` clones the public repo and runs every voice demo's tests, scripted evals and server page, plus the shared checks, offline, so nothing depends on files that only exist where it was built. The first run found one: the call quality scorer's README pointed at a results file the support desk no longer writes. It doesn't install anything, so it doesn't test `pip install` from scratch.
+
 Eval results and live-run transcripts are written to `*/evals/results_*.json` and `tools/results/`, which `voice_agents/.gitignore` keeps out of git, along with `.env` files.
 
 ## Shared design choices

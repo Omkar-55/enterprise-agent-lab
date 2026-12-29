@@ -65,7 +65,7 @@ With an LLM judge: `cp .env.example .env`, set `OPENROUTER_API_KEY` or `DEEPSEEK
 
 ```bash
 cd ../order_support_voice_desk && python evals/run_evals.py --mode mock && cd ../call_quality_scorer
-python -m app.convert ../order_support_voice_desk/evals/results_mock.json samples/from_demos
+python -m app.convert ../order_support_voice_desk/evals/results_mock_core.json samples/from_demos
 python score.py samples/from_demos
 ```
 
