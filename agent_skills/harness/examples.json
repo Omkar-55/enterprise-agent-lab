@@ -479,5 +479,21 @@
       "examples/skus.csv"
     ],
     "exit": 0
+  },
+  {
+    "id": "rag_compare",
+    "skill": "rag-retrieval-eval",
+    "args": [
+      "scripts/retrieval_eval.py",
+      "examples/qrels.csv",
+      "examples/run_bm25.csv",
+      "--compare",
+      "examples/run_hybrid_rerank.csv",
+      "--queries",
+      "examples/queries.csv",
+      "--k",
+      "5"
+    ],
+    "exit": 0
   }
 ]

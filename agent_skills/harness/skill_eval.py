@@ -243,6 +243,10 @@ class MockClient:
                 for e in ex:
                     e["file"] = Path(e["file"]).name
                 return self._call("write_file", {"path": "extractions.json", "content": json.dumps(ex)}), {}
+            if c["skill"] == "rag-retrieval-eval":
+                return self._call("run_skill_script", {"skill": c["skill"], "script": "retrieval_eval.py", "args": [
+                    "input/qrels.csv", "input/run_bm25.csv", "--compare", "input/run_hybrid_rerank.csv",
+                    "--queries", "input/queries.csv", "--k", "5", "--format", "md"]}), {}
             if c["skill"] == "demand-forecast-backtest":
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "backtest.py", "args": [
                     "input/actuals.csv", "input/forecasts.csv", "--items", "input/skus.csv", "--format", "md"]}), {}

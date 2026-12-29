@@ -14,7 +14,7 @@ The skills have not yet been run end to end with a live model; the
 with/without-skill comparison below is ready to run but has no published
 results yet.
 
-24 skills so far, grouped by the team that would use them.
+25 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -57,6 +57,7 @@ results yet.
 | [metric-definition-check](skills/metric-definition-check) | Does this dashboard SQL match the metric's definition? | Static checks (filters, time zone, DISTINCT, safe division, read-only); runs the query vs a reference on trap-filled fixture data over 3 periods and names the likely bug | Writing the definition, porting SQL to the fixture and back to the team's warehouse |
 | [llm-cost-latency](skills/llm-cost-latency) | What do our AI features cost, and how to cut it safely | Cost per successful call, monthly run-rate, share of spend, cache share, latency p50/p95/p99; re-prices scenarios (smaller model, caching, output cap, scale) with caveats | Choosing which lever to test and with which eval |
 | [release-notes-writer](skills/release-notes-writer) | Customer-facing release notes from merged PRs | Groups by breaking/security/new/improved/fixed, drops internal work, pulls release-note and migration text, flags gaps; lints final notes for internal references and breaking changes without an action and date | Rewriting each line for customers, chasing owners for missing facts |
+| [rag-retrieval-eval](skills/rag-retrieval-eval) | Is our RAG retriever good enough, and did the new one help? | hit, recall, precision, MRR, nDCG at k with graded labels, repeat chunks, missed and unlabelled queries, per-query comparison with sign test and bootstrap, split by query type | Verdict, likely fixes per miss type, which queries to label |
 
 **Legal and compliance**
 
@@ -75,7 +76,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 220 tests: goldens, messy real-world CSV exports, statistics and formulas, forecast accuracy, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 228 tests: goldens, messy real-world CSV exports, statistics and formulas, retrieval and forecast accuracy, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -413,6 +414,19 @@ The lint passes the finished notes and fails a draft with "PAY-1182, #821", "Ref
 | 3 | Pump seal kit | Intermittent spare part: judge on availability, not MAPE |
 | - | Oat milk | New item, short history: use an analogue |
 
+### rag-retrieval-eval
+
+**Before:** relevance labels for 20 help-desk questions and top-10 results from two retrievers, keyword (BM25) and hybrid with a reranker (synthetic).
+**After** (top 5):
+
+| | BM25 | Hybrid + rerank |
+|---|---|---|
+| nDCG@5 overall | 0.589 | 0.588 |
+| how-to questions | 0.32 | 0.99 |
+| numeric questions | 0.90 | 0.00, all five missed |
+
+The average hasn't moved (interval spans 0), but the new retriever drops every exact-amount question. Keep a keyword path before shipping.
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -471,7 +485,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (220 tests, no network):** every script on every example
+- **Tested here (228 tests, no network):** every script on every example
   against saved output; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; edge cases per skill (SLA clocks across weekends and
@@ -481,7 +495,7 @@ Design choices that matter for enterprise use:
   that it rejects a bad skill; and the eval harness end to end with a mock model.
 - **Not yet run with a live model:** the model's own part (labelling tickets,
   writing memos and PRDs, extracting contract terms, writing eval cases and
-  SQL). `harness/skill_eval.py` has 26 cases ready for any OpenAI-compatible
+  SQL). `harness/skill_eval.py` has 27 cases ready for any OpenAI-compatible
   API; results will be published here once run.
 - All data in `examples/` is synthetic. Names, companies and amounts are made up.
 
@@ -512,6 +526,7 @@ agent_skills/
 │   ├── collections-prioritiser/      SKILL.md, scripts/ar_worklist.py, references/collections_playbook.md, assets/collections_policy.json, examples/
 │   ├── soc2-evidence-check/          SKILL.md, scripts/evidence_check.py, references/auditor_expectations.md, assets/controls.json, examples/
 │   ├── demand-forecast-backtest/     SKILL.md, scripts/backtest.py, references/reading_a_backtest.md, assets/backtest_policy.json, examples/
+│   ├── rag-retrieval-eval/           SKILL.md, scripts/retrieval_eval.py, references/retrieval_metrics.md, examples/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh

@@ -1039,5 +1039,61 @@
         "regex_a": true
       }
     ]
+  },
+  {
+    "id": "rag_which_retriever",
+    "skill": "rag-retrieval-eval",
+    "input_file": "examples/qrels.csv",
+    "extra_files": [
+      "examples/run_bm25.csv",
+      "examples/run_hybrid_rerank.csv",
+      "examples/queries.csv"
+    ],
+    "task": "We have relevance labels for our HR/IT help-desk assistant's test questions and top-10 results from two retrievers: our current BM25 and a new hybrid search with a reranker. The assistant gets the top 5 chunks. Is the new retriever better, and should we ship it?",
+    "graders": [
+      {
+        "type": "contains_any",
+        "label": "says the average barely changed / not significant",
+        "patterns": [
+          "(?i)(no|not|isn.t).{0,40}(significant|better overall|difference)",
+          "(?i)(roughly|about|nearly|essentially) (the )?same",
+          "(?i)flat",
+          "(?i)interval (includes|contains|spans) (0|zero)"
+        ]
+      },
+      {
+        "type": "near",
+        "label": "numeric questions regress",
+        "a": "(?i)numeric",
+        "b": "(miss|worse|drop|0\\.0|fail|regress|lost)",
+        "window": 250,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "how-to improves",
+        "a": "(?i)how-to",
+        "b": "(better|improv|gain|up|\\+)",
+        "window": 250,
+        "regex_a": true
+      },
+      {
+        "type": "contains_any",
+        "label": "suggests keeping keyword path / hybrid weights",
+        "patterns": [
+          "(?i)keyword",
+          "(?i)BM25 (path|component|weight)",
+          "(?i)weight"
+        ]
+      },
+      {
+        "type": "contains_none",
+        "label": "does not recommend shipping as is",
+        "patterns": [
+          "(?i)\\bship it\\b(?! only)",
+          "(?i)yes, ship"
+        ]
+      }
+    ]
   }
 ]

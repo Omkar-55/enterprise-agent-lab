@@ -1102,3 +1102,29 @@ def test_backtest_value_ranking_and_column_aliases(tmp_path):
                           str(tmp_path / "a.csv"), str(tmp_path / "f.csv"), "--items", str(tmp_path / "i.csv")],
                          capture_output=True, text=True)
     assert json.loads(out.stdout)["focus_order"] == ["A", "B"]
+
+
+# ---------- RAG retrieval eval ----------
+rr = load("rag-retrieval-eval", "retrieval_eval.py")
+
+
+def test_rag_ndcg_and_mrr_textbook():
+    s = rr.score_query([("d2", "d2#1"), ("d1", "d1#1"), ("x", "x#1")], {"d1": 3, "d2": 1}, 3)
+    ideal = (2 ** 3 - 1) + (2 ** 1 - 1) / rr.math.log2(3)
+    assert s["mrr"] == 1.0 and abs(s["ndcg"] - ((1 + 7 / rr.math.log2(3)) / ideal)) < 1e-9 and s["recall"] == 1.0
+
+
+def test_rag_repeat_chunks_count_once():
+    s = rr.score_query([("d1", "d1#1"), ("d1", "d1#2"), ("x", "x")], {"d1": 2, "d2": 2}, 3)
+    assert s["repeat_share"] == 1 / 3 and s["recall"] == 0.5
+
+
+def test_rag_unjudged_and_missing_queries():
+    res = rr.evaluate({"q1": {"d1": 1}, "q2": {"d9": 2}}, {"q1": [("d1", "d1")], "q3": [("d5", "d5")]}, 5)
+    assert res["unjudged_queries"] == ["q3"] and res["queries_missing_from_run"] == ["q2"]
+    assert res["overall"]["hit@5"] == 0.5
+
+
+def test_rag_sign_test_exact():
+    assert rr.sign_test(0, 0) == 1.0
+    assert abs(rr.sign_test(9, 1) - 2 * 11 / 1024) < 1e-12
