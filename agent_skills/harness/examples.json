@@ -519,5 +519,22 @@
       "2026-12-29"
     ],
     "exit": 1
+  },
+  {
+    "id": "feedback_themes",
+    "skill": "feedback-theme-coding",
+    "args": [
+      "scripts/themes.py",
+      "examples/responses.csv",
+      "--codebook",
+      "examples/codebook.json",
+      "--coding",
+      "examples/coding_model.csv",
+      "--compare",
+      "examples/coding_human_sample.csv",
+      "--segment-col",
+      "segment"
+    ],
+    "exit": 1
   }
 ]

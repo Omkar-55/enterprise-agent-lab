@@ -1230,3 +1230,39 @@ def test_access_packets_go_to_manager_or_security():
     r = acc.review([_acc_ent("a", "erp:view"), _acc_ent("ghost", "erp:view")], [_acc_hr("a", mgr="boss")], ACC_POL, acc.date(2026, 12, 29))
     pk = {p["reviewer"]: p for p in r["packets"]}
     assert pk["boss"]["lines"][0]["recommended"] == "keep" and pk["security team"]["to_revoke"] == 1
+
+
+# ---------- feedback theme coding ----------
+fbt = load("feedback-theme-coding", "themes.py")
+FBT_BOOK = {"themes": {"price": {"label": "Price"}, "speed": {"label": "Speed"}}}
+
+
+def test_feedback_wilson_and_nps_textbook():
+    lo, hi = fbt.wilson(10, 40)
+    assert (lo, hi) == (14.2, 40.2)
+    assert fbt.nps([10, 9, 8, 6, 0]) == 0.0 and fbt.nps([10, 10, 3]) == 33.3
+
+
+def test_feedback_kappa_known_values():
+    assert fbt.kappa([1, 1, 0, 0], [1, 1, 0, 0]) == 1.0
+    assert fbt.kappa([1, 0, 1, 0], [0, 1, 0, 1]) == -1.0
+    assert fbt.kappa([1, 1, 0, 0], [1, 0, 0, 0]) == 0.5
+
+
+def test_feedback_unknown_codes_uncoded_and_multi_theme():
+    resp = [{"response_id": "1", "nps": "3", "comment": "a"}, {"response_id": "2", "nps": "9", "comment": "b"},
+            {"response_id": "3", "nps": "", "comment": "c"}]
+    coding = [{"response_id": "1", "themes": "Price | speed", "sentiment": "negative"},
+              {"response_id": "2", "themes": "vibes", "sentiment": "positive"}]
+    r = fbt.analyse(resp, FBT_BOOK, coding)
+    assert r["uncoded"] == ["2", "3"] and "vibes" in r["coding_issues"][0]["issue"]
+    assert {t["theme"]: t["responses"] for t in r["themes"]} == {"price": 1, "speed": 1}
+
+
+def test_feedback_agreement_flags_confused_pair():
+    resp = [{"response_id": str(i), "nps": "5", "comment": str(i)} for i in range(4)]
+    model = [{"response_id": str(i), "themes": "price", "sentiment": ""} for i in range(4)]
+    human = [{"response_id": "0", "themes": "price"}, {"response_id": "1", "themes": "price"},
+             {"response_id": "2", "themes": "speed"}, {"response_id": "3", "themes": "speed"}]
+    a = fbt.analyse(resp, FBT_BOOK, model, compare=human)["agreement"]
+    assert a["exact_match_pct"] == 50.0 and a["weak_themes"] == ["price", "speed"] and len(a["disagreements"]) == 2

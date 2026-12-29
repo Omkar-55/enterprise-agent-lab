@@ -75,7 +75,7 @@ health with receivables into one plan per account.
 
 ## All skills
 
-27 skills so far, grouped by the team that would use them.
+28 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -97,6 +97,7 @@ health with receivables into one plan per account.
 | [pipeline-review](skills/pipeline-review) | Prep for the weekly sales forecast call | Deal hygiene flags (past close dates, early commits, stale, stuck, slipped), per-rep call vs quota, coverage, risk-adjusted call | Mapping CRM stages, the one deal per rep that decides the quarter, questions to ask |
 | [customer-health-score](skills/customer-health-score) | Which customers might churn at renewal, and what to do | Explainable 0-100 score from 7 components, tiers, biggest drags, ARR at risk in the renewal window (incl. champion loss), expansion candidates | Save plays, owners, and what the score cannot see |
 | [sales-commission-calc](skills/sales-commission-calc) | What does each rep get paid this quarter, and is the data right? | Split credit, quota proration, marginal accelerator tiers, renewal rate, multi-year kicker, cap, clawbacks, draw recovery, exceptions before payroll | Building the plan file from the plan document; explaining statements to reps |
+| [feedback-theme-coding](skills/feedback-theme-coding) | What are customers saying, and can the AI-coded themes be trusted? | Codebook check, theme shares with 95% intervals, sentiment mix, NPS among mentions and pull on overall NPS, segment tests, model vs human agreement (kappa per theme) | Writing the codebook and coding each comment; reading disagreements and fixing definitions |
 
 **Operations, data and engineering**
 
@@ -139,7 +140,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 253 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 261 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -510,6 +511,16 @@ The average hasn't moved (interval spans 0), but the new retriever drops every e
 - **Self-approval:** Rohit posts and approves journals, and approved his own access.
 - **Orphan account:** an ERP admin account belongs to no one in HR.
 
+### feedback-theme-coding
+
+**Before:** 41 synthetic NPS comments about an invoicing product, a model's coding of all of them, and an analyst's coding of 18.
+**After:**
+
+- **Top theme:** price and plans, 37% of responses (interval 24% to 52%), pulling NPS down 15 points.
+- **Agreement:** 61% exact match with the analyst; kappa 0 for reports and for speed, because the model filed every speed complaint under reports.
+- **Effect:** without the check, the mid-market's top complaint reads as reports (50% vs 12% in SMB, p = 0.007) when it is speed.
+- **Coding issue:** one response coded "billing", which isn't in the codebook.
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -568,7 +579,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (253 tests, no network):** every script on every example
+- **Tested here (261 tests, no network):** every script on every example
   against saved output; both workflows' decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; edge cases per skill (SLA clocks across weekends and
@@ -578,7 +589,7 @@ Design choices that matter for enterprise use:
   that it rejects a bad skill; and the eval harness end to end with a mock model.
 - **Not yet run with a live model:** the model's own part (labelling tickets,
   writing memos and PRDs, extracting contract terms, writing eval cases and
-  SQL). `harness/skill_eval.py` has 29 cases ready for any OpenAI-compatible
+  SQL). `harness/skill_eval.py` has 30 cases ready for any OpenAI-compatible
   API; results will be published here once run.
 - All data in `examples/` is synthetic. Names, companies and amounts are made up.
 
@@ -611,6 +622,7 @@ agent_skills/
 │   ├── demand-forecast-backtest/     SKILL.md, scripts/backtest.py, references/reading_a_backtest.md, assets/backtest_policy.json, examples/
 │   ├── rag-retrieval-eval/           SKILL.md, scripts/retrieval_eval.py, references/retrieval_metrics.md, examples/
 │   ├── access-review/                SKILL.md, scripts/access_review.py, references/review_guide.md, assets/access_policy.json, examples/
+│   ├── feedback-theme-coding/        SKILL.md, scripts/themes.py, references/coding_guide.md, examples/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
 ├── workflows/                    skills chained into one job: weekly-payment-run, account-review
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py

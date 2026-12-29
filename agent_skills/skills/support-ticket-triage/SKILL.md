@@ -1,6 +1,6 @@
 ---
 name: support-ticket-triage
-description: Triages customer support tickets for a B2B payments or SaaS support desk - assigns each ticket a category and priority from a fixed taxonomy, then computes exact first-response SLA due times (24x7 or business hours with holidays, by customer tier), flags breached and at-risk tickets, routes each to its owning team and lists which tickets should page on-call. Use when a user shares a batch of tickets, an inbox export or a queue and asks to triage, prioritise, route, check SLAs, or find what is about to breach.
+description: Triages customer support tickets for a B2B payments or SaaS support desk - assigns each ticket a category and priority from a fixed taxonomy, then computes exact first-response SLA due times (24x7 or business hours with holidays, by customer tier), flags breached and at-risk tickets, routes each to its owning team and lists which tickets should page on-call. Use when a user shares a batch of tickets, an inbox export or a queue and asks to triage, prioritise, route, check SLAs, or find what is about to breach. For themes across survey or NPS comments, use feedback-theme-coding.
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only).
 metadata:

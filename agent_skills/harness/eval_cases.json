@@ -1190,5 +1190,52 @@
         ]
       }
     ]
+  },
+  {
+    "id": "feedback_trust",
+    "skill": "feedback-theme-coding",
+    "input_file": "examples/responses.csv",
+    "extra_files": [
+      "examples/codebook.json",
+      "examples/coding_model.csv",
+      "examples/coding_human_sample.csv"
+    ],
+    "task": "We had a model code our latest NPS survey comments with our codebook (coding_model.csv), and an analyst hand-coded a sample (coding_human_sample.csv). What are customers unhappy about, does it differ between SMB and mid-market, and can we trust the model's coding enough to put the theme chart in the board deck?",
+    "graders": [
+      {
+        "type": "near",
+        "label": "speed vs reports confusion found",
+        "a": "(?i)(speed|performance|reliab)",
+        "b": "(report|kappa|disagree|confus|misfil|mis-cod|wrong)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "contains_any",
+        "label": "says not yet trustworthy for those themes",
+        "patterns": [
+          "(?i)(not|can.t|cannot|don.t).{0,40}(trust|reliable|board)",
+          "(?i)recode",
+          "(?i)fix .{0,30}(definition|coding)",
+          "(?i)kappa .{0,20}0(\\.0)?\\b"
+        ]
+      },
+      {
+        "type": "near",
+        "label": "billing code not in codebook",
+        "a": "(?i)billing",
+        "b": "(codebook|not in|unknown|invalid)",
+        "window": 200,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "pricing is the top theme",
+        "a": "(?i)pric",
+        "b": "(top|most|largest|biggest|36|37|first|15)",
+        "window": 200,
+        "regex_a": true
+      }
+    ]
   }
 ]

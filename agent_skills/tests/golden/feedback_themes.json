@@ -1,0 +1,370 @@
+{
+  "responses": 41,
+  "overall_nps": -41.5,
+  "coded_pct": 97.6,
+  "uncoded": [
+    "R041"
+  ],
+  "coding_issues": [
+    {
+      "response_id": "R041",
+      "issue": "themes not in the codebook: billing"
+    }
+  ],
+  "segments": [
+    "Mid-market",
+    "SMB"
+  ],
+  "themes": [
+    {
+      "theme": "pricing",
+      "label": "Price and plans",
+      "responses": 15,
+      "share_pct": 36.6,
+      "share_ci95": [
+        23.6,
+        51.9
+      ],
+      "sentiment": {
+        "negative": 12,
+        "positive": 2,
+        "mixed": 1
+      },
+      "nps_when_mentioned": -66.7,
+      "nps_without": -26.9,
+      "nps_points_pulled": -14.6,
+      "examples": [
+        "Too expensive for a small team.",
+        "Plan limits on invoices are tight."
+      ],
+      "by_segment": {
+        "Mid-market": {
+          "responses": 16,
+          "mentions": 3,
+          "share_pct": 18.8
+        },
+        "SMB": {
+          "responses": 25,
+          "mentions": 12,
+          "share_pct": 48.0
+        }
+      },
+      "segment_difference_p": 0.0579
+    },
+    {
+      "theme": "reporting",
+      "label": "Reports and dashboards",
+      "responses": 11,
+      "share_pct": 26.8,
+      "share_ci95": [
+        15.7,
+        41.9
+      ],
+      "sentiment": {
+        "mixed": 2,
+        "negative": 8,
+        "positive": 1
+      },
+      "nps_when_mentioned": -63.6,
+      "nps_without": -33.3,
+      "nps_points_pulled": -8.2,
+      "examples": [
+        "Onboarding call was great; Reports are missing GST breakdowns.",
+        "Reports are missing GST breakdowns."
+      ],
+      "by_segment": {
+        "Mid-market": {
+          "responses": 16,
+          "mentions": 8,
+          "share_pct": 50.0
+        },
+        "SMB": {
+          "responses": 25,
+          "mentions": 3,
+          "share_pct": 12.0
+        }
+      },
+      "segment_difference_p": 0.0074
+    },
+    {
+      "theme": "support",
+      "label": "Customer support",
+      "responses": 8,
+      "share_pct": 19.5,
+      "share_ci95": [
+        10.2,
+        34.0
+      ],
+      "sentiment": {
+        "positive": 5,
+        "negative": 3
+      },
+      "nps_when_mentioned": 12.5,
+      "nps_without": -54.5,
+      "nps_points_pulled": 13.0,
+      "examples": [
+        "Good value for what we pay; Support replies within an hour.",
+        "Payment gateway setup failed; Support could not fix my issue."
+      ],
+      "by_segment": {
+        "Mid-market": {
+          "responses": 16,
+          "mentions": 4,
+          "share_pct": 25.0
+        },
+        "SMB": {
+          "responses": 25,
+          "mentions": 4,
+          "share_pct": 16.0
+        }
+      },
+      "segment_difference_p": 0.4781
+    },
+    {
+      "theme": "integrations",
+      "label": "Integrations",
+      "responses": 6,
+      "share_pct": 14.6,
+      "share_ci95": [
+        6.9,
+        28.4
+      ],
+      "sentiment": {
+        "negative": 5,
+        "mixed": 1
+      },
+      "nps_when_mentioned": -83.3,
+      "nps_without": -34.3,
+      "nps_points_pulled": -7.2,
+      "examples": [
+        "No API for our ERP.",
+        "Payment gateway setup failed; Support could not fix my issue."
+      ],
+      "by_segment": {
+        "Mid-market": {
+          "responses": 16,
+          "mentions": 4,
+          "share_pct": 25.0
+        },
+        "SMB": {
+          "responses": 25,
+          "mentions": 2,
+          "share_pct": 8.0
+        }
+      },
+      "segment_difference_p": 0.133
+    },
+    {
+      "theme": "onboarding",
+      "label": "Setup and onboarding",
+      "responses": 6,
+      "share_pct": 14.6,
+      "share_ci95": [
+        6.9,
+        28.4
+      ],
+      "sentiment": {
+        "mixed": 2,
+        "positive": 3,
+        "negative": 1
+      },
+      "nps_when_mentioned": 16.7,
+      "nps_without": -51.4,
+      "nps_points_pulled": 9.9,
+      "examples": [
+        "Onboarding call was great; Reports are missing GST breakdowns.",
+        "First invoice in ten minutes."
+      ],
+      "by_segment": {
+        "Mid-market": {
+          "responses": 16,
+          "mentions": 0,
+          "share_pct": 0.0
+        },
+        "SMB": {
+          "responses": 25,
+          "mentions": 6,
+          "share_pct": 24.0
+        }
+      },
+      "segment_difference_p": 0.0339
+    },
+    {
+      "theme": "mobile",
+      "label": "Mobile app",
+      "responses": 2,
+      "share_pct": 4.9,
+      "share_ci95": [
+        1.3,
+        16.1
+      ],
+      "sentiment": {
+        "negative": 1,
+        "positive": 1
+      },
+      "nps_when_mentioned": 0.0,
+      "nps_without": -43.6,
+      "nps_points_pulled": 2.1,
+      "examples": [
+        "Mobile app crashes on upload.",
+        "Love approving on the phone."
+      ],
+      "by_segment": {
+        "Mid-market": {
+          "responses": 16,
+          "mentions": 0,
+          "share_pct": 0.0
+        },
+        "SMB": {
+          "responses": 25,
+          "mentions": 2,
+          "share_pct": 8.0
+        }
+      },
+      "segment_difference_p": 0.246
+    },
+    {
+      "theme": "performance",
+      "label": "Speed and reliability",
+      "responses": 0,
+      "share_pct": 0.0,
+      "share_ci95": [
+        0,
+        8.6
+      ],
+      "sentiment": {},
+      "nps_when_mentioned": null,
+      "nps_without": -41.5,
+      "nps_points_pulled": 0.0,
+      "examples": [],
+      "by_segment": {
+        "Mid-market": {
+          "responses": 16,
+          "mentions": 0,
+          "share_pct": 0.0
+        },
+        "SMB": {
+          "responses": 25,
+          "mentions": 0,
+          "share_pct": 0.0
+        }
+      },
+      "segment_difference_p": 1.0
+    }
+  ],
+  "agreement": {
+    "responses_compared": 18,
+    "exact_match_pct": 61.1,
+    "per_theme": {
+      "pricing": {
+        "kappa": 0.88,
+        "model_only": 1,
+        "reference_only": 0
+      },
+      "onboarding": {
+        "kappa": 1.0,
+        "model_only": 0,
+        "reference_only": 0
+      },
+      "reporting": {
+        "kappa": 0.0,
+        "model_only": 6,
+        "reference_only": 0
+      },
+      "integrations": {
+        "kappa": 1.0,
+        "model_only": 0,
+        "reference_only": 0
+      },
+      "support": {
+        "kappa": 1.0,
+        "model_only": 0,
+        "reference_only": 0
+      },
+      "performance": {
+        "kappa": 0.0,
+        "model_only": 0,
+        "reference_only": 6
+      }
+    },
+    "weak_themes": [
+      "performance",
+      "reporting"
+    ],
+    "disagreements": [
+      {
+        "response_id": "R019",
+        "comment": "Payment gateway setup failed; Support could not fix my issue.",
+        "coding": [
+          "integrations",
+          "pricing",
+          "support"
+        ],
+        "reference": [
+          "integrations",
+          "support"
+        ]
+      },
+      {
+        "response_id": "R026",
+        "comment": "Pages are slow at month end.",
+        "coding": [
+          "reporting"
+        ],
+        "reference": [
+          "performance"
+        ]
+      },
+      {
+        "response_id": "R027",
+        "comment": "Sync is delayed by hours.",
+        "coding": [
+          "reporting"
+        ],
+        "reference": [
+          "performance"
+        ]
+      },
+      {
+        "response_id": "R035",
+        "comment": "Sync is delayed by hours.",
+        "coding": [
+          "reporting"
+        ],
+        "reference": [
+          "performance"
+        ]
+      },
+      {
+        "response_id": "R036",
+        "comment": "Sync is delayed by hours.",
+        "coding": [
+          "reporting"
+        ],
+        "reference": [
+          "performance"
+        ]
+      },
+      {
+        "response_id": "R038",
+        "comment": "No outages this year.",
+        "coding": [
+          "reporting"
+        ],
+        "reference": [
+          "performance"
+        ]
+      },
+      {
+        "response_id": "R039",
+        "comment": "Sync is delayed by hours.",
+        "coding": [
+          "reporting"
+        ],
+        "reference": [
+          "performance"
+        ]
+      }
+    ]
+  }
+}
