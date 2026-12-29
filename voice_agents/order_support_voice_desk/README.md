@@ -124,6 +124,8 @@ Unit tests (`pytest -q`) cover speech normalisation, every guardrail, the LLM to
 
 **Shared fix, 29 December.** The common causes of the held-out misses across seven demos are fixed once in `shared/voicekit.py` (see the voice README). Fresh held-out calls (`evals/holdout_v2.yaml`) were written and pushed before the fix: **2/4 before, 3/4 after**. The first held-out set went from 4/10 to 8/10, but it helped find the causes, so it's no longer a clean test. The fresh miss: "the headphones haven't come yet" with the order and digits in one breath was verified but not read as a status question.
 
+**Fresh calls, 29 December (afternoon).** Six new calls (`evals/holdout_v3.yaml`) for situations the earlier sets didn't cover: shoes past the 10-day window, a non-returnable item, a casual status question, a caller who wants a person straight away, wrong digits then right ones, and a return asked in Hindi-English. Pushed before the first run: **5/6**. The miss: "any update on my air fryer?" was verified but not read as a status question, so the caller got the menu. Fixed ("any update", "news on" now count as status questions) and added as a scripted check; the same six now pass, but they're no longer unseen.
+
 ## PM notes
 
 **Success metrics**

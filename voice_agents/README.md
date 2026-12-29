@@ -12,7 +12,7 @@ Voice agents for jobs where people can't or won't type: callers on a support lin
 |---|---|---|
 | ![A verified caller returning a kettle within policy](order_support_voice_desk/docs/screenshot.png) | ![A caller reads their consumer number in Hindi digits and changes the slot in Devanagari](lpg_refill_hinglish_line/docs/screenshot.png) | ![A compliant reminder call ending in a promise to pay](payment_reminder_outbound_call/docs/screenshot.png) |
 | The classic voice bot, done properly: verification before any order detail, returns within policy, a human when asked. | Callers speak Hindi, English or both; speech-to-text gives Devanagari or odd Roman spellings. A tested language layer reads it all, and replies match the caller's mix. | An outbound call where compliance is the product: who may be called and when, and a guard so nothing hints at the debt before the right person is confirmed. |
-| Scripted 30/30 (incl. 14 hard calls) · **fresh held-out 3/4** (2/4 before the shared fix) | Scripted 25/25 · **fresh held-out 4/4** (3/4 before), held-out phrases 21/25 | Scripted 33/33 (incl. 12 hard calls) · **fresh held-out 3/4** (2/4 before) |
+| Scripted 31/31 (incl. 14 hard calls) · **fresh held-out 5/6** (newest set, first run) | Scripted 25/25 · **fresh held-out 4/4** (3/4 before), held-out phrases 21/25 | Scripted 34/34 (incl. 12 hard calls) · **fresh held-out 4/6** (newest set, first run; 5/6 on reading) |
 
 **Two numbers on purpose.** The scripted calls were fixed until they passed, so they show the rules work. The held-out calls were written before they were run and never used to change anything, so they show how the offline brain does with callers it wasn't fixed for. Since the shared fix below, the first held-out sets helped find the causes, so the fresh sets are the clean test. Each README lists the held-out misses; they were missed or wrong actions, never a policy break such as details given before verification. The one privacy slip a held-out call found (a hint at a card to a third party) is now a rule with its own tests. Closing the rest of the gap is what the LLM brain is for, and `tools/run_all_evals.py` compares the two.
 
@@ -102,8 +102,8 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 
 | Demo | Offline rules | LLM |
 |---|---|---|
-| Order Support Voice Desk | scripted 30/30 · fresh held-out 3/4 · first held-out 8/10 | not run yet |
-| Payment Reminder Outbound Call | scripted 33/33 · fresh held-out 3/4 · first held-out 10/10 | not run yet |
+| Order Support Voice Desk | scripted 31/31 · newest fresh held-out 5/6 · earlier fresh 3/4 · first held-out 8/10 | not run yet |
+| Payment Reminder Outbound Call | scripted 34/34 · newest fresh held-out 4/6 (5/6 on reading) · earlier fresh 3/4 · first held-out 10/10 | not run yet |
 | Gas Refill Line (Hindi-English) | scripted 25/25 · fresh held-out 4/4 · first held-out 9/10 · phrases held-out 21/25 | not run yet |
 | Live Agent Assist | scripted 38/38 · held-out 2/8, prompt recall 44% | not run yet |
 | Warehouse Floor Voice Assistant | scripted 20/20 | not run yet |

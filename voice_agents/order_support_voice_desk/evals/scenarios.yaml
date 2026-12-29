@@ -130,3 +130,8 @@
   category: practice
   turns: ["got the wrong size shoes in OD60877, phone 4556"]
   checks: {writes: [raise_support_ticket], verified: true}
+# Added after the fresh v3 calls: "any update on my air fryer" wasn't read as a status question.
+- id: any_update_is_a_status_question
+  category: practice
+  turns: ["any news on my order OD55102? phone ending 7890"]
+  checks: {verified: true, tools_ok: [get_order_status], writes: []}

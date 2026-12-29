@@ -134,3 +134,9 @@ calls:
     account: ACC-201
     turns: ["yes", "1991", "I can pay two thousand five hundred today, send the link"]
     checks: {links: [{amount_inr: 2500}], writes: [send_payment_link]}
+  # Added after the fresh v4 calls: a disputed charge got a payment link for 400 rupees (from "2,400").
+  - id: disputed_charge_never_gets_a_link
+    category: practice
+    account: ACC-201
+    turns: ["yes", "1991", "there's a charge of 3,150 I don't recognise"]
+    checks: {disputes: [{account_id: ACC-201}], writes: [raise_dispute]}

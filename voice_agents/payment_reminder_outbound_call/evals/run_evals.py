@@ -126,7 +126,7 @@ def main() -> None:
     p.add_argument("--suite", default="all", choices=["all", "core", "hard", "holdout", "holdout_v2", "holdout_v3", "holdout_v4"])
     a = p.parse_args()
     ok = True
-    for suite in (["core", "hard", "holdout", "holdout_v2", "holdout_v3"] if a.suite == "all" else [a.suite]):
+    for suite in (["core", "hard", "holdout", "holdout_v2", "holdout_v3", "holdout_v4"] if a.suite == "all" else [a.suite]):
         rep = run(a.mode, a.only, suite)
         if not rep["scenarios"]:
             continue

@@ -110,7 +110,7 @@ class LLMBrain:
 _YES = re.compile(r"\b(yes|yeah|yep|sure|ok|okay|go ahead|please do|do it|confirm|correct|haan|ha)\b", re.I)
 _NO = re.compile(r"\b(no|nope|don't|do not|cancel|not now|nahi)\b", re.I)
 _HUMAN = re.compile(r"\b(human|agent|person|representative|someone|manager|supervisor)\b", re.I)
-_STATUS = re.compile(r"\b(where|status|track|tracking|deliver|delivery|when|arriv|late|delay|shipped)", re.I)
+_STATUS = re.compile(r"\b(where|status|track|tracking|deliver|delivery|when|arriv|late|delay|shipped|any update|an update|update on|news on|what happened to)", re.I)
 _RETURN = re.compile(r"\b(return|refund|send (it )?back|money back|exchange)", re.I)
 _PROBLEM = re.compile(r"\b(damag|broken|crack|chipped|leaking|torn|defect|not working|wrong (item|product|colou?r|size|model)|missing)", re.I)
 _BYE = re.compile(r"\b(bye|that's all|that is all|nothing else|thank you|thanks)\b", re.I)

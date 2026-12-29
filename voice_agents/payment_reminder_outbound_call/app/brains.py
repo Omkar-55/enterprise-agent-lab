@@ -48,7 +48,8 @@ _WHO = re.compile(r"\b(who is this|who'?s calling|what is this about|what'?s thi
 _STOP = re.compile(r"\b(stop calling|stop harass\w*|harass\w*|don'?t call|do not call|remove my number|unsubscribe|never call|stop (these|your) calls)\b", re.I)
 _HARDSHIP = re.compile(r"\b(lost my job|laid off|no job|unemployed|hospital|medical|surgery|illness|sick|passed away|death in|can'?t afford|cannot afford|no money|salary (not|hasn'?t)|business (closed|shut))", re.I)
 _PAID = re.compile(r"\b(already paid|i paid|i have paid|i'?ve paid|made the payment|paid it|paid yesterday)\b", re.I)
-_DISPUTE = re.compile(r"\b(dispute|wrong amount|not my (transaction|purchase)|didn'?t (make|buy)|incorrect|fraud)\b", re.I)
+_DISPUTE = re.compile(r"\b(dispute|wrong amount|not my (transaction|purchase)|not mine|didn'?t (make|buy|do|authori[sz]e)|never (made|did|bought|authori[sz]ed|used)|"
+                      r"don'?t recogni[sz]e|wasn'?t me|unauthori[sz]ed|incorrect|fraud)\b", re.I)
 _LATER = re.compile(r"\b(call (me )?(back|later)|busy|driving|in a meeting|later|bad time)\b", re.I)
 _MIN = re.compile(r"\bmin(imum)?\b", re.I)
 _FULL = re.compile(r"\b(full|total|entire|whole|everything|all of it)\b", re.I)
@@ -227,7 +228,7 @@ class MockBrain:
             res, _ = call("flag_hardship", reason=re.sub(r"\d", "", text)[:160])
             return end("I'm sorry to hear that. I've asked a specialist to call you within two working days about options, "
                        "and paused reminders for two weeks. Take care.")
-        if _DISPUTE.search(low) and re.search(r"\b(fee|charge|penalty|interest)\b", low):
+        if _DISPUTE.search(low) and re.search(r"\b(fee|charge[ds]?|penalty|interest|transaction|purchase|amount|payment)\b", low):
             res, _ = call("raise_dispute", reason=re.sub(r"\d", "", text)[:160])
             return end(f"I've raised that as {res['dispute_id']}. Our team will review the charge and update you within "
                        f"{res['sla_days']} days, and reminders are paused until then. Thank you.")
@@ -263,7 +264,7 @@ class MockBrain:
             return self._promise(s, call, end, say, amount, m["promise_date"])
 
         if m.get("awaiting") in {"offer_link", "link_amount"} or re.search(r"\b(link|pay now|pay today)\b", low):
-            if amount is not None:
+            if amount is not None and (m.get("awaiting") == "link_amount" or _YES.search(low) or re.search(r"\b(pay|link|send|text|can do|i can|right now|today)\b", low)):
                 res, err = call("send_payment_link", amount_inr=amount)
                 if err:
                     return f"I can send a link for up to {_rupees(a['total_due'])}. How much would you like to pay?", calls
@@ -288,6 +289,7 @@ class MockBrain:
             return a["min_due"]
         if _FULL.search(low):
             return a["total_due"]
+        low = re.sub(r"(?<=\d),(?=\d{2,3}\b)", "", low)      # "2,400" and "1,86,000" before the number-word pass splits them
         nums = [int(n) for n in re.findall(r"\b\d{3,6}\b", words_to_numbers(low).replace(",", "")) if not 1900 <= int(n) <= 2100]
         return nums[0] if nums else None
 
