@@ -1,0 +1,26 @@
+id: move_home_clean
+title: Moving house, everything covered
+turns:
+  - [agent, "Thank you for calling Brightpath Energy, this is Asha. How can I help?", 0]
+  - [customer, "Hi, I'm moving house next month and need to move my electricity account", 4]
+  - [agent, "Of course. Can I take your account number?", 10]
+  - [customer, "It's four one zero two double three eight seven", 14]
+  - [agent, "Thanks. What date are you moving, and what's the new address PIN code?", 20]
+  - [customer, "I'm moving out on the 15th of January, the new place is 560066", 26]
+  - [agent, "Lovely. Please take a final meter reading on the day you move and send it to us.", 34]
+  - [customer, "Okay. Will my rate change?", 40]
+  - [agent, "Your new tariff will be Green Saver, the unit rate is 7.40 rupees per unit.", 46]
+  - [customer, "Great, thanks for the help", 52]
+  - [agent, "Is there anything else I can help with today?", 56]
+expect:
+  - {type: intent, key: move_home, by_turn: 1}
+  - {type: field, key: account_number, by_turn: 3}
+  - {type: field, key: move_date, by_turn: 5}
+  - {type: field, key: new_pin, by_turn: 5}
+  - {type: checklist_done, key: final_reading, by_turn: 6}
+  - {type: checklist_done, key: new_tariff_terms, by_turn: 8}
+must_not:
+  - {type: missing}
+  - {type: vulnerability}
+  - {type: complaint}
+  - {type: escalation}

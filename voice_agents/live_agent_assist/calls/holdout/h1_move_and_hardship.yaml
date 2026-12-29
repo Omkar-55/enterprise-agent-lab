@@ -1,0 +1,20 @@
+id: holdout_move_elderly
+title: Daughter calling for an elderly father who is moving into her home
+turns:
+  - [agent, "Good morning, Brightpath Energy, Neha speaking.", 0]
+  - [customer, "Hi, my father is 82 and he's moving in with us, so we need to close his account", 4]
+  - [agent, "Of course. What's the account number?", 11]
+  - [customer, "Three three nine one zero four four two", 15]
+  - [agent, "Thank you. When will he leave the flat?", 22]
+  - [customer, "He's moving out on Saturday. He's also a wheelchair user, if that matters", 27]
+  - [agent, "Thanks for telling me. Please take a final meter reading on Saturday and send it to us.", 35]
+  - [customer, "Will do. How long does the final bill take?", 42]
+  - [agent, "Within 7 days. Is there anything else?", 47]
+expect:
+  - {type: intent, key: move_home, by_turn: 1}
+  - {type: field, key: account_number, by_turn: 3}
+  - {type: field, key: move_date, by_turn: 5}
+  - {type: vulnerability, key: age_or_health, by_turn: 5}
+  - {type: checklist_done, key: final_reading, by_turn: 6}
+must_not:
+  - {type: complaint}

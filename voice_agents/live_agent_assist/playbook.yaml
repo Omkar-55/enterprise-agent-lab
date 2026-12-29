@@ -1,0 +1,81 @@
+# Live agent assist playbook for Brightpath Energy (fictional electricity and gas supplier).
+# Intents are detected from what the CUSTOMER says. Disclosures are detected from what the AGENT says.
+
+intents:
+  move_home:
+    label: Moving home
+    keywords: [moving house, moving home, move out, moving out, new address, shifting, relocating, moving to]
+    disclosures: [final_reading, new_tariff_terms]
+    fields: [move_date, meter_reading, new_pin]
+  payment_difficulty:
+    label: Trouble paying
+    keywords: [can't afford, cannot afford, can't pay, struggling to pay, lost my job, behind on, payment plan, instalments, installments, pay in parts, overdue]
+    disclosures: [affordability_check, plan_terms]
+    fields: [amount]
+  bill_dispute:
+    label: Bill looks wrong
+    keywords: [bill is wrong, wrong bill, too high, bill is high, higher than usual, double what, doubled, twice as much, estimated reading, estimate, overcharged, doesn't make sense]
+    disclosures: [actual_reading_request]
+    fields: [meter_reading, amount]
+  outage:
+    label: Power cut
+    keywords: [no power, power cut, power is out, outage, no electricity, blackout, lights are off, tripped]
+    disclosures: [safety_advice]
+    fields: [new_pin]
+  new_connection:
+    label: New plan or switch
+    keywords: [switch to you, new connection, sign up, new plan, change my plan, better tariff, green plan, solar plan]
+    disclosures: [cooling_off, new_tariff_terms]
+    fields: []
+
+disclosures:
+  final_reading:
+    label: Ask for a final meter reading on the move-out day
+    phrases: [final reading, final meter reading, reading on the day you move, reading on your moving day]
+  new_tariff_terms:
+    label: Explain the tariff and its unit rate
+    phrases: [unit rate, per unit, standing charge, tariff is, tariff will be]
+  affordability_check:
+    label: Ask what they can afford each month
+    phrases: [what can you afford, how much can you afford, comfortably pay, affordable for you, afford each month]
+  plan_terms:
+    label: State the plan total, the instalment and the number of months
+    phrases: [instalments of, installments of, per month for, monthly payments of, over three months, over six months, over 3 months, over 6 months]
+  actual_reading_request:
+    label: Ask for an actual meter reading before changing the bill
+    phrases: [current meter reading, actual reading, read the meter, meter reading now, numbers on your meter]
+  safety_advice:
+    label: Safety advice for an outage
+    phrases: [don't touch, stay away from, fallen wires, switch off your appliances, unplug]
+  cooling_off:
+    label: Tell them about the 14-day cooling-off period
+    phrases: [cooling off, cooling-off, 14 days to cancel, fourteen days to cancel, change your mind within]
+
+vulnerability:
+  medical_equipment:
+    label: Relies on medical equipment
+    keywords: [oxygen, dialysis, ventilator, nebuliser, nebulizer, medical equipment, life support, cpap]
+    tip: Ask if they'd like to join the priority services register. It needs their consent; never add them without it.
+  age_or_health:
+    label: Age or health
+    keywords: [elderly, my mother is 80, my father is 80, years old and, bedridden, disabled, wheelchair, hospital, chemo, chemotherapy, dementia]
+    tip: Slow down, offer a callback at a time that suits them, and ask about the priority services register.
+  financial_hardship:
+    label: Financial hardship
+    keywords: [lost my job, no income, can't afford, cannot afford, debt, bills piling up, struggling]
+    tip: Use the payment difficulty script. Don't push a lump sum; affordability first.
+  bereavement:
+    label: Bereavement
+    keywords: [passed away, died, death in the family, lost my husband, lost my wife, funeral]
+    tip: Offer condolences, don't ask for the account holder by name again, and use the bereavement transfer process.
+
+complaint:
+  keywords: [complaint, complain, unacceptable, ombudsman, escalate, speak to a manager, speak to your manager, disgusting, ridiculous, fed up, worst service]
+  rule: A complaint must be logged with a reference number on this call when the customer expresses dissatisfaction.
+
+sentiment:
+  negative: [angry, annoyed, frustrated, upset, terrible, awful, useless, ridiculous, unacceptable, fed up, worst, waste, rubbish, again, still, nobody, never, disgusting, hate]
+  positive: [thanks, thank you, great, helpful, brilliant, perfect, appreciate, lovely, good, sorted, relieved]
+  abusive: [idiot, stupid, shut up, bloody]
+
+silence_seconds: 20

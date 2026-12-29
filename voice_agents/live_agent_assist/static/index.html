@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Live Agent Assist</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+    --text: #e8eaf0; --muted: #9aa3b2; --accent: #6ea8fe; --good: #4cc38a; --warn: #f5b84a; --bad: #ef6461;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .spacer { flex: 1; }
+  .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .pill.good { color: var(--good); border-color: #2b5a45; }
+  .pill.warn { color: var(--warn); border-color: #5c4a22; }
+  main { display: grid; grid-template-columns: minmax(340px, 1.1fr) minmax(320px, 1fr); gap: 16px; padding: 16px 22px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-height: 0; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  button, select, input[type=text] { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); color: #0b1220; border: none; font-weight: 600; }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .45; cursor: default; }
+  .orb-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0 14px; }
+  #mic { width: 92px; height: 92px; border-radius: 50%; font-size: 30px; border: 2px solid var(--line); background: radial-gradient(circle at 35% 30%, #2a3245, #161a22); transition: all .2s; }
+  #mic.listening { border-color: var(--good); box-shadow: 0 0 0 8px rgba(76,195,138,.15), 0 0 30px rgba(76,195,138,.35); }
+  #mic.speaking { border-color: var(--accent); box-shadow: 0 0 0 8px rgba(110,168,254,.12); }
+  #mic.thinking { border-color: var(--warn); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(245,184,74,.12); } }
+  #state { color: var(--muted); font-size: 13px; min-height: 18px; }
+  #interim { color: var(--muted); font-style: italic; min-height: 20px; text-align: center; }
+  #transcript { height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+  .msg { max-width: 85%; padding: 8px 12px; border-radius: 12px; }
+  .msg.agent { background: var(--panel2); align-self: flex-start; border-top-left-radius: 4px; }
+  .msg.user { background: #24324d; align-self: flex-end; border-top-right-radius: 4px; }
+  .msg .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .typebar { display: flex; gap: 8px; margin-top: 10px; }
+  .typebar input { flex: 1; }
+  #trace { height: 34vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .tool { background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--good); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  .tool.err { border-left-color: var(--bad); }
+  .tool summary { cursor: pointer; }
+  .tool code, pre { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; color: #c9d1e0; }
+  .muted { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  .grid2 { display: grid; gap: 16px; }
+  #summary { max-height: 30vh; overflow-y: auto; }
+  .notice { background: #2b2414; border: 1px solid #5c4a22; color: var(--warn); padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; display: none; }
+  .ok { color: var(--good); } .blocked { color: var(--bad); }
+
+  .cards { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 10px; font-size: 13px; animation: pop .25s; }
+  .card.alert { border-left-color: var(--warn); } .card.danger { border-left-color: var(--bad); } .card.good { border-left-color: var(--good); }
+  .card .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .card .kb { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); color: #c9d1e0; }
+  @keyframes pop { from { transform: translateY(-4px); opacity: 0; } }
+  .check { display: flex; gap: 8px; font-size: 13px; padding: 3px 0; } .check .b { width: 18px; }
+  .msg.customer { background: #24324d; align-self: flex-end; border-top-right-radius: 4px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: none; border-radius: 0; } .seg button.on { background: var(--accent); color: #0b1220; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎧 Live Agent Assist</h1>
+  <span class="sub">Listens to a contact-centre call as it happens and prompts the human agent: knowledge, required disclosures, vulnerability, complaints, rising anger, card numbers, after-call summary</span>
+  <span class="spacer"></span>
+  <span class="pill" id="detPill">intents: …</span>
+</header>
+<main>
+  <section>
+    <h2>The call</h2>
+    <div class="notice" id="noSpeech">This browser has no speech recognition. Live mode needs Chrome or Edge; replay and typing work anywhere.</div>
+    <div class="controls">
+      <select id="callSel"></select>
+      <button class="primary" id="playBtn">Play recorded call</button>
+      <label class="muted"><input type="checkbox" id="voice" checked /> read aloud</label>
+      <select id="detSel"><option value="">Server default</option><option value="keyword">Keyword intents</option><option value="llm">LLM intents</option></select>
+    </div>
+    <div class="controls">
+      <button id="liveBtn">Start live call</button>
+      <span class="seg"><button id="asAgent" class="on">I'm the agent</button><button id="asCustomer">I'm the customer</button></span>
+      <button id="mic" disabled style="width:auto;height:auto;border-radius:8px;font-size:15px">🎙️ talk</button>
+      <button id="endBtn" disabled>End call</button>
+    </div>
+    <div id="state" class="muted" style="margin-bottom:8px">Pick a recorded call, or start a live call and speak as either side.</div>
+    <div id="interim"></div>
+    <div id="transcript"></div>
+    <div class="typebar"><input type="text" id="typed" placeholder="…or type a line for the selected speaker" disabled /><button id="sendBtn" disabled>Send</button></div>
+  </section>
+  <div class="grid2">
+    <section><h2>Prompts for the agent</h2><div class="cards" id="cards"><div class="muted">Prompts appear as the call goes.</div></div></section>
+    <section><h2>Must say on this call</h2><div id="checklist" class="muted">Nothing yet.</div>
+      <h2 style="margin-top:12px">Captured for the CRM</h2><table id="fields"><tr><td class="muted">Nothing yet.</td></tr></table>
+      <h2 style="margin-top:12px">Customer sentiment</h2><svg id="spark" width="100%" height="40" viewBox="0 0 300 40" preserveAspectRatio="none"></svg></section>
+    <section><h2>After-call work</h2><div id="summary" class="muted">Appears when the call ends.</div></section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let sid = null, calls = {}, speaker = 'agent', recog = null, listening = false, t0 = 0, playing = false;
+const esc = (s) => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const KIND = { intent: ['Customer need', ''], card: ['Knowledge', ''], vulnerability: ['Vulnerability', 'alert'], complaint: ['Complaint', 'alert'],
+  complaint_logged: ['Complaint', 'good'], escalation: ['Escalation risk', 'danger'], pii: ['Card number', 'danger'], silence: ['Dead air', 'alert'],
+  missing: ['Before you close', 'danger'], checklist_done: ['Done', 'good'] };
+
+function addMsg(who, text) {
+  const d = document.createElement('div'); d.className = 'msg ' + (who === 'agent' ? 'agent' : 'customer');
+  d.innerHTML = `<div class="meta">${who}</div>${esc(text)}`; $('transcript').appendChild(d); $('transcript').scrollTop = 1e9;
+}
+function addCard(e) {
+  if (e.type === 'checklist' || e.type === 'field') return;
+  if ($('cards').firstElementChild?.classList.contains('muted')) $('cards').innerHTML = '';
+  const [k, cls] = KIND[e.type] || [e.type, ''];
+  const kb = (e.data.cards || []).map(c => `<div class="kb"><b>${esc(c.id)} · ${esc(c.title)}</b><br>${esc(c.text)}</div>`).join('');
+  const d = document.createElement('div'); d.className = 'card ' + cls;
+  d.innerHTML = `<div class="k">${k} · turn ${e.turn}</div>${esc(e.text)}${kb}`; $('cards').prepend(d);
+}
+function render(st) {
+  $('checklist').innerHTML = st.checklist.length ? st.checklist.map(c => `<div class="check"><span class="b">${c.done ? '✅' : '⬜'}</span>${esc(c.label)}</div>`).join('') : 'Nothing yet.';
+  const f = Object.entries(st.fields);
+  $('fields').innerHTML = f.length ? f.map(([k, v]) => `<tr><td>${esc(k.replace(/_/g, ' '))}</td><td><b>${esc(v)}</b></td></tr>`).join('') : '<tr><td class="muted">Nothing yet.</td></tr>';
+  const s = st.sentiment; if (!s.length) { $('spark').innerHTML = ''; return; }
+  const step = 300 / Math.max(1, s.length - 1), y = v => 20 - v * 17;
+  const pts = s.map((v, i) => `${(i * step).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  $('spark').innerHTML = `<line x1="0" y1="20" x2="300" y2="20" stroke="#2a2f3a"/><polyline points="${pts}" fill="none" stroke="${st.escalated ? '#ef6461' : '#6ea8fe'}" stroke-width="2"/>`;
+}
+async function newSession() {
+  const r = await fetch('/api/sessions', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ detector: $('detSel').value || null }) });
+  const d = await r.json(); if (!r.ok) throw new Error(d.detail); sid = d.session_id; $('detPill').textContent = 'intents: ' + d.detector;
+  $('transcript').innerHTML = ''; $('cards').innerHTML = '<div class="muted">Prompts appear as the call goes.</div>'; $('summary').innerHTML = '<span class="muted">Appears when the call ends.</span>';
+  render({ checklist: [], fields: {}, sentiment: [], escalated: false });
+}
+async function send(who, text, t) {
+  const r = await fetch(`/api/sessions/${sid}/utterance`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ speaker: who, text, t }) });
+  const d = await r.json(); if (!r.ok) throw new Error(d.detail);
+  addMsg(who, d.stored_text); d.events.forEach(addCard); render(d.state);
+}
+async function endCall() {
+  const r = await fetch(`/api/sessions/${sid}/end`, { method: 'POST' }); const d = await r.json(); const w = d.wrap_up;
+  $('summary').innerHTML = `<p>${esc(d.summary)}</p><p class="muted">Summary: ${esc(d.summary_source)} · wrap-up code <b>${esc(w.wrap_code)}</b></p>` +
+    (w.follow_ups.length ? '<p><b>Still to do</b></p><ul>' + w.follow_ups.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '<p class="ok">Nothing left open.</p>');
+  ['mic', 'endBtn', 'typed', 'sendBtn'].forEach(id => $(id).disabled = true); stopListening();
+}
+function say(text, who) {
+  return new Promise(res => {
+    if (!$('voice').checked || !('speechSynthesis' in window)) return setTimeout(res, 700);
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; const vs = speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+    if (vs.length) u.voice = vs[who === 'agent' ? 0 : Math.min(1, vs.length - 1)]; u.pitch = who === 'agent' ? 1.05 : 0.9; u.rate = 1.1;
+    u.onend = u.onerror = () => res(); speechSynthesis.speak(u);
+  });
+}
+async function play() {
+  if (playing) { playing = false; speechSynthesis.cancel(); return; }
+  const c = calls[$('callSel').value]; await newSession(); playing = true; $('playBtn').textContent = 'Stop';
+  $('state').textContent = 'Replaying ' + c.title + (c.holdout ? ' (held-out call)' : '');
+  for (const [who, text, t] of c.turns) { if (!playing) break; await send(who, text, t); await say(text, who); }
+  if (playing) await endCall(); playing = false; $('playBtn').textContent = 'Play recorded call';
+}
+function stopListening() { if (recog && listening) recog.stop(); }
+function listen() {
+  if (!SR) return;
+  if (!recog) {
+    recog = new SR(); recog.lang = 'en-IN'; recog.interimResults = true; recog.continuous = true;
+    recog.onresult = (e) => { let i = ''; for (let k = e.resultIndex; k < e.results.length; k++) { const r = e.results[k];
+      if (r.isFinal) { $('interim').textContent = ''; const txt = r[0].transcript.trim(); if (txt) send(speaker, txt, (Date.now() - t0) / 1000); } else i += r[0].transcript; }
+      $('interim').textContent = i; };
+    recog.onend = () => { listening = false; $('mic').textContent = '🎙️ talk'; };
+  }
+  try { recog.start(); listening = true; $('mic').textContent = '⏹ stop'; } catch (_) {}
+}
+async function live() {
+  await newSession(); t0 = Date.now(); ['mic', 'endBtn', 'typed', 'sendBtn'].forEach(id => $(id).disabled = false);
+  $('state').textContent = 'Live call. Pick who is speaking, then talk or type.';
+}
+function setSpeaker(w) { speaker = w; $('asAgent').classList.toggle('on', w === 'agent'); $('asCustomer').classList.toggle('on', w === 'customer'); }
+$('playBtn').onclick = () => play().catch(e => { $('state').textContent = '⚠️ ' + e.message; playing = false; });
+$('liveBtn').onclick = () => live().catch(e => $('state').textContent = '⚠️ ' + e.message);
+$('endBtn').onclick = endCall;
+$('mic').onclick = () => listening ? stopListening() : listen();
+$('asAgent').onclick = () => setSpeaker('agent'); $('asCustomer').onclick = () => setSpeaker('customer');
+$('sendBtn').onclick = () => { const t = $('typed').value.trim(); if (t) { $('typed').value = ''; send(speaker, t, (Date.now() - t0) / 1000); } };
+$('typed').addEventListener('keydown', e => { if (e.key === 'Enter') $('sendBtn').click(); });
+if (!SR) $('noSpeech').style.display = 'block';
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+fetch('/api/calls').then(r => r.json()).then(d => {
+  $('detPill').textContent = 'intents: ' + d.default_detector;
+  for (const c of d.calls) { calls[c.id] = c; const o = document.createElement('option'); o.value = c.id; o.textContent = c.title + (c.holdout ? ' (held-out)' : ''); $('callSel').appendChild(o); }
+});
+</script>
+</body>
+</html>

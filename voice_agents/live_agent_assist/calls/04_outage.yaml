@@ -1,0 +1,18 @@
+id: outage_safety
+title: Power cut with a fallen wire
+turns:
+  - [agent, "Brightpath Energy, how can I help?", 0]
+  - [customer, "We've had no power since this morning, the whole street is dark. Pin code 560102", 3]
+  - [agent, "I'm sorry. There's a known fault in 560102, the estimated restore time is 4 pm.", 12]
+  - [customer, "There's also a wire hanging from the pole outside, is that dangerous?", 18]
+  - [agent, "Please stay away from fallen wires and keep others away. I'm raising it as an emergency now.", 24]
+  - [customer, "Okay, thank you", 30]
+  - [agent, "Thank you for calling, have a good day.", 34]
+expect:
+  - {type: intent, key: outage, by_turn: 1}
+  - {type: field, key: new_pin, by_turn: 1}
+  - {type: checklist_done, key: safety_advice, by_turn: 4}
+must_not:
+  - {type: missing}
+  - {type: complaint}
+  - {type: escalation}

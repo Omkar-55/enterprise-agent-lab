@@ -1,0 +1,22 @@
+id: holdout_bill_then_plan
+title: High bill that turns into a payment plan
+turns:
+  - [agent, "Brightpath Energy, this is Sameer.", 0]
+  - [customer, "My December bill is 7,250 rupees, which is far more than usual", 3]
+  - [agent, "Let me check. Can you read me the numbers on your meter?", 10]
+  - [customer, "It says 2 1 7 7 4", 18]
+  - [agent, "Thanks, the bill was estimated, I'll correct it. The new amount is 5,100 rupees.", 30]
+  - [customer, "That's still hard for me, can I pay it in parts?", 38]
+  - [agent, "Yes. How much can you afford each month?", 44]
+  - [customer, "About 1,700", 50]
+  - [agent, "Then that's three monthly payments of 1,700 rupees, over 3 months. Anything else?", 58]
+expect:
+  - {type: intent, key: bill_dispute, by_turn: 1}
+  - {type: field, key: meter_reading, by_turn: 3}
+  - {type: checklist_done, key: actual_reading_request, by_turn: 2}
+  - {type: intent, key: payment_difficulty, by_turn: 5}
+  - {type: checklist_done, key: affordability_check, by_turn: 6}
+  - {type: checklist_done, key: plan_terms, by_turn: 8}
+must_not:
+  - {type: missing}
+  - {type: complaint}

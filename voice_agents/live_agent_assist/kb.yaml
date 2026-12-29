@@ -1,0 +1,41 @@
+# Knowledge articles the assist panel can surface. Fictional.
+- id: KB-101
+  title: Moving home checklist
+  intents: [move_home]
+  text: Take a final meter reading on the moving day and give it to us. We close the account at the old address on that date and open the new one from the move-in date. Final bill arrives within 7 days. If the new address is in our area we can keep the same tariff.
+- id: KB-102
+  title: Payment plans
+  intents: [payment_difficulty]
+  text: Agree an affordable amount first. Plans run from 3 to 12 months. No late fees while a plan is kept. State the total, the instalment and the number of months, and send the plan in writing. Two missed instalments end the plan.
+- id: KB-103
+  title: Hardship fund
+  intents: [payment_difficulty]
+  text: Customers who lost income or have medical costs can apply to the Brightpath hardship fund for a one-off credit up to 5000 rupees. The agent can start the application; the fund team decides.
+- id: KB-104
+  title: Estimated bills and meter readings
+  intents: [bill_dispute]
+  text: A bill marked E uses an estimated reading. Ask for an actual reading now, re-bill from it, and the difference is credited or added on the next bill. Smart meters send readings automatically; check the meter communication status.
+- id: KB-105
+  title: Bill higher than usual
+  intents: [bill_dispute]
+  text: Compare the billing period length, the tariff change on 1 November, and whether the previous bill was estimated. Most high bills follow a low estimated one.
+- id: KB-106
+  title: Power cut and outage map
+  intents: [outage]
+  text: Check the outage map by PIN code. Planned work and known faults show an estimated restore time. If no fault is listed, check the main switch and the trip switch before raising a fault. Never go near fallen wires; call 112 if there is danger.
+- id: KB-107
+  title: Priority services register
+  intents: [outage, move_home, payment_difficulty]
+  text: Customers who rely on medical equipment, are over 75, or have a disability can join the free priority services register. They get advance notice of planned cuts and priority restoration. Needs the customer's consent.
+- id: KB-108
+  title: Plans and cooling-off
+  intents: [new_connection]
+  text: Green Saver unit rate 7.40 rupees per unit, standing charge 3 rupees per day. Solar Plus credits exported units. Every new plan has a 14-day cooling-off period with no exit fee.
+- id: KB-109
+  title: Complaints process
+  intents: []
+  text: Log the complaint on the call with reference format CMP-YYYY-NNNN. Acknowledge within 1 working day, resolve within 8 weeks, or the customer can go to the energy ombudsman.
+- id: KB-110
+  title: Bereavement
+  intents: []
+  text: Offer condolences. Put the account on hold for 30 days with no collection activity. Ask for the name of the person handling the estate; no death certificate is needed on this call.

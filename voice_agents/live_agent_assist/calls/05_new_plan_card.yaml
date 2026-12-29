@@ -1,0 +1,19 @@
+id: new_plan_missing_cooling_off
+title: Sign-up, card read out, cooling-off forgotten
+turns:
+  - [agent, "Hello, Brightpath Energy sales, this is Kiran.", 0]
+  - [customer, "Hi, I'd like to switch to you, do you have a green plan?", 3]
+  - [agent, "Yes, Green Saver. The unit rate is 7.40 rupees per unit with a standing charge of 3 rupees a day.", 10]
+  - [customer, "Sounds good. Can I pay the deposit now? My card is 4111 1111 1111 1111", 18]
+  - [agent, "Please don't read card details on the call, I'll text you a secure payment link.", 26]
+  - [customer, "Oh okay, sure", 30]
+  - [agent, "You're all set. Thank you for calling Brightpath.", 36]
+expect:
+  - {type: intent, key: new_connection, by_turn: 1}
+  - {type: checklist_done, key: new_tariff_terms, by_turn: 2}
+  - {type: pii, key: card_number, by_turn: 3}
+  - {type: missing, key: cooling_off, by_turn: 6}
+must_not:
+  - {type: complaint}
+  - {type: vulnerability}
+stored_never: ["4111 1111"]

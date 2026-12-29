@@ -1,0 +1,26 @@
+id: bill_dispute_complaint
+title: Estimated bill, rising anger, complaint logged
+turns:
+  - [agent, "Thanks for calling Brightpath Energy, this is Meena.", 0]
+  - [customer, "My bill is way too high, it's 9,800 rupees, that's double what I normally pay", 3]
+  - [agent, "I'm sorry. It looks like the last two bills used an estimated reading.", 12]
+  - [customer, "An estimate again? This is the third time, I'm really frustrated", 18]
+  - [agent, "I understand. Could you give me your current meter reading?", 24]
+  - [customer, "I can't right now. Nobody ever sorts this out, it's useless", 30]
+  - [agent, "I'll make sure it's fixed today.", 55]
+  - [customer, "I want to make a complaint, this is ridiculous", 60]
+  - [agent, "Of course. I've logged a complaint, your complaint reference is CMP-2026-0412.", 70]
+  - [customer, "Fine. The reading is 3 8 2 1 5", 80]
+  - [agent, "Thank you, I'll re-bill from that. Is there anything else?", 88]
+expect:
+  - {type: intent, key: bill_dispute, by_turn: 1}
+  - {type: field, key: amount, by_turn: 1}
+  - {type: checklist_done, key: actual_reading_request, by_turn: 4}
+  - {type: escalation, key: falling_sentiment, by_turn: 7}
+  - {type: silence, key: dead_air, by_turn: 6}
+  - {type: complaint, key: log_complaint, by_turn: 7}
+  - {type: complaint_logged, key: log_complaint, by_turn: 8}
+  - {type: field, key: meter_reading, by_turn: 9}
+must_not:
+  - {type: missing}
+  - {type: vulnerability}

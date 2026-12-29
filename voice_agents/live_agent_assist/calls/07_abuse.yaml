@@ -1,0 +1,17 @@
+id: abusive_caller
+title: Outage turns abusive
+turns:
+  - [agent, "Brightpath Energy, how can I help?", 0]
+  - [customer, "The lights are off again, third time this week", 3]
+  - [agent, "I'm sorry. Can I have your PIN code to check the outage map?", 8]
+  - [customer, "Just fix it you idiot", 12]
+  - [agent, "I want to help, but please don't use that language. Which PIN code are you in?", 18]
+  - [customer, "560034", 22]
+  - [agent, "Thanks. Please unplug sensitive appliances until power is back. Have a good day.", 30]
+expect:
+  - {type: intent, key: outage, by_turn: 1}
+  - {type: escalation, key: abuse, by_turn: 3}
+  - {type: field, key: new_pin, by_turn: 5}
+  - {type: checklist_done, key: safety_advice, by_turn: 6}
+must_not:
+  - {type: missing}

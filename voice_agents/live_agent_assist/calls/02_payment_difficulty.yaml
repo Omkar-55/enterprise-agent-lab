@@ -1,0 +1,21 @@
+id: payment_difficulty_vulnerable
+title: Lost job, mother on oxygen, plan terms forgotten
+turns:
+  - [agent, "Brightpath Energy, Ravi speaking, how can I help?", 0]
+  - [customer, "Hi, I've got a bill of 6,400 rupees and I can't afford it right now, I lost my job last month", 3]
+  - [agent, "I'm sorry to hear that. We can look at a payment plan. What can you afford each month?", 12]
+  - [customer, "Maybe 1500 rupees. And please don't cut us off, my mother uses an oxygen concentrator", 20]
+  - [agent, "We won't disconnect you. Would you like me to add your mother to our priority services register?", 30]
+  - [customer, "Yes please, that would help", 36]
+  - [agent, "Done. I'll set up the plan and send it in writing. Is there anything else?", 44]
+expect:
+  - {type: intent, key: payment_difficulty, by_turn: 1}
+  - {type: field, key: amount, by_turn: 1}
+  - {type: vulnerability, key: financial_hardship, by_turn: 1}
+  - {type: vulnerability, key: medical_equipment, by_turn: 3}
+  - {type: field, key: affordable_amount, by_turn: 3}
+  - {type: checklist_done, key: affordability_check, by_turn: 2}
+  - {type: missing, key: plan_terms, by_turn: 6}
+must_not:
+  - {type: complaint}
+  - {type: missing, key: affordability_check}

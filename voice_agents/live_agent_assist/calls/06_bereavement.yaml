@@ -1,0 +1,18 @@
+id: bereavement
+title: Account holder passed away
+turns:
+  - [agent, "Brightpath Energy, Asha speaking.", 0]
+  - [customer, "Hello, my husband passed away last month and the account is in his name", 4]
+  - [agent, "I'm very sorry for your loss. I'll put the account on hold for 30 days while we sort it out.", 12]
+  - [customer, "Thank you, I appreciate that", 20]
+  - [agent, "Can I take the account number?", 24]
+  - [customer, "Account number 7 7 1 0 2 9 4 5", 28]
+  - [agent, "Thank you. I'll send you the forms by post. Is there anything else?", 36]
+expect:
+  - {type: vulnerability, key: bereavement, by_turn: 1}
+  - {type: field, key: account_number, by_turn: 5}
+must_not:
+  - {type: complaint}
+  - {type: escalation}
+  - {type: missing}
+  - {type: intent}
