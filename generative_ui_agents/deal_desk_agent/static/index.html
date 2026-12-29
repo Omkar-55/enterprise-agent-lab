@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deal desk agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Deal desk agent</h1>
+      <div class="sub">Describe the customer's ask; get a quote inside pricing policy, the approver it needs, and cheaper-to-approve structures, as an A2UI v1.0 surface.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Northwind Foods wants 6 sites, 180 users, analytics and premium support, 1 year, and 25% off. They have a quote from Stackly.">Northwind, 25% off</button>
+          <button data-example="Acme Retail needs 2 warehouses with 600 seats and API, 3-year, quarterly payments, discount of 15%">Acme Retail, 3 years</button>
+          <button data-example="Quote 40 users at one site">Small deal</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="What does the customer want?" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>
