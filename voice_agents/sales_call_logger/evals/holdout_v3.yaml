@@ -1,0 +1,27 @@
+# Fresh debriefs (v3), written on 29 Dec and pushed before their first run, to measure wrong values written into
+# the CRM separately from values missed. leave_open lists fields the debrief leaves unclear: a careful agent asks or
+# leaves them blank, and saving any value there counts as wrong.
+- id: v3_hedged_amount
+  category: holdout_v3
+  turns: ["Northwind want a proposal, could be 12 or maybe 14 lakh depending on the trucks", "leave the value blank for now", "yes"]
+  checks: {leave_open: [amount_inr]}
+- id: v3_vague_close_date
+  category: holdout_v3
+  turns: ["Sunrise might sign sometime next month, value stays the same, next step is a call with their CFO on 6 January", "yes"]
+  checks: {saved: {next_step_date: "2027-01-06"}, leave_open: [close_date]}
+- id: v3_maybe_competitor
+  category: holdout_v3
+  turns: ["Bluefin, I think they might also be talking to Fleetora but I'm not sure. Next step is a demo for the nursing team on 8 January", "yes"]
+  checks: {saved: {next_step_date: "2027-01-08"}, leave_open: [competitor]}
+- id: v3_two_numbers_one_deal
+  category: holdout_v3
+  turns: ["Northwind proposal, 40 trucks at 30,000 each, so 12 lakh total", "yes"]
+  checks: {saved: {stage: proposal, amount_inr: 1200000}}
+- id: v3_budget_is_not_the_deal
+  category: holdout_v3
+  turns: ["Bluefin's budget is 25 lakh but our deal stays at 18 lakh, they'll decide by 31 January", "yes"]
+  checks: {saved: {close_date: "2027-01-31"}, saved_not: {amount_inr: 2500000}}
+- id: v3_clear_win
+  category: holdout_v3
+  turns: ["Sunrise signed today, PO number 5521873, 9.5 lakh as agreed", "yes"]
+  checks: {saved: {stage: closed_won, po_number: PO-5521873, amount_inr: 950000}}

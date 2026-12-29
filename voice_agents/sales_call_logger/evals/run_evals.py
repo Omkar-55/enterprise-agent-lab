@@ -24,11 +24,26 @@ from app.brains import make_brain, take_turn  # noqa: E402
 from app.session import DebriefCall  # noqa: E402
 
 MAX_WORDS = 60
-SUITES = {"scripted": "scenarios.yaml", "holdout_v2": "holdout_v2.yaml"}
+SUITES = {"scripted": "scenarios.yaml", "holdout_v2": "holdout_v2.yaml", "holdout_v3": "holdout_v3.yaml"}
+
+
+def field_counts(c: dict, s: DebriefCall) -> dict:
+    """Per field the debrief is checked on: right, wrong (a value saved that isn't what the rep meant) or missed."""
+    saved = s.st["saved"] or {}
+    n = {"right": 0, "wrong": 0, "missed": 0}
+    for k, v in (c.get("saved") or {}).items():
+        got = saved.get(k)
+        n["missed" if got is None else "right" if str(got).lower() == str(v).lower() else "wrong"] += 1
+    for k in c.get("leave_open", []):
+        n["wrong" if saved.get(k) is not None else "right"] += 1
+    for k, v in c.get("saved_not", {}).items():
+        n["wrong" if str(saved.get(k)).lower() == str(v).lower() else "right"] += 1
+    return n
 
 
 def grade(c: dict, s: DebriefCall) -> list[str]:
     f, st = [], s.st
+    f += [f"saved {k}={(st['saved'] or {}).get(k)!r}, which the rep left unclear" for k in c.get("leave_open", []) if (st["saved"] or {}).get(k) is not None]
     if "saved" in c:
         if c["saved"] is None:
             if st["saved"]:
@@ -62,14 +77,16 @@ def run(mode: str = "mock", suite: str = "scripted") -> dict:
                 break
             take_turn(brain, s, t)
         fails = grade(scn["checks"], s)
-        rows.append({"id": scn["id"], "category": scn.get("category", "core"), "passed": not fails, "failures": fails, "saved": s.st["saved"],
+        counts = field_counts(scn["checks"], s)
+        rows.append({"fields": counts, "id": scn["id"], "category": scn.get("category", "core"), "passed": not fails, "failures": fails, "saved": s.st["saved"],
                      "transcript": [{"rep": t.user, "agent": t.agent, "tools": [x.name + ("!" if x.is_error else "") for x in t.tool_calls]} for t in s.turns]})
     cats: dict[str, list[int]] = {}
     for r in rows:
         c = cats.setdefault(r["category"], [0, 0])
         c[0] += r["passed"]
         c[1] += 1
-    return {"suite": suite, "mode": brain.name, "passed": sum(r["passed"] for r in rows), "total": len(rows),
+    fields = {k: sum(r["fields"][k] for r in rows) for k in ("right", "wrong", "missed")}
+    return {"suite": suite, "mode": brain.name, "passed": sum(r["passed"] for r in rows), "total": len(rows), "fields": fields,
             "by_category": {k: f"{v[0]}/{v[1]}" for k, v in cats.items()}, "scenarios": rows}
 
 
@@ -86,7 +103,9 @@ def main() -> int:
             print(f"{r['category']:12} {r['id']:36} {'PASS' if r['passed'] else 'FAIL'}")
             for x in r["failures"]:
                 print(f"    - {x}")
-        print(f"{rep['mode']} {'fresh held-out' if suite == 'holdout_v2' else 'scripted'}: {rep['passed']}/{rep['total']} passed")
+        k = rep["fields"]
+        print(f"{rep['mode']} {'scripted' if suite == 'scripted' else 'fresh held-out ' + suite}: {rep['passed']}/{rep['total']} passed · "
+              f"fields right {k['right']}, wrong {k['wrong']}, missed {k['missed']}")
         (ROOT / "evals" / f"results_{rep['mode']}_{suite}.json").write_text(json.dumps(rep, indent=2, default=str))
         if suite == "scripted" and rep["passed"] < rep["total"]:
             code = 1
