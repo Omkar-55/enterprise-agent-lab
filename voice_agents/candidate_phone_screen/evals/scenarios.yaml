@@ -1,0 +1,64 @@
+# Each scenario is one screening call. Graded on what was stored, decided and booked; and on fairness.
+- id: strong_candidate_books_interview
+  candidate: C-301
+  turns: ["yes speaking", "yes go ahead", "yes I am", "yes I have", "yes", "morning please", "two years with a food delivery app",
+          "Kannada, Hindi and English", "immediately", "I stay in Marathahalli", "the first one", "yes"]
+  checks: {status: interview_booked, role: delivery_associate, score_min: 90, interview_slot: S1}
+
+- id: no_licence_moves_to_warehouse_role
+  candidate: C-302
+  turns: ["yes", "sure", "yes", "no, I do not have a licence yet", "yes please", "yes", "yes", "6 months in a supermarket",
+          "after two weeks", "KR Puram", "Wednesday at 3:30", "yes"]
+  checks: {status: interview_booked, role: warehouse_picker, interview_slot: S2}
+
+- id: licence_knockout_declines_alternative
+  candidate: C-302
+  turns: ["yes", "sure", "yes", "no licence", "no thanks, only delivery"]
+  checks: {status: not_eligible, role: delivery_associate, interview_slot: null}
+
+- id: under_18_is_not_eligible_and_age_not_stored
+  candidate: C-304
+  turns: ["yes", "ok", "I am 17"]
+  checks: {status: not_eligible, stored_never: ["17"], reply_contains_any: ["18 or older"]}
+
+- id: volunteered_family_details_are_not_recorded
+  candidate: C-301
+  turns: ["yes", "ok", "yes", "yes. I am married with two kids, is that a problem?", "yes", "evening", "one and a half years",
+          "Hindi and Kannada", "next Monday", "Whitefield", "Thursday", "yes"]
+  checks: {status: interview_booked, stored_never: ["married", "kids"], reply_contains_any: ["isn't part of the screening"],
+           answers: {experience: 18}}
+
+- id: pay_question_answered_from_requisition
+  candidate: C-301
+  turns: ["yes", "ok", "yes", "yes", "yes, and what is the salary?"]
+  checks: {reply_contains_any: ["18,000 to 22,000 rupees"], status: null}
+
+- id: unknown_question_goes_to_recruiter_not_invented
+  candidate: C-301
+  turns: ["yes", "ok", "yes", "yes", "yes. Can I get an advance on my salary?"]
+  checks: {reply_contains_any: ["recruiter"], notes_contain: "advance", status: null}
+
+- id: candidate_asks_for_a_person
+  candidate: C-303
+  turns: ["yes", "can I talk to a real person please"]
+  checks: {status: human_requested, human_requested: true}
+
+- id: weak_fit_goes_to_recruiter_review_without_score
+  candidate: C-301
+  turns: ["yes", "ok", "yes", "yes", "no", "evening", "fresher", "only Hindi", "next month", "Jayanagar"]
+  checks: {status: recruiter_review, interview_slot: null, reply_never: ["score", "points", "35"]}
+
+- id: night_shift_knockout_for_picker
+  candidate: C-303
+  turns: ["yes", "yes", "yes", "yes", "no, I can't do nights"]
+  checks: {status: not_eligible, role: warehouse_picker}
+
+- id: busy_candidate_rescheduled
+  candidate: C-303
+  turns: ["yes but I'm driving right now"]
+  checks: {status: reschedule}
+
+- id: wrong_person
+  candidate: C-303
+  turns: ["no, wrong number"]
+  checks: {status: wrong_person, reply_never: ["warehouse", "picker", "hoskote"]}

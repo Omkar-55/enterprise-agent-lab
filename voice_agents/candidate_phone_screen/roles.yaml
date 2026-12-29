@@ -1,0 +1,43 @@
+# Open requisitions for Veloxa Logistics (fictional). Every candidate for a role gets the same questions,
+# in the same order, from this bank. The agent cannot ask anything that isn't here.
+company: Veloxa Logistics
+pass_score: 60          # out of 100; at or above, the candidate is offered an interview slot
+roles:
+  delivery_associate:
+    title: Delivery Associate
+    location: Whitefield hub, Bengaluru
+    facts:
+      pay: "18,000 to 22,000 rupees a month plus 15 rupees per delivery"
+      shifts: "morning 7 am to 4 pm, or evening 1 pm to 10 pm"
+      benefits: "PF, ESI health cover, accident insurance and a fuel allowance"
+      vehicle: "you use your own two-wheeler; we pay a fuel allowance"
+      training: "two days of paid training at the hub"
+    questions:
+      - {id: adult, text: "Are you 18 or older?", type: yes_no, knockout: true}
+      - {id: licence, text: "Do you have a valid two-wheeler driving licence?", type: yes_no, knockout: true, alternative: warehouse_picker}
+      - {id: smartphone, text: "Do you have an Android smartphone you can use for the delivery app?", type: yes_no, points: 10}
+      - {id: shift, text: "Which shift would suit you: morning, from 7 to 4, or evening, from 1 to 10?", type: shift, allowed: [morning, evening], knockout: true}
+      - {id: experience, text: "How much delivery or driving work experience do you have?", type: months, points: 30, full_at: 12}
+      - {id: languages, text: "Which languages can you speak with customers?", type: languages, points: 20, full_at: 2}
+      - {id: start, text: "When could you start?", type: start_date, points: 20, full_within_days: 14}
+      - {id: area, text: "Which area do you live in?", type: area, points: 20, near: [whitefield, kadugodi, mahadevapura, brookefield, marathahalli, kr puram, hoodi, itpl, varthur, hope farm]}
+  warehouse_picker:
+    title: Warehouse Picker
+    location: Hoskote fulfilment centre
+    facts:
+      pay: "16,500 rupees a month, plus 2,000 rupees night allowance"
+      shifts: "rotating day and night shifts, 9 hours each, with company transport"
+      benefits: "PF, ESI health cover, free meals on shift and company transport"
+      training: "one day of paid safety training"
+    questions:
+      - {id: adult, text: "Are you 18 or older?", type: yes_no, knockout: true}
+      - {id: standing, text: "The job is on your feet for most of a 9-hour shift. Can you do that, with or without any adjustments you'd need?", type: yes_no, knockout: true}
+      - {id: night, text: "The shifts rotate between day and night. Is that okay for you?", type: yes_no, knockout: true}
+      - {id: experience, text: "How much warehouse, factory or retail work experience do you have?", type: months, points: 30, full_at: 6}
+      - {id: start, text: "When could you start?", type: start_date, points: 30, full_within_days: 14}
+      - {id: area, text: "Which area do you live in?", type: area, points: 40, near: [hoskote, kr puram, whitefield, budigere, kadugodi, avalahalli, mahadevapura, tin factory]}
+recruiter_slots:
+  - {id: S1, start: "2026-12-30T11:00", recruiter: Priya}
+  - {id: S2, start: "2026-12-30T15:30", recruiter: Priya}
+  - {id: S3, start: "2026-12-31T10:00", recruiter: Arun}
+  - {id: S4, start: "2027-01-02T12:00", recruiter: Arun}
