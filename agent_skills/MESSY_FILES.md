@@ -8,8 +8,9 @@ skill's own `heldout/RESULTS.md`.
 
 ## How the rounds were run
 
-- Each round's files and expected answers were written and pushed before any fix that used them, so the commit
-  history shows the tests landing first.
+- Each round's files and expected answers were pushed before any fix that used them, so the commit history shows
+  the tests landing ahead of the fixes. It does not show that they were written before the scripts were first run on
+  them: for most skills, rounds 1 and 2 arrived in the same commit as their first-run results.
 - Once a round was used to make fixes, it counted as seen. The next round, on new files, was the honest number.
 - In the later rounds, each case rewrote the skill's clean example without changing what it says, so the expected
   answer was the clean answer. Where a slip made a value unreadable, the expected answer was that the script says so.

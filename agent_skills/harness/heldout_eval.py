@@ -4,8 +4,9 @@
 Each featured skill has a heldout/ folder with inputs written to look like real
 exports (renamed headers, symbols in amounts, Excel artefacts, re-keyed
 duplicates, broken rows) and a cases.json that says what a correct result is.
-The expected results were written before the scripts were run on these files,
-and the scripts are not changed to pass them: a case that fails stays failed and
+Each round is pushed before any fix that uses it (git shows that order; it does
+not show whether the expected results were written before a script first ran on
+the files), and the scripts are not changed to pass a round that measures them: a case that fails stays failed and
 is reported. This is the honest number for "does it cope with data it has not
 seen", next to the golden tests the scripts were built against.
 
@@ -121,7 +122,8 @@ def skill_results(name, rnd=None):
 
 def to_md(name, by_round):
     L = [f"# Held-out messy inputs: {name}", "",
-         "Each round's expected results were written, and committed, before the script was run on its files. A round",
+         "Each round was pushed before any fix that used it, which the commit history shows. It does not show whether the",
+         "expected results were written before the script first ran on the files; for many rounds the two arrived together. A round",
          "is held out only until a fix is made using it; after that it counts as seen, and the next round is the honest",
          "number. Regenerate with `python3 harness/heldout_eval.py --skill " + name + " --write`.", ""]
     for rnd, (spec, res) in by_round.items():

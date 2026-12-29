@@ -594,9 +594,10 @@ The average hasn't moved (interval spans 0), but the new retriever drops every e
 
 The golden tests check the scripts on the examples they were built with. To see how the featured skills cope with
 data they have not seen, each has a `heldout/` folder of messy inputs written the way real exports arrive (rupee
-signs, Excel artefacts, re-keyed duplicates, bold-text headings, model output still in a code fence). Each round's
-expected results were written and committed before the scripts were run on its files, and each round was pushed
-before any fix that used it, so the commit history shows the test files landing ahead of the fixes. Once a round is
+signs, Excel artefacts, re-keyed duplicates, bold-text headings, model output still in a code fence). Each round was
+pushed before any fix that used it, so the commit history shows the test files landing ahead of the fixes. The
+history does not show that the expected results were written before the scripts were first run on the files: for
+most skills, rounds 1 and 2 arrived in the same commit as their first-run results. Once a round is
 used to make fixes it counts as seen, and the next round is the honest number.
 
 | Skill | Round 1, before fixes | Round 2 (new files), before fixes | Round 2, after fixes from round 1 |
@@ -630,7 +631,7 @@ columns by meaning, so Now, As-is and Today all count as a baseline. The retriev
 labels and scores them with the higher grade, and stops on a grade written as text. After the fixes: 8 of 8 and 5 of 5.
 
 **New skills, held out from the start.** The three skills added after this test (GST input credit, supplier
-quotes, personal data check) each had a held-out set written and committed before the script was run on it:
+quotes, personal data check) each had a held-out set committed on its own, with no results, before the first results were recorded:
 
 | Skill | First run | Round 2, first run |
 |---|---|---|

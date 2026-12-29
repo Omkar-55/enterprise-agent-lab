@@ -1,6 +1,7 @@
 # Held-out messy inputs: collections-prioritiser
 
-Each round's expected results were written, and committed, before the script was run on its files. A round
+Each round was pushed before any fix that used it, which the commit history shows. It does not show whether the
+expected results were written before the script first ran on the files; for many rounds the two arrived together. A round
 is held out only until a fix is made using it; after that it counts as seen, and the next round is the honest
 number. Regenerate with `python3 harness/heldout_eval.py --skill collections-prioritiser --write`.
 
