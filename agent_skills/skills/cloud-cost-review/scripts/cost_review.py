@@ -28,6 +28,7 @@ import re
 import statistics
 import sys
 from collections import defaultdict
+from datetime import datetime as _dt
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -68,16 +69,49 @@ class CleanDictReader(csv.DictReader):
 DEFAULT_TH = Path(__file__).resolve().parent.parent / "assets" / "thresholds.json"
 
 
-def read(path):
+_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d-%b-%Y", "%d %b %Y", "%Y/%m/%d", "%d-%B-%Y", "%d %B %Y")
+
+
+def parse_date(s, what="date"):
+    """Dates as exports write them: ISO (with or without a time), or day first
+    (DD/MM/YYYY, DD-Mon-YYYY). Month-first dates are not guessed."""
+    s = (s or "").strip()
+    if not s:
+        raise ValueError(f"{what} is blank")
+    if len(s) > 10 and s[4:5] == "-" and s[10:11] in ("T", " "):
+        s = s[:10]
+    for fmt in _DATE_FORMATS:
+        try:
+            return _dt.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"{what} {s!r} is not a date this script reads; use YYYY-MM-DD or DD/MM/YYYY")
+
+
+def one_currency(rows, name):
+    cur = sorted({(r.get("currency") or "").strip().upper() for r in rows} - {""})
+    if len(cur) > 1:
+        raise ValueError(f"{name}: amounts are in several currencies ({', '.join(cur)}); "
+                         "run one currency at a time or convert first, so totals are not mixed")
+
+def read(path, required=(), what=None):
     with open(path, newline="", encoding="utf-8-sig") as f:
-        return [{k: (v or "").strip() for k, v in r.items()} for r in CleanDictReader(f)]
+        r = CleanDictReader(f)
+        rows = [{k: (v or "").strip() for k, v in row.items() if k} for row in r]
+        missing = [c for c in required if c not in (r.fieldnames or [])]
+    if missing:
+        raise ValueError(f"{Path(path).name}: missing columns {missing}")
+    rows = [x for x in rows if any(x.values())]
+    if what and not rows:
+        raise ValueError(f"{Path(path).name}: no {what} rows")
+    return rows
 
 
 def anomalies(rows, as_of, th):
     series = defaultdict(dict)
     teams = {}
     for r in rows:
-        d = date.fromisoformat(r["date"])
+        d = parse_date(r["date"], "cost date")
         if d <= as_of:
             key = (r["project"], r["service"])
             series[key][d] = series[key].get(d, 0.0) + float(r["cost"])
@@ -146,7 +180,7 @@ def budget(rows, budgets, as_of):
     dim = calendar.monthrange(as_of.year, as_of.month)[1]
     mtd, last7 = defaultdict(float), defaultdict(float)
     for r in rows:
-        d = date.fromisoformat(r["date"])
+        d = parse_date(r["date"], "cost date")
         team = r.get("team") or "unallocated"
         if first <= d <= as_of:
             mtd[team] += float(r["cost"])
@@ -168,7 +202,7 @@ def tagging(rows, as_of, th):
     first = as_of.replace(day=1)
     total, untagged = 0.0, defaultdict(float)
     for r in rows:
-        d = date.fromisoformat(r["date"])
+        d = parse_date(r["date"], "cost date")
         if first <= d <= as_of:
             c = float(r["cost"])
             total += c
@@ -214,8 +248,11 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         th = json.loads(a.thresholds.read_text())
-        res = review(read(a.costs), date.fromisoformat(a.as_of), read(a.resources) if a.resources else [],
-                     read(a.budgets) if a.budgets else [], th)
+        costs = read(a.costs, ("date", "project", "service", "cost"), "cost")
+        one_currency(costs, a.costs.name)
+        res = review(costs, parse_date(a.as_of, "--as-of"),
+                     read(a.resources, ("resource_id", "type")) if a.resources else [],
+                     read(a.budgets, ("team", "monthly_budget")) if a.budgets else [], th)
     except (FileNotFoundError, KeyError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

@@ -27,6 +27,8 @@ CSV extracts (column names matter; extra columns are fine):
 
 If the user's columns have other names, write a renamed copy first and say
 which columns you mapped.
+- Dates can be ISO or day first (`10/12/2026`, `10-Dec-2026`). Month-first dates
+  are not guessed.
 
 ## Steps
 

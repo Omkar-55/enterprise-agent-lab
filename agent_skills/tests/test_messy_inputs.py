@@ -40,7 +40,8 @@ _DATE_STYLES = {
     "iso_with_time": lambda c: c + "T09:30:00",
 }
 # Skills whose scripts read dates from CSV and must accept the usual export formats.
-DATE_CASES = ["ap_three_way", "ar_worklist", "customer_health", "bank_salaried"]
+DATE_CASES = ["ap_three_way", "ar_worklist", "customer_health", "bank_salaried",
+              "pipeline_q4", "supply_chain_daily", "cloud_cost_week", "commissions_q4"]
 
 
 def _restyle_dates(src, dst, style):

@@ -23,6 +23,9 @@ explainable statement for each rep.
 - A plan file shaped like `assets/comp_plan.json`, with rates, tiers, cap,
   multi-year kicker and clawback window. Build it from the user's plan
   document and show them the rates you used.
+- Dates can be ISO or day first (`07/10/2026`, `07-Oct-2026`). Deal values must
+  be in one currency; with a `currency` column holding several values the
+  script stops rather than mix them.
 
 ## Steps
 

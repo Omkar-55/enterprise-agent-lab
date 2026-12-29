@@ -23,6 +23,7 @@ import re
 import statistics
 import sys
 from collections import defaultdict
+from datetime import datetime as _dt
 from datetime import date
 from pathlib import Path
 
@@ -68,17 +69,46 @@ class InputError(ValueError):
     pass
 
 
-def read(path):
+_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d-%b-%Y", "%d %b %Y", "%Y/%m/%d", "%d-%B-%Y", "%d %B %Y")
+
+
+def parse_date(s, what="date"):
+    """Dates as exports write them: ISO (with or without a time), or day first
+    (DD/MM/YYYY, DD-Mon-YYYY). Month-first dates are not guessed."""
+    s = (s or "").strip()
+    if not s:
+        raise ValueError(f"{what} is blank")
+    if len(s) > 10 and s[4:5] == "-" and s[10:11] in ("T", " "):
+        s = s[:10]
+    for fmt in _DATE_FORMATS:
+        try:
+            return _dt.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"{what} {s!r} is not a date this script reads; use YYYY-MM-DD or DD/MM/YYYY")
+
+
+def one_currency(rows, name):
+    cur = sorted({(r.get("currency") or "").strip().upper() for r in rows} - {""})
+    if len(cur) > 1:
+        raise ValueError(f"{name}: amounts are in several currencies ({', '.join(cur)}); "
+                         "run one currency at a time or convert first, so totals are not mixed")
+
+def read(path, required=(), what=None):
     with open(path, newline="", encoding="utf-8-sig") as f:
         r = CleanDictReader(f)
-        missing = [c for c in REQUIRED if c not in (r.fieldnames or [])]
-        if missing and "deal_id" in (r.fieldnames or []):
-            raise InputError(f"{Path(path).name}: missing columns {missing}")
-        return [{k: (v or "").strip() for k, v in row.items()} for row in r]
+        rows = [{k: (v or "").strip() for k, v in row.items() if k} for row in r]
+        missing = [c for c in required if c not in (r.fieldnames or [])]
+    if missing:
+        raise InputError(f"{Path(path).name}: missing columns {missing}")
+    rows = [x for x in rows if any(x.values())]
+    if what and not rows:
+        raise InputError(f"{Path(path).name}: no {what} rows")
+    return rows
 
 
 def d(s):
-    return date.fromisoformat(s) if s else None
+    return parse_date(s) if s else None
 
 
 def review(deals, quotas, cfg, as_of, q_start, q_end):
@@ -199,8 +229,10 @@ def main(argv=None):
     p.add_argument("--format", choices=["json", "md"], default="json")
     a = p.parse_args(argv)
     try:
-        res = review(read(a.deals), read(a.quotas), json.loads(a.stages.read_text()), date.fromisoformat(a.as_of),
-                     date.fromisoformat(a.quarter_start), date.fromisoformat(a.quarter_end))
+        deals = read(a.deals, REQUIRED, "deal")
+        one_currency(deals, a.deals.name)
+        res = review(deals, read(a.quotas, ("owner",)), json.loads(a.stages.read_text()), parse_date(a.as_of, "--as-of"),
+                     parse_date(a.quarter_start, "--quarter-start"), parse_date(a.quarter_end, "--quarter-end"))
     except (InputError, FileNotFoundError, ValueError, KeyError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

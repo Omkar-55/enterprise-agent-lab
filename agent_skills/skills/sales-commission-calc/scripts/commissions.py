@@ -21,17 +21,49 @@ import csv
 import json
 import re
 import sys
+from datetime import datetime as _dt
 from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 
 
-def read(path):
+_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d-%b-%Y", "%d %b %Y", "%Y/%m/%d", "%d-%B-%Y", "%d %B %Y")
+
+
+def parse_date(s, what="date"):
+    """Dates as exports write them: ISO (with or without a time), or day first
+    (DD/MM/YYYY, DD-Mon-YYYY). Month-first dates are not guessed."""
+    s = (s or "").strip()
+    if not s:
+        raise ValueError(f"{what} is blank")
+    if len(s) > 10 and s[4:5] == "-" and s[10:11] in ("T", " "):
+        s = s[:10]
+    for fmt in _DATE_FORMATS:
+        try:
+            return _dt.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"{what} {s!r} is not a date this script reads; use YYYY-MM-DD or DD/MM/YYYY")
+
+
+def one_currency(rows, name):
+    cur = sorted({(r.get("currency") or "").strip().upper() for r in rows} - {""})
+    if len(cur) > 1:
+        raise ValueError(f"{name}: amounts are in several currencies ({', '.join(cur)}); "
+                         "run one currency at a time or convert first, so totals are not mixed")
+
+def read(path, required=(), what=None):
     with open(path, newline="", encoding="utf-8-sig") as f:
         r = csv.reader(f)
         header = [re.sub(r"[\s\-]+", "_", h.strip().lower()) for h in next(r, [])]
-        return [dict(zip(header, [c.strip() for c in row])) for row in r if any(c.strip() for c in row)]
+        rows = [dict(zip(header, [c.strip() for c in row])) for row in r if any(c.strip() for c in row)]
+    missing = [c for c in required if c not in header]
+    if missing:
+        raise ValueError(f"{Path(path).name}: missing columns {missing}")
+    if what and not rows:
+        raise ValueError(f"{Path(path).name}: no {what} rows")
+    return rows
 
 
 def num(s):
@@ -40,7 +72,7 @@ def num(s):
 
 
 def d(s):
-    return date.fromisoformat(s.strip()[:10]) if s and s.strip() else None
+    return parse_date(s) if s and s.strip() else None
 
 
 def tiered(credit, quota, rate, tiers):
@@ -183,7 +215,9 @@ def main(argv=None):
     ap.add_argument("--format", choices=["json", "md"], default="json")
     a = ap.parse_args(argv)
     try:
-        res = calculate(read(a.deals), read(a.reps), json.loads(Path(a.plan).read_text()))
+        deals = read(a.deals, ("deal_id", "rep", "close_date", "acv"), "deal")
+        one_currency(deals, Path(a.deals).name)
+        res = calculate(deals, read(a.reps, ("rep", "role", "quarterly_quota"), "rep"), json.loads(Path(a.plan).read_text()))
     except (OSError, KeyError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

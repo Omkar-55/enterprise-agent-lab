@@ -23,6 +23,9 @@ both from a CRM export.
 - `quotas.csv`: owner, quota for the quarter.
 - Stage names, probabilities and benchmarks are in `assets/stages.json`; map
   the CRM's stage names to these first and say how you mapped them.
+- Dates can be ISO or day first (`14/11/2026`, `14-Nov-2026`). Deal amounts
+  must be in one currency; with a `currency` column holding several values the
+  script stops rather than mix them.
 
 ## Steps
 

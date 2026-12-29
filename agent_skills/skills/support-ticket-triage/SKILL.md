@@ -13,6 +13,8 @@ metadata:
 
 Labelling a ticket needs judgement; SLA arithmetic needs to be exact. This skill
 splits the work: you label, `scripts/sla_queue.py` does the clock.
+- Times can be ISO with an offset (`2026-12-28T10:00:00+05:30`) or day first
+  (`28/12/2026 10:00`, read in the policy's time zone).
 
 ## Steps
 

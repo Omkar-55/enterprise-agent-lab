@@ -71,7 +71,18 @@ class PolicyError(ValueError):
 
 def parse_ts(s: str, tz) -> datetime:
     s = (s or "").strip().replace("Z", "+00:00")
-    dt = datetime.fromisoformat(s)
+    try:
+        dt = datetime.fromisoformat(s)
+    except ValueError:
+        for fmt in ("%d/%m/%Y %H:%M", "%d/%m/%Y %H:%M:%S", "%d-%m-%Y %H:%M", "%d-%b-%Y %H:%M", "%d %b %Y %H:%M"):
+            try:
+                dt = datetime.strptime(s, fmt)
+                break
+            except ValueError:
+                pass
+        else:
+            raise ValueError(f"time {s!r} is not one this script reads; use ISO (2026-12-28T10:00:00+05:30) "
+                             "or day first (28/12/2026 10:00)") from None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=tz)
     return dt.astimezone(tz)
@@ -235,7 +246,13 @@ def main(argv=None):
     policy = json.loads(a.policy.read_text())
     tz = _tz(policy.get("timezone_offset", "+00:00"))
     with open(a.tickets, newline="", encoding="utf-8-sig") as f:
-        rows = list(CleanDictReader(f))
+        reader = CleanDictReader(f)
+        rows = [r for r in reader if any((v or "").strip() for v in r.values() if isinstance(v, str))]
+        cols = reader.fieldnames or []
+    missing = [c for c in REQUIRED if c not in cols]
+    if missing or not rows:
+        print(f"error: {a.tickets.name}: " + (f"missing columns {missing}" if missing else "no ticket rows"), file=sys.stderr)
+        return 2
     errors = validate(rows, policy)
     if errors:
         print(json.dumps({"valid": False, "errors": errors}, indent=2))

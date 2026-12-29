@@ -24,6 +24,7 @@ import math
 import re
 import sys
 from collections import defaultdict
+from datetime import datetime as _dt
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -69,14 +70,39 @@ class InputError(ValueError):
     pass
 
 
+_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d-%b-%Y", "%d %b %Y", "%Y/%m/%d", "%d-%B-%Y", "%d %B %Y")
+
+
+def parse_date(s, what="date"):
+    """Dates as exports write them: ISO (with or without a time), or day first
+    (DD/MM/YYYY, DD-Mon-YYYY). Month-first dates are not guessed."""
+    s = (s or "").strip()
+    if not s:
+        raise ValueError(f"{what} is blank")
+    if len(s) > 10 and s[4:5] == "-" and s[10:11] in ("T", " "):
+        s = s[:10]
+    for fmt in _DATE_FORMATS:
+        try:
+            return _dt.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"{what} {s!r} is not a date this script reads; use YYYY-MM-DD or DD/MM/YYYY")
+
+
+def one_currency(rows, name):
+    cur = sorted({(r.get("currency") or "").strip().upper() for r in rows} - {""})
+    if len(cur) > 1:
+        raise ValueError(f"{name}: amounts are in several currencies ({', '.join(cur)}); "
+                         "run one currency at a time or convert first, so totals are not mixed")
+
 def _d(s, field, row_id):
     s = (s or "").strip()
     if not s:
         return None
     try:
-        return date.fromisoformat(s[:10])
-    except ValueError:
-        raise InputError(f"{row_id}: bad date in {field}: {s!r} (use YYYY-MM-DD)") from None
+        return parse_date(s, f"{row_id} {field}")
+    except ValueError as e:
+        raise InputError(str(e)) from None
 
 
 def _n(s, field, row_id, default=None):
@@ -91,13 +117,16 @@ def _n(s, field, row_id, default=None):
         raise InputError(f"{row_id}: {field} is not a number: {s!r}") from None
 
 
-def read_csv(path, required):
+def read_csv(path, required, what=None):
     with open(path, newline="", encoding="utf-8-sig") as f:
         r = CleanDictReader(f)
         missing = [c for c in required if c not in (r.fieldnames or [])]
         if missing:
             raise InputError(f"{Path(path).name}: missing columns {missing}; found {r.fieldnames}")
-        return [row for row in r if any((v or "").strip() for v in row.values())]
+        rows = [row for row in r if any((v or "").strip() for v in row.values())]
+    if what and not rows:
+        raise InputError(f"{Path(path).name}: no {what} rows")
+    return rows
 
 
 def analyze(pos, inv, ships, as_of, th):
@@ -196,7 +225,10 @@ def analyze(pos, inv, ships, as_of, th):
                 carrier=carrier, days_slipped=slip)
         last_scan = (r.get("last_scan_at") or "").strip()
         if last_scan:
-            ts = datetime.fromisoformat(last_scan.replace("Z", "+00:00")).replace(tzinfo=None)
+            try:
+                ts = datetime.fromisoformat(last_scan.replace("Z", "+00:00")).replace(tzinfo=None)
+            except ValueError:
+                ts = datetime.combine(parse_date(last_scan, f"{r.get('shipment_id')} last_scan_at"), datetime.min.time())
             hours = (datetime.combine(as_of, datetime.min.time()) - ts).total_seconds() / 3600
             if hours > th["stale_scan_hours"]:
                 add("TRACKING_STALE", "medium", rid, sku, "carrier",
@@ -265,10 +297,10 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         th = json.loads(a.thresholds.read_text())
-        pos = read_csv(a.pos, ["po_id", "supplier", "sku", "qty_ordered", "promised_date"])
-        inv = read_csv(a.inventory, ["sku", "on_hand", "avg_daily_demand"])
+        pos = read_csv(a.pos, ["po_id", "supplier", "sku", "qty_ordered", "promised_date"], "purchase order")
+        inv = read_csv(a.inventory, ["sku", "on_hand", "avg_daily_demand"], "inventory")
         ships = read_csv(a.shipments, ["shipment_id", "planned_eta"]) if a.shipments else []
-        res = analyze(pos, inv, ships, date.fromisoformat(a.as_of), th)
+        res = analyze(pos, inv, ships, parse_date(a.as_of, '--as-of'), th)
     except (InputError, FileNotFoundError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

@@ -12,7 +12,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = {c["id"]: c for c in json.loads((ROOT / "harness" / "examples.json").read_text())}
-TARGETS = ["ap_three_way", "vendor_checks", "ar_worklist", "customer_health", "bank_salaried", "expense_audit"]
+TARGETS = ["ap_three_way", "vendor_checks", "ar_worklist", "customer_health", "bank_salaried", "expense_audit",
+           "pipeline_q4", "supply_chain_daily", "cloud_cost_week", "triage_queue", "commissions_q4"]
 
 
 def _rows(p):
@@ -73,7 +74,9 @@ def test_missing_column_is_named(tmp_path):
     assert r.returncode == 2 and "missing columns ['invoice_id']" in r.stderr
 
 
-@pytest.mark.parametrize("cid,target", [("ar_worklist", "examples/invoices.csv"), ("customer_health", "examples/accounts.csv")])
+@pytest.mark.parametrize("cid,target", [("ar_worklist", "examples/invoices.csv"), ("customer_health", "examples/accounts.csv"),
+                                        ("pipeline_q4", "examples/deals.csv"), ("cloud_cost_week", "examples/daily_costs.csv"),
+                                        ("commissions_q4", "examples/deals.csv")])
 def test_mixed_currencies_are_refused(cid, target, tmp_path):
     def add_currency(rows):
         return [rows[0] + ["currency"]] + [r + (["USD"] if i == 1 else ["INR"]) for i, r in enumerate(rows[1:], 1)]

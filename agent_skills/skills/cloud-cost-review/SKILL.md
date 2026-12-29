@@ -24,6 +24,9 @@ write the actions.
   load_balancer), avg_cpu_pct_14d, attached, age_days, monthly_cost,
   requests_14d.
 - `budgets.csv` (optional): team, monthly_budget.
+- Dates can be ISO or day first (`01/12/2026`, `01-Dec-2026`). Costs must be
+  in one currency; with a `currency` column holding several values the script
+  stops rather than mix them.
 
 ## Steps
 
