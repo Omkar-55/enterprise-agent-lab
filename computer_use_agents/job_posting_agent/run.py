@@ -120,6 +120,8 @@ def main(argv: list[str] | None = None, ask: Callable[[str], bool] | None = None
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args(argv)
     load_env(str(HERE / ".env"), ".env")
+    if not args.spec.exists():
+        ap.error(f"no job spec at {args.spec}: give a YAML file with the same fields as {HERE.name}/job_spec.yaml")
     spec = load_spec(args.spec)
     plans = plan(spec)
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S")

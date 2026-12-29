@@ -114,7 +114,7 @@ python -m job_posting_agent.run --planner deepseek --headed --slow-mo 200
 python -m job_posting_agent.run --planner openrouter
 
 # Your own spec (same keys as job_spec.yaml); --approval deny fills everything and publishes nothing
-python -m job_posting_agent.run --spec my_job.yaml --approval deny
+python -m job_posting_agent.run --spec my_job.yaml --approval deny   # your file, same fields as job_spec.yaml
 
 # Tests (real Chromium, no API key)
 python -m pytest job_posting_agent

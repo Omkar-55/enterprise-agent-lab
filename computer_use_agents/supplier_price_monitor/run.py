@@ -112,6 +112,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     load_env(str(HERE / ".env"), ".env")
 
+    if not args.contract.exists():
+        ap.error(f"no contract price list at {args.contract}: give a CSV with the same columns as {HERE.name}/contract_prices.csv")
     contract = load_contract(args.contract)
     wanted = list(dict.fromkeys([(c.supplier, c.supplier_sku) for c in contract] +
                                 [(c.alt_supplier, c.alt_sku) for c in contract if c.alt_supplier]))

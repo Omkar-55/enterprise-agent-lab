@@ -112,7 +112,7 @@ python -m marketplace_sync_agent.run --planner deepseek --headed --slow-mo 200
 
 # Routine changes only (every approval declined), or your own export with the same columns
 python -m marketplace_sync_agent.run --approval deny
-python -m marketplace_sync_agent.run --erp my_export.csv
+python -m marketplace_sync_agent.run --erp my_export.csv   # your file, same columns as erp_export.csv
 
 # Failure injection and tests (real Chromium, no API key)
 python -m marketplace_sync_agent.fault_eval

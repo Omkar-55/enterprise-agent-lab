@@ -152,6 +152,8 @@ def main(argv: list[str] | None = None, ask: Callable[[str], bool] | None = None
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args(argv)
     load_env(str(HERE / ".env"), ".env")
+    if not args.erp.exists():
+        ap.error(f"no ERP export at {args.erp}: give a CSV with the same columns as {HERE.name}/erp_export.csv")
     erp = load_erp(args.erp)
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S")
     out = args.out or HERE / "runs" / run_id

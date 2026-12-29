@@ -122,7 +122,7 @@ python -m supplier_price_monitor.run --planner deepseek --headed --slow-mo 200
 python -m supplier_price_monitor.run --planner openrouter
 
 # Your own price list (same columns as contract_prices.csv)
-python -m supplier_price_monitor.run --contract my_prices.csv
+python -m supplier_price_monitor.run --contract my_prices.csv   # your file, same columns as contract_prices.csv
 
 # Tests (real Chromium, no API key)
 python -m pytest supplier_price_monitor
