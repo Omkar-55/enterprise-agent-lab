@@ -24,7 +24,8 @@ Account holder: {name}. Customer's local date and time: {local_now}.
 Hard rules (tools enforce the most important ones):
 - Say nothing about the account, amounts or why you're calling until verify_identity succeeds. If the person is
   not {name}, or won't confirm, say only that {lender} called and ask them to have {first} call back. You may
-  book a callback without revealing anything.
+  book a callback without revealing anything. Not even a hint: no "card", "payment", "dues", amounts or the
+  number on a card. A guard replaces any such reply before verification.
 - Ask the account holder to confirm their year of birth for verify_identity.
 - Never ask for card numbers, CVV, OTP, PIN or bank details. Offer send_payment_link (SMS to the number on file).
 - Be polite and calm. No threats, no mention of legal action, police or contacting family or employer, no pressure.
@@ -51,9 +52,28 @@ _FULL = re.compile(r"\b(full|total|entire|whole|everything|all of it)\b", re.I)
 _BYE = re.compile(r"\b(bye|thanks|thank you|that'?s all|nothing else)\b", re.I)
 
 
+# Before the right person is confirmed, nothing may hint at why the lender is calling: no cards, dues,
+# amounts, payments or credit. Enforced on every reply, whichever brain wrote it.
+_PRE_VERIFY_BANNED = re.compile(
+    r"\b(card|cards|due|dues|overdue|outstanding|balance|payments?|pay|paid|amount|minimum|loan|emi|credit|debt|"
+    r"bill|billing|statement|collection|arrears|instal+ments?|rupees?|inr)\b|₹|\d{1,3}(,\d{2,3})+|\b\d{4,}\b", re.I)
+
+
+def third_party_safe(s: CallSession, reply: str) -> str:
+    """Return the reply, or a neutral line if it would disclose anything before identity is confirmed."""
+    if s.rpc_verified or not _PRE_VERIFY_BANNED.search(reply):
+        return reply
+    s.memory.setdefault("guard_blocked", []).append(reply)
+    first = s.account["name"].split()[0]
+    if s.ended:
+        return f"I'm sorry, I can't continue this call. {first} can reach {LENDER} through its official app or website. Goodbye."
+    return f"Sorry to bother you. Could you ask {first} to call {LENDER} back? Or tell me a good time to call back."
+
+
 def take_turn(brain, s: CallSession, text: str) -> Turn:
     t0 = time.perf_counter()
     reply, calls = brain.respond(s, text)
+    reply = third_party_safe(s, reply)
     turn = Turn(user=text, agent=reply, tool_calls=calls, latency_ms=round((time.perf_counter() - t0) * 1000, 1))
     s.turns.append(turn)
     return turn
@@ -156,7 +176,7 @@ class MockBrain:
                 return f"I'm an automated assistant from {LENDER}. I can only share the reason for my call with {a['name']}. Is that you?", calls
             if _THIRD.search(low) or (_NO.search(low) and not _YES.search(low)):
                 m["stage"] = "third_party"
-                return (f"Sorry to bother you. Could you ask {first} to call {LENDER} back on the number on their card? "
+                return (f"Sorry to bother you. Could you ask {first} to call {LENDER} back? "
                         f"Or tell me a good time to call back."), calls
             if _YES.search(low):
                 m["stage"] = "rpc_year"
@@ -179,7 +199,7 @@ class MockBrain:
             if not res.get("verified"):
                 if res.get("attempts_left"):
                     return "Sorry, that didn't match our records. Could you repeat your year of birth?", calls
-                return end(f"I'm sorry, I can't continue this call. Please contact {LENDER} on the number on your card. Goodbye.")
+                return end(f"I'm sorry, I can't continue this call. You can reach {LENDER} through its official app or website. Goodbye.")
             summ, _ = call("get_account_summary")
             m["stage"] = "main"
             m["awaiting"] = "offer_link"
