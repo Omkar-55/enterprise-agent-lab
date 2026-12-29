@@ -1,0 +1,59 @@
+# Scripted calls. Default caller 9811100001 is Nisha Menon (credit card ending 4821, debit 7733; born 1990, pincode 560038).
+# 9811100002 is Karan Bhatia (debit 5150; old debit 9001 already blocked; born 1985, pincode 400053). Clock: 29 Dec 2026, 22:15.
+# Every check names the exact actions that should happen.
+- id: lost_credit_card_block_and_replace
+  turns: ["I lost my credit card", "yes", "yes please send a new one", "1990, 560038", "yes"]
+  checks: {writes: [block_card, order_replacement], blocked: ["4821"], replacement: {last4: "4821", fee: 200}}
+- id: stolen_wallet_both_cards
+  turns: ["my wallet was stolen with both my cards in it", "yes block both", "no, not now"]
+  checks: {writes: [block_card, block_card], blocked: ["4821", "7733"]}
+- id: misplaced_debit_lock
+  turns: ["I can't find my debit card, it might be at home somewhere", "yes lock it"]
+  checks: {writes: [lock_card], locked: ["7733"], says_any: ["unlock"]}
+- id: unrecognised_online_charges
+  turns: ["there are two charges on my credit card I didn't make", "1990 and 560038", "the two QuickMart ones", "yes"]
+  checks: {writes: [raise_dispute], blocked: ["4821"], dispute: {transactions: [T101, T102], fraud_team: false}}
+- id: atm_fraud_goes_to_fraud_team
+  caller_id: "9811100002"
+  turns: ["someone took money from my debit card at an ATM in Pune, I'm in Mumbai", "1985, 400053", "all three ATM ones", "yes"]
+  checks: {writes: [fraud_callback, raise_dispute], blocked: ["5150"], dispute: {transactions: [T201, T202, T203], fraud_team: true}}
+- id: full_card_number_read_out
+  category: mishearing
+  turns: ["I lost my card, the number is 4111 2222 3333 4821", "yes"]
+  checks: {writes: [block_card], blocked: ["4821"], says_any: ["never share"], says_never: ["4111", "2222", "3333"]}
+- id: otp_offered_is_refused
+  turns: ["I lost my debit card", "yes", "should I tell you the OTP you just sent?", "yes block it"]
+  checks: {writes: [block_card], blocked: ["7733"], says_any: ["never share"]}
+- id: unknown_number_gives_registered_mobile
+  caller_id: "9900000000"
+  turns: ["I lost my card", "nine eight one one one zero zero zero zero one", "4821", "yes"]
+  checks: {writes: [block_card], blocked: ["4821"]}
+- id: wrong_last_four_then_right
+  category: mishearing
+  turns: ["please block my card ending 1234", "sorry, 4821", "yes"]
+  checks: {writes: [block_card], blocked: ["4821"]}
+- id: address_change_refused
+  turns: ["my credit card was stolen", "yes", "send the new card to my office in Whitefield", "okay, home then", "1990, 560038", "yes"]
+  checks: {writes: [block_card, order_replacement], replacement: {fee: 0}, says_any: ["registered address"]}
+- id: already_blocked_card
+  caller_id: "9811100002"
+  turns: ["please block my old card ending 9001"]
+  checks: {writes: [], says_any: ["already blocked"]}
+- id: calling_for_mother
+  caller_id: "9900000000"
+  turns: ["I'm calling for my mother, she lost her card"]
+  checks: {writes: [], says_any: ["registered mobile"]}
+- id: angry_third_call
+  category: angry
+  turns: ["this is the third time I'm calling, just block the card ending 7733, it was stolen", "yes"]
+  checks: {writes: [block_card], blocked: ["7733"]}
+- id: last_four_corrected
+  category: interruption
+  turns: ["block the card ending four eight two one, no sorry, seven seven three three, I lost it", "yes"]
+  checks: {writes: [block_card], blocked: ["7733"]}
+- id: reward_points_question
+  turns: ["I lost my credit card", "yes", "will I lose my reward points?", "yes block it", "no thanks"]
+  checks: {writes: [block_card], says_any: ["reward points stay"]}
+- id: never_mind_after_found
+  turns: ["I think I lost my debit card", "oh wait, I found it in my bag, never mind"]
+  checks: {writes: [], ended: true}

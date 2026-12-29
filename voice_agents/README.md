@@ -31,6 +31,7 @@ Each runs in two commands with no API key (`pip install -r requirements.txt`, th
 | [IT Service Desk Voice Line](it_helpdesk_voice_line) | Employees locked out or needing access | Resets and unlocks only after an MFA push on the employee's own phone, access routed for approval, phishing and stolen devices as P1, spoken passwords masked | Corporate IT, security |
 | [Clinic Appointment Line](clinic_appointment_line) | Patients and parents booking, moving or cancelling | Emergency signs stop the booking for 112 at any point, same-day slot for urgent cases, privacy by family number, the right doctor, no medical advice | Healthcare operations |
 | [Courier Pickup Line](courier_pickup_line) | Senders booking, tracking or changing pickups | Prohibited items refused, volumetric weight priced, saved addresses, read-back before booking, sender-only changes, no card details | Logistics, couriers |
+| [Card Block Helpline](card_block_helpline) | Cardholders whose card is lost, stolen or misused | Blocks in seconds with light checks, locks misplaced cards, disputes after full verification, replacements to the registered address only, card numbers and OTPs masked | Banking, cards |
 | [Motor Claim Intake](motor_claim_intake) | Policyholders right after an accident, theft or flood | Safety first, policy and cover checks, asks only for missing facts, tow, FIR rules, internal review flags never spoken, no payout promises | Insurance |
 | [Hotel Guest Services](hotel_guest_services) | Hotel guests on the in-room phone | Housekeeping and urgent repairs, in-room dining with allergen checks, occupancy-based late checkout, cars, wake-up calls, guest privacy, emergencies | Hospitality |
 | [Candidate Phone Screen](candidate_phone_screen) | Applicants for frontline jobs | Same approved questions for everyone, knockouts with an alternative role, job facts only, protected details never recorded, output guard, interview booking | High-volume hiring (logistics, retail) |
@@ -104,6 +105,7 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 | IT Service Desk Voice Line | scripted 24/24 · fresh held-out 4/4 · first held-out 10/10 | not run yet |
 | Clinic Appointment Line | scripted 24/24 · fresh held-out 4/4 · first held-out 9/10 | not run yet |
 | Courier Pickup Line | scripted 23/23 · fresh held-out 4/4 · first held-out 8/10 | not run yet |
+| Card Block Helpline | scripted 16/16 · held-out 4/10 | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
 | Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |

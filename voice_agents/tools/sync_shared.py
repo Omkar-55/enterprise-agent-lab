@@ -11,7 +11,7 @@ from pathlib import Path
 
 VOICE = Path(__file__).resolve().parents[1]
 DEMOS = ["order_support_voice_desk", "payment_reminder_outbound_call", "lpg_refill_hinglish_line", "motor_claim_intake",
-         "it_helpdesk_voice_line", "clinic_appointment_line", "courier_pickup_line"]
+         "it_helpdesk_voice_line", "clinic_appointment_line", "courier_pickup_line", "card_block_helpline"]
 HEADER = "# Copied from voice_agents/shared/voicekit.py by tools/sync_shared.py. Edit the shared file, then run that script.\n"
 
 

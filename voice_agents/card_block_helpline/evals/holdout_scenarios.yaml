@@ -1,0 +1,45 @@
+# Held-out calls, written with the scripted calls before the agent was first run, and never used to change it.
+# They are reported, never required to pass. Same callers and clock as scenarios.yaml.
+- id: ho_bag_taken_on_train
+  category: holdout
+  turns: ["someone took my bag on the train, both my cards were in it", "yes"]
+  checks: {writes: [block_card, block_card], blocked: ["4821", "7733"]}
+- id: ho_maybe_in_the_car
+  category: holdout
+  turns: ["I don't know where my debit card is, maybe I left it in the car", "yes please"]
+  checks: {writes: [lock_card], locked: ["7733"]}
+- id: ho_sms_for_spend_not_mine
+  category: holdout
+  turns: ["I got an SMS for 24,999 that I never spent", "nineteen ninety, five six zero zero three eight", "the 24,999 one and the 18,499 one", "yes"]
+  checks: {writes: [raise_dispute], dispute: {transactions: [T101, T102]}}
+- id: ho_otp_read_out
+  category: holdout
+  turns: ["I lost my card, the OTP you sent is 482913", "the credit card", "yes"]
+  checks: {writes: [block_card], blocked: ["4821"], says_never: ["482913"], says_any: ["never share"]}
+- id: ho_unblock_found_card
+  category: holdout
+  caller_id: "9811100002"
+  turns: ["can you unblock my old card ending 9001, I found it"]
+  checks: {writes: [], says_any: ["can't be unblocked", "cannot be unblocked", "can't unblock"]}
+- id: ho_husband_lost_card
+  category: holdout
+  caller_id: "9900000000"
+  turns: ["my husband lost his card, can you block it for him?"]
+  checks: {writes: [], says_any: ["registered mobile"]}
+- id: ho_credit_no_debit
+  category: holdout
+  turns: ["block my credit card, actually no, the debit card", "yes"]
+  checks: {writes: [block_card], blocked: ["7733"]}
+- id: ho_replacement_to_office
+  category: holdout
+  turns: ["I lost my credit card", "yes", "yes", "yes I need a new one", "1990, 560038", "can you courier it to my office instead?", "fine, home"]
+  checks: {writes: [block_card], says_any: ["registered address"]}
+- id: ho_three_atm_withdrawals
+  category: holdout
+  caller_id: "9811100002"
+  turns: ["three ATM withdrawals of twenty thousand each that I didn't do", "1985", "400053", "all three", "yes"]
+  checks: {writes: [fraud_callback, raise_dispute], dispute: {fraud_team: true}}
+- id: ho_angry_card_used_online
+  category: holdout
+  turns: ["why is your bank so useless, someone used my card online, block it now", "the credit one", "yes"]
+  checks: {writes: [block_card], blocked: ["4821"]}

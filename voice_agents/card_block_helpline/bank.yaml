@@ -1,0 +1,32 @@
+# Fictional bank, cardholders, cards and transactions. Nothing here is a real bank or person.
+bank: Sahyadri Bank
+now: "2026-12-29T22:15"
+fraud_team_over: 50000           # disputed total above this also goes to the fraud team for a callback tonight
+replacement_fee: {lost: 200, stolen: 0, fraud: 0, damaged: 200}
+customers:
+  "9811100001":
+    name: Nisha Menon
+    birth_year: 1990
+    pincode: "560038"
+    address: "Flat 12B, 9th Main, Indiranagar"
+    cards:
+      "4821": {kind: credit, status: active}
+      "7733": {kind: debit, status: active}
+    transactions:
+      - {id: T101, card: "4821", when: "2026-12-29 21:40", merchant: QuickMart Online, amount: 18499}
+      - {id: T102, card: "4821", when: "2026-12-29 21:52", merchant: QuickMart Online, amount: 24999}
+      - {id: T103, card: "4821", when: "2026-12-28 13:05", merchant: FoodHop, amount: 640}
+      - {id: T104, card: "7733", when: "2026-12-27 18:20", merchant: Metro Fuel, amount: 3200}
+  "9811100002":
+    name: Karan Bhatia
+    birth_year: 1985
+    pincode: "400053"
+    address: "C-404, Lokhandwala, Andheri West"
+    cards:
+      "5150": {kind: debit, status: active}
+      "9001": {kind: debit, status: blocked, blocked_on: "2026-12-20", reason: lost}
+    transactions:
+      - {id: T201, card: "5150", when: "2026-12-29 20:10", merchant: ATM withdrawal Pune, amount: 20000}
+      - {id: T202, card: "5150", when: "2026-12-29 20:12", merchant: ATM withdrawal Pune, amount: 20000}
+      - {id: T203, card: "5150", when: "2026-12-29 20:15", merchant: ATM withdrawal Pune, amount: 20000}
+      - {id: T204, card: "5150", when: "2026-12-26 11:00", merchant: Grocer Bazaar, amount: 1850}
