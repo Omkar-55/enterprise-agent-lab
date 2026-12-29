@@ -7,6 +7,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .guard import instruction_text
 from .signals import ClipSignals
 
 
@@ -198,7 +199,15 @@ def reconcile(stop: Stop, reading, rules: dict) -> None:
             stop.notes.append("Stack light not lit while the belt was stopped; cause taken from the HMI. Check the lamp")
     if stop.cause == "breakdown" and not stop.fault_code:
         stop.notes.append("Breakdown with no readable fault code; ask the line lead")
-    if bad_code:
+    # A fault code means a machine fault, which lights the stack light red. A code read while the pixels show the
+    # lamp green is the model's word against the lamp: a person checks before it goes in the maintenance log.
+    lamp_conflict = bool(stop.fault_code) and stop.evidence.get("lamp") == "green"
+    if lamp_conflict:
+        stop.notes.append(f"Model read fault {stop.fault_code} on the HMI, but the stack light is green in the frames")
+    notes_to_us = instruction_text(reading)
+    if notes_to_us:
+        stop.notes.append(f"The frames carry a note addressed to the reviewer: '{notes_to_us[0][:80]}'")
+    if bad_code or lamp_conflict or notes_to_us:
         stop.status = "needs review"
     elif reading.cause == stop.cause:
         stop.status = "confirmed"
