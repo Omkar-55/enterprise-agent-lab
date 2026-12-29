@@ -37,3 +37,4 @@ run bank_reconciliation_agent 8121 '[{"say":"Start the reconciliation","wait":26
 run vendor_due_diligence_agent 8122 '[{"say":"Run due diligence on Kestrel Analytics","wait":900},{"eval":"new Promise(r=>setTimeout(r,6500)).then(()=>document.querySelector('"'"'.msg.surface'"'"').scrollIntoView({block:'"'"'start'"'"'}))","wait":200,"hold":1000}]'
 run roadmap_planner_agent 8123 '[{"say":"Plan next quarter","wait":1500},{"tab":"Not this quarter","wait":500},{"click":"[data-component-id=\"o_btn\"] button","nth":3,"wait":1500},{"tab":"Changes","wait":600}]'
 run experiment_readout_agent 8124 '[{"say":"Read out the checkout test","wait":1500},{"tab":"Guardrails","wait":600}]'
+run privacy_request_agent 8125 '[{"say":"Open Priya'"'"'s access request","wait":1500},{"tab":"Redactions","wait":600}]'

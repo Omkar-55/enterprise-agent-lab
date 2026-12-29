@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy request desk · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Privacy request desk</h1>
+      <div class="sub">Data subject requests prepared for the privacy team: the deadline, identity, every record with what happens to it and why, redactions of other people's details, and a response draft. Nothing is deleted or sent.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="What's due?">What's due?</button>
+          <button data-example="Open Priya's access request">Priya's access request</button>
+          <button data-example="Open the deletion request">Deletion request</button>
+          <button data-example="Open R-1044">Unverified request</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="Which request, or what's due" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>
