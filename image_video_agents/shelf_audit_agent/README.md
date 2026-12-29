@@ -84,6 +84,19 @@ Eval: precision 1.0, recall 1.0 against the generator's ground truth
 
 The saved readings include one deliberate model miscount, which the pixel signal catches. Perfect scores on synthetic photos say the logic works; they say nothing about real stores. That needs the eval below.
 
+## Scenario eval: harder shelf photos
+
+`python evals/run_evals.py` draws 16 shelf photos in two sets. The model's reading is simulated from what was drawn, with deliberate slips; the pixel gap check runs for real. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune. Pass means the findings match exactly.
+
+**First run: dev 8/8 (100%), held-out 5/8 (62%).** The dev set found nothing to fix, so the code is unchanged and these are the scores.
+
+**Known misses (held-out).**
+- A price the model misreads on a correct tag becomes a false price mismatch. Prices are read only by the model; a second read of the tag crop would catch it.
+- A missing price tag is not reported at all. There is no "tag missing" check yet.
+- A photo too dark to trust passes when the model says it's fine: the brightness gate (70) sits below this photo (about 90), so nothing stops it. This one matters most, since the audit then reports a clean shelf it couldn't really see.
+
+Full table: [`evals/results.md`](evals/results.md).
+
 ## PM notes
 
 ### Success metrics
