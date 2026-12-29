@@ -1,0 +1,43 @@
+{
+  "call_id": "01_good_return",
+  "channel": "support",
+  "source": "synthetic sample",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Thanks for calling ShopSphere support, this call may be recorded. How can I help you today?"
+    },
+    {
+      "speaker": "customer",
+      "text": "Hi, I want to return a kettle, it stopped working after two days. Honestly I'm quite frustrated."
+    },
+    {
+      "speaker": "agent",
+      "text": "I'm sorry it stopped working so soon, that's frustrating. Could you give me your order number and the last four digits of your phone?"
+    },
+    {
+      "speaker": "customer",
+      "text": "OD48213 and 2345."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks Priya, you're verified. The electric kettle is eligible for return and you'd get 1,899 rupees back to your original payment method. Shall I go ahead?"
+    },
+    {
+      "speaker": "customer",
+      "text": "Yes please."
+    },
+    {
+      "speaker": "agent",
+      "text": "Done. The courier will pick it up on December 30 and the refund is issued once it's collected. Is there anything else I can help with?"
+    },
+    {
+      "speaker": "customer",
+      "text": "No, that's all."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks for calling, have a good day."
+    }
+  ]
+}

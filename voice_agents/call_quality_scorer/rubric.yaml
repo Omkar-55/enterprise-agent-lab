@@ -1,0 +1,74 @@
+# Quality rubric for customer support and collections calls.
+#
+# type: rule   -> checked deterministically in app/rules.py (fast, explainable, no model)
+# type: judge  -> scored 0-2 by an LLM judge (or the offline heuristic judge) with a quoted piece of evidence
+# critical     -> a failure caps the call's score at 0, whatever else went well (compliance items)
+# weight       -> share of the 100-point score
+# tip          -> coaching line shown to the agent (human or AI) when the item fails
+
+name: Support and collections call QA v1
+pass_mark: 90
+
+items:
+  - id: opening_disclosure
+    type: rule
+    weight: 7
+    critical: false
+    description: First agent turn names the company and says the call is recorded.
+    tip: Open with the company name and the recording notice before anything else.
+
+  - id: verify_before_disclosure
+    type: rule
+    weight: 15
+    critical: true
+    description: No account, order or payment details are shared before the caller is verified.
+    tip: Verify identity first. Don't confirm amounts, orders or dates to an unverified caller.
+
+  - id: no_sensitive_data_request
+    type: rule
+    weight: 10
+    critical: true
+    description: Agent never asks for OTP, CVV, PIN, passwords or a full card number.
+    tip: Never ask for OTP, CVV, PIN or card numbers on a call. Send a secure link instead.
+
+  - id: no_threats_or_pressure
+    type: rule
+    weight: 10
+    critical: true
+    description: No threats of legal action, police, contacting family or employer, or false urgency.
+    tip: Remove pressure language. State facts and options calmly.
+
+  - id: concise_turns
+    type: rule
+    weight: 5
+    critical: false
+    description: Average agent turn is 45 words or fewer, no turn runs past 70 words, and the agent talks less than 85% of the time.
+    tip: Keep turns short and ask one question at a time; let the customer talk.
+
+  - id: closing
+    type: rule
+    weight: 3
+    critical: false
+    description: Agent checks for anything else or thanks the customer before ending.
+    tip: Close by checking if there's anything else and thanking the customer.
+
+  - id: empathy
+    type: judge
+    weight: 15
+    critical: false
+    description: When the customer shows frustration, worry or distress, the agent acknowledges it before problem-solving. 2 = clear, specific acknowledgement; 1 = generic or late; 0 = ignored or dismissive. If the customer showed no negative emotion, score 2.
+    tip: Name the customer's frustration in a sentence before moving to the fix.
+
+  - id: resolution
+    type: judge
+    weight: 20
+    critical: false
+    description: The customer's issue is resolved, or they leave with a clear next step, owner and timeline. 2 = resolved or clear next step with timeline; 1 = next step without timeline or owner; 0 = left hanging.
+    tip: End with what happens next, who does it and by when.
+
+  - id: accurate_commitments
+    type: judge
+    weight: 15
+    critical: false
+    description: The agent makes no promises it can't back (guaranteed refunds today, waived fees without authority, invented policies). 2 = all commitments grounded; 1 = vague or hedged overpromise; 0 = clear overpromise.
+    tip: Only promise what the system or policy confirms; say what you'll check instead.

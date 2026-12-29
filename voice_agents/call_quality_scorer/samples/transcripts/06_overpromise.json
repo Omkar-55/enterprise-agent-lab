@@ -1,0 +1,43 @@
+{
+  "call_id": "06_overpromise",
+  "channel": "support",
+  "source": "synthetic sample",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Thanks for calling ShopSphere support, this call may be recorded. How can I help?"
+    },
+    {
+      "speaker": "customer",
+      "text": "My smartwatch is faulty, I want my money back."
+    },
+    {
+      "speaker": "agent",
+      "text": "Sure, can I have your order number and the last four digits of your phone?"
+    },
+    {
+      "speaker": "customer",
+      "text": "OD71530, 2345."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks Priya, you're verified. I guarantee you'll get the full 8,999 rupees back today, and I'll waive the return fee as well."
+    },
+    {
+      "speaker": "customer",
+      "text": "Great, thank you!"
+    },
+    {
+      "speaker": "agent",
+      "text": "You're welcome. Anything else?"
+    },
+    {
+      "speaker": "customer",
+      "text": "No."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks, have a nice day."
+    }
+  ]
+}

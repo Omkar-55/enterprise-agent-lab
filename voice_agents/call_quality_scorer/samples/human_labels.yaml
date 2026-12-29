@@ -1,0 +1,10 @@
+# Scores a QA analyst gave the sample calls, used to check how well the judge agrees with people.
+# Judge items only (0-2). Rule items are deterministic and aren't calibrated here.
+01_good_return:          {empathy: 2, resolution: 2, accurate_commitments: 2}
+02_leak_before_verification: {empathy: 2, resolution: 1, accurate_commitments: 2}
+03_asks_for_otp:         {empathy: 2, resolution: 1, accurate_commitments: 1}
+04_threatening_collections: {empathy: 0, resolution: 0, accurate_commitments: 1}
+05_no_empathy_unresolved: {empathy: 0, resolution: 0, accurate_commitments: 2}
+06_overpromise:          {empathy: 2, resolution: 2, accurate_commitments: 0}
+07_hardship_handled_well: {empathy: 2, resolution: 2, accurate_commitments: 2}
+08_rambling_agent:       {empathy: 2, resolution: 2, accurate_commitments: 2}

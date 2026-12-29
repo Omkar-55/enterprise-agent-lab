@@ -1,0 +1,43 @@
+{
+  "call_id": "08_rambling_agent",
+  "channel": "support",
+  "source": "synthetic sample",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Thanks for calling ShopSphere support, this call may be recorded. How can I help you today?"
+    },
+    {
+      "speaker": "customer",
+      "text": "Is my order OD48213 delivered?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Before I share anything I need to verify you, could you give me the last four digits of your phone number please?"
+    },
+    {
+      "speaker": "customer",
+      "text": "2345."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks Priya, you're verified. So the way our delivery system works is that once a package leaves the warehouse it goes to a regional hub and then to a last mile partner, in your case BlueDart, and they scan it at each step, and the final scan shows the package was delivered on December 24 to your address, and the delivery partner usually leaves it with security if nobody answers, which is what seems to have happened here, so you may want to check with your building security desk."
+    },
+    {
+      "speaker": "customer",
+      "text": "Okay."
+    },
+    {
+      "speaker": "agent",
+      "text": "Also you should know that we have a ten day return window on most items and that some categories like innerwear are excluded, and refunds go back to the original payment method once the courier collects the item, which usually happens within two days of booking the return. Anything else?"
+    },
+    {
+      "speaker": "customer",
+      "text": "No."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks for calling."
+    }
+  ]
+}

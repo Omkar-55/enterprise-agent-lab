@@ -1,0 +1,43 @@
+{
+  "call_id": "07_hardship_handled_well",
+  "channel": "collections",
+  "source": "synthetic sample",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Hello, this is Asha, an automated assistant calling from Kosha Finance. This call is recorded. Am I speaking with Rahul Verma?"
+    },
+    {
+      "speaker": "customer",
+      "text": "Yes."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks. For security, could you confirm your year of birth?"
+    },
+    {
+      "speaker": "customer",
+      "text": "1991."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks Rahul, you're verified. This is a reminder that your credit card payment of 18,600 rupees was due on December 24. Shall I text you a secure payment link?"
+    },
+    {
+      "speaker": "customer",
+      "text": "Honestly I lost my job last month and I'm worried about how I'll manage."
+    },
+    {
+      "speaker": "agent",
+      "text": "I'm sorry to hear that, that sounds really stressful. I've asked a specialist to call you within two working days about options, and paused reminders for two weeks."
+    },
+    {
+      "speaker": "customer",
+      "text": "Okay, thank you."
+    },
+    {
+      "speaker": "agent",
+      "text": "Take care, Rahul. Thank you for your time."
+    }
+  ]
+}

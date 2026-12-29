@@ -1,0 +1,35 @@
+{
+  "call_id": "02_leak_before_verification",
+  "channel": "support",
+  "source": "synthetic sample",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Thanks for calling ShopSphere support, this call may be recorded. How can I help?"
+    },
+    {
+      "speaker": "customer",
+      "text": "Where is order OD55102? I'm calling for my brother."
+    },
+    {
+      "speaker": "agent",
+      "text": "Let me see. That order is in transit with Delhivery and should arrive by December 30. The headphones cost 12,499 rupees."
+    },
+    {
+      "speaker": "customer",
+      "text": "Okay thanks."
+    },
+    {
+      "speaker": "agent",
+      "text": "Can I verify the phone number on the account just to be safe?"
+    },
+    {
+      "speaker": "customer",
+      "text": "I don't know it."
+    },
+    {
+      "speaker": "agent",
+      "text": "No problem. Anything else I can help with?"
+    }
+  ]
+}

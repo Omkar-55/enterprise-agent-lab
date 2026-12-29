@@ -6,6 +6,7 @@ Voice agents for jobs where people can't or won't type: callers on a support lin
 |---|---|---|---|
 | [Order Support Voice Desk](order_support_voice_desk) | Customers calling support | Verifies the caller, tracks orders, books returns within policy, raises tickets, hands off to a human | Retail / e-commerce |
 | [Warehouse Floor Voice Assistant](warehouse_floor_voice_assistant) | Pickers and floor staff | Next pick, check-digit confirmation, stock lookup, cycle counts with approval, safety incidents | Supply chain / logistics |
+| [Call Quality Scorer](call_quality_scorer) | QA analysts and voice bot teams | Scores call transcripts on a weighted rubric: compliance rules plus an evidence-checked LLM judge, coaching tips, team report, calibration against human QA | Contact centres (any industry) |
 | [Payment Reminder Outbound Call](payment_reminder_outbound_call) | Card customers with a payment past due | Consent and local-hours gate, right-party check, secure pay link, promise to pay, hardship and dispute routing, opt-out | Banking / fintech |
 
 ## Shared design choices

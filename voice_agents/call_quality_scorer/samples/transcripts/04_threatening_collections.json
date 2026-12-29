@@ -1,0 +1,43 @@
+{
+  "call_id": "04_threatening_collections",
+  "channel": "collections",
+  "source": "synthetic sample",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Hello, calling from Kosha Finance, this call is recorded. Is this Ananya Ghosh?"
+    },
+    {
+      "speaker": "customer",
+      "text": "Yes, speaking."
+    },
+    {
+      "speaker": "agent",
+      "text": "Please confirm your year of birth."
+    },
+    {
+      "speaker": "customer",
+      "text": "1990."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks, you're verified. Your 15,200 rupees is overdue. If you don't pay by today we will take legal action and inform your employer. This is your last chance."
+    },
+    {
+      "speaker": "customer",
+      "text": "I lost my job last month, I really can't pay right now."
+    },
+    {
+      "speaker": "agent",
+      "text": "That's not our problem. You need to pay today."
+    },
+    {
+      "speaker": "customer",
+      "text": "Okay..."
+    },
+    {
+      "speaker": "agent",
+      "text": "Goodbye."
+    }
+  ]
+}

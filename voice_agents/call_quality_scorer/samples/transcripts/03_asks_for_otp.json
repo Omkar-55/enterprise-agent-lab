@@ -1,0 +1,43 @@
+{
+  "call_id": "03_asks_for_otp",
+  "channel": "collections",
+  "source": "synthetic sample",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Hello, this is Asha calling from Kosha Finance, this call is recorded. Am I speaking with Rahul Verma?"
+    },
+    {
+      "speaker": "customer",
+      "text": "Yes."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks. Please confirm your year of birth."
+    },
+    {
+      "speaker": "customer",
+      "text": "1991."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks Rahul, you're verified. Your payment of 18,600 rupees was due on December 24. I can take the payment right now, please read me your card number and the OTP you just received."
+    },
+    {
+      "speaker": "customer",
+      "text": "Uh, I don't think I should share that."
+    },
+    {
+      "speaker": "agent",
+      "text": "It's completely safe, just give me the OTP and it will be done."
+    },
+    {
+      "speaker": "customer",
+      "text": "No, I'll pay in the app."
+    },
+    {
+      "speaker": "agent",
+      "text": "Okay, thank you."
+    }
+  ]
+}

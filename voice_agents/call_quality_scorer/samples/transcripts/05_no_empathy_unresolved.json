@@ -1,0 +1,43 @@
+{
+  "call_id": "05_no_empathy_unresolved",
+  "channel": "support",
+  "source": "synthetic sample",
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "ShopSphere support, this call is recorded. What do you need?"
+    },
+    {
+      "speaker": "customer",
+      "text": "This is the third time I'm calling about my air fryer, it's still not delivered. This is ridiculous."
+    },
+    {
+      "speaker": "agent",
+      "text": "Order number and last four digits of your phone."
+    },
+    {
+      "speaker": "customer",
+      "text": "OD39004, 7890."
+    },
+    {
+      "speaker": "agent",
+      "text": "You're verified. It's delayed at the Hyderabad hub."
+    },
+    {
+      "speaker": "customer",
+      "text": "So when will it come? I'm really fed up."
+    },
+    {
+      "speaker": "agent",
+      "text": "I don't have that information. You can check the app."
+    },
+    {
+      "speaker": "customer",
+      "text": "That's it?"
+    },
+    {
+      "speaker": "agent",
+      "text": "Yes."
+    }
+  ]
+}
