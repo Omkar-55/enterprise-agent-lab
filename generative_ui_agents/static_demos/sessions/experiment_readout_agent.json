@@ -1,0 +1,1642 @@
+{
+ "demo": "experiment_readout_agent",
+ "title": "Experiment readout",
+ "blurb": "A/B test results to a decision: sample-ratio and peeking checks first, guardrails, intervals, a readout draft.",
+ "greeting": "I turn A/B test results into a decision, with the checks a careful analyst would run first. Try *\"Read out the checkout test\"*, *\"How did the pricing test do?\"* or *\"Can we ship the 'buy it again' row now?\"*",
+ "agentTitle": "Experiment readout agent (A/B tests, A2UI)",
+ "steps": [
+  {
+   "user": {
+    "message": "Read out the checkout test"
+   },
+   "reply": "**One-page checkout: Ship B with a watch.** Conversion is up, but Page load p95 can't be ruled out as worse than its margin; ship behind a flag and watch it for two weeks.",
+   "messages": [
+    {
+     "version": "1.0",
+     "createSurface": {
+      "surfaceId": "exp-1",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+       {
+        "id": "root",
+        "component": "Card",
+        "child": "body"
+       },
+       {
+        "id": "body",
+        "component": "Column",
+        "children": [
+         "hdr",
+         "hyp",
+         "dec",
+         "kpis",
+         "pick",
+         "tabs"
+        ]
+       },
+       {
+        "id": "hdr",
+        "component": "Row",
+        "children": [
+         "title",
+         "badge"
+        ],
+        "align": "center",
+        "justify": "spaceBetween"
+       },
+       {
+        "id": "title",
+        "component": "Text",
+        "text": "## One-page checkout · A/B test"
+       },
+       {
+        "id": "badge",
+        "component": "StatusBadge",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": {
+         "@path": "/decision"
+        },
+        "tone": "attention"
+       },
+       {
+        "id": "hyp",
+        "component": "Text",
+        "text": "A one-page checkout lifts order conversion by cutting steps. Owner: Growth team.",
+        "variant": "caption"
+       },
+       {
+        "id": "dec",
+        "component": "Card",
+        "child": "dec_body"
+       },
+       {
+        "id": "dec_body",
+        "component": "Column",
+        "children": [
+         "dec_head",
+         "dec_why"
+        ]
+       },
+       {
+        "id": "dec_head",
+        "component": "Text",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "### Decision: ${/decision}"
+         }
+        }
+       },
+       {
+        "id": "dec_why",
+        "component": "Text",
+        "text": {
+         "@path": "/why"
+        }
+       },
+       {
+        "id": "kpis",
+        "component": "Row",
+        "children": [
+         "k_conv",
+         "k_lift",
+         "k_p",
+         "k_n"
+        ]
+       },
+       {
+        "id": "k_conv",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Conversion, A → B",
+        "value": {
+         "@path": "/kpi/conv"
+        }
+       },
+       {
+        "id": "k_lift",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Difference",
+        "value": {
+         "@path": "/kpi/lift"
+        },
+        "delta": {
+         "@path": "/kpi/ci"
+        }
+       },
+       {
+        "id": "k_p",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "p-value",
+        "value": {
+         "@path": "/kpi/p"
+        }
+       },
+       {
+        "id": "k_n",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Users per arm",
+        "value": {
+         "@path": "/kpi/sample"
+        },
+        "delta": {
+         "@path": "/kpi/days"
+        }
+       },
+       {
+        "id": "pick",
+        "component": "Row",
+        "children": [
+         "pick_label",
+         "open_pricing",
+         "open_recs"
+        ],
+        "align": "center"
+       },
+       {
+        "id": "pick_label",
+        "component": "Text",
+        "text": "Other tests:",
+        "variant": "caption"
+       },
+       {
+        "id": "open_pricing",
+        "component": "Button",
+        "child": "open_pricing__label",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "key": "pricing"
+          }
+         }
+        },
+        "variant": "borderless"
+       },
+       {
+        "id": "open_pricing__label",
+        "component": "Text",
+        "text": "Annual plan shown first"
+       },
+       {
+        "id": "open_recs",
+        "component": "Button",
+        "child": "open_recs__label",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "key": "recs"
+          }
+         }
+        },
+        "variant": "borderless"
+       },
+       {
+        "id": "open_recs__label",
+        "component": "Text",
+        "text": "New 'buy it again' row"
+       },
+       {
+        "id": "tabs",
+        "component": "Tabs",
+        "tabs": [
+         {
+          "title": "Metrics",
+          "child": "metrics"
+         },
+         {
+          "title": "Guardrails",
+          "child": "guards"
+         },
+         {
+          "title": "Checks",
+          "child": "checks"
+         },
+         {
+          "title": "Segments",
+          "child": "seg_col"
+         },
+         {
+          "title": "Interval chart",
+          "child": "chart"
+         },
+         {
+          "title": "Readout draft",
+          "child": "readout"
+         }
+        ]
+       },
+       {
+        "id": "metrics",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "metric",
+          "label": "Metric"
+         },
+         {
+          "key": "a",
+          "label": "A"
+         },
+         {
+          "key": "b",
+          "label": "B"
+         },
+         {
+          "key": "diff",
+          "label": "B − A"
+         },
+         {
+          "key": "ci",
+          "label": "95% interval"
+         },
+         {
+          "key": "p",
+          "label": "p"
+         }
+        ],
+        "rows": {
+         "@path": "/metrics"
+        }
+       },
+       {
+        "id": "guards",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "name",
+          "label": "Guardrail"
+         },
+         {
+          "key": "a",
+          "label": "A"
+         },
+         {
+          "key": "b",
+          "label": "B"
+         },
+         {
+          "key": "margin",
+          "label": "Allowed worse by"
+         },
+         {
+          "key": "worst",
+          "label": "Worst case"
+         },
+         {
+          "key": "state",
+          "label": "Verdict"
+         }
+        ],
+        "rows": {
+         "@path": "/guards"
+        }
+       },
+       {
+        "id": "checks",
+        "component": "List",
+        "children": {
+         "path": "/checks",
+         "componentId": "chk"
+        }
+       },
+       {
+        "id": "chk",
+        "component": "Text",
+        "text": {
+         "@path": "line"
+        }
+       },
+       {
+        "id": "seg_col",
+        "component": "Column",
+        "children": [
+         "seg_note",
+         "segments"
+        ]
+       },
+       {
+        "id": "seg_note",
+        "component": "Text",
+        "text": "Clues, not results: with several slices, one will look different by chance.",
+        "variant": "caption"
+       },
+       {
+        "id": "segments",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "slice",
+          "label": "Slice"
+         },
+         {
+          "key": "a",
+          "label": "A"
+         },
+         {
+          "key": "b",
+          "label": "B"
+         },
+         {
+          "key": "diff",
+          "label": "B − A"
+         },
+         {
+          "key": "ci",
+          "label": "95% interval"
+         }
+        ],
+        "rows": {
+         "@path": "/segments"
+        }
+       },
+       {
+        "id": "chart",
+        "component": "VegaChart",
+        "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/vegachart/catalog.json",
+        "spec": {
+         "@path": "/chart"
+        },
+        "height": 260
+       },
+       {
+        "id": "readout",
+        "component": "Text",
+        "text": {
+         "@path": "/readout"
+        }
+       }
+      ],
+      "dataModel": {
+       "decision": "Ship B with a watch",
+       "why": "Conversion is up, but Page load p95 can't be ruled out as worse than its margin; ship behind a flag and watch it for two weeks.",
+       "kpi": {
+        "conv": "7.20% → 7.90%",
+        "lift": "+0.70 pts (+9.7%)",
+        "ci": "+0.33 pts to +1.06 pts",
+        "p": "0.0002",
+        "sample": "40,118 of 40,000",
+        "days": "Day 14 of 14"
+       },
+       "metrics": [
+        {
+         "metric": "Order conversion (primary)",
+         "a": "7.20%",
+         "b": "7.90%",
+         "diff": "+0.70 pts",
+         "ci": "+0.33 pts to +1.06 pts",
+         "p": "0.0002"
+        },
+        {
+         "metric": "Revenue per user",
+         "a": "₹412",
+         "b": "₹431",
+         "diff": "+₹19.0",
+         "ci": "+₹0.0 to +₹38.0",
+         "p": "0.0494"
+        }
+       ],
+       "guards": [
+        {
+         "name": "Page load p95",
+         "a": "1820 ms",
+         "b": "1905 ms",
+         "margin": "+150 ms",
+         "worst": "+156.3 ms",
+         "state": "Can't rule out harm"
+        },
+        {
+         "name": "Refund rate",
+         "a": "2.1%",
+         "b": "2.2%",
+         "margin": "+0.5 pts",
+         "worst": "+0.30 pts",
+         "state": "Inside margin"
+        },
+        {
+         "name": "Support contacts",
+         "a": "3.4%",
+         "b": "3.5%",
+         "margin": "+0.5 pts",
+         "worst": "+0.35 pts",
+         "state": "Inside margin"
+        }
+       ],
+       "checks": [
+        {
+         "line": "**Sample ratio:** 40,210 vs 40,118 users, planned 50/50; chi-square p = 0.75 (fine)"
+        },
+        {
+         "line": "**Sample size:** 40,118 of 40,000 planned users per arm, day 14 of 14 (complete)"
+        },
+        {
+         "line": "**Segments:** shown for understanding only; the test wasn't sized for any one slice"
+        },
+        {
+         "line": "**Guardrails:** each must stay inside its margin at the worst end of its 95% interval"
+        }
+       ],
+       "segments": [
+        {
+         "slice": "Mobile",
+         "a": "6.52%",
+         "b": "7.53%",
+         "diff": "+1.01 pts",
+         "ci": "+0.58 pts to +1.45 pts"
+        },
+        {
+         "slice": "Desktop",
+         "a": "8.46%",
+         "b": "8.57%",
+         "diff": "+0.11 pts",
+         "ci": "-0.54 pts to +0.76 pts"
+        },
+        {
+         "slice": "New customers",
+         "a": "5.70%",
+         "b": "6.49%",
+         "diff": "+0.80 pts",
+         "ci": "+0.30 pts to +1.29 pts"
+        },
+        {
+         "slice": "Returning",
+         "a": "8.40%",
+         "b": "9.02%",
+         "diff": "+0.62 pts",
+         "ci": "+0.09 pts to +1.14 pts"
+        }
+       ],
+       "chart": {
+        "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+        "data": {
+         "values": [
+          {
+           "slice": "All users",
+           "diff": 0.697,
+           "lo": 0.332,
+           "hi": 1.062
+          },
+          {
+           "slice": "Mobile",
+           "diff": 1.014,
+           "lo": 0.576,
+           "hi": 1.453
+          },
+          {
+           "slice": "Desktop",
+           "diff": 0.111,
+           "lo": -0.541,
+           "hi": 0.762
+          },
+          {
+           "slice": "New customers",
+           "diff": 0.797,
+           "lo": 0.301,
+           "hi": 1.293
+          },
+          {
+           "slice": "Returning",
+           "diff": 0.617,
+           "lo": 0.094,
+           "hi": 1.141
+          }
+         ]
+        },
+        "title": "Conversion difference, B minus A (points, 95% interval)",
+        "layer": [
+         {
+          "mark": {
+           "type": "rule",
+           "strokeWidth": 2
+          },
+          "encoding": {
+           "y": {
+            "field": "slice",
+            "type": "nominal",
+            "sort": null,
+            "title": null
+           },
+           "x": {
+            "field": "lo",
+            "type": "quantitative",
+            "title": "points"
+           },
+           "x2": {
+            "field": "hi"
+           }
+          }
+         },
+         {
+          "mark": {
+           "type": "point",
+           "filled": true,
+           "size": 70
+          },
+          "encoding": {
+           "y": {
+            "field": "slice",
+            "type": "nominal",
+            "sort": null
+           },
+           "x": {
+            "field": "diff",
+            "type": "quantitative"
+           }
+          }
+         },
+         {
+          "mark": {
+           "type": "rule",
+           "strokeDash": [
+            4,
+            4
+           ]
+          },
+          "encoding": {
+           "x": {
+            "datum": 0
+           }
+          }
+         }
+        ]
+       },
+       "readout": "**One-page checkout: readout** (draft for the product review; not sent)\n\nHypothesis: A one-page checkout lifts order conversion by cutting steps.\n\n**Decision: Ship B with a watch.** Conversion is up, but Page load p95 can't be ruled out as worse than its margin; ship behind a flag and watch it for two weeks.\n\n- Order conversion: 7.20% → 7.90%, +0.70 pts (95% CI +0.33 pts to +1.06 pts).\n- Revenue per user: ₹412 → ₹431 (95% CI +₹0.0 to +₹38.0).\n- Guardrails: Page load p95 unclear; Refund rate ok; Support contacts ok."
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "action": "open",
+    "context": {
+     "key": "pricing"
+    },
+    "label": "Open the annual-plan pricing test"
+   },
+   "reply": "**Annual plan shown first: Don't trust this result.** Sample ratio mismatch: 16,420 vs 14,980 users against a planned 50/50 split (p < 0.001). Assignment or logging is broken; fix it and rerun before reading any metric.",
+   "messages": [
+    {
+     "version": "1.0",
+     "deleteSurface": {
+      "surfaceId": "exp-1"
+     }
+    },
+    {
+     "version": "1.0",
+     "createSurface": {
+      "surfaceId": "exp-2",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+       {
+        "id": "root",
+        "component": "Card",
+        "child": "body"
+       },
+       {
+        "id": "body",
+        "component": "Column",
+        "children": [
+         "hdr",
+         "hyp",
+         "dec",
+         "kpis",
+         "pick",
+         "tabs"
+        ]
+       },
+       {
+        "id": "hdr",
+        "component": "Row",
+        "children": [
+         "title",
+         "badge"
+        ],
+        "align": "center",
+        "justify": "spaceBetween"
+       },
+       {
+        "id": "title",
+        "component": "Text",
+        "text": "## Annual plan shown first · A/B test"
+       },
+       {
+        "id": "badge",
+        "component": "StatusBadge",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": {
+         "@path": "/decision"
+        },
+        "tone": "negative"
+       },
+       {
+        "id": "hyp",
+        "component": "Text",
+        "text": "Showing the annual plan first raises the share of annual sign-ups. Owner: Monetisation team.",
+        "variant": "caption"
+       },
+       {
+        "id": "dec",
+        "component": "Card",
+        "child": "dec_body"
+       },
+       {
+        "id": "dec_body",
+        "component": "Column",
+        "children": [
+         "dec_head",
+         "dec_why"
+        ]
+       },
+       {
+        "id": "dec_head",
+        "component": "Text",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "### Decision: ${/decision}"
+         }
+        }
+       },
+       {
+        "id": "dec_why",
+        "component": "Text",
+        "text": {
+         "@path": "/why"
+        }
+       },
+       {
+        "id": "kpis",
+        "component": "Row",
+        "children": [
+         "k_conv",
+         "k_lift",
+         "k_p",
+         "k_n"
+        ]
+       },
+       {
+        "id": "k_conv",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Conversion, A → B",
+        "value": {
+         "@path": "/kpi/conv"
+        }
+       },
+       {
+        "id": "k_lift",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Difference",
+        "value": {
+         "@path": "/kpi/lift"
+        },
+        "delta": {
+         "@path": "/kpi/ci"
+        }
+       },
+       {
+        "id": "k_p",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "p-value",
+        "value": {
+         "@path": "/kpi/p"
+        }
+       },
+       {
+        "id": "k_n",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Users per arm",
+        "value": {
+         "@path": "/kpi/sample"
+        },
+        "delta": {
+         "@path": "/kpi/days"
+        }
+       },
+       {
+        "id": "pick",
+        "component": "Row",
+        "children": [
+         "pick_label",
+         "open_checkout",
+         "open_recs"
+        ],
+        "align": "center"
+       },
+       {
+        "id": "pick_label",
+        "component": "Text",
+        "text": "Other tests:",
+        "variant": "caption"
+       },
+       {
+        "id": "open_checkout",
+        "component": "Button",
+        "child": "open_checkout__label",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "key": "checkout"
+          }
+         }
+        },
+        "variant": "borderless"
+       },
+       {
+        "id": "open_checkout__label",
+        "component": "Text",
+        "text": "One-page checkout"
+       },
+       {
+        "id": "open_recs",
+        "component": "Button",
+        "child": "open_recs__label",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "key": "recs"
+          }
+         }
+        },
+        "variant": "borderless"
+       },
+       {
+        "id": "open_recs__label",
+        "component": "Text",
+        "text": "New 'buy it again' row"
+       },
+       {
+        "id": "tabs",
+        "component": "Tabs",
+        "tabs": [
+         {
+          "title": "Metrics",
+          "child": "metrics"
+         },
+         {
+          "title": "Guardrails",
+          "child": "guards"
+         },
+         {
+          "title": "Checks",
+          "child": "checks"
+         },
+         {
+          "title": "Segments",
+          "child": "seg_col"
+         },
+         {
+          "title": "Interval chart",
+          "child": "chart"
+         },
+         {
+          "title": "Readout draft",
+          "child": "readout"
+         }
+        ]
+       },
+       {
+        "id": "metrics",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "metric",
+          "label": "Metric"
+         },
+         {
+          "key": "a",
+          "label": "A"
+         },
+         {
+          "key": "b",
+          "label": "B"
+         },
+         {
+          "key": "diff",
+          "label": "B − A"
+         },
+         {
+          "key": "ci",
+          "label": "95% interval"
+         },
+         {
+          "key": "p",
+          "label": "p"
+         }
+        ],
+        "rows": {
+         "@path": "/metrics"
+        }
+       },
+       {
+        "id": "guards",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "name",
+          "label": "Guardrail"
+         },
+         {
+          "key": "a",
+          "label": "A"
+         },
+         {
+          "key": "b",
+          "label": "B"
+         },
+         {
+          "key": "margin",
+          "label": "Allowed worse by"
+         },
+         {
+          "key": "worst",
+          "label": "Worst case"
+         },
+         {
+          "key": "state",
+          "label": "Verdict"
+         }
+        ],
+        "rows": {
+         "@path": "/guards"
+        }
+       },
+       {
+        "id": "checks",
+        "component": "List",
+        "children": {
+         "path": "/checks",
+         "componentId": "chk"
+        }
+       },
+       {
+        "id": "chk",
+        "component": "Text",
+        "text": {
+         "@path": "line"
+        }
+       },
+       {
+        "id": "seg_col",
+        "component": "Column",
+        "children": [
+         "seg_note",
+         "segments"
+        ]
+       },
+       {
+        "id": "seg_note",
+        "component": "Text",
+        "text": "Clues, not results: with several slices, one will look different by chance.",
+        "variant": "caption"
+       },
+       {
+        "id": "segments",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "slice",
+          "label": "Slice"
+         },
+         {
+          "key": "a",
+          "label": "A"
+         },
+         {
+          "key": "b",
+          "label": "B"
+         },
+         {
+          "key": "diff",
+          "label": "B − A"
+         },
+         {
+          "key": "ci",
+          "label": "95% interval"
+         }
+        ],
+        "rows": {
+         "@path": "/segments"
+        }
+       },
+       {
+        "id": "chart",
+        "component": "VegaChart",
+        "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/vegachart/catalog.json",
+        "spec": {
+         "@path": "/chart"
+        },
+        "height": 260
+       },
+       {
+        "id": "readout",
+        "component": "Text",
+        "text": {
+         "@path": "/readout"
+        }
+       }
+      ],
+      "dataModel": {
+       "decision": "Don't trust this result",
+       "why": "Sample ratio mismatch: 16,420 vs 14,980 users against a planned 50/50 split (p < 0.001). Assignment or logging is broken; fix it and rerun before reading any metric.",
+       "kpi": {
+        "conv": "7.00% → 7.98%",
+        "lift": "+0.98 pts (+14.0%)",
+        "ci": "+0.40 pts to +1.56 pts",
+        "p": "0.0010",
+        "sample": "14,980 of 15,000",
+        "days": "Day 14 of 14"
+       },
+       "metrics": [
+        {
+         "metric": "Order conversion (primary)",
+         "a": "7.00%",
+         "b": "7.98%",
+         "diff": "+0.98 pts",
+         "ci": "+0.40 pts to +1.56 pts",
+         "p": "0.0010"
+        },
+        {
+         "metric": "Revenue per user",
+         "a": "₹980",
+         "b": "₹1040",
+         "diff": "+₹60.0",
+         "ci": "−₹6.0 to +₹126.0",
+         "p": "0.0747"
+        }
+       ],
+       "guards": [
+        {
+         "name": "Page load p95",
+         "a": "1400 ms",
+         "b": "1410 ms",
+         "margin": "+150 ms",
+         "worst": "+64.9 ms",
+         "state": "Inside margin"
+        },
+        {
+         "name": "Refund rate",
+         "a": "1%",
+         "b": "1.1%",
+         "margin": "+0.5 pts",
+         "worst": "+0.33 pts",
+         "state": "Inside margin"
+        },
+        {
+         "name": "Support contacts",
+         "a": "1.8%",
+         "b": "1.9%",
+         "margin": "+0.5 pts",
+         "worst": "+0.40 pts",
+         "state": "Inside margin"
+        }
+       ],
+       "checks": [
+        {
+         "line": "**Sample ratio:** 16,420 vs 14,980 users, planned 50/50; chi-square p < 0.001 (**mismatch: don't trust the metrics**)"
+        },
+        {
+         "line": "**Sample size:** 14,980 of 15,000 planned users per arm, day 14 of 14 (**not complete: don't decide yet**)"
+        },
+        {
+         "line": "**Segments:** shown for understanding only; the test wasn't sized for any one slice"
+        },
+        {
+         "line": "**Guardrails:** each must stay inside its margin at the worst end of its 95% interval"
+        }
+       ],
+       "segments": [
+        {
+         "slice": "No segments were planned for this test",
+         "a": "",
+         "b": "",
+         "diff": "",
+         "ci": ""
+        }
+       ],
+       "chart": {
+        "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+        "data": {
+         "values": [
+          {
+           "slice": "All users",
+           "diff": 0.98,
+           "lo": 0.397,
+           "hi": 1.564
+          }
+         ]
+        },
+        "title": "Conversion difference, B minus A (points, 95% interval)",
+        "layer": [
+         {
+          "mark": {
+           "type": "rule",
+           "strokeWidth": 2
+          },
+          "encoding": {
+           "y": {
+            "field": "slice",
+            "type": "nominal",
+            "sort": null,
+            "title": null
+           },
+           "x": {
+            "field": "lo",
+            "type": "quantitative",
+            "title": "points"
+           },
+           "x2": {
+            "field": "hi"
+           }
+          }
+         },
+         {
+          "mark": {
+           "type": "point",
+           "filled": true,
+           "size": 70
+          },
+          "encoding": {
+           "y": {
+            "field": "slice",
+            "type": "nominal",
+            "sort": null
+           },
+           "x": {
+            "field": "diff",
+            "type": "quantitative"
+           }
+          }
+         },
+         {
+          "mark": {
+           "type": "rule",
+           "strokeDash": [
+            4,
+            4
+           ]
+          },
+          "encoding": {
+           "x": {
+            "datum": 0
+           }
+          }
+         }
+        ]
+       },
+       "readout": "**Annual plan shown first: readout** (draft for the product review; not sent)\n\nHypothesis: Showing the annual plan first raises the share of annual sign-ups.\n\n**Decision: Don't trust this result.** Sample ratio mismatch: 16,420 vs 14,980 users against a planned 50/50 split (p < 0.001). Assignment or logging is broken; fix it and rerun before reading any metric.\n\n- Order conversion: 7.00% → 7.98%, +0.98 pts (95% CI +0.40 pts to +1.56 pts).\n- Revenue per user: ₹980 → ₹1040 (95% CI −₹6.0 to +₹126.0).\n- Guardrails: Page load p95 ok; Refund rate ok; Support contacts ok."
+      }
+     }
+    }
+   ],
+   "stream": []
+  },
+  {
+   "user": {
+    "message": "Can we ship the 'buy it again' row now?"
+   },
+   "reply": "I'd wait. It's day 4 of 14. Checking every day and stopping the first time p dips under 0.05 makes a false win far more likely than 5%. Today the lift is +0.70 pts (interval +0.10 pts to +1.30 pts); at full size it narrows to about ±0.32 pts.",
+   "messages": [
+    {
+     "version": "1.0",
+     "deleteSurface": {
+      "surfaceId": "exp-2"
+     }
+    },
+    {
+     "version": "1.0",
+     "createSurface": {
+      "surfaceId": "exp-3",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+       {
+        "id": "root",
+        "component": "Card",
+        "child": "body"
+       },
+       {
+        "id": "body",
+        "component": "Column",
+        "children": [
+         "hdr",
+         "hyp",
+         "dec",
+         "kpis",
+         "pick",
+         "tabs"
+        ]
+       },
+       {
+        "id": "hdr",
+        "component": "Row",
+        "children": [
+         "title",
+         "badge"
+        ],
+        "align": "center",
+        "justify": "spaceBetween"
+       },
+       {
+        "id": "title",
+        "component": "Text",
+        "text": "## New 'buy it again' row · A/B test"
+       },
+       {
+        "id": "badge",
+        "component": "StatusBadge",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": {
+         "@path": "/decision"
+        },
+        "tone": "attention"
+       },
+       {
+        "id": "hyp",
+        "component": "Text",
+        "text": "A personalised 'buy it again' row on the home page lifts orders. Owner: Personalisation team.",
+        "variant": "caption"
+       },
+       {
+        "id": "dec",
+        "component": "Card",
+        "child": "dec_body"
+       },
+       {
+        "id": "dec_body",
+        "component": "Column",
+        "children": [
+         "dec_head",
+         "dec_why"
+        ]
+       },
+       {
+        "id": "dec_head",
+        "component": "Text",
+        "text": {
+         "@call": "formatString",
+         "args": {
+          "value": "### Decision: ${/decision}"
+         }
+        }
+       },
+       {
+        "id": "dec_why",
+        "component": "Text",
+        "text": {
+         "@path": "/why"
+        }
+       },
+       {
+        "id": "kpis",
+        "component": "Row",
+        "children": [
+         "k_conv",
+         "k_lift",
+         "k_p",
+         "k_n"
+        ]
+       },
+       {
+        "id": "k_conv",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Conversion, A → B",
+        "value": {
+         "@path": "/kpi/conv"
+        }
+       },
+       {
+        "id": "k_lift",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Difference",
+        "value": {
+         "@path": "/kpi/lift"
+        },
+        "delta": {
+         "@path": "/kpi/ci"
+        }
+       },
+       {
+        "id": "k_p",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "p-value",
+        "value": {
+         "@path": "/kpi/p"
+        }
+       },
+       {
+        "id": "k_n",
+        "component": "KpiTile",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "label": "Users per arm",
+        "value": {
+         "@path": "/kpi/sample"
+        },
+        "delta": {
+         "@path": "/kpi/days"
+        }
+       },
+       {
+        "id": "pick",
+        "component": "Row",
+        "children": [
+         "pick_label",
+         "open_checkout",
+         "open_pricing"
+        ],
+        "align": "center"
+       },
+       {
+        "id": "pick_label",
+        "component": "Text",
+        "text": "Other tests:",
+        "variant": "caption"
+       },
+       {
+        "id": "open_checkout",
+        "component": "Button",
+        "child": "open_checkout__label",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "key": "checkout"
+          }
+         }
+        },
+        "variant": "borderless"
+       },
+       {
+        "id": "open_checkout__label",
+        "component": "Text",
+        "text": "One-page checkout"
+       },
+       {
+        "id": "open_pricing",
+        "component": "Button",
+        "child": "open_pricing__label",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "key": "pricing"
+          }
+         }
+        },
+        "variant": "borderless"
+       },
+       {
+        "id": "open_pricing__label",
+        "component": "Text",
+        "text": "Annual plan shown first"
+       },
+       {
+        "id": "tabs",
+        "component": "Tabs",
+        "tabs": [
+         {
+          "title": "Metrics",
+          "child": "metrics"
+         },
+         {
+          "title": "Guardrails",
+          "child": "guards"
+         },
+         {
+          "title": "Checks",
+          "child": "checks"
+         },
+         {
+          "title": "Segments",
+          "child": "seg_col"
+         },
+         {
+          "title": "Interval chart",
+          "child": "chart"
+         },
+         {
+          "title": "Readout draft",
+          "child": "readout"
+         }
+        ]
+       },
+       {
+        "id": "metrics",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "metric",
+          "label": "Metric"
+         },
+         {
+          "key": "a",
+          "label": "A"
+         },
+         {
+          "key": "b",
+          "label": "B"
+         },
+         {
+          "key": "diff",
+          "label": "B − A"
+         },
+         {
+          "key": "ci",
+          "label": "95% interval"
+         },
+         {
+          "key": "p",
+          "label": "p"
+         }
+        ],
+        "rows": {
+         "@path": "/metrics"
+        }
+       },
+       {
+        "id": "guards",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "name",
+          "label": "Guardrail"
+         },
+         {
+          "key": "a",
+          "label": "A"
+         },
+         {
+          "key": "b",
+          "label": "B"
+         },
+         {
+          "key": "margin",
+          "label": "Allowed worse by"
+         },
+         {
+          "key": "worst",
+          "label": "Worst case"
+         },
+         {
+          "key": "state",
+          "label": "Verdict"
+         }
+        ],
+        "rows": {
+         "@path": "/guards"
+        }
+       },
+       {
+        "id": "checks",
+        "component": "List",
+        "children": {
+         "path": "/checks",
+         "componentId": "chk"
+        }
+       },
+       {
+        "id": "chk",
+        "component": "Text",
+        "text": {
+         "@path": "line"
+        }
+       },
+       {
+        "id": "seg_col",
+        "component": "Column",
+        "children": [
+         "seg_note",
+         "segments"
+        ]
+       },
+       {
+        "id": "seg_note",
+        "component": "Text",
+        "text": "Clues, not results: with several slices, one will look different by chance.",
+        "variant": "caption"
+       },
+       {
+        "id": "segments",
+        "component": "DataTable",
+        "@catalogId": "https://github.com/enterprise-agent-lab/catalogs/insights/v1/catalog.json",
+        "columns": [
+         {
+          "key": "slice",
+          "label": "Slice"
+         },
+         {
+          "key": "a",
+          "label": "A"
+         },
+         {
+          "key": "b",
+          "label": "B"
+         },
+         {
+          "key": "diff",
+          "label": "B − A"
+         },
+         {
+          "key": "ci",
+          "label": "95% interval"
+         }
+        ],
+        "rows": {
+         "@path": "/segments"
+        }
+       },
+       {
+        "id": "chart",
+        "component": "VegaChart",
+        "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/vegachart/catalog.json",
+        "spec": {
+         "@path": "/chart"
+        },
+        "height": 260
+       },
+       {
+        "id": "readout",
+        "component": "Text",
+        "text": {
+         "@path": "/readout"
+        }
+       }
+      ],
+      "dataModel": {
+       "decision": "Keep running",
+       "why": "Day 4 of 14: 14,295 of 50,000 users per arm. Deciding now on a p of 0.023 would be peeking; at full size the interval would be about ±0.32 points.",
+       "kpi": {
+        "conv": "7.00% → 7.70%",
+        "lift": "+0.70 pts (+10.0%)",
+        "ci": "+0.10 pts to +1.30 pts",
+        "p": "0.0233",
+        "sample": "14,295 of 50,000",
+        "days": "Day 4 of 14"
+       },
+       "metrics": [
+        {
+         "metric": "Order conversion (primary)",
+         "a": "7.00%",
+         "b": "7.70%",
+         "diff": "+0.70 pts",
+         "ci": "+0.10 pts to +1.30 pts",
+         "p": "0.0233"
+        },
+        {
+         "metric": "Revenue per user",
+         "a": "₹388",
+         "b": "₹401",
+         "diff": "+₹13.0",
+         "ci": "−₹15.2 to +₹41.2",
+         "p": "0.3656"
+        }
+       ],
+       "guards": [
+        {
+         "name": "Page load p95",
+         "a": "1600 ms",
+         "b": "1640 ms",
+         "margin": "+150 ms",
+         "worst": "+102.7 ms",
+         "state": "Inside margin"
+        },
+        {
+         "name": "Refund rate",
+         "a": "1.9%",
+         "b": "1.9%",
+         "margin": "+0.5 pts",
+         "worst": "+0.32 pts",
+         "state": "Inside margin"
+        },
+        {
+         "name": "Support contacts",
+         "a": "2.9%",
+         "b": "2.9%",
+         "margin": "+0.5 pts",
+         "worst": "+0.39 pts",
+         "state": "Inside margin"
+        }
+       ],
+       "checks": [
+        {
+         "line": "**Sample ratio:** 14,310 vs 14,295 users, planned 50/50; chi-square p = 0.93 (fine)"
+        },
+        {
+         "line": "**Sample size:** 14,295 of 50,000 planned users per arm, day 4 of 14 (**not complete: don't decide yet**)"
+        },
+        {
+         "line": "**Segments:** shown for understanding only; the test wasn't sized for any one slice"
+        },
+        {
+         "line": "**Guardrails:** each must stay inside its margin at the worst end of its 95% interval"
+        }
+       ],
+       "segments": [
+        {
+         "slice": "No segments were planned for this test",
+         "a": "",
+         "b": "",
+         "diff": "",
+         "ci": ""
+        }
+       ],
+       "chart": {
+        "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+        "data": {
+         "values": [
+          {
+           "slice": "All users",
+           "diff": 0.7,
+           "lo": 0.095,
+           "hi": 1.305
+          }
+         ]
+        },
+        "title": "Conversion difference, B minus A (points, 95% interval)",
+        "layer": [
+         {
+          "mark": {
+           "type": "rule",
+           "strokeWidth": 2
+          },
+          "encoding": {
+           "y": {
+            "field": "slice",
+            "type": "nominal",
+            "sort": null,
+            "title": null
+           },
+           "x": {
+            "field": "lo",
+            "type": "quantitative",
+            "title": "points"
+           },
+           "x2": {
+            "field": "hi"
+           }
+          }
+         },
+         {
+          "mark": {
+           "type": "point",
+           "filled": true,
+           "size": 70
+          },
+          "encoding": {
+           "y": {
+            "field": "slice",
+            "type": "nominal",
+            "sort": null
+           },
+           "x": {
+            "field": "diff",
+            "type": "quantitative"
+           }
+          }
+         },
+         {
+          "mark": {
+           "type": "rule",
+           "strokeDash": [
+            4,
+            4
+           ]
+          },
+          "encoding": {
+           "x": {
+            "datum": 0
+           }
+          }
+         }
+        ]
+       },
+       "readout": "**New 'buy it again' row: readout** (draft for the product review; not sent)\n\nHypothesis: A personalised 'buy it again' row on the home page lifts orders.\n\n**Decision: Keep running.** Day 4 of 14: 14,295 of 50,000 users per arm. Deciding now on a p of 0.023 would be peeking; at full size the interval would be about ±0.32 points.\n\n- Order conversion: 7.00% → 7.70%, +0.70 pts (95% CI +0.10 pts to +1.30 pts).\n- Revenue per user: ₹388 → ₹401 (95% CI −₹15.2 to +₹41.2).\n- Guardrails: Page load p95 ok; Refund rate ok; Support contacts ok."
+      }
+     }
+    }
+   ],
+   "stream": []
+  }
+ ]
+}

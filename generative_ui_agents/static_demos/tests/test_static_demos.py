@@ -31,4 +31,16 @@ def test_link_previews_have_a_title_description_and_absolute_image():
         assert 'property="og:image" content="https://' in html, page  # previews need an absolute image URL
     assert (HERE / "img" / "og.png").stat().st_size > 10_000
     index = (HERE / "index.html").read_text(encoding="utf-8")
-    assert index.count("See the code") == 4 and "Start with the roadmap planner" in index
+    assert index.count("See the code") == 5 and "Start with the roadmap planner" in index
+
+
+def test_other_themes_section_links_code_and_scores_and_the_site_stays_small():
+    index = (HERE / "index.html").read_text(encoding="utf-8")
+    assert "The other four themes" in index
+    for folder in ("voice_agents", "computer_use_agents", "image_video_agents", "agent_skills"):
+        assert f"/tree/main/{folder}" in index, folder
+    for img in (HERE / "img" / "themes").iterdir():
+        assert f"img/themes/{img.name}" in index, img.name
+    assert index.count('class="score"') == 8
+    total = sum(p.stat().st_size for p in HERE.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    assert total < 15_000_000, total

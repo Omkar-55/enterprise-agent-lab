@@ -33,3 +33,16 @@ header h1 .back { text-decoration: none; color: var(--muted); margin-right: 4px;
 .cards .links a { color: var(--accent); }
 .cards .links a.go { font-weight: 600; }
 .gallery .foot { line-height: 1.5; max-width: 760px; }
+
+.gallery h2.more { font-size: 20px; margin: 36px 0 4px; }
+.theme { margin: 18px 0 6px; }
+.theme h2 { font-size: 16px; margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.theme h2 a { font-size: 13px; font-weight: 500; color: var(--accent); }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.mini { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.mini img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); }
+.mini pre.out { margin: 0; min-height: 110px; overflow: auto; padding: 12px; font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+  background: #1c2330; color: #dfe6f1; border-bottom: 1px solid var(--line); }
+.mini .body { padding: 10px 12px 14px; } .mini h3 { font-size: 14px; margin: 0 0 4px; } .mini h3 a { color: inherit; text-decoration: none; }
+.mini p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.mini p.score { margin-top: 8px; color: var(--ink, inherit); font-weight: 600; font-size: 12px; }

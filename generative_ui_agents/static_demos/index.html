@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Generative UI agents: try four enterprise demos in your browser</title>
-  <meta name="description" content="AI agents that answer with an interface, not just text: a roadmap planner, a live bank reconciliation, a screen the model writes itself and an incident war room. Recorded runs on A2UI, no install." />
+  <title>Enterprise AI agent demos: five to click through in your browser</title>
+  <meta name="description" content="AI agents that answer with an interface, not just text: a roadmap planner, an A/B test readout, a live bank reconciliation and more, replayed on A2UI with no install. Plus voice, computer use, image and video, and agent skills." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Generative UI agents: try four enterprise demos in your browser" />
-  <meta property="og:description" content="AI agents that answer with an interface, not just text: a roadmap planner, a live bank reconciliation, a screen the model writes itself and an incident war room. Recorded runs on A2UI, no install." />
+  <meta property="og:title" content="Enterprise AI agent demos: five to click through in your browser" />
+  <meta property="og:description" content="AI agents that answer with an interface, not just text: a roadmap planner, an A/B test readout, a live bank reconciliation and more, replayed on A2UI with no install. Plus voice, computer use, image and video, and agent skills." />
   <meta property="og:image" content="https://raw.githubusercontent.com/Omkar-55/enterprise-agent-lab/main/generative_ui_agents/static_demos/img/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="627" />
@@ -21,7 +21,7 @@
     <p class="kicker">Generative UI agents · enterprise-agent-lab</p>
     <h1>Agents that answer with an interface, not just text</h1>
     <p class="intro">Each agent builds the screen the job needs (a plan, a live reconciliation, an incident room) and updates it as the work moves.
-    They speak <a href="https://a2ui.org/">A2UI</a>, Google's open protocol for agent-generated UI. Pick one below and click through; it takes about a minute.</p>
+    They speak <a href="https://a2ui.org/">A2UI</a>, Google's open protocol for agent-generated UI. Pick one below and click through; it takes about a minute. Further down are the voice, computer use, image and video, and skills demos.</p>
     <p class="cta"><a class="button" href="play.html?d=roadmap_planner_agent">Start with the roadmap planner →</a>
     <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/generative_ui_agents/">All 24 demos and the code</a></p>
     <div class="cards">
@@ -32,6 +32,15 @@
           <p>Start here if you plan products: pin what must ship and watch what gets bumped, with the reason.</p>
           <div class="links"><a class="go" href="play.html?d=roadmap_planner_agent">Play the recorded run (5 steps)</a>
           <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/generative_ui_agents/roadmap_planner_agent">See the code</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a href="play.html?d=experiment_readout_agent" class="shot"><img src="img/experiment_readout_agent.png" alt="Experiment readout screen" loading="lazy"></a>
+        <div class="body">
+          <h2><a href="play.html?d=experiment_readout_agent">Experiment readout</a></h2>
+          <p>An A/B test read out the careful way: split and peeking checks first, guardrails, then a decision.</p>
+          <div class="links"><a class="go" href="play.html?d=experiment_readout_agent">Play the recorded run (3 steps)</a>
+          <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/generative_ui_agents/experiment_readout_agent">See the code</a></div>
         </div>
       </article>
       <article class="card">
@@ -62,7 +71,75 @@
         </div>
       </article>
     </div>
-    <p class="foot"><b>What you're seeing:</b> recorded offline runs. Each demo was driven through the real app in mock mode (no model), and every screen
+    <h2 class="more">The other four themes</h2>
+    <p class="intro">These run on your machine rather than in the browser. Each card links to the code and gives the honest score from its README;
+    where there are two numbers, the second is on cases the agent wasn't tuned on.</p>
+    <section class="theme">
+      <h2>Voice agents <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/voice_agents">all of them →</a></h2>
+      <div class="minis">
+        <article class="mini">
+          <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/voice_agents/order_support_voice_desk" class="shot"><img src="img/themes/order_support_voice_desk.jpg" alt="A verified caller returning a kettle within policy" loading="lazy"></a>
+          <div class="body"><h3><a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/voice_agents/order_support_voice_desk">Order support voice desk</a></h3>
+          <p>Verifies the caller before any order detail, books returns within policy, hands off to a person when asked.</p><p class="score">Scripted calls 25 of 25; calls it wasn't tuned on 4 of 10</p></div>
+        </article>
+        <article class="mini">
+          <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/voice_agents/lpg_refill_hinglish_line" class="shot"><img src="img/themes/lpg_refill_hinglish_line.jpg" alt="A caller changes a refill slot in Hindi and English" loading="lazy"></a>
+          <div class="body"><h3><a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/voice_agents/lpg_refill_hinglish_line">Gas refill line (Hindi-English)</a></h3>
+          <p>Callers speak Hindi, English or both; replies match the caller's mix.</p><p class="score">Scripted calls 22 of 22; calls it wasn't tuned on 8 of 10</p></div>
+        </article>
+      </div>
+    </section>
+    <section class="theme">
+      <h2>Computer use agents <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/computer_use_agents">all of them →</a></h2>
+      <div class="minis">
+        <article class="mini">
+          <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/computer_use_agents/invoice_entry_agent" class="shot"><img src="img/themes/invoice_entry_agent.gif" alt="The agent keys a checked invoice into an old AP portal" loading="lazy"></a>
+          <div class="body"><h3><a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/computer_use_agents/invoice_entry_agent">Invoice entry agent</a></h3>
+          <p>Keys checked vendor invoices into a portal with no API; a person approves every submit.</p><p class="score">Recovered from 10 of 11 planted failures</p></div>
+        </article>
+        <article class="mini">
+          <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/computer_use_agents/access_provisioning_agent" class="shot"><img src="img/themes/access_provisioning_agent.gif" alt="Joiners and leavers carried out in two admin consoles" loading="lazy"></a>
+          <div class="body"><h3><a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/computer_use_agents/access_provisioning_agent">Access provisioning agent</a></h3>
+          <p>Joiners, movers and leavers in two SaaS consoles; planted instructions can't grant admin rights.</p><p class="score">Recovered from 9 of 10 planted failures</p></div>
+        </article>
+      </div>
+    </section>
+    <section class="theme">
+      <h2>Image and video agents <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/image_video_agents">all of them →</a></h2>
+      <div class="minis">
+        <article class="mini">
+          <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/image_video_agents/claim_photo_triage" class="shot"><img src="img/themes/claim_photo_triage.jpg" alt="Reused claim photos caught after cropping, rotating and mirroring" loading="lazy"></a>
+          <div class="body"><h3><a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/image_video_agents/claim_photo_triage">Claim photo triage</a></h3>
+          <p>Routes motor claims; catches reused photos even when cropped, rotated, mirrored or screenshotted.</p><p class="score">Scenario eval 30 of 32, no risky claim fast-tracked</p></div>
+        </article>
+        <article class="mini">
+          <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/image_video_agents/dashboard_qa_agent" class="shot"><img src="img/themes/dashboard_qa_agent.jpg" alt="Dashboards marked send, fix or block" loading="lazy"></a>
+          <div class="body"><h3><a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/image_video_agents/dashboard_qa_agent">Dashboard screenshot QA</a></h3>
+          <p>Blocks a dashboard with stale data or a filter left on, checking every number against the source.</p><p class="score">Scenario eval 27 of 29</p></div>
+        </article>
+      </div>
+    </section>
+    <section class="theme">
+      <h2>Agent skills <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/agent_skills">all of them →</a></h2>
+      <div class="minis">
+        <article class="mini">
+          <pre class="out">$ python3 scripts/match.py --format md
+Approve: 1 invoice, INR 137,588  Hold: 5
+AIS-2026-1187  hold  DUPLICATE_NUMBER: same as AIS/2026/1187
+KP-5521        hold  QTY_OVER_RECEIPT: billed 3000 vs 2400</pre>
+          <div class="body"><h3><a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/agent_skills/skills/invoice-three-way-match">Invoice three-way match</a></h3>
+          <p>Which vendor invoices are safe to pay, against purchase orders and goods receipts.</p><p class="score">New messy files: 2 of 5 before fixes, 5 of 5 after</p></div>
+        </article>
+        <article class="mini">
+          <pre class="out">$ python3 scripts/obligations.py --format md
+Act now: CT-101 renews for 12 months; notice deadline was 2026-12-02
+Check: CT-102 notice period has no supporting quote</pre>
+          <div class="body"><h3><a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/agent_skills/skills/contract-obligations">Contract obligations</a></h3>
+          <p>Renewal and notice deadlines, with every extracted date checked against a quote from the contract.</p><p class="score">New messy files: 2 of 5 before fixes, 5 of 5 after</p></div>
+        </article>
+      </div>
+    </section>
+    <p class="foot"><b>What you're seeing above:</b> recorded offline runs. Each demo was driven through the real app in mock mode (no model), and every screen
     replays through the same A2UI renderer the live demos use. Nothing runs on a server here; to change the inputs, run a demo yourself from its code.
     The recordings are rebuilt from the code and checked in CI.</p>
   </main>

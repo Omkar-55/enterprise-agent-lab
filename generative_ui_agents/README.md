@@ -4,7 +4,7 @@ Agents that answer with **interface, not just text**: forms, dashboards, approva
 
 ## Start here
 
-Short on time? Open these four first. Each shows a different side of generative UI, and you can **[click through recorded runs of all four in your browser](./static_demos)** without installing anything.
+Short on time? Open these four first. Each shows a different side of generative UI, and you can **[click through recorded runs of all four, and the experiment readout, in your browser](./static_demos)** without installing anything.
 
 | | Demo | Why it's worth a look |
 |---|---|---|
@@ -17,7 +17,7 @@ Every demo folder has a screenshot at the top of its README, taken from the runn
 
 ## Try it without installing anything
 
-[`static_demos`](./static_demos) is a static site with recorded offline runs of the four demos above: each was driven through the real app in mock mode and replays step by step through the same A2UI renderer, labelled as a recording. Serve the folder with any static file server (`python -m http.server`), or publish it with GitHub Pages. CI re-records the runs and fails if they no longer match the code.
+[`static_demos`](./static_demos) is a static site with recorded offline runs of the four demos above and the [experiment readout](./experiment_readout_agent): each was driven through the real app in mock mode and replays step by step through the same A2UI renderer, labelled as a recording. Serve the folder with any static file server (`python -m http.server`), or publish it with GitHub Pages. CI re-records the runs and fails if they no longer match the code. Its landing page also shows two featured demos from each of the other four themes (voice, computer use, image and video, agent skills), with their scores and links to the code.
 
 ## Use as MCP servers
 
@@ -119,7 +119,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 196 Python tests across the twenty-four demos and the recorded-runs site (mock mode plus scripted fake models for the LLM paths), 27 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and four MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-four servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium. On Dec 29 every demo was walked as a first-time visitor at desktop and phone width (390 px): no horizontal scrolling, example chips send on one click, a greeting that matches no case gets a hint instead of an empty screen, and the open tab stays open when the screen updates.
+- **Tested in a sandbox:** 197 Python tests across the twenty-four demos and the recorded-runs site (mock mode plus scripted fake models for the LLM paths), 27 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and four MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-four servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium. On Dec 29 every demo was walked as a first-time visitor at desktop and phone width (390 px): no horizontal scrolling, example chips send on one click, a greeting that matches no case gets a hint instead of an empty screen, and the open tab stays open when the screen updates.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

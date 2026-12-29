@@ -15,6 +15,7 @@ import json
 import os
 import shutil
 import subprocess
+from html import escape as html_escape
 import sys
 from pathlib import Path
 
@@ -24,16 +25,61 @@ KIT_FILES = ["renderer.js", "app.css"]
 REPO = "https://github.com/Omkar-55/enterprise-agent-lab"
 CODE = REPO + "/tree/main/generative_ui_agents/"
 OG_IMAGE = "https://raw.githubusercontent.com/Omkar-55/enterprise-agent-lab/main/generative_ui_agents/static_demos/img/og.png"
-TITLE = "Generative UI agents: try four enterprise demos in your browser"
-DESCRIPTION = ("AI agents that answer with an interface, not just text: a roadmap planner, a live bank reconciliation, "
-               "a screen the model writes itself and an incident war room. Recorded runs on A2UI, no install.")
-ORDER = ["roadmap_planner_agent", "bank_reconciliation_agent", "workspace_composer_agent", "incident_war_room_agent"]
+TITLE = "Enterprise AI agent demos: five to click through in your browser"
+DESCRIPTION = ("AI agents that answer with an interface, not just text: a roadmap planner, an A/B test readout, a live bank "
+               "reconciliation and more, replayed on A2UI with no install. Plus voice, computer use, image and video, and agent skills.")
+ORDER = ["roadmap_planner_agent", "experiment_readout_agent", "bank_reconciliation_agent", "workspace_composer_agent",
+         "incident_war_room_agent"]
 WHY = {
     "roadmap_planner_agent": "Start here if you plan products: pin what must ship and watch what gets bumped, with the reason.",
+    "experiment_readout_agent": "An A/B test read out the careful way: split and peeking checks first, guardrails, then a decision.",
     "bank_reconciliation_agent": "A long job with a live screen: pause it, correct a rule in plain words, resume.",
     "workspace_composer_agent": "The model writes the whole screen; guardrails reject a bad draft before you see it.",
     "incident_war_room_agent": "One screen for an outage: grouped alerts, a suspect deploy, a typed-confirmation rollback.",
 }
+
+THEMES = [
+    {"name": "Voice agents", "folder": "voice_agents", "items": [
+        {"title": "Order support voice desk", "path": "voice_agents/order_support_voice_desk",
+         "img": "order_support_voice_desk.jpg", "alt": "A verified caller returning a kettle within policy",
+         "why": "Verifies the caller before any order detail, books returns within policy, hands off to a person when asked.",
+         "score": "Scripted calls 25 of 25; calls it wasn't tuned on 4 of 10"},
+        {"title": "Gas refill line (Hindi-English)", "path": "voice_agents/lpg_refill_hinglish_line",
+         "img": "lpg_refill_hinglish_line.jpg", "alt": "A caller changes a refill slot in Hindi and English",
+         "why": "Callers speak Hindi, English or both; replies match the caller's mix.",
+         "score": "Scripted calls 22 of 22; calls it wasn't tuned on 8 of 10"},
+    ]},
+    {"name": "Computer use agents", "folder": "computer_use_agents", "items": [
+        {"title": "Invoice entry agent", "path": "computer_use_agents/invoice_entry_agent",
+         "img": "invoice_entry_agent.gif", "alt": "The agent keys a checked invoice into an old AP portal",
+         "why": "Keys checked vendor invoices into a portal with no API; a person approves every submit.",
+         "score": "Recovered from 10 of 11 planted failures"},
+        {"title": "Access provisioning agent", "path": "computer_use_agents/access_provisioning_agent",
+         "img": "access_provisioning_agent.gif", "alt": "Joiners and leavers carried out in two admin consoles",
+         "why": "Joiners, movers and leavers in two SaaS consoles; planted instructions can't grant admin rights.",
+         "score": "Recovered from 9 of 10 planted failures"},
+    ]},
+    {"name": "Image and video agents", "folder": "image_video_agents", "items": [
+        {"title": "Claim photo triage", "path": "image_video_agents/claim_photo_triage",
+         "img": "claim_photo_triage.jpg", "alt": "Reused claim photos caught after cropping, rotating and mirroring",
+         "why": "Routes motor claims; catches reused photos even when cropped, rotated, mirrored or screenshotted.",
+         "score": "Scenario eval 30 of 32, no risky claim fast-tracked"},
+        {"title": "Dashboard screenshot QA", "path": "image_video_agents/dashboard_qa_agent",
+         "img": "dashboard_qa_agent.jpg", "alt": "Dashboards marked send, fix or block",
+         "why": "Blocks a dashboard with stale data or a filter left on, checking every number against the source.",
+         "score": "Scenario eval 27 of 29"},
+    ]},
+    {"name": "Agent skills", "folder": "agent_skills", "items": [
+        {"title": "Invoice three-way match", "path": "agent_skills/skills/invoice-three-way-match",
+         "text": "$ python3 scripts/match.py --format md\nApprove: 1 invoice, INR 137,588  Hold: 5\nAIS-2026-1187  hold  DUPLICATE_NUMBER: same as AIS/2026/1187\nKP-5521        hold  QTY_OVER_RECEIPT: billed 3000 vs 2400",
+         "why": "Which vendor invoices are safe to pay, against purchase orders and goods receipts.",
+         "score": "New messy files: 2 of 5 before fixes, 5 of 5 after"},
+        {"title": "Contract obligations", "path": "agent_skills/skills/contract-obligations",
+         "text": "$ python3 scripts/obligations.py --format md\nAct now: CT-101 renews for 12 months; notice deadline was 2026-12-02\nCheck: CT-102 notice period has no supporting quote",
+         "why": "Renewal and notice deadlines, with every extracted date checked against a quote from the contract.",
+         "score": "New messy files: 2 of 5 before fixes, 5 of 5 after"},
+    ]},
+]
 
 DEMOS = {
     "workspace_composer_agent": {
@@ -64,6 +110,14 @@ DEMOS = {
             {"say": "ACME PVT LTD is Acme Private Limited"},
             {"say": "Skip the salary lines, payroll is done separately"},
             {"press": "resume", "label": "Resume", "listen": {}},
+        ]},
+    "experiment_readout_agent": {
+        "agent": "ExperimentReadoutAgent", "title": "Experiment readout",
+        "blurb": "A/B test results to a decision: sample-ratio and peeking checks first, guardrails, intervals, a readout draft.",
+        "steps": [
+            {"say": "Read out the checkout test"},
+            {"press": "open", "context": {"key": "pricing"}, "label": "Open the annual-plan pricing test"},
+            {"say": "Can we ship the 'buy it again' row now?"},
         ]},
     "roadmap_planner_agent": {
         "agent": "RoadmapPlannerAgent", "title": "Roadmap planner",
@@ -225,6 +279,27 @@ def demo_count() -> int:
     return sum(1 for r in ROOT.glob("*/requirements.txt") if r.parent.name != HERE.name)
 
 
+def theme_section() -> str:
+    blocks = []
+    for t in THEMES:
+        items = []
+        for it in t["items"]:
+            pic = (f'<a href="{REPO}/tree/main/{it["path"]}" class="shot"><img src="img/themes/{it["img"]}" alt="{it["alt"]}" loading="lazy"></a>'
+                   if "img" in it else f'<pre class="out">{html_escape(it["text"])}</pre>')
+            items.append(f"""        <article class="mini">
+          {pic}
+          <div class="body"><h3><a href="{REPO}/tree/main/{it["path"]}">{it["title"]}</a></h3>
+          <p>{it["why"]}</p><p class="score">{it["score"]}</p></div>
+        </article>""")
+        blocks.append(f"""    <section class="theme">
+      <h2>{t["name"]} <a href="{REPO}/tree/main/{t["folder"]}">all of them →</a></h2>
+      <div class="minis">
+{chr(10).join(items)}
+      </div>
+    </section>""")
+    return "\n".join(blocks)
+
+
 def write_index(out_dir: Path) -> None:
     cards = []
     for n in ORDER:
@@ -253,13 +328,17 @@ def write_index(out_dir: Path) -> None:
     <p class="kicker">Generative UI agents · enterprise-agent-lab</p>
     <h1>Agents that answer with an interface, not just text</h1>
     <p class="intro">Each agent builds the screen the job needs (a plan, a live reconciliation, an incident room) and updates it as the work moves.
-    They speak <a href="https://a2ui.org/">A2UI</a>, Google's open protocol for agent-generated UI. Pick one below and click through; it takes about a minute.</p>
+    They speak <a href="https://a2ui.org/">A2UI</a>, Google's open protocol for agent-generated UI. Pick one below and click through; it takes about a minute. Further down are the voice, computer use, image and video, and skills demos.</p>
     <p class="cta"><a class="button" href="play.html?d={ORDER[0]}">Start with the roadmap planner →</a>
     <a href="{CODE}">All {demo_count()} demos and the code</a></p>
     <div class="cards">
 {chr(10).join(cards)}
     </div>
-    <p class="foot"><b>What you're seeing:</b> recorded offline runs. Each demo was driven through the real app in mock mode (no model), and every screen
+    <h2 class="more">The other four themes</h2>
+    <p class="intro">These run on your machine rather than in the browser. Each card links to the code and gives the honest score from its README;
+    where there are two numbers, the second is on cases the agent wasn't tuned on.</p>
+{theme_section()}
+    <p class="foot"><b>What you're seeing above:</b> recorded offline runs. Each demo was driven through the real app in mock mode (no model), and every screen
     replays through the same A2UI renderer the live demos use. Nothing runs on a server here; to change the inputs, run a demo yourself from its code.
     The recordings are rebuilt from the code and checked in CI.</p>
   </main>

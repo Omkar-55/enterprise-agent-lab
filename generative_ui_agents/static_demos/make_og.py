@@ -28,7 +28,7 @@ def main() -> None:
     d.multiline_text((64, 120), "Agents that answer with\nan interface, not just text", font=font("Bold", 46),
                      fill="#1c2330", spacing=10)
     n = sum(1 for r in HERE.parent.glob("*/requirements.txt") if r.parent.name != HERE.name)
-    d.multiline_text((64, 270), f"{n} enterprise demos on A2UI, Google's\nopen protocol for agent-generated UI.\nFour to click through, no install."
+    d.multiline_text((64, 270), f"{n} enterprise demos on A2UI, Google's\nopen protocol for agent-generated UI.\nFive to click through, no install."
                                 "", font=font("Regular", 26), fill="#5d6777", spacing=10)
     d.text((64, 520), "github.com/Omkar-55/enterprise-agent-lab", font=font("Medium", 24), fill="#1c2330")
     shot = Image.open(HERE / "img" / "roadmap_planner_agent.png").convert("RGB")

@@ -3,7 +3,7 @@
 // in mock mode by build.py, and plays back in order. Only the recorded next step can play.
 import { A2uiRenderer, markdown } from "./kit/renderer.js";
 
-const DEMOS = ["roadmap_planner_agent", "bank_reconciliation_agent", "workspace_composer_agent", "incident_war_room_agent"];
+const DEMOS = ["roadmap_planner_agent", "experiment_readout_agent", "bank_reconciliation_agent", "workspace_composer_agent", "incident_war_room_agent"];
 const REPO = "https://github.com/Omkar-55/enterprise-agent-lab/tree/main/generative_ui_agents/";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
