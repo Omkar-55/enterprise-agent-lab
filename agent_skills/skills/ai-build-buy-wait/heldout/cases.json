@@ -121,5 +121,7 @@
     ]
    ]
   }
- ]
+ ],
+ "first_run": "5 of 5",
+ "notes": "5 of 5 on the first run. The files and expected results were written from the specification and pushed before the script existed, but the same person then wrote the script, so this is a check that the script does what its specification says, not a blind test."
 }

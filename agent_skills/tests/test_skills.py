@@ -1697,3 +1697,30 @@ def test_incident_reads_loose_exports(tmp_path):
     bad.write_text('{"conversation_id": "A", "role": "user", "text": "hi"}\nnot json\n')
     with pytest.raises(ir.InputError):
         ir.read_turns(bad)
+
+
+# ---- ai-build-buy-wait ----
+bbw = load("ai-build-buy-wait", "build_buy_wait.py")
+BBW_EX = json.loads((SKILLS / "ai-build-buy-wait" / "examples" / "ticket_triage_copilot.json").read_text())
+
+
+def test_bbw_sums_and_crossover():
+    r = bbw.assess(BBW_EX, 24)
+    assert r["options"]["build"]["net_value_inr"] == 6600000 and r["options"]["buy"]["net_value_inr"] == 7030000
+    assert r["options"]["build"]["payback_month"] == 8 and r["recommendation"]["option"] == "wait"
+    assert "close_call" in r["recommendation"] and "caution" in r["recommendation"]
+    assert r["build_overtakes_buy"]["above_it"] == "build"
+    hi = json.loads(json.dumps(BBW_EX)); hi["tasks_per_month"] = 60000; del hi["options"]["wait"]
+    assert bbw.assess(hi, 24)["recommendation"]["option"] == "build"
+
+
+def test_bbw_gates_and_blanks():
+    f = json.loads(json.dumps(BBW_EX)); f["requirements"]["launch_by_month"] = "3 months"
+    r = bbw.assess(f, 24)
+    assert r["recommendation"]["option"] == "buy" and not r["options"]["build"]["gates_passed"]
+    f["options"]["buy"]["setup_cost_inr"] = " "
+    with pytest.raises(bbw.InputError, match="setup_cost_inr"):
+        bbw.assess(f, 24)
+    f = json.loads(json.dumps(BBW_EX)); f["options"]["wait"]["applies_to"] = "rent"
+    with pytest.raises(bbw.InputError):
+        bbw.assess(f, 24)

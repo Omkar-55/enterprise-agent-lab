@@ -67,7 +67,7 @@
     {
       "name": "product-ai-skills",
       "source": "./agent_skills/skills",
-      "description": "Product and AI: PRDs and launch briefs, eval sets, A/B readouts, metric SQL checks, LLM cost and latency, release notes, RAG retrieval evals",
+      "description": "Product and AI: PRDs and launch briefs, eval sets, A/B readouts, metric SQL checks, LLM cost and latency, release notes, RAG retrieval evals, agent autonomy levels, AI incident reviews, build, buy or wait",
       "version": "0.1.0",
       "license": "MIT",
       "keywords": [
@@ -83,7 +83,8 @@
         "./release-notes-writer",
         "./rag-retrieval-eval",
         "./agent-autonomy-policy",
-        "./ai-incident-review"
+        "./ai-incident-review",
+        "./ai-build-buy-wait"
       ]
     },
     {
@@ -106,7 +107,7 @@
     {
       "name": "enterprise-skills-all",
       "source": "./agent_skills/skills",
-      "description": "All 33 skills in one plugin",
+      "description": "All 34 skills in one plugin",
       "version": "0.1.0",
       "license": "MIT",
       "keywords": [
@@ -117,6 +118,7 @@
         "./ab-test-readout",
         "./access-review",
         "./agent-autonomy-policy",
+        "./ai-build-buy-wait",
         "./ai-incident-review",
         "./bank-statement-underwriting",
         "./cloud-cost-review",

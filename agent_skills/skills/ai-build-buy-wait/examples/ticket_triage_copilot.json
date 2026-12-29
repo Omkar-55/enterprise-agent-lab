@@ -1,0 +1,14 @@
+{
+  "feature": "Support ticket triage copilot",
+  "_note": "Synthetic figures in INR. Value per task is the agent time saved per ticket.",
+  "tasks_per_month": 40000,
+  "value_per_task_inr": 15,
+  "requirements": {"min_quality_pct": 88, "data_in_india": "yes", "launch_by_month": 9, "differentiating": "yes"},
+  "options": {
+    "build": {"setup_cost_inr": 1200000, "monthly_fixed_inr": 150000, "cost_per_task_inr": 1.5, "quality_pct": 91,
+              "months_to_launch": 4, "data_in_india": "yes"},
+    "buy": {"setup_cost_inr": 100000, "monthly_fixed_inr": 50000, "cost_per_task_inr": 6, "quality_pct": 89,
+            "months_to_launch": 1, "data_in_india": "yes", "exit_cost_inr": 300000},
+    "wait": {"months": 6, "expected_cost_drop_pct": 50, "applies_to": "buy"}
+  }
+}

@@ -602,5 +602,14 @@
       "examples/support_transcripts.jsonl"
     ],
     "exit": 1
+  },
+  {
+    "id": "bbw_ticket_triage",
+    "skill": "ai-build-buy-wait",
+    "args": [
+      "scripts/build_buy_wait.py",
+      "examples/ticket_triage_copilot.json"
+    ],
+    "exit": 0
   }
 ]

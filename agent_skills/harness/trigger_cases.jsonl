@@ -113,3 +113,6 @@
 {"id": "ai-incident-review-1", "request": "Customers say our chatbot told them their refunds went through, but finance has no record. Here are the logs from last week, what happened?", "expect": "ai-incident-review"}
 {"id": "ai-incident-review-2", "request": "Go through these assistant conversations and tell me where it promised money or made things up, and what we should fix first.", "expect": "ai-incident-review"}
 {"id": "ai-incident-review-3", "request": "We had a bad week with the support copilot. Can you do the post-mortem from these chat exports?", "expect": "ai-incident-review"}
+{"id": "ai-build-buy-wait-1", "request": "Should we build our own document extraction with an LLM or pay for the vendor's tool? Here are both quotes and our volumes.", "expect": "ai-build-buy-wait"}
+{"id": "ai-build-buy-wait-2", "request": "Vendor prices for AI transcription keep dropping. Is it worth holding off six months before we commit, or just buy now?", "expect": "ai-build-buy-wait"}
+{"id": "ai-build-buy-wait-3", "request": "I need the build vs buy part of the business case for our support copilot, with payback and which option meets the data residency rule.", "expect": "ai-build-buy-wait"}

@@ -1,0 +1,58 @@
+{
+  "feature": "Support ticket triage copilot",
+  "horizon_months": 24,
+  "recommendation": {
+    "option": "wait",
+    "why": [
+      "worth 7,210,000 over 24 months and meets every requirement",
+      "buy: worth 180,000 less",
+      "build: worth 610,000 less"
+    ],
+    "close_call": "wait leads buy by 180,000, under 5% of its value; a small change in the assumptions could reverse it",
+    "caution": "the feature is marked differentiating: a bought tool is also available to competitors"
+  },
+  "options": {
+    "build": {
+      "net_value_inr": 6600000.0,
+      "monthly_net_after_launch_inr": 390000.0,
+      "payback_month": 8,
+      "launch_month": 4,
+      "gates_passed": true,
+      "gates_failed": [],
+      "notes": []
+    },
+    "buy": {
+      "net_value_inr": 7030000.0,
+      "monthly_net_after_launch_inr": 310000.0,
+      "payback_month": 2,
+      "launch_month": 1,
+      "gates_passed": true,
+      "gates_failed": [],
+      "notes": [
+        "leaving the vendor later costs 300,000"
+      ]
+    },
+    "wait": {
+      "net_value_inr": 7210000.0,
+      "monthly_net_after_launch_inr": 430000.0,
+      "payback_month": 8,
+      "launch_month": 7,
+      "gates_passed": true,
+      "gates_failed": [],
+      "notes": [
+        "leaving the vendor later costs 300,000",
+        "assumes the cost per task falls 50%; value is lost while waiting"
+      ],
+      "waits_for": {
+        "months": 6,
+        "then": "buy",
+        "cost_drop_pct": 50.0
+      }
+    }
+  },
+  "build_overtakes_buy": {
+    "tasks_per_month": 46825,
+    "above_it": "build",
+    "now": 40000
+  }
+}

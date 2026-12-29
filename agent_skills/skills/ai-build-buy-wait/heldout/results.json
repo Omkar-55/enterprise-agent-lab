@@ -1,0 +1,123 @@
+{
+  "round1": [
+    {
+      "id": "figures_as_text",
+      "what": "Every figure written as people write them (\u20b96,00,000, 92%, Yes); buy is worth most over 24 months",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "recommendation.option eq \"buy\"",
+          "ok": true,
+          "got": "buy"
+        },
+        {
+          "check": "options.build.net_value_inr eq 1080000.0",
+          "ok": true,
+          "got": 1080000.0
+        },
+        {
+          "check": "options.buy.net_value_inr eq 2250000.0",
+          "ok": true,
+          "got": 2250000.0
+        },
+        {
+          "check": "options.build.payback_month eq 11",
+          "ok": true,
+          "got": 11
+        },
+        {
+          "check": "options.buy.payback_month eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "options.wait.gates_passed eq false",
+          "ok": true,
+          "got": false
+        }
+      ]
+    },
+    {
+      "id": "quality_gate",
+      "what": "The bought tool scores 85 % against a 90% minimum, so build wins though it is worth less",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "recommendation.option eq \"build\"",
+          "ok": true,
+          "got": "build"
+        },
+        {
+          "check": "options.buy.gates_failed contains \"quality\"",
+          "ok": true,
+          "got": [
+            "quality 85% is below the 90% minimum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data_residency_words",
+      "what": "Data must stay in India (Yes) and the vendor's doesn't (No)",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "recommendation.option eq \"build\"",
+          "ok": true,
+          "got": "build"
+        },
+        {
+          "check": "options.buy.gates_failed contains \"India\"",
+          "ok": true,
+          "got": [
+            "data is not kept in India"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing_figure",
+      "what": "Build's cost per task left blank: the script says so rather than treating it as free",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"cost_per_task_inr\"",
+          "ok": true,
+          "got": "error: build: cost_per_task_inr is blank; give a figure (0 if it really is nothing)\n"
+        }
+      ]
+    },
+    {
+      "id": "none_pass",
+      "what": "Build launches after the deadline and buy misses the quality bar: no option passes, and it says why",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "recommendation.option eq \"none\"",
+          "ok": true,
+          "got": "none"
+        },
+        {
+          "check": "$output contains \"launch\"",
+          "ok": true,
+          "got": "{\n  \"feature\": \"Invoice field extraction\",\n  \"horizon_months\": 24,\n  \"recommendation\": {\n    \"option\": \"none\",\n    \"why\": [\n      \"build: launches in month 8, a..."
+        }
+      ]
+    }
+  ]
+}
