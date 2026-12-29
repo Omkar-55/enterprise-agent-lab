@@ -1,0 +1,3 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+Umber Safety,G-01,0.10,each,,,GBP,,7,30,2027-02-28
+Vireo Safety,G-01,9,each,,,INR,500,7,30,2027-02-28

@@ -1,0 +1,14 @@
+{
+  "feature": "Contract clause risk checker",
+  "_note": "Made-up figures in INR. Both quality figures were measured on the same 300-contract test set.",
+  "tasks_per_month": 5000,
+  "value_per_task_inr": 100,
+  "requirements": {"min_quality_pct": 90, "data_in_india": "no", "launch_by_month": 12, "differentiating": "no"},
+  "options": {
+    "build": {"setup_cost_inr": 500000, "monthly_fixed_inr": 50000, "cost_per_task_inr": 10, "quality_pct": 87,
+              "months_to_launch": 2, "data_in_india": "yes"},
+    "buy": {"setup_cost_inr": 200000, "monthly_fixed_inr": 100000, "cost_per_task_inr": 30, "quality_pct": 93,
+            "months_to_launch": 1, "data_in_india": "yes", "exit_cost_inr": 500000},
+    "wait": {"months": 3, "expected_cost_drop_pct": 50, "applies_to": "build"}
+  }
+}

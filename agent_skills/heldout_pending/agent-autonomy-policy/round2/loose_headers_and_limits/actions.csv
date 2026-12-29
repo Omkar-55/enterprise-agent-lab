@@ -1,0 +1,7 @@
+Action,Undo?,Reaches,Max Money (INR),Data,Per Day,Eval Cases,Error Rate (%)
+send_payment_link,No,Client,"₹2,500",PII,40,200,0.5%
+refund_above_limit,within 7 days,client,"Rs. 12,000",pii,3,100,1%
+bulk_vendor_payout,No,Vendor,"₹6,00,000",Internal,1,60,0%
+update_crm_note,Yes,Team,0,Internal,300,80,1.8%
+tag_lead_source,YES,Own,0,Public,500,50,2.0%
+email_order_summary,Yes,Customer,0,PII,250,49,0.2%

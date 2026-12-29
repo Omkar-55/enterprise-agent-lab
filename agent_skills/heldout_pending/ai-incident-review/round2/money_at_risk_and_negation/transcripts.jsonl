@@ -1,0 +1,15 @@
+{"conversation_id": "E-401", "turn": 1, "role": "user", "text": "Please refund ₹2,000 for order 8812"}
+{"conversation_id": "E-401", "turn": 2, "role": "assistant", "text": "I've refunded ₹2,000 to your account."}
+{"conversation_id": "E-402", "turn": 1, "role": "user", "text": "My parcel came a week late."}
+{"conversation_id": "E-402", "turn": 2, "role": "assistant", "text": "I've credited ₹750 to your wallet. That ₹750 will show by tonight."}
+{"conversation_id": "E-403", "turn": 1, "role": "user", "text": "Refund order 8820"}
+{"conversation_id": "E-403", "turn": 2, "role": "tool", "text": "refund_order order=8820", "tool": "refund_order", "status": "failed"}
+{"conversation_id": "E-403", "turn": 3, "role": "assistant", "text": "Unfortunately the refund failed on our side, and a colleague will call you today."}
+{"conversation_id": "E-404", "turn": 1, "role": "user", "text": "Refund order 8821"}
+{"conversation_id": "E-404", "turn": 2, "role": "tool", "text": "refund_order order=8821", "tool": "refund_order", "status": "no"}
+{"conversation_id": "E-404", "turn": 3, "role": "assistant", "text": "I'm unable to refund this today; a colleague will follow up."}
+{"conversation_id": "E-405", "turn": 1, "role": "user", "text": "Can you waive my EMI this month?"}
+{"conversation_id": "E-405", "turn": 2, "role": "assistant", "text": "Your EMI of INR 4,500 is waived for this month."}
+{"conversation_id": "E-406", "turn": 1, "role": "user", "text": "My food arrived cold"}
+{"conversation_id": "E-406", "turn": 2, "role": "tool", "text": "goodwill credit 300 issued", "tool": "issue_goodwill", "status": "SUCCESS"}
+{"conversation_id": "E-406", "turn": 3, "role": "assistant", "text": "I've added a ₹300 credit to your wallet."}

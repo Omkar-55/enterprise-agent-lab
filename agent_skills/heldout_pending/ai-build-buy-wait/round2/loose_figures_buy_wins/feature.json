@@ -1,0 +1,14 @@
+{
+  "feature": "Invoice field extraction assistant",
+  "_note": "Made-up figures in INR, written the way a finance team sent them.",
+  "tasks_per_month": "20,000",
+  "value_per_task_inr": "₹12",
+  "requirements": {"min_quality_pct": "85%", "data_in_india": "Yes", "launch_by_month": "12 months", "differentiating": "No"},
+  "options": {
+    "build": {"setup_cost_inr": "₹6,00,000", "monthly_fixed_inr": "₹80,000", "cost_per_task_inr": "Rs. 2", "quality_pct": "92%",
+              "months_to_launch": "3 months", "data_in_india": "Yes"},
+    "buy": {"setup_cost_inr": "₹50,000", "monthly_fixed_inr": "₹30,000", "cost_per_task_inr": "₹5", "quality_pct": "90%",
+            "months_to_launch": "1 month", "data_in_india": "yes", "exit_cost_inr": "₹2,00,000"},
+    "wait": {"months": "4 months", "expected_cost_drop_pct": "40%", "applies_to": "build"}
+  }
+}

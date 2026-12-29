@@ -1,0 +1,4 @@
+deal_id,rep,close_date,type,acv,term_months,split_pct,cancelled_date,currency
+M-7301,Mohan Rao,2026-10-05,new,1500000,12,100,,INR
+M-7302,Mohan Rao,2026-11-09,new,25000,12,100,,USD
+M-7303,Mohan Rao,2026-12-01,renewal,900000,12,100,,INR

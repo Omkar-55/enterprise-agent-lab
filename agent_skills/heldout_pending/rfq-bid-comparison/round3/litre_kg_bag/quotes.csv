@@ -1,0 +1,5 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+Sparrow Chem,C-01,120,litre,,,INR,1000,5,30,2027-02-28
+Sparrow Chem,C-02,1400,bag,25,,INR,,5,30,2027-02-28
+Tern Hygiene,C-01,2300,can,20,,INR,,6,30,2027-02-28
+Tern Hygiene,C-02,58,kg,,,INR,,6,30,2027-02-28

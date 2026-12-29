@@ -1,0 +1,47 @@
+[
+  {
+    "contract_id": "CT-301",
+    "file": "contracts/CT-301_nandi.txt",
+    "counterparty": "Nandi Workforce Solutions Pvt Ltd",
+    "contract_type": "Staffing",
+    "start_date": "2026-01-01",
+    "end_date": "2027-12-31",
+    "auto_renew": false,
+    "renewal_term_months": null,
+    "non_renewal_notice_days": null,
+    "termination_convenience_notice_days": null,
+    "payment_terms_days": 60,
+    "fee": null,
+    "price_changes": [],
+    "slas": [],
+    "obligations": [],
+    "evidence": {
+      "end_date": "to 31 December 2027",
+      "auto_renew": "This is a fixed term and does not renew.",
+      "payment_terms_days": "within sixty (60) days of receipt"
+    }
+  },
+  {
+    "contract_id": "CT-302",
+    "file": "contracts/CT-302_quill.txt",
+    "counterparty": "Quill Courier Pvt Ltd",
+    "contract_type": "Courier services",
+    "start_date": "2026-10-01",
+    "end_date": "2028-09-30",
+    "auto_renew": false,
+    "renewal_term_months": null,
+    "non_renewal_notice_days": null,
+    "termination_convenience_notice_days": 90,
+    "payment_terms_days": 45,
+    "fee": null,
+    "price_changes": [],
+    "slas": [],
+    "obligations": [],
+    "evidence": {
+      "end_date": "to 30 September 2028",
+      "auto_renew": "does not renew automatically",
+      "termination_convenience_notice_days": "ninety (90) days' written notice",
+      "payment_terms_days": "within thirty (30) days of receipt"
+    }
+  }
+]

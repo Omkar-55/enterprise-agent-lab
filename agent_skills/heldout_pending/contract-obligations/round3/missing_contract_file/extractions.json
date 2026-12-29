@@ -1,0 +1,46 @@
+[
+  {
+    "contract_id": "CT-601",
+    "file": "contracts/CT-601_jacana.txt",
+    "counterparty": "Jacana Supplies Pvt Ltd",
+    "contract_type": "Supplies",
+    "start_date": "2026-04-01",
+    "end_date": "2027-03-31",
+    "auto_renew": false,
+    "renewal_term_months": null,
+    "non_renewal_notice_days": null,
+    "termination_convenience_notice_days": null,
+    "payment_terms_days": 30,
+    "fee": null,
+    "price_changes": [],
+    "slas": [],
+    "obligations": [],
+    "evidence": {
+      "end_date": "to 31 March 2027",
+      "auto_renew": "No renewal.",
+      "payment_terms_days": "Within thirty (30) days of invoice"
+    }
+  },
+  {
+    "contract_id": "CT-602",
+    "file": "contracts/CT-602_kestrel_print.txt",
+    "counterparty": "Kestrel Print Works LLP",
+    "contract_type": "Printing",
+    "start_date": "2026-05-01",
+    "end_date": "2027-04-30",
+    "auto_renew": false,
+    "renewal_term_months": null,
+    "non_renewal_notice_days": null,
+    "termination_convenience_notice_days": null,
+    "payment_terms_days": 45,
+    "fee": null,
+    "price_changes": [],
+    "slas": [],
+    "obligations": [],
+    "evidence": {
+      "end_date": "ends on 30 April 2027",
+      "auto_renew": "for a fixed term",
+      "payment_terms_days": "within forty-five (45) days"
+    }
+  }
+]

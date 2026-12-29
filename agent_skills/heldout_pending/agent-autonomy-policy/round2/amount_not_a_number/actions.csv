@@ -1,0 +1,3 @@
+action,undo,reaches,max_money_inr,data,per_day,eval_cases,error_rate_pct
+tag_ticket,yes,internal,0,internal,500,300,0.4
+issue_goodwill_voucher,no,customer,two thousand,personal,40,200,0.5

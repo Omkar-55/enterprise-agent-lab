@@ -1,0 +1,6 @@
+action,undo,reaches,max_money_inr,data,per_day,eval_cases,error_rate_pct
+cancel_subscription,depends on plan,customer,0,personal,30,200,0.3
+reschedule_pickup,within 2 days,customer,0,personal,100,200,0.9
+change_delivery_slot,within 24 hours,customer,0,personal,100,50,1.0%
+resend_invoice_copy,yes,customer,0,personal,100,500,1.1
+rename_internal_tag,yes,internal,0,internal,50,,

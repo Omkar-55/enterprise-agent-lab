@@ -1,0 +1,4 @@
+invoice_no,transaction_id,customer_email,amount_inr,status
+999941057058,TXN-20261202-01,ravi.k@example.com,12500,paid
+400000000913,4111111111111111,sunita.m@example.org,8400,paid
+400000001224,TXN-20261204-07,arun.p@example.net,3100,refunded

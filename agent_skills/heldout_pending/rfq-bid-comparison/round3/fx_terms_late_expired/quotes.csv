@@ -1,0 +1,7 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+Pelican Global,K-01,0.05,each,,,USD,100,14,90,2027-03-31
+Pelican Global,K-02,0.60,each,,,USD,,14,90,2027-03-31
+Quetzal Electric,K-01,0.04,each,,,EUR,50,25,30,2027-02-15
+Quetzal Electric,K-02,0.55,each,,,EUR,,25,30,2027-02-15
+Robin Electricals,K-01,3.5,each,,,INR,2000,10,30,2026-12-20
+Robin Electricals,K-02,50,each,,,INR,,10,30,2026-12-20

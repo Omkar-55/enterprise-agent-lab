@@ -1,0 +1,59 @@
+[
+  {
+    "contract_id": "CT-501",
+    "file": "contracts/CT-501_ibis.txt",
+    "counterparty": "Ibis Cooling Systems LLP",
+    "contract_type": "Maintenance",
+    "start_date": "2026-10-01",
+    "end_date": "2027-09-30",
+    "auto_renew": true,
+    "renewal_term_months": 12,
+    "non_renewal_notice_days": 90,
+    "termination_convenience_notice_days": null,
+    "payment_terms_days": 30,
+    "fee": null,
+    "price_changes": [
+      {
+        "type": "escalation",
+        "pct": 3,
+        "when": {
+          "recurrence": "annual",
+          "month": 3,
+          "day": 1
+        },
+        "quote": "Rates increase by 3% on 1 March each year"
+      }
+    ],
+    "slas": [],
+    "obligations": [
+      {
+        "party": "us",
+        "what": "Site safety declaration",
+        "when": {
+          "recurrence": "quarterly",
+          "dates": [
+            "01-15",
+            "04-15",
+            "07-15",
+            "10-15"
+          ]
+        },
+        "quote": "send a site safety declaration to the Contractor each quarter"
+      },
+      {
+        "party": "them",
+        "what": "Attend breakdowns",
+        "when": {
+          "event": "within 6 hours of a call"
+        },
+        "quote": "attend any breakdown within 6 hours of a call"
+      }
+    ],
+    "evidence": {
+      "end_date": "until 30 September 2027",
+      "auto_renew": "renews automatically for one (1) year",
+      "non_renewal_notice_days": "ninety (90) days' notice before expiry",
+      "payment_terms_days": "payable within thirty (30) days"
+    }
+  }
+]

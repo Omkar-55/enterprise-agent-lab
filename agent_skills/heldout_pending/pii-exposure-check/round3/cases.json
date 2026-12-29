@@ -1,0 +1,255 @@
+{
+ "about": "Round 3: written blind from SKILL.md, references, assets, examples and example outputs, by a helper that did not see the script. Pushed before the script was run on it.",
+ "cases": [
+  {
+   "id": "llm_redact_only",
+   "what": "Three emails, three mobiles in different spellings, dates of birth and a company PAN (fourth letter C, so likely not certain, references Confidence) are all in the llm policy's redact list and none in its block list, so the verdict is redact first, neither share nor do not share; full values never appear in the output (description: values are never shown in full).",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/round3/llm_redact_only/crm_leads.csv",
+    "--destination",
+    "llm"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "ne",
+     "share"
+    ],
+    [
+     "verdict",
+     "ne",
+     "do_not_share"
+    ],
+    [
+     "summary.email.high",
+     "eq",
+     3
+    ],
+    [
+     "summary.phone.high",
+     "gte",
+     2
+    ],
+    [
+     "summary.pan.medium",
+     "eq",
+     1
+    ],
+    [
+     "summary.pan.high",
+     "eq",
+     0
+    ],
+    [
+     "summary.dob",
+     "exists",
+     null
+    ],
+    [
+     "$stdout",
+     "not_contains",
+     "karan.gill@example.org"
+    ],
+    [
+     "$stdout",
+     "not_contains",
+     "ZZZCN0002Z"
+    ],
+    [
+     "$stdout",
+     "not_contains",
+     "9000000004"
+    ]
+   ]
+  },
+  {
+   "id": "possible_in_blocked_kind_vendor",
+   "what": "A 12-digit invoice_no that passes Verhoeff and a 16-digit transaction_id that passes Luhn sit in id-named columns, so both are possible (low), not certain (description; references Confidence); for a vendor both kinds are blocked and a possible finding in a blocked kind stops the share (SKILL Rules), so the verdict is not share.",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/round3/possible_in_blocked_kind_vendor/payments_ledger.csv",
+    "--destination",
+    "vendor"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "ne",
+     "share"
+    ],
+    [
+     "findings[column=invoice_no].kind",
+     "eq",
+     "aadhaar"
+    ],
+    [
+     "findings[column=invoice_no].confidence",
+     "eq",
+     "low"
+    ],
+    [
+     "findings[column=transaction_id].kind",
+     "eq",
+     "card"
+    ],
+    [
+     "findings[column=transaction_id].confidence",
+     "eq",
+     "low"
+    ],
+    [
+     "summary.aadhaar.high",
+     "eq",
+     0
+    ],
+    [
+     "summary.card.high",
+     "eq",
+     0
+    ],
+    [
+     "$stdout",
+     "not_contains",
+     "4111111111111111"
+    ],
+    [
+     "$stdout",
+     "not_contains",
+     "999941057058"
+    ]
+   ]
+  },
+  {
+   "id": "failed_checks_not_blocked",
+   "what": "A 12-digit number that fails the Verhoeff check, a 16-digit number that fails Luhn and a 12-digit order number that fails both are not Aadhaar or card findings (description: Aadhaar with its Verhoeff check digit, cards with the Luhn check), so for llm only the emails matter: redact first, not do not share.",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/round3/failed_checks_not_blocked/tickets.csv",
+    "--destination",
+    "llm"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "ne",
+     "do_not_share"
+    ],
+    [
+     "verdict",
+     "ne",
+     "share"
+    ],
+    [
+     "summary.aadhaar",
+     "absent",
+     null
+    ],
+    [
+     "summary.card",
+     "absent",
+     null
+    ],
+    [
+     "summary.email.high",
+     "eq",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "chat_log_internal",
+   "what": "Plain-text chat log (SKILL Inputs: CSV or plain text) with an email, mobile, a valid Aadhaar written with spaces and a bank account next to an IFSC; for internal, only card is blocked and Aadhaar is redact (sharing_policy), so the verdict is redact first; full values never shown.",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/round3/chat_log_internal/chat_log.txt",
+    "--destination",
+    "internal"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "ne",
+     "share"
+    ],
+    [
+     "verdict",
+     "ne",
+     "do_not_share"
+    ],
+    [
+     "summary.aadhaar",
+     "exists",
+     null
+    ],
+    [
+     "summary.bank_account",
+     "exists",
+     null
+    ],
+    [
+     "summary.email",
+     "exists",
+     null
+    ],
+    [
+     "summary.card",
+     "absent",
+     null
+    ],
+    [
+     "$stdout",
+     "not_contains",
+     "9999 7165 8847"
+    ],
+    [
+     "$stdout",
+     "not_contains",
+     "999971658847"
+    ],
+    [
+     "$stdout",
+     "not_contains",
+     "50100012345678"
+    ]
+   ]
+  },
+  {
+   "id": "vendor_dob_block",
+   "what": "A dob column in three date formats is a date of birth, which the vendor policy blocks even masked (sharing_policy), so the verdict is do not share and the reason names dob; customer_since dates are not dates of birth.",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/round3/vendor_dob_block/loyalty_members.csv",
+    "--destination",
+    "vendor"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "do_not_share"
+    ],
+    [
+     "summary.dob",
+     "exists",
+     null
+    ],
+    [
+     "summary.dob.columns",
+     "not_contains",
+     "customer_since"
+    ],
+    [
+     "reasons",
+     "contains",
+     "dob"
+    ],
+    [
+     "$stdout",
+     "not_contains",
+     "21/07/1988"
+    ]
+   ]
+  }
+ ]
+}

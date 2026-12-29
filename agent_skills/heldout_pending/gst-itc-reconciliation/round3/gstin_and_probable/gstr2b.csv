@@ -1,0 +1,5 @@
+supplier_gstin,supplier_name,invoice_no,invoice_date,taxable_value,igst,cgst,sgst,filing_period,itc_available
+24ZZZHG0016Z1Z8,Elm Electricals,EE-5490,2026-10-28,40000,7200,0,0,2026-10,Y
+24ZZZHG0016Z1Z8,Elm Electricals,EE-5512,2026-11-12,80000,14400,0,0,2026-11,Y
+24ZZZHG0016Z1Z8,Elm Electricals,EE-5606,2026-12-06,50000,9000,0,0,2026-12,Y
+29ZZZFK0018Z1ZW,Gulmohar Stationers,GM-12,2026-12-15,10000,0,900,900,2026-12,Y

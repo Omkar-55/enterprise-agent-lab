@@ -1,0 +1,6 @@
+supplier_gstin,supplier_name,invoice_no,invoice_date,taxable_value,igst,cgst,sgst
+36ZZZCL0019Z1Z5,Hibiscus Logistics,HL-301,2026-11-05,50000,9000,0,0
+36ZZZCL0019Z1Z5,Hibiscus Logistics,HL-302,2026-11-18,40000,7200,0,0
+36ZZZCL0019Z1Z5,Hibiscus Logistics,HL-310,2026-12-12,25000,4500,0,0
+29ZZZCA0011Z1ZJ,Aster Packaging Pvt Ltd,AP-777,2026-12-03,25000,0,2250,2250
+29ZZZCA0011Z1ZJ,Aster Packaging Pvt Ltd,AP-780,2026-12-04,10000,0,900,900

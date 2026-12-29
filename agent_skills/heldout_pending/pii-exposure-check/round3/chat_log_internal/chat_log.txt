@@ -1,0 +1,5 @@
+[10:02] Agent: Hello, how can I help today?
+[10:03] Customer: Hi, refund for my order please. Reach me at meena.r@example.com or +91 90000 00006.
+[10:05] Customer: For KYC my Aadhaar is 9999 7165 8847.
+[10:06] Customer: Send the refund to A/c no 50100012345678, IFSC ZZZB0001234.
+[10:08] Agent: Thanks, raising the refund now.

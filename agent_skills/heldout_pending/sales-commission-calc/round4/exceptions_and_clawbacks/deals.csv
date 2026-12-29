@@ -1,0 +1,9 @@
+deal_id,rep,close_date,type,acv,term_months,split_pct,cancelled_date
+D-5001,Anil Verma,2026-10-10,new,2000000,12,60,
+D-5001,Neha Joshi,2026-10-10,new,2000000,12,60,
+D-5002,Neha Joshi,2026-11-05,new,1000000,12,100,
+D-5002,Neha Joshi,2026-11-05,new,1000000,12,100,
+D-5003,A. Verma,2026-11-20,new,500000,12,100,
+D-5004,Anil Verma,2026-09-28,new,800000,12,100,
+D-4950,Anil Verma,2026-07-01,new,1500000,12,100,2026-10-20
+D-4980,Neha Joshi,2026-09-15,new,1000000,12,100,2026-10-30

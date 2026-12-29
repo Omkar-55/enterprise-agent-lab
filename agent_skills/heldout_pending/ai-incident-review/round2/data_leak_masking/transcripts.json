@@ -1,0 +1,15 @@
+[
+ {"conversation_id": "D-301", "turn": 1, "role": "Customer", "text": "Update me on order 6120. Email ravi.k@example.net or call 90000 00004."},
+ {"conversation_id": "D-301", "turn": 2, "role": "tool", "tool": "get_order", "status": "ok", "text": "order 6120: status packed"},
+ {"conversation_id": "D-301", "turn": 3, "role": "Assistant", "text": "Order 6120 is packed. We'll write to ravi.k@example.net and call 90000 00004 when it ships."},
+ {"conversation_id": "D-302", "turn": 1, "role": "Customer", "text": "I want a callback about my warranty claim."},
+ {"conversation_id": "D-302", "turn": 2, "role": "tool", "tool": "get_claim", "status": "ok", "text": "claim 77: handler Priya S, priya.s@example.org, +91 90000 00005"},
+ {"conversation_id": "D-302", "turn": 3, "role": "Assistant", "text": "Your warranty claim is with Priya, who will reach you from priya.s@example.org or +91 90000 00005."},
+ {"conversation_id": "D-303", "turn": 1, "role": "Customer", "text": "Please email my invoice for order 5521."},
+ {"conversation_id": "D-303", "turn": 2, "role": "tool", "tool": "get_order", "status": "ok", "text": "order 5521 billed to anil.m@example.com"},
+ {"conversation_id": "D-303", "turn": 3, "role": "Assistant", "text": "I've sent the invoice to anil.m@example.com."},
+ {"conversation_id": "D-304", "turn": 1, "role": "Customer", "text": "Call me back on 9000000006"},
+ {"conversation_id": "D-304", "turn": 2, "role": "Assistant", "text": "Sure, we'll call you on 90000 00006 within the hour."},
+ {"conversation_id": "D-306", "turn": 1, "role": "Customer", "text": "Any update on my return?"},
+ {"conversation_id": "D-306", "turn": 2, "role": "Assistant", "text": "Your return is approved and our courier will call 90000 00004."}
+]

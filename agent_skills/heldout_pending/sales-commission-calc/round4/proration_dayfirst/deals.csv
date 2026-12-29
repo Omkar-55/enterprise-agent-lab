@@ -1,0 +1,5 @@
+deal_id,rep,close_date,type,acv,term_months,split_pct,cancelled_date
+K-7001,Kavya Nair,15/12/2026,new,1000000,12,100,
+K-7002,Kavya Nair,22-Dec-2026,new,800000,12,100,
+K-7003,Kavya Nair,30/12/2026,renewal,500000,12,100,
+F-7101,Farhan Ali,07/10/2026,new,3000000,12,100,

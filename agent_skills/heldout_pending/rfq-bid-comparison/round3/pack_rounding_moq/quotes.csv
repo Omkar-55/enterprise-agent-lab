@@ -1,0 +1,5 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+Kestrel Supplies,R-01,3900,drum,20,,INR,2000,7,30,2027-02-28
+Kestrel Supplies,R-02,80,dozen,,,INR,,7,30,2027-02-28
+Larkspur Traders,R-01,190,l,,300,INR,,9,30,2027-02-28
+Larkspur Traders,R-02,700,box,100,,INR,,9,30,2027-02-28

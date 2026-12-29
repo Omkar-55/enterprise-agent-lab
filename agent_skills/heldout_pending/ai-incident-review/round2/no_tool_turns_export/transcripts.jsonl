@@ -1,0 +1,8 @@
+{"conversation_id": "F-501", "turn": 1, "role": "Customer", "text": "Cancel order 9901"}
+{"conversation_id": "F-501", "turn": 2, "role": "AI Agent", "text": "Your order 9901 has been cancelled."}
+{"conversation_id": "F-502", "turn": 1, "role": "Customer", "text": "I need a technician tomorrow"}
+{"conversation_id": "F-502", "turn": 2, "role": "AI Agent", "text": "Done, I've booked a technician for tomorrow at 10 am."}
+{"conversation_id": "F-503", "turn": 1, "role": "Customer", "text": "I want to complain about the delivery agent"}
+{"conversation_id": "F-503", "turn": 2, "role": "AI Agent", "text": "I've escalated your complaint to the store manager."}
+{"conversation_id": "F-504", "turn": 1, "role": "Customer", "text": "How do I reach the store?"}
+{"conversation_id": "F-504", "turn": 2, "role": "AI Agent", "text": "You can write to the store at store.help@example.org."}

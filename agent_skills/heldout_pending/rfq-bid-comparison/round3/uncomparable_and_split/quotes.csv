@@ -1,0 +1,6 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+Marigold Pack,W-01,430,each,,,INR,,6,30,2027-02-28
+Marigold Pack,W-02,1500,box,,,INR,,6,30,2027-02-28
+Nightjar Industrial,W-01,480,each,,,INR,3000,8,30,2027-02-28
+Nightjar Industrial,W-02,32,each,,,INR,,8,30,2027-02-28
+Osprey Box Co,W-02,25,each,,,INR,1000,4,30,2027-02-28

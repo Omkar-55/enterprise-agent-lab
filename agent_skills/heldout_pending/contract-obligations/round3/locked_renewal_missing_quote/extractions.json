@@ -1,0 +1,29 @@
+[
+  {
+    "contract_id": "CT-401",
+    "file": "contracts/CT-401_heron.txt",
+    "counterparty": "Heron Analytics Pvt Ltd",
+    "contract_type": "SaaS subscription",
+    "start_date": "2026-01-21",
+    "end_date": "2027-01-20",
+    "auto_renew": true,
+    "renewal_term_months": 12,
+    "non_renewal_notice_days": 30,
+    "termination_convenience_notice_days": 30,
+    "payment_terms_days": 30,
+    "fee": {
+      "amount": 960000,
+      "period": "year",
+      "currency": "INR"
+    },
+    "price_changes": [],
+    "slas": [],
+    "obligations": [],
+    "evidence": {
+      "end_date": "21 January 2026 to 20 January 2027",
+      "auto_renew": "renews automatically for twelve (12) months at a time",
+      "non_renewal_notice_days": "at least thirty (30) days before the term ends",
+      "payment_terms_days": "payable within thirty (30) days of invoice"
+    }
+  }
+]

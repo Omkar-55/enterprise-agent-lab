@@ -1,0 +1,14 @@
+{
+  "feature": "Claims document summariser",
+  "_note": "Made-up figures in INR. The vendor hosts outside India.",
+  "tasks_per_month": 10000,
+  "value_per_task_inr": 50,
+  "requirements": {"min_quality_pct": 80, "data_in_india": "yes", "launch_by_month": 12, "differentiating": "no"},
+  "options": {
+    "build": {"setup_cost_inr": 2000000, "monthly_fixed_inr": 200000, "cost_per_task_inr": 10, "quality_pct": 85,
+              "months_to_launch": 6, "data_in_india": "yes"},
+    "buy": {"setup_cost_inr": 100000, "monthly_fixed_inr": 50000, "cost_per_task_inr": 8, "quality_pct": 88,
+            "months_to_launch": 1, "data_in_india": "no"},
+    "wait": {"months": 3, "expected_cost_drop_pct": 50, "applies_to": "buy"}
+  }
+}

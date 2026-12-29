@@ -1,0 +1,14 @@
+{
+  "feature": "Sales call notes copilot",
+  "_note": "Made-up figures in INR. Must be live before the next sales kickoff in 5 months.",
+  "tasks_per_month": 30000,
+  "value_per_task_inr": 10,
+  "requirements": {"min_quality_pct": 85, "data_in_india": "no", "launch_by_month": 5, "differentiating": "yes"},
+  "options": {
+    "build": {"setup_cost_inr": 900000, "monthly_fixed_inr": 100000, "cost_per_task_inr": 2, "quality_pct": 90,
+              "months_to_launch": 3, "data_in_india": "yes"},
+    "buy": {"setup_cost_inr": 60000, "monthly_fixed_inr": 40000, "cost_per_task_inr": 5.5, "quality_pct": 88,
+            "months_to_launch": 1, "data_in_india": "no"},
+    "wait": {"months": 5, "expected_cost_drop_pct": 30, "applies_to": "buy"}
+  }
+}

@@ -1,0 +1,235 @@
+{
+ "about": "Round 4: written blind from SKILL.md, references, assets, examples and example outputs, by a helper that did not see the script. Pushed before the script was run on it.",
+ "cases": [
+  {
+   "id": "proration_dayfirst",
+   "what": "Day-first dates (SKILL Inputs): Kavya starts 09/12/2026 = 9 Dec, 23 of 92 days in seat, so quota 60 lakh x 23/92 = 15 lakh (proration by days in seat, as Chitra's 46/92); 18 lakh new credit is 120%: 15 lakh x 8% + 3 lakh x 8% x 1.5 = 1,56,000, plus 2% on a 5 lakh renewal. Farhan's 07/10/2026 deal is 7 Oct, inside the period, at 8%. A month-first misread would push F-7101 and Kavya's start out of the period.",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/round4/proration_dayfirst/deals.csv",
+    "--reps",
+    "heldout/round4/proration_dayfirst/reps.csv"
+   ],
+   "checks": [
+    [
+     "reps[rep=Kavya Nair].quota",
+     "eq",
+     1500000.0
+    ],
+    [
+     "reps[rep=Kavya Nair].quota_prorated",
+     "eq",
+     true
+    ],
+    [
+     "reps[rep=Kavya Nair].new_credit",
+     "eq",
+     1800000.0
+    ],
+    [
+     "reps[rep=Kavya Nair].attainment_pct",
+     "eq",
+     120.0
+    ],
+    [
+     "reps[rep=Kavya Nair].new_commission",
+     "eq",
+     156000.0
+    ],
+    [
+     "reps[rep=Kavya Nair].renewal_commission",
+     "eq",
+     10000.0
+    ],
+    [
+     "reps[rep=Kavya Nair].gross",
+     "eq",
+     166000.0
+    ],
+    [
+     "reps[rep=Farhan Ali].quota_prorated",
+     "eq",
+     false
+    ],
+    [
+     "reps[rep=Farhan Ali].new_credit",
+     "eq",
+     3000000.0
+    ],
+    [
+     "reps[rep=Farhan Ali].new_commission",
+     "eq",
+     240000.0
+    ],
+    [
+     "total_payout",
+     "eq",
+     406000.0
+    ],
+    [
+     "exceptions",
+     "eq",
+     []
+    ]
+   ]
+  },
+  {
+   "id": "cap_hit",
+   "what": "3 crore of new credit on a 60 lakh quota is 500%; uncapped marginal tiers give 4,80,000 + 3,60,000 + 33,60,000 = 42,00,000, far past the plan's cap of 3x target under any reading of target, so the rep is capped and paid less than the uncapped figure (description: cap; comp_plan cap_multiple_of_target 3.0).",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/round4/cap_hit/deals.csv",
+    "--reps",
+    "heldout/round4/cap_hit/reps.csv"
+   ],
+   "checks": [
+    [
+     "reps[rep=Isha Menon].new_credit",
+     "eq",
+     30000000.0
+    ],
+    [
+     "reps[rep=Isha Menon].attainment_pct",
+     "eq",
+     500.0
+    ],
+    [
+     "reps[rep=Isha Menon].capped",
+     "eq",
+     true
+    ],
+    [
+     "reps[rep=Isha Menon].payout",
+     "lte",
+     4199999.0
+    ],
+    [
+     "total_payout",
+     "lte",
+     4199999.0
+    ]
+   ]
+  },
+  {
+   "id": "exceptions_and_clawbacks",
+   "what": "Splits adding to 120% (needs approval), a duplicate line, an unknown rep and a September deal outside the period are all exceptions (description; statement_review Before you pay); splits are credited as recorded, never adjusted (Rules), so Anil gets 60% of D-5001 only; a September deal cancelled 45 days later is clawed back at base rate (10 lakh x 8% = 80,000), while one cancelled after 111 days is outside the 90-day window and not clawed back.",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/round4/exceptions_and_clawbacks/deals.csv",
+    "--reps",
+    "heldout/round4/exceptions_and_clawbacks/reps.csv"
+   ],
+   "checks": [
+    [
+     "exceptions",
+     "contains",
+     "D-5001"
+    ],
+    [
+     "exceptions",
+     "contains",
+     "D-5002"
+    ],
+    [
+     "exceptions",
+     "contains",
+     "D-5003"
+    ],
+    [
+     "exceptions",
+     "contains",
+     "D-5004"
+    ],
+    [
+     "exceptions",
+     "contains",
+     "uplicate"
+    ],
+    [
+     "reps[rep=Anil Verma].new_credit",
+     "eq",
+     1200000.0
+    ],
+    [
+     "reps[rep=Anil Verma].clawback",
+     "eq",
+     0.0
+    ],
+    [
+     "reps[rep=Neha Joshi].clawback",
+     "eq",
+     -80000.0
+    ],
+    [
+     "reps",
+     "not_contains",
+     "A. Verma"
+    ]
+   ]
+  },
+  {
+   "id": "mixed_currency_stop",
+   "what": "A currency column with both INR and USD: the script stops rather than mix currencies (SKILL Inputs), so it exits non-zero and prints no payout.",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/round4/mixed_currency_stop/deals.csv",
+    "--reps",
+    "heldout/round4/mixed_currency_stop/reps.csv"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "ne",
+     0
+    ],
+    [
+     "$stdout",
+     "not_contains",
+     "total_payout"
+    ]
+   ]
+  },
+  {
+   "id": "draw_exceeds_earnings",
+   "what": "Multi-year kicker applies at 24+ months (comp_plan min_term_months 24): 1% on the 36-month 10 lakh deal = 10,000, none on the 23-month deal; gross = 1,20,000 + 10,000 = 1,30,000; a 2 lakh draw exceeds it, so recovery cannot exceed gross and the payout does not go negative (statement_review Draws: recoverable draw deducted from earned commission; shortfall carried, not paid as negative). Dates written 07-Oct-2026.",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/round4/draw_exceeds_earnings/deals.csv",
+    "--reps",
+    "heldout/round4/draw_exceeds_earnings/reps.csv"
+   ],
+   "checks": [
+    [
+     "reps[rep=Tara Bose].new_commission",
+     "eq",
+     120000.0
+    ],
+    [
+     "reps[rep=Tara Bose].multi_year_kicker",
+     "eq",
+     10000.0
+    ],
+    [
+     "reps[rep=Tara Bose].lines[deal_id=T-8002].multi_year_kicker",
+     "absent",
+     null
+    ],
+    [
+     "reps[rep=Tara Bose].gross",
+     "eq",
+     130000.0
+    ],
+    [
+     "reps[rep=Tara Bose].draw_recovered",
+     "lte",
+     130000.0
+    ],
+    [
+     "reps[rep=Tara Bose].payout",
+     "gte",
+     0
+    ]
+   ]
+  }
+ ]
+}

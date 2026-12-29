@@ -1,0 +1,6 @@
+action,undo,reaches,max_money_inr,data,per_day,eval_cases,error_rate_pct
+post_in_slack_channel,yes,Slack channel,0,none,20,300,0.1
+export_usage_report,yes,internal,0,telemetry,10,500,0.5
+whatsapp_broadcast,no,WhatsApp group,0,contact list,2,100,0.0
+share_bank_statement,yes,client,0,KYC,5,200,0.0
+forward_to_partner,yes,Partner,0,customer data,30,200,0.5

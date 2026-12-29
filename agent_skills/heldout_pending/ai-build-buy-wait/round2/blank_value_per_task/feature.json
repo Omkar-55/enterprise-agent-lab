@@ -1,0 +1,14 @@
+{
+  "feature": "HR policy question bot",
+  "_note": "Made-up figures in INR. The team has not yet agreed what one answer is worth.",
+  "tasks_per_month": 8000,
+  "value_per_task_inr": "",
+  "requirements": {"min_quality_pct": 85, "data_in_india": "yes", "launch_by_month": 9, "differentiating": "no"},
+  "options": {
+    "build": {"setup_cost_inr": 800000, "monthly_fixed_inr": 60000, "cost_per_task_inr": 1, "quality_pct": 90,
+              "months_to_launch": 3, "data_in_india": "yes"},
+    "buy": {"setup_cost_inr": 40000, "monthly_fixed_inr": 25000, "cost_per_task_inr": 3, "quality_pct": 88,
+            "months_to_launch": 1, "data_in_india": "yes"},
+    "wait": {"months": 3, "expected_cost_drop_pct": 30, "applies_to": "buy"}
+  }
+}
