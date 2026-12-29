@@ -85,3 +85,7 @@ body.show-inspector #inspector { display: block; }
 .a2ui-badge.negative { background: #fde8e6; color: var(--bad); }
 .a2ui-unknown, .a2ui-missing { color: var(--muted); font-size: 12px; }
 @media (max-width: 860px) { body.show-inspector main { grid-template-columns: 1fr; } #inspector { max-height: 40vh; } }
+
+/* Keyboard focus is always visible (every demo inherits this). */
+.a2ui-surface :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.a2ui-tabbody:focus-visible { outline-offset: 4px; }

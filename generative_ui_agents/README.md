@@ -69,7 +69,7 @@ The test sets were seen once before this round's changes, so treat their numbers
 | [Quality deviation](./quality_deviation_agent) | Manufacturing quality | Non-conformance report from an operator's message: severity from the control plan, every batch since the last good check (shipped ones flagged), no "use as is" on safety parts, close only when complete | 8120 |
 | [Bank reconciliation](./bank_reconciliation_agent) | Finance month-end close | **Live updates:** a long reconciliation streams batch by batch into one surface; pause, correct a rule in words, earlier exceptions re-checked, resume; duplicates never auto-matched | 8121 |
 
-Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire.
+Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire. The renderer handles keyboard and screen readers for every demo: tabs follow the WAI-ARIA pattern (one tab stop, arrow keys, Home and End), a disabled button says why, field errors are tied to their fields and announced, status badges announce changes, charts and KPI tiles have names, and keyboard focus is always visible. An optional server-sent event stream lets a long-running agent update its screen as it works.
 
 ## Quick start
 
@@ -108,7 +108,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 173 Python tests across the twenty-one demos (mock mode plus scripted fake models for the LLM paths), 16 browser tests in jsdom (A2UI renderer and three MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-one servers started and answered real HTTP requests; the bank reconciliation stream was also driven in headless Chromium.
+- **Tested in a sandbox:** 173 Python tests across the twenty-one demos (mock mode plus scripted fake models for the LLM paths), 25 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and three MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-one servers started and answered real HTTP requests; the bank reconciliation stream was also driven in headless Chromium.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

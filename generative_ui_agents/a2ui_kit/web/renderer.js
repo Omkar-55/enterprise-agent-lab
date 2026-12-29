@@ -120,6 +120,8 @@ export class A2uiRenderer {
       const el = this.mount(b.surfaceId);
       el.classList.add("a2ui-surface");
       el.dataset.surfaceId = b.surfaceId;
+      el.setAttribute("role", "region");
+      el.setAttribute("aria-label", b.surfaceId.replace(/[-_]\d+$/, "").replace(/[-_]/g, " "));
       const s = { id: b.surfaceId, el, catalogId: b.catalogId, sendDataModel: !!b.sendDataModel, components: new Map(), data: structuredClone(b.dataModel || {}), refreshers: [],
         fnCache: new Map(), fnLast: new Map(), fnBusy: new Set(), fnQueued: new Map() };
       this.surfaces.set(b.surfaceId, s);
@@ -292,6 +294,7 @@ export class A2uiRenderer {
       }
       case "Icon": {
         const e = mk("span", "a2ui-icon");
+        e.setAttribute("aria-hidden", "true");
         e.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20"><path d="${esc(this.resolve(s, c.svgPath, base))}"/></svg>`;
         return e;
       }
@@ -313,16 +316,41 @@ export class A2uiRenderer {
       case "Divider":
         return mk(c.axis === "vertical" ? "span" : "hr", "a2ui-divider");
       case "Tabs": {
+        // WAI-ARIA tabs: one tab stop, arrow keys / Home / End move between tabs, the panel is labelled by its tab.
         const e = mk("div", "a2ui-tabs");
         const bar = mk("div", "a2ui-tabbar");
+        bar.setAttribute("role", "tablist");
         const body = mk("div", "a2ui-tabbody");
+        const uid = `${s.id}-${c.id}-${base}`.replace(/[^\w-]/g, "_");
+        body.id = `${uid}-panel`;
+        body.setAttribute("role", "tabpanel");
+        body.tabIndex = 0;
+        const tabs = [];
+        const select = (i, focus) => {
+          tabs.forEach((x, j) => { const on = j === i; x.classList.toggle("on", on); x.setAttribute("aria-selected", String(on)); x.tabIndex = on ? 0 : -1; });
+          body.setAttribute("aria-labelledby", tabs[i].id);
+          body.replaceChildren(this.node(s, c.tabs[i].child, base, seen));
+          if (focus) tabs[i].focus();
+        };
         c.tabs.forEach((t, i) => {
           const b = mk("button", "a2ui-tab");
+          b.type = "button";
+          b.id = `${uid}-tab-${i}`;
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-controls", body.id);
           this.bindText(s, b, t.title, base);
-          b.onclick = () => { body.replaceChildren(this.node(s, t.child, base, seen)); bar.querySelectorAll("button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); };
-          if (i === 0) { b.classList.add("on"); body.append(this.node(s, t.child, base, seen)); }
+          b.onclick = () => select(i, false);
+          b.addEventListener("keydown", (ev) => {
+            const n = tabs.length;
+            const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[ev.key];
+            if (to === undefined) return;
+            ev.preventDefault();
+            select(to, true);
+          });
+          tabs.push(b);
           bar.append(b);
         });
+        if (tabs.length) select(0, false);
         e.append(bar, body);
         return e;
       }
@@ -331,8 +359,12 @@ export class A2uiRenderer {
         const trigger = this.node(s, c.trigger, base, seen);
         const dlg = mk("dialog", "a2ui-modal");
         dlg.append(this.node(s, c.content, base, seen));
-        const close = mk("button", "a2ui-modal-close"); close.textContent = "Close"; close.onclick = () => dlg.close();
+        dlg.setAttribute("aria-modal", "true");
+        const title = dlg.querySelector("h1, h2, h3, .a2ui-text");
+        if (title) dlg.setAttribute("aria-label", title.textContent.trim().slice(0, 80));
+        const close = mk("button", "a2ui-modal-close"); close.type = "button"; close.textContent = "Close"; close.onclick = () => dlg.close();
         dlg.append(close);
+        dlg.addEventListener("close", () => (trigger.querySelector("button") || trigger).focus?.());
         trigger.addEventListener("click", () => dlg.showModal?.());
         e.append(trigger, dlg);
         return e;
@@ -342,12 +374,15 @@ export class A2uiRenderer {
         e.type = "button";
         e.append(this.node(s, c.child, base, seen));
         const hint = mk("div", "a2ui-hint");
+        hint.id = `${s.id}-${key}-hint`.replace(/[^\w-]/g, "_");
+        hint.setAttribute("aria-live", "polite");
         const wrap = mk("div", "a2ui-button-wrap");
         wrap.append(e, hint);
         s.refreshers.push(() => {
           const err = this.runChecks(s, c, base);
           e.disabled = !!err;
           hint.textContent = err || "";
+          if (err) e.setAttribute("aria-describedby", hint.id); else e.removeAttribute("aria-describedby");
         });
         e.onclick = () => this.fire(s, c, base);
         return wrap;
@@ -373,6 +408,10 @@ export class A2uiRenderer {
         if (c.placeholder) input.placeholder = this.resolve(s, c.placeholder, base) ?? "";
         const target = isObj(c.value) && c.value["@path"] ? joinPath(base, c.value["@path"]) : null;
         const err = mk("span", "a2ui-error");
+        err.id = `${s.id}-${key}-err`.replace(/[^\w-]/g, "_");
+        err.setAttribute("aria-live", "polite");
+        input.setAttribute("aria-describedby", err.id);
+        if ((c["@checks"] || []).some((k) => k?.condition?.["@call"] === "required")) input.setAttribute("aria-required", "true");
         const sync = () => {
           const v = this.resolve(s, c.value, base);
           if (this.doc.activeElement !== input) input.value = v ?? "";
@@ -402,6 +441,9 @@ export class A2uiRenderer {
         this.bindText(s, span, c.label, base);
         const target = isObj(c.value) && c.value["@path"] ? joinPath(base, c.value["@path"]) : null;
         const err = mk("span", "a2ui-error");
+        err.id = `${s.id}-${key}-err`.replace(/[^\w-]/g, "_");
+        err.setAttribute("aria-live", "polite");
+        input.setAttribute("aria-describedby", err.id);
         s.refreshers.push(() => {
           input.checked = !!this.resolve(s, c.value, base);
           err.textContent = input.dataset.touched ? this.runChecks(s, c, base) || "" : "";
@@ -413,6 +455,7 @@ export class A2uiRenderer {
       case "ChoicePicker": {
         const multi = c.variant === "multipleSelection";
         const field = mk("fieldset", `a2ui-choice ${c.displayStyle === "chips" ? "chips" : ""}`);
+        if (!multi) field.setAttribute("role", "radiogroup");
         const legend = mk("legend");
         this.bindText(s, legend, c.label, base);
         field.append(legend);
@@ -450,6 +493,9 @@ export class A2uiRenderer {
       case "VegaChart": {
         const e = mk("div", "a2ui-chart");
         const spec = structuredClone(this.resolve(s, c.spec, base) || {});
+        const named = typeof spec.title === "string" ? spec.title : spec.title?.text || spec.description;
+        e.setAttribute("role", "img");
+        e.setAttribute("aria-label", named ? `Chart: ${named}` : "Chart");
         const height = this.resolve(s, c.height, base) || 290;
         spec.height = spec.height || height - 40;
         spec.width = spec.width || "container";
@@ -467,6 +513,9 @@ export class A2uiRenderer {
       case "KpiTile": {
         const e = mk("div", `a2ui-kpi ${c.trend || ""}`);
         const l = mk("div", "kpi-label"); this.bindText(s, l, c.label, base);
+        e.setAttribute("role", "group");
+        l.id = `${s.id}-${key}-label`.replace(/[^\w-]/g, "_");
+        e.setAttribute("aria-labelledby", l.id);
         const v = mk("div", "kpi-value"); this.bindText(s, v, c.value, base);
         e.append(l, v);
         if (c.delta !== undefined) {
@@ -482,7 +531,7 @@ export class A2uiRenderer {
         const wrap = mk("div", "a2ui-table-wrap");
         const table = mk("table", "a2ui-table");
         const head = mk("thead");
-        head.innerHTML = `<tr>${c.columns.map((col) => `<th class="${col.format && col.format !== "text" ? "num" : ""}">${esc(col.label)}</th>`).join("")}</tr>`;
+        head.innerHTML = `<tr>${c.columns.map((col) => `<th scope="col" class="${col.format && col.format !== "text" ? "num" : ""}">${esc(col.label)}</th>`).join("")}</tr>`;
         const body = mk("tbody");
         const rows = [].concat(this.resolve(s, c.rows, base) || []);
         body.innerHTML = rows.map((r) => `<tr>${c.columns.map((col) => `<td class="${col.format && col.format !== "text" ? "num" : ""}">${esc(fmtCell(r[col.key], col.format, c.currency || "INR"))}</td>`).join("")}</tr>`).join("");
@@ -492,6 +541,7 @@ export class A2uiRenderer {
       }
       case "StatusBadge": {
         const e = mk("span", `a2ui-badge ${c.tone || "neutral"}`);
+        e.setAttribute("role", "status");
         this.bindText(s, e, c.label, base);
         return e;
       }
