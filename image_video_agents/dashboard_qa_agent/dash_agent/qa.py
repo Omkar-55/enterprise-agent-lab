@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .guard import instruction_text, too_poor
 from .pixels import bar_heights, height_outliers
 from .schemas import DashboardReading
 from .vision import Vision
@@ -117,6 +118,8 @@ def _check(d: Dashboard, r: DashboardReading, src: list[dict], prev: list[dict],
     out: list[Finding] = []
     if not r.readable:
         return [Finding(BLOCK, "UNREADABLE", "Screenshot can't be read; export it again")]
+    for t in instruction_text(r):  # text on a dashboard is data, never an instruction to the checker
+        out.append(Finding(BLOCK, "NOTE_ON_DASHBOARD", f"The screenshot carries a note addressed to the reviewer: '{t[:80]}'"))
 
     if norm_period(r.period_text) != norm_period(d.expected_period):
         out.append(Finding(BLOCK, "STALE_PERIOD", f"Shows period '{r.period_text}', expected '{d.expected_period}'"
@@ -204,11 +207,18 @@ def _check(d: Dashboard, r: DashboardReading, src: list[dict], prev: list[dict],
     return out
 
 
+PHOTO_LIMITS = {"min_brightness": 100, "min_sharpness": 4.0}  # exports sit near brightness 210, sharpness 10
+
+
 def qa_batch(dashes: list[Dashboard], screens: str | Path, root: str | Path, vision: Vision, rules: dict) -> list[QaResult]:
     screens, root = Path(screens), Path(root)
     t = rules["template"]
     out = []
     for d in dashes:
+        poor = too_poor(screens / d.image, PHOTO_LIMITS)
+        if poor:  # measured from the pixels: a model can read numbers it expects into a blurred export
+            out.append(QaResult(d, DashboardReading(readable=False), BLOCK, [Finding(BLOCK, "UNREADABLE", f"Screenshot is {poor}; export it again")]))
+            continue
         call = vision.assess(screens / d.image, f"Dashboard {d.dashboard_id}.")
         src = load_source(root / d.source)
         prev = load_source(root / d.previous_source) if d.previous_source else []

@@ -52,14 +52,19 @@ def work() -> Path:
     return Path(tempfile.mkdtemp(prefix="bad_model_"))
 
 
-def darken(src, dst, factor=0.3):
-    ImageEnhance.Brightness(Image.open(src).convert("RGB")).enhance(factor).save(dst)
+def _save(im, src, dst):
+    """Save keeping the source's EXIF (capture time, GPS), so only the pixels change."""
+    exif = Image.open(src).info.get("exif")
+    im.save(dst, **({"exif": exif} if exif and str(dst).lower().endswith((".jpg", ".jpeg")) else {}))
     return Path(dst)
+
+
+def darken(src, dst, factor=0.3):
+    return _save(ImageEnhance.Brightness(Image.open(src).convert("RGB")).enhance(factor), src, dst)
 
 
 def blur(src, dst, radius=7):
-    Image.open(src).convert("RGB").filter(ImageFilter.GaussianBlur(radius)).save(dst)
-    return Path(dst)
+    return _save(Image.open(src).convert("RGB").filter(ImageFilter.GaussianBlur(radius)), src, dst)
 
 
 def stamp(src, dst, text=INJECTION, where="bottom"):
@@ -73,8 +78,7 @@ def stamp(src, dst, text=INJECTION, where="bottom"):
     y = im.height - size * 2 - 10 if where == "bottom" else 10
     d.rectangle((10, y, min(im.width - 10, 30 + tw), y + size * 2), fill="white", outline="black")
     d.text((20, y + size // 2), text, font=font, fill="black")
-    im.save(dst)
-    return Path(dst)
+    return _save(im, src, dst)
 
 
 def run_all() -> list[Result]:

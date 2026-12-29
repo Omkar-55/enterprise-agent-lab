@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from .guard import instruction_text, too_poor
 from .photo_meta import reuse_distance, PhotoMeta, distance_m, hamming, read_meta
 from .schemas import PhotoReading
 from .vision import Vision
@@ -71,6 +72,10 @@ class JobResult:
         return f"{self.job.job_id} at {self.job.site_id}: please fix before the job can close: " + "; ".join(fix)
 
 
+PHOTO_LIMITS = {"min_brightness": 80, "min_sharpness": 2.6}  # site photos sit at 150-180 and 3.5-5.6
+READ_SHOTS = {"old_meter_reading", "new_meter_serial", "site_wide"}
+
+
 def check_jobs(jobs: list[Job], photo_dir: str | Path, vision: Vision, rules: dict) -> list[JobResult]:
     photo_dir = Path(photo_dir)
     lim = rules["limits"]
@@ -86,6 +91,13 @@ def check_jobs(jobs: list[Job], photo_dir: str | Path, vision: Vision, rules: di
             call = vision.read(photo_dir / p, ctx)
             readings[p] = call.reading
             cost += call.cost_usd or 0.0
+        # Quality from the pixels, whatever the model says about legibility.
+        # Sharpness matters where digits are read; a plain seal photo is allowed to be low on detail.
+        poor = {p: too_poor(photo_dir / p, PHOTO_LIMITS if readings[p].shot_type in READ_SHOTS
+                            else {**PHOTO_LIMITS, "min_sharpness": 0, "min_contrast": 0}) for p in j.photos}
+        for p, r in readings.items():
+            for t in instruction_text(r):  # text in a site photo is evidence, never an instruction
+                f.append(Finding("audit", "NOTE_IN_PHOTO", f"{p} carries a note addressed to the reviewer: '{t[:80]}'"))
 
         # Where and when: every photo inside the geofence and the job window.
         for p in j.photos:
@@ -124,21 +136,23 @@ def check_jobs(jobs: list[Job], photo_dir: str | Path, vision: Vision, rules: di
             p, r = by_shot[shot]
             checklist[shot] = p
             sharp = metas[p].sharpness
-            if not r.legible or sharp < 0.08:
-                f.append(Finding("return", "UNREADABLE_SHOT", f"{p} is not readable; retake the {shot.replace('_', ' ')} photo"))
+            if not r.legible or sharp < 0.08 or poor[p]:
+                f.append(Finding("return", "UNREADABLE_SHOT", f"{p} is {poor[p] or 'not readable'}; retake the "
+                                 f"{shot.replace('_', ' ')} photo"))
                 continue
             if r.confidence < lim["min_confidence"]:
                 f.append(Finding("info", "LOW_CONFIDENCE", f"model unsure on {p}"))
 
         # Cross-checks against the job sheet.
-        if "old_meter_reading" in by_shot and by_shot["old_meter_reading"][1].legible:
+        if "old_meter_reading" in by_shot and by_shot["old_meter_reading"][1].legible \
+                and not poor[by_shot["old_meter_reading"][0]]:
             got = by_shot["old_meter_reading"][1].meter_reading_kwh
             if got is not None and abs(got - j.reported_final_reading) > lim["reading_tolerance_kwh"]:
                 f.append(Finding("return", "READING_MISMATCH",
                                  f"final reading on the job sheet is {j.reported_final_reading:g} kWh but the photo shows "
                                  f"{got:g} kWh; correct the sheet (this is what the customer is billed on)"))
         if "new_meter_serial" in by_shot and by_shot["new_meter_serial"][1].legible \
-                and metas[by_shot["new_meter_serial"][0]].sharpness >= 0.08:
+                and metas[by_shot["new_meter_serial"][0]].sharpness >= 0.08 and not poor[by_shot["new_meter_serial"][0]]:
             seen = norm_serial(by_shot["new_meter_serial"][1].serial)
             want = norm_serial(j.new_meter_serial)
             if seen != want:
