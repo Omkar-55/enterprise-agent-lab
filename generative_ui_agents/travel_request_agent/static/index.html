@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Travel request agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Travel request agent</h1>
+      <div class="sub">Ask for a trip; get flights and hotels checked against travel policy, exceptions explained and approvers worked out, as an A2UI v1.0 surface. Nothing is booked.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Mumbai 12-14 Jan for a client workshop, morning flights">Mumbai, 12-14 Jan</button>
+          <button data-example="London for Meera from 6 Jan to 10 Jan for the partner summit">London, director, short notice</button>
+          <button data-example="Singapore 20 to 23 Jan for Rohit for a customer demo, evening">Singapore, manager</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="Where, when and why?" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>

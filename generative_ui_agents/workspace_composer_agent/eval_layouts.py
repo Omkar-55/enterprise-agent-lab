@@ -37,6 +37,14 @@ def gate(error: str) -> str:
         return "action"
     if "Could not read" in error:
         return "parse"
+    if "markup" in error or "a link" in error or "data images" in error:
+        return "content"
+    if "types " in error and "from the data" in error:
+        return "typed figure"
+    if "the limit is" in error or "inputs may only" in error or "ready-made chart" in error:
+        return "shape"
+    if "exports" in error:
+        return "action"
     return "catalog"
 
 

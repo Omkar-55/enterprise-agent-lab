@@ -1,7 +1,7 @@
 """Workspace composer: describe the screen you want, the model builds it.
 
 Unlike the other demos, the model writes the A2UI components itself (freeform
-generative UI). `composer.py` puts every draft through three gates and asks
+generative UI). `composer.py` puts every draft through a set of gates and asks
 the model to repair failures. Each answer shows two surfaces: the workspace,
 and a small guardrail report with every attempt.
 """
