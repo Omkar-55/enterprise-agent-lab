@@ -118,5 +118,6 @@
    ]
   }
  ],
- "first_run": "2 of 3"
+ "first_run": "2 of 3",
+ "notes": "Rounds 1 and 2 were both used to make fixes: the skill now reads its inputs through the shared readers in agent_skills/shared/_messy.py (names, codes, dates, times, amounts, yes/no), plus fixes for the misses here. Both rounds now count as seen, so their after-fix scores are on the files the fixes were made from and are not a fresh test."
 }

@@ -32,6 +32,9 @@ from datetime import datetime as _dt
 from datetime import date, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _messy as messy  # noqa: E402  shared readers, see agent_skills/shared/_messy.py
+
 
 _NUM_WITH_COMMAS = re.compile(r"-?\d{1,3}(,\d{2,3})+(\.\d+)?")
 _PLAIN_NUM = re.compile(r"\d+(\.\d+)?")
@@ -172,12 +175,14 @@ def anomalies(rows, as_of, th):
 def waste(resources, th):
     out = []
     for r in resources:
-        cost = float(r.get("monthly_cost") or 0)
-        t = r.get("type", "")
+        rid = r.get("resource_id", "?")
+        cost = messy.amount(r.get("monthly_cost"), f"{rid} monthly_cost") or 0.0
+        t = messy.snake(r.get("type", ""))
+        cpu = messy.percent(r.get("avg_cpu_pct_14d"), f"{rid} avg_cpu_pct_14d")  # 2.1 or 2.1%
         reason = None
-        if t == "vm" and r.get("avg_cpu_pct_14d") and float(r["avg_cpu_pct_14d"]) < th["idle_cpu_pct"]:
-            reason = f"average CPU {r['avg_cpu_pct_14d']}% over 14 days"
-        elif t == "disk" and r.get("attached", "").lower() == "no":
+        if t == "vm" and cpu is not None and cpu < th["idle_cpu_pct"]:
+            reason = f"average CPU {cpu:g}% over 14 days"
+        elif t == "disk" and messy.yes_no(r.get("attached")) is False:  # no, No, N, false
             reason = "disk not attached to any machine"
         elif t == "snapshot" and int(r.get("age_days") or 0) > th["snapshot_max_age_days"]:
             reason = f"snapshot is {r['age_days']} days old"
@@ -202,7 +207,9 @@ def budget(rows, budgets, as_of):
                 last7[team] += float(r["cost"])
     remaining = dim - as_of.day
     out = []
-    b = {x["team"]: float(x["monthly_budget"]) for x in budgets}
+    spelled = {messy.key(t): t for t in mtd}  # a budget for Payments is the payments team's budget
+    b = {spelled.get(messy.key(x["team"]), x["team"].strip()): messy.amount(x["monthly_budget"], f"budget for {x['team']}")
+         for x in budgets}
     for team in sorted(set(mtd) | set(b)):
         proj = mtd[team] + last7[team] / 7 * remaining
         bud = b.get(team)

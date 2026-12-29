@@ -22,6 +22,9 @@ from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _messy as messy  # noqa: E402  shared readers, see agent_skills/shared/_messy.py
+
 
 _NUM_WITH_COMMAS = re.compile(r"-?\d{1,3}(,\d{2,3})+(\.\d+)?")
 _PLAIN_NUM = re.compile(r"\d+(\.\d+)?")
@@ -74,8 +77,25 @@ DEFAULT_RULES = Path(__file__).resolve().parent.parent / "assets" / "rules.json"
 
 
 def read(path):
+    """Rows with the ways rosters are written read the same: e01 is E01, 04/01/2027 is 2027-01-04 (day first),
+    6:00 AM is 06:00, 'Forklift, First Aid' is forklift;first_aid, ₹220 is 220. An unreadable value stops the run."""
     with open(path, newline="", encoding="utf-8-sig") as f:
-        return [{k: (v or "").strip() for k, v in r.items()} for r in CleanDictReader(f)]
+        rows = [{k: (v or "").strip() for k, v in r.items()} for r in CleanDictReader(f)]
+    for r in rows:
+        where = f"{Path(path).name} {r.get('employee_id', '?')}"
+        if "employee_id" in r:
+            r["employee_id"] = messy.code(r["employee_id"])
+        if r.get("date"):
+            r["date"] = messy.parse_date(r["date"], f"{where} date").isoformat()
+        for k in ("start", "end"):
+            if r.get(k):
+                h, m = messy.parse_time(r[k], f"{where} {k}")
+                r[k] = f"{h % 24:02d}:{m:02d}"
+        if "skills" in r:
+            r["skills"] = ";".join(messy.snake(x) for x in messy.split_list(r["skills"]))
+        if r.get("hourly_rate"):
+            r["hourly_rate"] = str(messy.amount(r["hourly_rate"], f"{where} hourly_rate"))
+    return rows
 
 
 def span(r):

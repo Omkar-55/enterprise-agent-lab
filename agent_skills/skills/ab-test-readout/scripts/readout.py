@@ -23,6 +23,9 @@ import math
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _messy as messy  # noqa: E402  shared readers, see agent_skills/shared/_messy.py
+
 SRM_ALPHA = 0.001
 
 
@@ -123,7 +126,51 @@ def holm(pvals, alpha):
     return out
 
 
+DIRECTIONS = ("lower_is_better", "higher_is_better")
+
+
+def normalise(exp):
+    """An experiment file as people write it read the same: counts as text ("50,112"), arm names in another case
+    (Control), an expected split in percent (50/50), directions written "lower is better". A split that adds up to
+    neither 1 nor 100, or a direction that is neither, stops the run."""
+    exp = json.loads(json.dumps(exp))
+    split = exp.get("expected_split") or {}
+    names = list(split) or [exp.get("control", "control")]
+    variants = {}
+    for k, v in exp["variants"].items():
+        name = messy.match(k, names) or k
+        if name in variants:
+            raise ValueError(f"two arms are both {name!r}")
+        v["users"] = messy.integer(v["users"], f"{k} users")
+        for mk, m in v.get("metrics", {}).items():
+            for f in ("successes", "n"):
+                if f in m:
+                    m[f] = messy.integer(m[f], f"{k} {mk} {f}")
+            for f in ("mean", "sd"):
+                if f in m:
+                    m[f] = messy.amount(m[f], f"{k} {mk} {f}")
+        variants[name] = v
+    exp["variants"] = variants
+    if exp.get("control"):
+        exp["control"] = messy.match(exp["control"], variants) or exp["control"]
+    if split:
+        vals = {k: messy.percent(v, f"expected_split {k}") for k, v in split.items()}
+        total = sum(vals.values())
+        if abs(total - 100) < 0.5:
+            vals = {k: v / 100 for k, v in vals.items()}
+        elif abs(total - 1) > 0.005:
+            raise ValueError(f"expected_split adds up to {total:g}; write shares that add up to 1 (or 100)")
+        exp["expected_split"] = vals
+    for g, rule in (exp.get("guardrails") or {}).items():
+        d = messy.match(rule.get("direction"), DIRECTIONS)
+        if d is None:
+            raise ValueError(f"guardrail {g}: direction {rule.get('direction')!r}; use lower_is_better or higher_is_better")
+        rule["direction"] = d
+    return exp
+
+
 def readout(exp, alpha=0.05):
+    exp = normalise(exp)
     variants = exp["variants"]
     ctrl_name = exp.get("control", "control")
     treatments = [k for k in variants if k != ctrl_name]
@@ -220,7 +267,7 @@ def main(argv=None):
         if a.cmd == "plan":
             print(json.dumps(plan(a.baseline, a.relative_mde, a.alpha, a.power, a.arms), indent=2))
             return 0
-        res = readout(json.loads(a.experiment.read_text()), a.alpha)
+        res = readout(messy.read_json(a.experiment), a.alpha)
     except (KeyError, ValueError, FileNotFoundError, ZeroDivisionError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

@@ -24,6 +24,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _messy as messy  # noqa: E402  shared readers, see agent_skills/shared/_messy.py
+
 HERE = Path(__file__).resolve().parent.parent
 PERIOD_COLS = ("period", "week", "date", "month")
 ITEM_COLS = ("item", "sku", "product", "item_id")
@@ -48,11 +51,21 @@ def pick(header, options, what, path):
 
 
 def num(s, where):
-    s = (s or "").replace(",", "")
+    try:  # 1,021 and ₹180 read; n/a, - and text stop the run instead of counting as zero demand
+        v = messy.amount(s, where)
+    except ValueError as e:
+        raise InputError(f"{e}; leave the cell blank if there is no figure for that period") from None
+    if v is None:
+        raise InputError(f"{where}: blank")
+    return v
+
+
+def period(s):
+    """A week or day written 2026-10-05 or 05/10/2026 is the same period; month labels like 2026-10 stay as written."""
     try:
-        return float(s)
+        return messy.parse_date(s).isoformat()
     except ValueError:
-        raise InputError(f"{where}: {s!r} is not a number") from None
+        return s.strip()
 
 
 def load_series(path, value_cols):
@@ -63,7 +76,7 @@ def load_series(path, value_cols):
     for i, r in enumerate(rows, start=2):
         if not r.get(vc):
             continue
-        key = (r[ic], r[pc])
+        key = (messy.code(r[ic]), period(r[pc]))  # sku-a is SKU-A
         out[key] = out.get(key, 0.0) + num(r[vc], f"{path} line {i}")
     return out
 
@@ -203,8 +216,8 @@ def main(argv=None):
             ic = pick(header, ITEM_COLS, "item", a.items)
             for r in rows:
                 if r.get("unit_cost"):
-                    cost[r[ic]] = num(r["unit_cost"], a.items)
-                names[r[ic]] = r.get("description", "")
+                    cost[messy.code(r[ic])] = num(r["unit_cost"], a.items)
+                names[messy.code(r[ic])] = r.get("description", "")
         res = backtest(actuals, forecasts, pol, cost, names)
     except (InputError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)

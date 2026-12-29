@@ -31,6 +31,9 @@ import sqlite3
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _messy as messy  # noqa: E402  shared readers, see agent_skills/shared/_messy.py
+
 HERE = Path(__file__).resolve().parent.parent
 DEFAULT_METRICS = HERE / "assets" / "metrics.json"
 DEFAULT_FIXTURE = HERE / "examples" / "fixture"
@@ -164,7 +167,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     plist = [(f"{s_} to {e_}", s_, e_) for s_, e_ in a.period] if a.period else None
     try:
-        res = check(a.metric, a.sql.read_text(encoding="utf-8"), json.loads(a.metrics.read_text()),
+        res = check(a.metric, messy.strip_fences(messy.read_text(a.sql)), json.loads(a.metrics.read_text()),
                     load_fixture(a.fixture), plist)
     except (KeyError, FileNotFoundError, json.JSONDecodeError) as e:
         print(f"error: {e}", file=sys.stderr)

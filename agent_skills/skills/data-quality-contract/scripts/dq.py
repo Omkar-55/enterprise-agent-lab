@@ -27,12 +27,37 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _messy as messy  # noqa: E402  shared readers, see agent_skills/shared/_messy.py
+
 SAMPLE = 5
 
 
-def read(path):
+def read(path, notes=None):
+    """Rows as dicts. Header names are trimmed and, where written another way (LOAN_ID, Loan Id), read as
+    snake_case; rows that are only commas are dropped. Each such change is written to `notes`, so the report says
+    what was read differently from the file, rather than failing every check or hiding the change."""
+    notes = [] if notes is None else notes
     with open(path, newline="", encoding="utf-8-sig") as f:
-        return list(csv.DictReader(f))
+        r = list(csv.reader(f))
+    if not r:
+        return []
+    header = []
+    for h in r[0]:
+        h2 = h.strip()
+        if h2 and h2 != messy.snake(h2):
+            notes.append(f"header {h2!r} read as {messy.snake(h2)!r}")
+            h2 = messy.snake(h2)
+        header.append(h2)
+    rows, blank = [], 0
+    for cells in r[1:]:
+        if not any(c.strip() for c in cells):
+            blank += 1
+            continue
+        rows.append({h: (cells[i] if i < len(cells) else "") for i, h in enumerate(header)})
+    if blank:
+        notes.append(f"{blank} empty row(s) dropped")
+    return rows
 
 
 def is_type(v, t):
@@ -196,7 +221,8 @@ def main(argv=None):
     pr.add_argument("data", type=Path)
     a = p.parse_args(argv)
     try:
-        rows = read(a.data)
+        notes = []
+        rows = read(a.data, notes)
         if a.cmd == "profile":
             print(json.dumps(profile(rows), indent=2))
             return 0
@@ -204,6 +230,8 @@ def main(argv=None):
         prev = json.loads(a.previous.read_text()) if a.previous else None
         as_of = datetime.fromisoformat(a.as_of) if a.as_of else None
         res = check(rows, contract, a.contract.parent, prev, as_of)
+        if notes:
+            res["read_notes"] = notes
     except (FileNotFoundError, KeyError, ValueError, re.error) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

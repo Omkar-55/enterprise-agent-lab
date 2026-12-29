@@ -3,28 +3,28 @@
     {
       "id": "pasted_in_fences",
       "what": "Correct query pasted inside ```sql fences",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "verdict eq \"pass\"",
-          "ok": false,
-          "got": "fail"
+          "ok": true,
+          "got": "pass"
         }
       ]
     },
     {
       "id": "bom_crlf",
       "what": "Correct query saved with a byte-order mark and Windows line ends",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "verdict eq \"pass\"",
-          "ok": false,
-          "got": "fail"
+          "ok": true,
+          "got": "pass"
         }
       ]
     },

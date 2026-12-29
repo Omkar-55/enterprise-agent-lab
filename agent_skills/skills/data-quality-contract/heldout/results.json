@@ -32,7 +32,7 @@
     {
       "id": "header_spaces",
       "what": "Header written with a space after each comma",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 1,
       "checks": [
@@ -43,8 +43,8 @@
         },
         {
           "check": "checks_run eq 27",
-          "ok": false,
-          "got": 14
+          "ok": true,
+          "got": 27
         },
         {
           "check": "failed[check=primary_key_unique].failed_rows eq 1",
@@ -118,7 +118,7 @@
     {
       "id": "trailing_empty_rows",
       "what": "Empty rows (just commas) at the end of the extract",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 1,
       "checks": [
@@ -139,15 +139,15 @@
         },
         {
           "check": "rows eq 180",
-          "ok": false,
-          "got": 182
+          "ok": true,
+          "got": 180
         }
       ]
     },
     {
       "id": "header_upper_case",
       "what": "Header written in capitals (LOAN_ID, CUSTOMER_ID)",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 1,
       "checks": [
@@ -158,13 +158,13 @@
         },
         {
           "check": "checks_run eq 27",
-          "ok": false,
-          "got": 12
+          "ok": true,
+          "got": 27
         },
         {
           "check": "failed[check=primary_key_unique].failed_rows eq 1",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 1
         },
         {
           "check": "rows eq 180",

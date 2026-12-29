@@ -3,23 +3,23 @@
     {
       "id": "doc_type_words",
       "what": "Document types written Aadhaar Card, PAN Card, Photo",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "counts eq {\"complete\": 1, \"action_needed\": 1, \"blocked\": 4}",
-          "ok": false,
+          "ok": true,
           "got": {
-            "complete": 0,
-            "action_needed": 0,
-            "blocked": 6
+            "complete": 1,
+            "action_needed": 1,
+            "blocked": 4
           }
         },
         {
           "check": "files[customer_id=CU-201].status eq \"complete\"",
-          "ok": false,
-          "got": "blocked"
+          "ok": true,
+          "got": "complete"
         },
         {
           "check": "files[customer_id=CU-202].status eq \"blocked\"",
@@ -43,52 +43,56 @@
         },
         {
           "check": "files[customer_id=CU-206].status eq \"action_needed\"",
-          "ok": false,
-          "got": "blocked"
+          "ok": true,
+          "got": "action_needed"
         }
       ]
     },
     {
       "id": "dates_day_first",
       "what": "Dates of birth, expiry and last KYC written day first",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "counts eq {\"complete\": 1, \"action_needed\": 1, \"blocked\": 4}",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": {
+            "complete": 1,
+            "action_needed": 1,
+            "blocked": 4
+          }
         },
         {
           "check": "files[customer_id=CU-201].status eq \"complete\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "complete"
         },
         {
           "check": "files[customer_id=CU-202].status eq \"blocked\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "blocked"
         },
         {
           "check": "files[customer_id=CU-203].status eq \"blocked\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "blocked"
         },
         {
           "check": "files[customer_id=CU-204].status eq \"blocked\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "blocked"
         },
         {
           "check": "files[customer_id=CU-205].status eq \"blocked\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "blocked"
         },
         {
           "check": "files[customer_id=CU-206].status eq \"action_needed\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "action_needed"
         }
       ]
     },
@@ -145,44 +149,48 @@
     {
       "id": "risk_segment_case",
       "what": "Risk written High, segment written Individual",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "counts eq {\"complete\": 1, \"action_needed\": 1, \"blocked\": 4}",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": {
+            "complete": 1,
+            "action_needed": 1,
+            "blocked": 4
+          }
         },
         {
           "check": "files[customer_id=CU-201].status eq \"complete\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "complete"
         },
         {
           "check": "files[customer_id=CU-202].status eq \"blocked\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "blocked"
         },
         {
           "check": "files[customer_id=CU-203].status eq \"blocked\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "blocked"
         },
         {
           "check": "files[customer_id=CU-204].status eq \"blocked\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "blocked"
         },
         {
           "check": "files[customer_id=CU-205].status eq \"blocked\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "blocked"
         },
         {
           "check": "files[customer_id=CU-206].status eq \"action_needed\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "action_needed"
         }
       ]
     },

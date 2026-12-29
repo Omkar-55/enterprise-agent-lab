@@ -26,6 +26,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _messy as messy  # noqa: E402  shared readers, see agent_skills/shared/_messy.py
+
 SECTIONS = [("breaking", "Breaking changes"), ("security", "Security"), ("feature", "New"),
             ("performance", "Improved"), ("enhancement", "Improved"), ("bug", "Fixed")]
 INTERNAL_LABELS = {"chore", "refactor", "dependencies", "ci", "internal", "test", "docs-internal"}
@@ -43,13 +46,27 @@ def section_of(labels):
 
 
 def extract(body, tag):
-    m = re.search(rf"^{tag}:\s*(.+?)(?:\n\s*\n|\Z)", body or "", re.M | re.S | re.I)
+    body = (body or "").replace("\r\n", "\n")  # "Release note:", "release notes -" and "Release Note –" all count
+    m = re.search(rf"^\s*{tag}s?\s*[:\-\u2013\u2014]\s*(.+?)(?:\n\s*\n|\Z)", body, re.M | re.S | re.I)
     return re.sub(r"\s+", " ", m.group(1)).strip() if m else None
+
+
+def normalise(pr):
+    """A PR as exports write it: number "#812", labels Bug or Customer Facing, merge date day first."""
+    pr = dict(pr)
+    n = str(pr["number"]).strip().lstrip("#")
+    if not n.isdigit():
+        raise ValueError(f"PR number {pr['number']!r} is not a number")
+    pr["number"] = int(n)
+    pr["labels"] = [re.sub(r"[\s_]+", "-", l.strip().lower()) for l in pr.get("labels", [])]
+    pr["merged_on"] = messy.parse_date(pr.get("merged_at"), f"PR {n} merged_at")
+    return pr
 
 
 def prepare(prs, version, date):
     groups, internal, warnings = {}, [], []
-    for pr in sorted(prs, key=lambda p: p["merged_at"]):
+    prs = [normalise(p) for p in prs]
+    for pr in sorted(prs, key=lambda p: (p["merged_on"] is None, p["merged_on"] or "", p["number"])):
         labels = {l.lower() for l in pr.get("labels", [])}
         customer = "customer-facing" in labels or not (labels & INTERNAL_LABELS)
         if not customer:
@@ -121,7 +138,7 @@ def main(argv=None):
             res = lint(a.notes.read_text(encoding="utf-8"))
             print(json.dumps(res, indent=2))
             return 0 if res["ready"] else 1
-        res = prepare(json.loads(a.prs.read_text()), a.version, a.date)
+        res = prepare(messy.read_json(a.prs), a.version, a.date)
     except (FileNotFoundError, KeyError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

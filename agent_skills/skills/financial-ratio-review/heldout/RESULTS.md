@@ -16,7 +16,9 @@ First run, before any fix: 3 of 3.
 | item_labels_title_case | Line items written as people label them (Revenue, COGS, Total Debt) | pass |
 | dash_for_nil | Other income for FY2024 written as a dash | pass |
 
-## Round 2: 1 of 2 pass
+Rounds 1 and 2 were both used to make fixes: the skill now reads its inputs through the shared readers in agent_skills/shared/_messy.py (names, codes, dates, times, amounts, yes/no), plus fixes for the misses here. Both rounds now count as seen, so their after-fix scores are on the files the fixes were made from and are not a fresh test.
+
+## Round 2: 2 of 2 pass
 
 Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.
 
@@ -24,5 +26,7 @@ First run, before any fix: 1 of 2.
 
 | Case | What is messy about it | Result |
 |---|---|---|
-| rupee_marks | Figures written with a rupee mark (₹ 25,600) | fail: `ratios.FY2026.revenue eq 25600.0` got `null`; `review.ratings eq {"gross_margin": "amber", "ebitda_margin": "amber", "pat_margin": "red", "roce": "amber", "current_ratio": "amber", "quick_ratio": "amber", "debt_to_equity": "amber", "net_debt_to_ebitda": "amber", "interest_coverage": "red", "dscr": "amber", "dso_days": "red", "cash_conversion_cycle_days": "red", "cfo_to_ebitda": "red"}` got `null` |
+| rupee_marks | Figures written with a rupee mark (₹ 25,600) | pass |
 | bom_crlf_blank_lines | Saved from Excel: byte-order mark, Windows line ends, blank lines between blocks | pass |
+
+Rounds 1 and 2 were both used to make fixes: the skill now reads its inputs through the shared readers in agent_skills/shared/_messy.py (names, codes, dates, times, amounts, yes/no), plus fixes for the misses here. Both rounds now count as seen, so their after-fix scores are on the files the fixes were made from and are not a fresh test.

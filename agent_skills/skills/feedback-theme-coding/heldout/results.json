@@ -3,7 +3,7 @@
     {
       "id": "themes_comma_separated",
       "what": "Themes separated by commas (pricing, reporting)",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 1,
       "checks": [
@@ -14,18 +14,18 @@
         },
         {
           "check": "coded_pct eq 97.6",
-          "ok": false,
-          "got": 80.5
+          "ok": true,
+          "got": 97.6
         },
         {
           "check": "themes[theme=pricing].responses eq 15",
-          "ok": false,
-          "got": 11
+          "ok": true,
+          "got": 15
         },
         {
           "check": "themes[theme=reporting].responses eq 11",
-          "ok": false,
-          "got": 9
+          "ok": true,
+          "got": 11
         }
       ]
     },
@@ -61,29 +61,29 @@
     {
       "id": "nps_out_of_ten",
       "what": "Scores written 9/10",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 1,
       "checks": [
         {
           "check": "overall_nps eq -41.5",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": -41.5
         },
         {
           "check": "coded_pct eq 97.6",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 97.6
         },
         {
           "check": "themes[theme=pricing].responses eq 15",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 15
         },
         {
           "check": "themes[theme=reporting].responses eq 11",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 11
         }
       ]
     }
@@ -92,7 +92,7 @@
     {
       "id": "response_id_lower",
       "what": "Coding file response ids in lower case (r001)",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 1,
       "checks": [
@@ -103,25 +103,25 @@
         },
         {
           "check": "coded_pct eq 97.6",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 97.6
         },
         {
           "check": "themes[theme=pricing].responses eq 15",
-          "ok": false,
-          "got": 0
+          "ok": true,
+          "got": 15
         },
         {
           "check": "themes[theme=reporting].responses eq 11",
-          "ok": false,
-          "got": 0
+          "ok": true,
+          "got": 11
         }
       ]
     },
     {
       "id": "theme_labels",
       "what": "Coding uses the codebook labels (Price and plans) instead of keys",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 1,
       "checks": [
@@ -132,18 +132,18 @@
         },
         {
           "check": "coded_pct eq 97.6",
-          "ok": false,
-          "got": 14.6
+          "ok": true,
+          "got": 97.6
         },
         {
           "check": "themes[theme=pricing].responses eq 15",
-          "ok": false,
-          "got": 0
+          "ok": true,
+          "got": 15
         },
         {
           "check": "themes[theme=reporting].responses eq 11",
-          "ok": false,
-          "got": 0
+          "ok": true,
+          "got": 11
         }
       ]
     }

@@ -23,6 +23,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _messy as messy  # noqa: E402  shared readers, see agent_skills/shared/_messy.py
+
 DEFAULT_BANDS = Path(__file__).resolve().parent.parent / "assets" / "sector_bands.json"
 REQUIRED = ["revenue", "cogs", "operating_expenses", "depreciation", "interest_expense",
             "cash", "receivables", "inventory", "current_assets", "current_liabilities",
@@ -54,16 +57,14 @@ def read_financials(path: Path):
     for r in rows[1:]:
         if not r or not r[0].strip() or r[0].strip().startswith("#"):
             continue
-        key = r[0].strip().lower().replace(" ", "_")
+        key = messy.snake(r[0])
         for y, v in zip(years, r[1:]):
-            v = v.strip().replace(",", "")
-            if v.startswith("(") and v.endswith(")"):
-                v = "-" + v[1:-1].strip()  # accounting negative, e.g. (1,200)
-            if v:
-                try:
-                    data[y][key] = float(v)
-                except ValueError:
-                    raise InputError(f"{key} for {y} is not a number: {v!r}") from None
+            try:  # 25,600, ₹ 25,600 and (1,200) read; a dash or n/a stops rather than becoming zero
+                v = messy.amount(v, f"{key} for {y}")
+            except ValueError as e:
+                raise InputError(f"{e}; write 0 if it is nil") from None
+            if v is not None:
+                data[y][key] = v
     for y in years:
         missing = [k for k in REQUIRED if k not in data[y]]
         if missing:

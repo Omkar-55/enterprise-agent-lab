@@ -62,25 +62,25 @@
     {
       "id": "note_marker_case",
       "what": "Marker written \"release note -\" in lower case",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "sections eq {\"Breaking changes\": [{\"number\": 821, \"title\": \"Rename amount_paise to amount_minor in v2 payouts response\", \"note\": \"In the v2 Payouts API the response field amount_paise is now amount_minor.\", \"migration\": \"Read amount_minor instead of amount_paise. Both fields are returned until 31 March 2027.\"}, {\"number\": 829, \"title\": \"Drop support for TLS 1.1 on API endpoints\", \"note\": \"API endpoints no longer accept TLS 1.1 connections.\", \"migration\": null}], \"New\": [{\"number\": 812, \"title\": \"Add UPI AutoPay mandates to subscriptions API\", \"note\": \"Subscriptions can now collect recurring payments through UPI AutoPay mandates, up to INR 15,000 per debit without extra authentication.\", \"migration\": null}, {\"number\": 826, \"title\": \"Dashboard: export disputes as CSV\", \"note\": null, \"migration\": null}], \"Improved\": [{\"number\": 831, \"title\": \"Speed up payment status lookups\", \"note\": \"Payment status lookups are faster, with p95 latency down from 420 ms to 140 ms.\", \"migration\": null}], \"Fixed\": [{\"number\": 815, \"title\": \"Fix webhook retries stopping after 3 attempts\", \"note\": \"Failed webhooks are now retried for up to 24 hours with backoff, as documented. Previously retries stopped after 3 attempts.\", \"migration\": null}]}",
-          "ok": false,
+          "ok": true,
           "got": {
             "Breaking changes": [
               {
                 "number": 821,
                 "title": "Rename amount_paise to amount_minor in v2 payouts response",
-                "note": null,
+                "note": "In the v2 Payouts API the response field amount_paise is now amount_minor.",
                 "migration": "Read amount_minor instead of amount_paise. Both fields are returned until 31 March 2027."
               },
               {
                 "number": 829,
                 "title": "Drop support for TLS 1.1 on API endpoints",
-                "note": null,
+                "note": "API endpoints no longer accept TLS 1.1 connections.",
                 "migration": null
               }
             ],
@@ -88,7 +88,7 @@
               {
                 "number": 812,
                 "title": "Add UPI AutoPay mandates to subscriptions API",
-                "note": null,
+                "note": "Subscriptions can now collect recurring payments through UPI AutoPay mandates, up to INR 15,000 per debit without extra authentication.",
                 "migration": null
               },
               {
@@ -102,7 +102,7 @@
               {
                 "number": 831,
                 "title": "Speed up payment status lookups",
-                "note": null,
+                "note": "Payment status lookups are faster, with p95 latency down from 420 ms to 140 ms.",
                 "migration": null
               }
             ],
@@ -110,7 +110,7 @@
               {
                 "number": 815,
                 "title": "Fix webhook retries stopping after 3 attempts",
-                "note": null,
+                "note": "Failed webhooks are now retried for up to 24 hours with backoff, as documented. Previously retries stopped after 3 attempts.",
                 "migration": null
               }
             ]
@@ -121,23 +121,23 @@
     {
       "id": "number_with_hash",
       "what": "PR numbers written as text (\"#812\")",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "sections eq {\"Breaking changes\": [{\"number\": 821, \"title\": \"Rename amount_paise to amount_minor in v2 payouts response\", \"note\": \"In the v2 Payouts API the response field amount_paise is now amount_minor.\", \"migration\": \"Read amount_minor instead of amount_paise. Both fields are returned until 31 March 2027.\"}, {\"number\": 829, \"title\": \"Drop support for TLS 1.1 on API endpoints\", \"note\": \"API endpoints no longer accept TLS 1.1 connections.\", \"migration\": null}], \"New\": [{\"number\": 812, \"title\": \"Add UPI AutoPay mandates to subscriptions API\", \"note\": \"Subscriptions can now collect recurring payments through UPI AutoPay mandates, up to INR 15,000 per debit without extra authentication.\", \"migration\": null}, {\"number\": 826, \"title\": \"Dashboard: export disputes as CSV\", \"note\": null, \"migration\": null}], \"Improved\": [{\"number\": 831, \"title\": \"Speed up payment status lookups\", \"note\": \"Payment status lookups are faster, with p95 latency down from 420 ms to 140 ms.\", \"migration\": null}], \"Fixed\": [{\"number\": 815, \"title\": \"Fix webhook retries stopping after 3 attempts\", \"note\": \"Failed webhooks are now retried for up to 24 hours with backoff, as documented. Previously retries stopped after 3 attempts.\", \"migration\": null}]}",
-          "ok": false,
+          "ok": true,
           "got": {
             "Breaking changes": [
               {
-                "number": "#821",
+                "number": 821,
                 "title": "Rename amount_paise to amount_minor in v2 payouts response",
                 "note": "In the v2 Payouts API the response field amount_paise is now amount_minor.",
                 "migration": "Read amount_minor instead of amount_paise. Both fields are returned until 31 March 2027."
               },
               {
-                "number": "#829",
+                "number": 829,
                 "title": "Drop support for TLS 1.1 on API endpoints",
                 "note": "API endpoints no longer accept TLS 1.1 connections.",
                 "migration": null
@@ -145,13 +145,13 @@
             ],
             "New": [
               {
-                "number": "#812",
+                "number": 812,
                 "title": "Add UPI AutoPay mandates to subscriptions API",
                 "note": "Subscriptions can now collect recurring payments through UPI AutoPay mandates, up to INR 15,000 per debit without extra authentication.",
                 "migration": null
               },
               {
-                "number": "#826",
+                "number": 826,
                 "title": "Dashboard: export disputes as CSV",
                 "note": null,
                 "migration": null
@@ -159,7 +159,7 @@
             ],
             "Improved": [
               {
-                "number": "#831",
+                "number": 831,
                 "title": "Speed up payment status lookups",
                 "note": "Payment status lookups are faster, with p95 latency down from 420 ms to 140 ms.",
                 "migration": null
@@ -167,7 +167,7 @@
             ],
             "Fixed": [
               {
-                "number": "#815",
+                "number": 815,
                 "title": "Fix webhook retries stopping after 3 attempts",
                 "note": "Failed webhooks are now retried for up to 24 hours with backoff, as documented. Previously retries stopped after 3 attempts.",
                 "migration": null

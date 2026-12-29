@@ -63,17 +63,18 @@
     {
       "id": "sku_case_spaces",
       "what": "Inventory SKUs in lower case with a trailing space",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "counts eq {\"critical\": 2, \"high\": 2, \"medium\": 3, \"low\": 2}",
-          "ok": false,
+          "ok": true,
           "got": {
-            "critical": 4,
-            "medium": 6,
-            "low": 1
+            "critical": 2,
+            "high": 2,
+            "medium": 3,
+            "low": 2
           }
         }
       ]

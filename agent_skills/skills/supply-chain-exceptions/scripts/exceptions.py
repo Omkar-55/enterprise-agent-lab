@@ -28,6 +28,9 @@ from datetime import datetime as _dt
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _messy as messy  # noqa: E402  shared readers, see agent_skills/shared/_messy.py
+
 
 _NUM_WITH_COMMAS = re.compile(r"-?\d{1,3}(,\d{2,3})+(\.\d+)?")
 _PLAIN_NUM = re.compile(r"\d+(\.\d+)?")
@@ -138,6 +141,10 @@ def read_csv(path, required, what=None):
         if missing:
             raise InputError(f"{Path(path).name}: missing columns {missing}; found {r.fieldnames}")
         rows = [row for row in r if any((v or "").strip() for v in row.values())]
+    for row in rows:  # sku-oil-1l and 'SKU-OIL-1L ' are the same SKU; PO ids the same way
+        for k in ("sku", "po_id", "shipment_id"):
+            if k in row:
+                row[k] = messy.code(row[k])
     if what and not rows:
         raise InputError(f"{Path(path).name}: no {what} rows")
     return rows

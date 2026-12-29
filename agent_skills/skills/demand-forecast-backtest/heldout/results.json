@@ -3,46 +3,53 @@
     {
       "id": "forecast_sku_lower",
       "what": "Forecast file SKUs in lower case (sku-a)",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "portfolio eq {\"items\": 6, \"wape_pct\": 15.9, \"value_weighted_wape_pct\": 21.5, \"bias_pct\": -2.9, \"naive_wape_pct\": 6.1, \"fva_points\": -9.8}",
-          "ok": false,
+          "ok": true,
           "got": {
             "items": 6,
-            "wape_pct": null,
-            "value_weighted_wape_pct": null,
-            "bias_pct": null,
-            "naive_wape_pct": null,
-            "fva_points": null
+            "wape_pct": 15.9,
+            "value_weighted_wape_pct": 21.5,
+            "bias_pct": -2.9,
+            "naive_wape_pct": 6.1,
+            "fva_points": -9.8
           }
         },
         {
           "check": "focus_order eq [\"SKU-C\", \"SKU-B\", \"SKU-D\", \"SKU-E\", \"SKU-A\", \"SKU-F\"]",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            "SKU-C",
+            "SKU-B",
+            "SKU-D",
+            "SKU-E",
+            "SKU-A",
+            "SKU-F"
+          ]
         }
       ]
     },
     {
       "id": "weeks_day_first",
       "what": "Weeks written day first in both files",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "portfolio eq {\"items\": 6, \"wape_pct\": 15.9, \"value_weighted_wape_pct\": 21.5, \"bias_pct\": -2.9, \"naive_wape_pct\": 6.1, \"fva_points\": -9.8}",
-          "ok": false,
+          "ok": true,
           "got": {
             "items": 6,
             "wape_pct": 15.9,
             "value_weighted_wape_pct": 21.5,
             "bias_pct": -2.9,
-            "naive_wape_pct": 12.7,
-            "fva_points": -3.2
+            "naive_wape_pct": 6.1,
+            "fva_points": -9.8
           }
         }
       ]
@@ -57,12 +64,12 @@
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: heldout/actual_na/actuals.csv line 21: 'n/a' is not a number\n"
+          "got": "error: heldout/actual_na/actuals.csv line 21: 'n/a' is not a number this script can read; leave the cell blank if there is no figure for that period\n"
         },
         {
           "check": "$output contains \"n/a\"",
           "ok": true,
-          "got": "error: heldout/actual_na/actuals.csv line 21: 'n/a' is not a number\n"
+          "got": "error: heldout/actual_na/actuals.csv line 21: 'n/a' is not a number this script can read; leave the cell blank if there is no figure for that period\n"
         }
       ]
     }

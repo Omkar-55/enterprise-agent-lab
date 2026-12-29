@@ -24,6 +24,9 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _messy as messy  # noqa: E402  shared readers, see agent_skills/shared/_messy.py
+
 DEFAULT_REQ = Path(__file__).resolve().parent.parent / "assets" / "requirements.json"
 STOP = {"PVT", "PRIVATE", "LTD", "LIMITED", "LLP"}
 
@@ -105,7 +108,43 @@ def review_file(c, req, as_of):
             "status": status, "next_periodic_update": due.isoformat() if due else None, "findings": F}
 
 
+DOC_ALIASES = {"aadhaar card": "aadhaar", "aadhar": "aadhaar", "pan card": "pan", "photo": "photograph",
+               "passport photo": "photograph", "dl": "driving_licence", "driving license": "driving_licence",
+               "voter id card": "voter_id", "gst registration certificate": "gst_certificate", "gst": "gst_certificate",
+               "udyam registration certificate": "udyam_certificate", "moa and aoa": "moa_aoa", "moa aoa": "moa_aoa"}
+
+
+def normalise(c, req):
+    """One customer file with the ways CRM exports write it read the same: segment Individual, risk High,
+    document types Aadhaar Card or Photo, verified Yes or No, dates day first. A segment or risk the requirements
+    don't know stops the run; a verified value that is neither yes nor no counts as not verified."""
+    c = json.loads(json.dumps(c))
+    cid = c.get("customer_id", "?")
+    seg = messy.match(c.get("segment"), req["segments"])
+    if seg is None:
+        raise ValueError(f"{cid}: unknown segment {c.get('segment')!r}")
+    c["segment"] = seg
+    if c.get("risk") is not None:
+        risk = messy.match(c["risk"], req["periodic_update_years"])
+        if risk is None:
+            raise ValueError(f"{cid}: unknown risk {c['risk']!r}; use one of {list(req['periodic_update_years'])}")
+        c["risk"] = risk
+    if c.get("last_kyc_date"):
+        c["last_kyc_date"] = messy.parse_date(c["last_kyc_date"], f"{cid} last_kyc_date").isoformat()
+    known = sorted({t for s in req["segments"].values() for ts in s["required"].values() for t in ts})
+    for d in c.get("documents", []):
+        t = messy.match(d.get("type"), known, DOC_ALIASES)
+        d["type"] = t or messy.snake(d.get("type"))
+        for k in ("dob", "expiry_date"):
+            if d.get(k):
+                d[k] = messy.parse_date(d[k], f"{cid} {d['type']} {k}").isoformat()
+        if "verified" in d:
+            d["verified"] = messy.yes_no(d["verified"], default=False)
+    return c
+
+
 def run(files, req, as_of):
+    files = [normalise(c, req) for c in files]
     out = [review_file(c, req, as_of) for c in files]
     return {"as_of": as_of.isoformat(), "counts": {s: sum(r["status"] == s for r in out) for s in ("complete", "action_needed", "blocked")}, "files": out}
 
@@ -128,7 +167,7 @@ def main(argv=None):
     p.add_argument("--format", choices=["json", "md"], default="json")
     a = p.parse_args(argv)
     try:
-        res = run(json.loads(a.files.read_text()), json.loads(a.requirements.read_text()), date.fromisoformat(a.as_of))
+        res = run(messy.read_json(a.files), json.loads(a.requirements.read_text()), date.fromisoformat(a.as_of))
     except (FileNotFoundError, KeyError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

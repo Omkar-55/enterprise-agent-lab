@@ -29,10 +29,12 @@ After the first run, the Aadhaar-like values in these files were replaced with U
 
 Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.
 
-First run, before any fix: 2 of 3.
+First run, before any fix: 3 of 3.
 
 | Case | What is messy about it | Result |
 |---|---|---|
 | phone_dashes | Mobiles written +91-90000-00001 | pass |
 | email_capitals | Emails written in capitals | pass |
 | bom_crlf | Export saved with a byte-order mark and Windows line ends | pass |
+
+The phone_dashes file was first written with the landline 080 0000 0000 turned into a mobile-shaped number by mistake; the sample-number test caught it before any fix, and with the corrected file the first run is 3 of 3 (2 of 3 was recorded in the first push).

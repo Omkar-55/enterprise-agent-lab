@@ -25,6 +25,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _messy as messy  # noqa: E402  shared readers, see agent_skills/shared/_messy.py
+
 
 def read(path):
     with open(path, newline="", encoding="utf-8-sig") as f:
@@ -33,8 +36,14 @@ def read(path):
         return [dict(zip(header, [c.strip() for c in row])) for row in r if any(c.strip() for c in row)]
 
 
-def split_themes(s):
-    return [t.strip().lower() for t in re.split(r"[;|]", s or "") if t.strip()]
+def split_themes(s, keys=(), labels=None):
+    """'pricing;reporting', 'Pricing, Reporting' and 'Price and plans | Reports and dashboards' (the codebook
+    labels) are the same two themes. A piece that names no theme is kept as written so it is reported."""
+    out = []
+    for t in re.split(r"[;|,\n]", s or ""):
+        if t.strip():
+            out.append(messy.match(t, keys, labels) or t.strip().lower())
+    return out
 
 
 def wilson(k, n, z=1.96):
@@ -78,6 +87,10 @@ def kappa(a, b):
 
 def analyse(responses, codebook, coding, compare=None, seg_col=None):
     themes = {k.lower(): v for k, v in codebook["themes"].items()}
+    labels = {v.get("label", k): k for k, v in themes.items()}
+    for rows in (responses, coding, compare or []):
+        for r in rows:  # r001 and R001 are the same response
+            r["response_id"] = messy.code(r.get("response_id"))
     resp = {r["response_id"]: r for r in responses}
     code = {}
     issues = []
@@ -86,7 +99,7 @@ def analyse(responses, codebook, coding, compare=None, seg_col=None):
         if rid not in resp:
             issues.append({"response_id": rid, "issue": "coded response is not in the responses file"})
             continue
-        ts = split_themes(c.get("themes"))
+        ts = split_themes(c.get("themes"), themes, labels)
         unknown = [t for t in ts if t not in themes]
         if unknown:
             issues.append({"response_id": rid, "issue": f"themes not in the codebook: {', '.join(unknown)}"})
@@ -95,8 +108,13 @@ def analyse(responses, codebook, coding, compare=None, seg_col=None):
     n = len(resp)
 
     def score(rid):
-        v = resp[rid].get("nps", "")
-        return int(float(v)) if v not in ("", None) else None
+        v = (resp[rid].get("nps") or "").strip()
+        if not v:
+            return None
+        m = re.fullmatch(r"(\d+(?:\.0+)?)\s*(?:/\s*10)?", v)  # 9, 9.0 and 9/10
+        if not m or not 0 <= float(m.group(1)) <= 10:
+            raise ValueError(f"{rid}: nps {v!r} is not a score from 0 to 10")
+        return int(float(m.group(1)))
 
     all_scores = [s for s in (score(r) for r in resp) if s is not None]
     overall_nps = nps(all_scores)
@@ -134,7 +152,7 @@ def analyse(responses, codebook, coding, compare=None, seg_col=None):
 
     agreement = None
     if compare is not None:
-        other = {c["response_id"]: set(split_themes(c.get("themes"))) for c in compare}
+        other = {c["response_id"]: set(split_themes(c.get("themes"), themes, labels)) for c in compare}
         both = sorted(r for r in other if r in code)
         per_theme = {}
         for t in themes:
