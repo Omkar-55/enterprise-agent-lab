@@ -16,6 +16,7 @@ from .policy import local_time
 from .voicekit import prepare, third_party
 from .session import CallSession, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
+from .guard import STUCK, STUCK_HI, checked  # noqa: F401
 
 SYSTEM_TEMPLATE = """You are {agent}, an automated voice assistant making an outbound payment reminder call for {lender},
 a credit card issuer in India. You already said: "{opening}". The person's words reach you through speech-to-text.
@@ -123,7 +124,7 @@ class LLMBrain:
             ).choices[0].message
             messages.append(msg.model_dump(exclude_none=True))
             if not msg.tool_calls:
-                return (msg.content or "").strip() or "Sorry, could you say that again?", calls
+                return checked((msg.content or "").strip() or "Sorry, could you say that again?", s, calls), calls
             for req in msg.tool_calls:
                 try:
                     tc = _timed(s, req.function.name, json.loads(req.function.arguments or "{}"))
@@ -131,7 +132,7 @@ class LLMBrain:
                     tc = ToolCall(req.function.name, {}, {"error": "Arguments were not valid JSON."}, True, 0.0)
                 calls.append(tc)
                 messages.append({"role": "tool", "tool_call_id": req.id, "content": json.dumps(tc.result)})
-        return "Sorry, I'll ask a colleague to call you back. Thank you.", calls
+        return STUCK, calls
 
 
 class MockBrain:

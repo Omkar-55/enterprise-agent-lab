@@ -17,6 +17,7 @@ from .data import COMMS, IC, PEOPLE, person
 from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .session import BridgeCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
+from .guard import STUCK, STUCK_HI, checked  # noqa: F401
 from .voicekit import prepare
 
 SYSTEM = f"""You are the scribe on a live incident bridge call for {{company}}, incident {{incident}} ("{{title}}").
@@ -317,7 +318,9 @@ class LLMBrain:
             msgs.append(msg.model_dump(exclude_none=True))
             if not msg.tool_calls:
                 out = (msg.content or "").strip()
-                return ("" if not out or out.upper().startswith("SILENT") else out), calls
+                if not _ADDRESS.search(text):      # nobody said "scribe": stay quiet whatever the model wrote
+                    return "", calls
+                return ("" if not out or out.upper().startswith("SILENT") else checked(out, s, calls)), calls
             for req in msg.tool_calls:
                 try:
                     tc = _timed(s, req.function.name, json.loads(req.function.arguments or "{}"))

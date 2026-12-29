@@ -135,6 +135,8 @@ def order_replacement(s, last4: str, confirmed: bool) -> dict:
 
 
 def fraud_callback(s, reason: str) -> dict:
+    if not s.customer:
+        raise ToolError("Identify the cardholder first; a fraud callback goes to their registered mobile.")
     f = {"ref": f"FRD-{120 + len(s.st['fraud_callbacks']) + 1}", "reason": reason[:200], "when": "within 2 hours"}
     s.st["fraud_callbacks"].append(f)
     return f
@@ -156,3 +158,20 @@ def run_tool(s, name: str, args: dict) -> tuple[dict, bool]:
         return {"error": str(e)}, True
     except (TypeError, KeyError, ValueError) as e:
         return {"error": f"Bad arguments: {e}"}, True
+
+
+# Every call from a model goes through this: arguments are checked against the schema first, and a tool that fails
+# on odd input returns an error to the model instead of ending the call.
+from .guard import check_args as _check_args  # noqa: E402
+
+_run_tool_unchecked = run_tool
+
+
+def run_tool(s, name: str, args: dict) -> tuple[dict, bool]:  # noqa: F811
+    bad = _check_args(TOOL_SCHEMAS, name, args)
+    if bad:
+        return {"error": bad}, True
+    try:
+        return _run_tool_unchecked(s, name, args)
+    except Exception as e:  # noqa: BLE001
+        return {"error": f"The tool couldn't use those arguments ({type(e).__name__}). Check them and try again."}, True

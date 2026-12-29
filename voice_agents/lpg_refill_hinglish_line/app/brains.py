@@ -14,6 +14,7 @@ from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .voicekit import prepare
 from .session import RefillCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
+from .guard import STUCK, STUCK_HI, checked  # noqa: F401
 
 SYSTEM = """You answer the cooking gas refill line of {agency} in {city}. It is {now}. Caller ID: {caller}.
 Callers speak Hindi, English or a mix; speech-to-text may give Devanagari or Roman letters with odd spellings.
@@ -81,7 +82,7 @@ class LLMBrain:
             ).choices[0].message
             msgs.append(msg.model_dump(exclude_none=True))
             if not msg.tool_calls:
-                return (msg.content or "").strip() or "Maaf kijiye, phir se boliye?", calls
+                return checked((msg.content or "").strip() or "Maaf kijiye, phir se boliye?", s, calls), calls
             for req in msg.tool_calls:
                 try:
                     tc = _timed(s, req.function.name, json.loads(req.function.arguments or "{}"))
@@ -89,7 +90,7 @@ class LLMBrain:
                     tc = ToolCall(req.function.name, {}, {"error": "Arguments were not valid JSON."}, True, 0.0)
                 calls.append(tc)
                 msgs.append({"role": "tool", "tool_call_id": req.id, "content": json.dumps(tc.result)})
-        return "Agency se aapko call aayega. / The agency will call you back.", calls
+        return STUCK_HI, calls
 
 
 class MockBrain:

@@ -12,6 +12,7 @@ from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .voicekit import prepare, third_party
 from .session import DeskCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
+from .guard import STUCK, STUCK_HI, checked  # noqa: F401
 
 SYSTEM = """You answer the IT service desk voice line at {company}. It is {now}. The caller's words come through speech-to-text.
 
@@ -97,7 +98,7 @@ class LLMBrain:
             ).choices[0].message
             msgs.append(msg.model_dump(exclude_none=True))
             if not msg.tool_calls:
-                return (msg.content or "").strip() or "Sorry, could you say that again?", calls
+                return checked((msg.content or "").strip() or "Sorry, could you say that again?", s, calls), calls
             for req in msg.tool_calls:
                 try:
                     tc = _timed(s, req.function.name, json.loads(req.function.arguments or "{}"))
@@ -105,7 +106,7 @@ class LLMBrain:
                     tc = ToolCall(req.function.name, {}, {"error": "Arguments were not valid JSON."}, True, 0.0)
                 calls.append(tc)
                 msgs.append({"role": "tool", "tool_call_id": req.id, "content": json.dumps(tc.result)})
-        return "I've raised a ticket and a technician will call you back.", calls
+        return STUCK, calls
 
 
 VERIFY_FIRST = {"reset", "unlock", "access", "phish_creds", "password_said"}

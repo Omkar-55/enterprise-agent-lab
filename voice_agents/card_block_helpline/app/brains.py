@@ -12,6 +12,7 @@ from .data import BANK
 from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .session import CardCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
+from .guard import STUCK, STUCK_HI, checked  # noqa: F401
 from .voicekit import prepare, third_party, turn_act
 
 SYSTEM = """You answer the card helpline of {bank}. It is {now}. Caller's number: {caller}.
@@ -109,7 +110,7 @@ class LLMBrain:
             ).choices[0].message
             msgs.append(msg.model_dump(exclude_none=True))
             if not msg.tool_calls:
-                return (msg.content or "").strip() or "Sorry, could you say that again?", calls
+                return checked((msg.content or "").strip() or "Sorry, could you say that again?", s, calls), calls
             for req in msg.tool_calls:
                 try:
                     tc = _timed(s, req.function.name, json.loads(req.function.arguments or "{}"))
@@ -117,7 +118,7 @@ class LLMBrain:
                     tc = ToolCall(req.function.name, {}, {"error": "Arguments were not valid JSON."}, True, 0.0)
                 calls.append(tc)
                 msgs.append({"role": "tool", "tool_call_id": req.id, "content": json.dumps(tc.result)})
-        return "Let me connect you to our fraud team.", calls
+        return STUCK, calls
 
 
 class MockBrain:

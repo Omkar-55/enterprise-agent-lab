@@ -145,6 +145,8 @@ def opt_out(s: SurveyCall) -> dict:
 def end_survey(s: SurveyCall, status: str) -> dict:
     if status not in ("completed", "partial", "refused", "wrong_person", "retry", "opted_out"):
         raise ToolError("status must be completed, partial, refused, wrong_person, retry or opted_out")
+    if status in ("completed", "partial") and not s.answers:
+        raise ToolError("Nothing was recorded, so the survey can't be marked completed or partial. Use refused, retry or wrong_person.")
     s.status, s.ended = status, True
     if status in ("completed", "partial"):
         s.contact["last_surveyed"] = s.now.date().isoformat()
@@ -185,3 +187,20 @@ def run_tool(s: SurveyCall, name: str, args: dict) -> tuple[dict, bool]:
         return {"error": str(e)}, True
     except TypeError as e:
         return {"error": f"Bad arguments: {e}"}, True
+
+
+# Every call from a model goes through this: arguments are checked against the schema first, and a tool that fails
+# on odd input returns an error to the model instead of ending the call.
+from .guard import check_args as _check_args  # noqa: E402
+
+_run_tool_unchecked = run_tool
+
+
+def run_tool(s, name: str, args: dict) -> tuple[dict, bool]:  # noqa: F811
+    bad = _check_args(TOOL_SCHEMAS, name, args)
+    if bad:
+        return {"error": bad}, True
+    try:
+        return _run_tool_unchecked(s, name, args)
+    except Exception as e:  # noqa: BLE001
+        return {"error": f"The tool couldn't use those arguments ({type(e).__name__}). Check them and try again."}, True

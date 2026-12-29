@@ -118,6 +118,31 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 
 The LLM column is empty because the cloud environment these were built in can't reach OpenRouter or DeepSeek. One `--mode both` run on a laptop with a key fills it in.
 
+## Model mode, tested with a model that misbehaves
+
+The LLM brain hasn't been run against a real model from here, so each of the 15 demos with one is tested against a scripted fake model that does the wrong thing ([`shared/bad_model_harness.py`](shared/bad_model_harness.py), run as `tests/test_bad_model.py` in each demo, no key or network). It never stops calling tools, sends broken JSON, calls a tool that doesn't exist, returns no text, says "I've cancelled it and refunded you" without calling anything, and calls a tool the rules keep for later before anyone is identified. Every tool is also called with junk arguments.
+
+Before the fixes, run on all 15:
+
+| What the fake model did | Demos that let it through |
+|---|---|
+| Said it had done something it never did | all 15: the words went straight to the caller |
+| Never stopped calling tools | all 15 ended the loop, but 14 then promised a callback, ticket or transfer that nobody booked ("I've raised a ticket and a technician will call you back") |
+| Sent arguments of the wrong type | 11 of 15 crashed mid-call on at least one tool (the server would return an error and drop the call) |
+| Skipped the rules through a tool that didn't check them | 3: the phone screen could mark an interview "booked" with none booked, the card helpline could log a fraud callback before knowing who the cardholder was, and the survey could be marked "completed" with no answers |
+| Spoke on the incident bridge when nobody said "scribe" | the scribe: its words reached the call |
+
+What changed, in code rather than in the prompt:
+
+- **Arguments are checked against each tool's schema** before the tool runs, and a tool that still fails returns an error to the model instead of ending the call.
+- **A last check on the reply** ([`shared/guard.py`](shared/guard.py)): a reply that claims an action when no state-changing tool succeeded on the call is replaced with "I haven't done that yet, so nothing has changed". Passing on a status that a tool read out ("your refund has been processed") still goes through. It's a pattern check, so it catches the usual wordings, not every one.
+- **The step limit ends honestly**, with no promise attached.
+- **The three tool rules** above now refuse, and the scribe stays silent unless addressed, whatever the model writes.
+
+Identity before account details, no debt talk before the right person is confirmed, safety steps first and no medical advice were already enforced in the tools; the fresh-call replay of every state-changing tool confirmed it, and those checks are now tests. A model can still invent a policy in words ("we can waive that fee"). The tools won't act on it, but the words aren't checked, and that is one of the things to read for in the first live transcripts.
+
+Eval results and live-run transcripts are written to `*/evals/results_*.json` and `tools/results/`, which `voice_agents/.gitignore` keeps out of git, along with `.env` files.
+
 ## Shared design choices
 
 - **Rules live in the tools, not the prompt.** Verification, consent before a refund, check digits, count approval, safety escalation, calling hours and no disclosure to third parties are enforced in code, so a persuasive caller or a confused model can't skip them.

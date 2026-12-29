@@ -1,0 +1,16 @@
+# Written by the eval runners. Scores belong in the READMEs; the raw files hold full transcripts
+# (from a live model run too) and are regenerated on every run, so they're never committed.
+*/evals/results_*.json
+*/evals/results_*.md
+tools/results/
+# Reports the demos generate when run
+call_quality_scorer/reports/*
+!call_quality_scorer/reports/.gitkeep
+call_quality_scorer/samples/from_demos/
+post_call_survey_agent/reports/
+# Keys (also ignored at the repo root): only .env.example is committed
+.env
+*/.env
+.env.*
+!.env.example
+!*/.env.example

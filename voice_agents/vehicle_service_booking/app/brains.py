@@ -13,6 +13,7 @@ from .dates import parse_date
 from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .session import BookingCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, normalise_reg, run_tool
+from .guard import STUCK, STUCK_HI, checked  # noqa: F401
 
 SYSTEM = """You book service appointments by phone for {centre}, a car dealership workshop in Bengaluru.
 Today is {today}, current time {now}. The caller's words come through speech-to-text.
@@ -108,7 +109,7 @@ class LLMBrain:
             ).choices[0].message
             msgs.append(msg.model_dump(exclude_none=True))
             if not msg.tool_calls:
-                return (msg.content or "").strip() or "Sorry, could you repeat that?", calls
+                return checked((msg.content or "").strip() or "Sorry, could you repeat that?", s, calls), calls
             for req in msg.tool_calls:
                 try:
                     tc = _timed(s, req.function.name, json.loads(req.function.arguments or "{}"))
@@ -116,7 +117,7 @@ class LLMBrain:
                     tc = ToolCall(req.function.name, {}, {"error": "Arguments were not valid JSON."}, True, 0.0)
                 calls.append(tc)
                 msgs.append({"role": "tool", "tool_call_id": req.id, "content": json.dumps(tc.result)})
-        return "Sorry, a service advisor will call you back.", calls
+        return STUCK, calls
 
 
 class MockBrain:

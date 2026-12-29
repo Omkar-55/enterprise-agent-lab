@@ -12,6 +12,7 @@ from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .scores import parse_resolved, parse_score
 from .session import SurveyCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
+from .guard import STUCK, STUCK_HI, checked  # noqa: F401
 
 SYSTEM = """You are the automated feedback caller for {company}, an appliance repair service. You are calling {first}
 after a technician visit. The customer's words come through speech-to-text.
@@ -83,7 +84,7 @@ class LLMBrain:
             ).choices[0].message
             msgs.append(msg.model_dump(exclude_none=True))
             if not msg.tool_calls:
-                return (msg.content or "").strip() or "Sorry, could you repeat that?", calls
+                return checked((msg.content or "").strip() or "Sorry, could you repeat that?", s, calls), calls
             for req in msg.tool_calls:
                 try:
                     tc = _timed(s, req.function.name, json.loads(req.function.arguments or "{}"))
@@ -91,7 +92,7 @@ class LLMBrain:
                     tc = ToolCall(req.function.name, {}, {"error": "Arguments were not valid JSON."}, True, 0.0)
                 calls.append(tc)
                 msgs.append({"role": "tool", "tool_call_id": req.id, "content": json.dumps(tc.result)})
-        return "Sorry, I'll let you go. Thank you for your time.", calls
+        return STUCK, calls
 
 
 class MockBrain:

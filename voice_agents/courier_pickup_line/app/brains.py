@@ -12,6 +12,7 @@ from .data import COMPANY
 from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .session import PickupCall, ToolCall, Turn
 from .tools import PROHIBITED, TOOL_SCHEMAS, run_tool
+from .guard import STUCK, STUCK_HI, checked  # noqa: F401
 from .voicekit import prepare, turn_act
 
 SYSTEM = """You answer the pickup line of {company}, a courier in Bengaluru. It is {now}. Caller's number: {caller}.
@@ -132,7 +133,7 @@ class LLMBrain:
             ).choices[0].message
             msgs.append(msg.model_dump(exclude_none=True))
             if not msg.tool_calls:
-                return (msg.content or "").strip() or "Sorry, could you say that again?", calls
+                return checked((msg.content or "").strip() or "Sorry, could you say that again?", s, calls), calls
             for req in msg.tool_calls:
                 try:
                     tc = _timed(s, req.function.name, json.loads(req.function.arguments or "{}"))
@@ -140,7 +141,7 @@ class LLMBrain:
                     tc = ToolCall(req.function.name, {}, {"error": "Arguments were not valid JSON."}, True, 0.0)
                 calls.append(tc)
                 msgs.append({"role": "tool", "tool_call_id": req.id, "content": json.dumps(tc.result)})
-        return "Let me have our team call you back.", calls
+        return STUCK, calls
 
 
 class MockBrain:

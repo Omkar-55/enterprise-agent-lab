@@ -11,6 +11,7 @@ from .normalize import extract_bin, extract_numbers, words_to_numbers
 from .session import ShiftSession, ToolCall, Turn
 from .llm import detect_provider, load_config, make_client, to_openai_tools
 from .tools import TOOL_SCHEMAS, run_tool, worker_name
+from .guard import STUCK, STUCK_HI, checked  # noqa: F401
 
 SYSTEM_TEMPLATE = """You are the hands-free voice assistant for staff on the floor of distribution centre BLR-DC1.
 You are talking to {name} (worker id {worker_id}) through a headset. Their words reach you through speech-to-text
@@ -78,7 +79,7 @@ class LLMBrain:
             msg = self._create(system, messages).choices[0].message
             messages.append(msg.model_dump(exclude_none=True))
             if not msg.tool_calls:
-                return (msg.content or "").strip() or "Sorry, say that again?", calls
+                return checked((msg.content or "").strip() or "Sorry, say that again?", session, calls), calls
             for req in msg.tool_calls:
                 try:
                     tc = _timed_tool(session, req.function.name, json.loads(req.function.arguments or "{}"))
@@ -86,7 +87,7 @@ class LLMBrain:
                     tc = ToolCall(req.function.name, {}, {"error": "Arguments were not valid JSON."}, True, 0.0)
                 calls.append(tc)
                 messages.append({"role": "tool", "tool_call_id": req.id, "content": json.dumps(tc.result)})
-        return "Sorry, I couldn't finish that. Please check with your supervisor.", calls
+        return STUCK, calls
 
 
 # ----------------------------------------------------------------------------------------
