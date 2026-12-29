@@ -1,0 +1,125 @@
+{
+ "retro_board.jpg": {
+  "readable": true,
+  "columns": [
+   "Went well",
+   "To improve",
+   "Actions"
+  ],
+  "notes": [
+   {
+    "column": "Went well",
+    "text": "Checkout release went out with zero rollbacks",
+    "owner_text": "",
+    "due_text": "",
+    "x": 0.107,
+    "y": 0.193
+   },
+   {
+    "column": "Went well",
+    "text": "New on-call rota is fairer",
+    "owner_text": "",
+    "due_text": "",
+    "x": 0.258,
+    "y": 0.2
+   },
+   {
+    "column": "Went well",
+    "text": "Design review caught the refund edge case",
+    "owner_text": "",
+    "due_text": "",
+    "x": 0.098,
+    "y": 0.412
+   },
+   {
+    "column": "Went well",
+    "text": "Pairing on the search bug",
+    "owner_text": "",
+    "due_text": "",
+    "x": 0.26,
+    "y": 0.425
+   },
+   {
+    "column": "To improve",
+    "text": "Payment webhook failed silently for 2 hours",
+    "owner_text": "",
+    "due_text": "",
+    "x": 0.438,
+    "y": 0.197
+   },
+   {
+    "column": "To improve",
+    "text": "No runbook when it broke at 2am",
+    "owner_text": "",
+    "due_text": "",
+    "x": 0.598,
+    "y": 0.193
+   },
+   {
+    "column": "To improve",
+    "text": "Flaky checkout test blocks merges",
+    "owner_text": "",
+    "due_text": "",
+    "x": 0.435,
+    "y": 0.417
+   },
+   {
+    "column": "To improve",
+    "text": "Vendor SLA unclear",
+    "owner_text": "",
+    "due_text": "",
+    "x": 0.597,
+    "y": 0.415
+   },
+   {
+    "column": "Actions",
+    "text": "Add retry + alert on payment webhook",
+    "owner_text": "PK",
+    "due_text": "Fri",
+    "x": 0.772,
+    "y": 0.2
+   },
+   {
+    "column": "Actions",
+    "text": "Write on-call runbook",
+    "owner_text": "",
+    "due_text": "",
+    "x": 0.932,
+    "y": 0.193
+   },
+   {
+    "column": "Actions",
+    "text": "Runbook for on-call!!",
+    "owner_text": "",
+    "due_text": "",
+    "x": 0.77,
+    "y": 0.427
+   },
+   {
+    "column": "Actions",
+    "text": "Fix flaky checkout test",
+    "owner_text": "RK",
+    "due_text": "9 Jan",
+    "x": 0.925,
+    "y": 0.427
+   },
+   {
+    "column": "Actions",
+    "text": "Review vendor SLA",
+    "owner_text": "Anil",
+    "due_text": "next week",
+    "x": 0.77,
+    "y": 0.655
+   },
+   {
+    "column": "Actions",
+    "text": "Latency dashboard for checkout",
+    "owner_text": "Sana",
+    "due_text": "15 Jan",
+    "x": 0.93,
+    "y": 0.645
+   }
+  ],
+  "confidence": 0.85
+ }
+}

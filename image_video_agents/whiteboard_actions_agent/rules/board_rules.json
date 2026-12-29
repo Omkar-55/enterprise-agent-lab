@@ -1,0 +1,11 @@
+{
+  "_note": "Illustrative settings for a team retro board photo. Holidays and the team are made up.",
+  "columns": ["Went well", "To improve", "Actions"],
+  "column_split": [0.3333, 0.6667],
+  "action_column": "Actions",
+  "sticky_colours": {"yellow": [253, 224, 71], "pink": [249, 168, 212], "green": [134, 239, 172], "blue": [147, 197, 253]},
+  "colour_tolerance": 36,
+  "min_note_area_px": 6000,
+  "duplicate_jaccard": 0.6,
+  "holidays": ["2026-12-25", "2027-01-01", "2027-01-26"]
+}

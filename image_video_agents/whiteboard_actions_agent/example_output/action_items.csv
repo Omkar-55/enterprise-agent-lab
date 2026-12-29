@@ -1,0 +1,6 @@
+item_id,summary,assignee,assignee_email,due_date,status,question,notes
+A1,Add retry + alert on payment webhook,Priya Kumar,priya.kumar@example.com,2026-12-24,READY,,"'Fri' is Fri 25 Dec, a holiday; moved to Thu 24 Dec"
+A2,Write on-call runbook,,,,NEEDS_OWNER,Who owns this?,no owner written | merged with: 'Runbook for on-call!!'
+A3,Fix flaky checkout test,,,2027-01-09,AMBIGUOUS_OWNER,Which one: Rahul Kapoor or Ritu Krishnan?,'RK' fits Rahul Kapoor and Ritu Krishnan | Sat 09 Jan is a Saturday; confirm the date
+A4,Review vendor SLA,Anil Mehta,anil.mehta@example.com,2026-12-31,READY,,"'next week' is Fri 01 Jan, a holiday; moved to Thu 31 Dec"
+A5,Latency dashboard for checkout,Sana Qureshi,sana.qureshi@example.com,2027-01-15,READY,,

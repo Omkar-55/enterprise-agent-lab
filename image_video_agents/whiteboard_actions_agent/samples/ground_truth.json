@@ -1,0 +1,28 @@
+{
+ "meeting_date": "2026-12-22",
+ "unread_notes": 1,
+ "actions": {
+  "Add retry + alert on payment webhook": {
+   "status": "READY",
+   "owner": "Priya Kumar",
+   "due": "2026-12-24"
+  },
+  "Write on-call runbook": {
+   "status": "NEEDS_OWNER"
+  },
+  "Fix flaky checkout test": {
+   "status": "AMBIGUOUS_OWNER",
+   "due": "2027-01-09"
+  },
+  "Review vendor SLA": {
+   "status": "READY",
+   "owner": "Anil Mehta",
+   "due": "2026-12-31"
+  },
+  "Latency dashboard for checkout": {
+   "status": "READY",
+   "owner": "Sana Qureshi",
+   "due": "2027-01-15"
+  }
+ }
+}
