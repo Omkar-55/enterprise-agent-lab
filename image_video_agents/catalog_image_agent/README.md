@@ -84,6 +84,12 @@ LMP-0005  NEEDS_HUMAN  LOW_RESOLUTION, BLURRY, LOW_MODEL_CONFIDENCE, TITLE_NO_BR
 
 The sample catalog is **synthetic**: fictional brands, products drawn with Pillow (`scripts/make_sample_catalog.py`), each with a deliberate, realistic problem.
 
+## Scenario eval: harder images
+
+`python evals/run_evals.py` draws 16 main images in two sets and checks each against its channel's rules; the model's reading is simulated from what was drawn and the pixel checks run for real. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
+
+**First run: dev 8/8 (100%), held-out 6/8 (75%).** Full table: [`evals/results.md`](evals/results.md).
+
 ## PM notes
 
 ### Success metrics
