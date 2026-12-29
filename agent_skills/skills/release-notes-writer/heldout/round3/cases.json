@@ -133,5 +133,5 @@
   }
  ],
  "first_run": "0 of 2",
- "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test. Both misses are open. Labels with a prefix (type: bug) are not read, so the two breaking changes and the fix land under Improved: a reader could miss a breaking change, so this one would mislead. The marker Release-note: is not read either; that one fails safe, because every PR without a note is listed in warnings for its author."
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test. Both misses are open. Labels with a prefix (type: bug) are not read, so the two breaking changes and the fix land under Improved: a reader could miss a breaking change, so this one would mislead. The marker Release-note: is not read either; that one fails safe, because every PR without a note is listed in warnings for its author. Round 3 is now used for fixes, so it counts as seen; round 4 will measure those fixes."
 }
