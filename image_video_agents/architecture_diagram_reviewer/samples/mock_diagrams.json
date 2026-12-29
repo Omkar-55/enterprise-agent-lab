@@ -1,0 +1,226 @@
+{
+ "_note": "The graph a vision model should read from each diagram, written by the generator.",
+ "loan_assistant_A.png": {
+  "title": "Loan assistant v0.1 (draft)",
+  "nodes": [
+   {
+    "id": "n1",
+    "label": "Customer mobile app",
+    "type": "user",
+    "zone": "Public",
+    "replicas": 1,
+    "holds_pii": false
+   },
+   {
+    "id": "n2",
+    "label": "Web app",
+    "type": "web",
+    "zone": "Public",
+    "replicas": 1,
+    "holds_pii": false
+   },
+   {
+    "id": "n3",
+    "label": "Loan API",
+    "type": "service",
+    "zone": "Private VPC",
+    "replicas": 1,
+    "holds_pii": false
+   },
+   {
+    "id": "n4",
+    "label": "Customer DB (PAN, income)",
+    "type": "database",
+    "zone": "Private VPC",
+    "replicas": 1,
+    "holds_pii": true
+   },
+   {
+    "id": "n5",
+    "label": "LLM API (3rd party)",
+    "type": "external",
+    "zone": "Private VPC",
+    "replicas": 1,
+    "holds_pii": false
+   },
+   {
+    "id": "n6",
+    "label": "Docs store",
+    "type": "storage",
+    "zone": "Private VPC",
+    "replicas": 1,
+    "holds_pii": false
+   }
+  ],
+  "edges": [
+   {
+    "source": "n1",
+    "target": "n2",
+    "label": "HTTPS"
+   },
+   {
+    "source": "n2",
+    "target": "n3",
+    "label": "HTTP"
+   },
+   {
+    "source": "n2",
+    "target": "n4",
+    "label": "SQL"
+   },
+   {
+    "source": "n3",
+    "target": "n4",
+    "label": "SQL"
+   },
+   {
+    "source": "n3",
+    "target": "n5",
+    "label": "prompt + customer data"
+   },
+   {
+    "source": "n3",
+    "target": "n6",
+    "label": "read"
+   }
+  ],
+  "public_zones": [
+   "Public"
+  ]
+ },
+ "loan_assistant_B.png": {
+  "title": "Loan assistant v0.2 (reviewed)",
+  "nodes": [
+   {
+    "id": "n1",
+    "label": "Customer mobile app",
+    "type": "user",
+    "zone": "Public",
+    "replicas": 1,
+    "holds_pii": false
+   },
+   {
+    "id": "n2",
+    "label": "API gateway + WAF",
+    "type": "gateway",
+    "zone": "Public",
+    "replicas": 2,
+    "holds_pii": false
+   },
+   {
+    "id": "n3",
+    "label": "Auth (OIDC)",
+    "type": "auth",
+    "zone": "Public",
+    "replicas": 2,
+    "holds_pii": false
+   },
+   {
+    "id": "n4",
+    "label": "Load balancer",
+    "type": "load_balancer",
+    "zone": "Private VPC",
+    "replicas": 2,
+    "holds_pii": false
+   },
+   {
+    "id": "n5",
+    "label": "Loan API",
+    "type": "service",
+    "zone": "Private VPC",
+    "replicas": 3,
+    "holds_pii": false
+   },
+   {
+    "id": "n6",
+    "label": "Customer DB primary+replica",
+    "type": "database",
+    "zone": "Private VPC",
+    "replicas": 2,
+    "holds_pii": true
+   },
+   {
+    "id": "n7",
+    "label": "PII redaction",
+    "type": "guardrail",
+    "zone": "Private VPC",
+    "replicas": 2,
+    "holds_pii": false
+   },
+   {
+    "id": "n8",
+    "label": "LLM API (3rd party)",
+    "type": "external",
+    "zone": "Private VPC",
+    "replicas": 1,
+    "holds_pii": false
+   },
+   {
+    "id": "n9",
+    "label": "Monitoring + audit log",
+    "type": "monitoring",
+    "zone": "Private VPC",
+    "replicas": 1,
+    "holds_pii": false
+   },
+   {
+    "id": "n10",
+    "label": "Docs store",
+    "type": "storage",
+    "zone": "Private VPC",
+    "replicas": 1,
+    "holds_pii": false
+   }
+  ],
+  "edges": [
+   {
+    "source": "n1",
+    "target": "n2",
+    "label": "HTTPS"
+   },
+   {
+    "source": "n2",
+    "target": "n3",
+    "label": "token check"
+   },
+   {
+    "source": "n2",
+    "target": "n4",
+    "label": "HTTPS"
+   },
+   {
+    "source": "n4",
+    "target": "n5",
+    "label": "HTTPS"
+   },
+   {
+    "source": "n5",
+    "target": "n6",
+    "label": "SQL/TLS"
+   },
+   {
+    "source": "n5",
+    "target": "n7",
+    "label": "prompt"
+   },
+   {
+    "source": "n7",
+    "target": "n8",
+    "label": "redacted prompt"
+   },
+   {
+    "source": "n5",
+    "target": "n10",
+    "label": "read"
+   },
+   {
+    "source": "n5",
+    "target": "n9",
+    "label": "logs"
+   }
+  ],
+  "public_zones": [
+   "Public"
+  ]
+ }
+}

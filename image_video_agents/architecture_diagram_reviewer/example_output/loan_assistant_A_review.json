@@ -1,0 +1,198 @@
+{
+  "graph": {
+    "title": "Loan assistant v0.1 (draft)",
+    "nodes": [
+      {
+        "id": "n1",
+        "label": "Customer mobile app",
+        "type": "user",
+        "zone": "Public",
+        "replicas": 1,
+        "holds_pii": false
+      },
+      {
+        "id": "n2",
+        "label": "Web app",
+        "type": "web",
+        "zone": "Public",
+        "replicas": 1,
+        "holds_pii": false
+      },
+      {
+        "id": "n3",
+        "label": "Loan API",
+        "type": "service",
+        "zone": "Private VPC",
+        "replicas": 1,
+        "holds_pii": false
+      },
+      {
+        "id": "n4",
+        "label": "Customer DB (PAN, income)",
+        "type": "database",
+        "zone": "Private VPC",
+        "replicas": 1,
+        "holds_pii": true
+      },
+      {
+        "id": "n5",
+        "label": "LLM API (3rd party)",
+        "type": "external",
+        "zone": "Private VPC",
+        "replicas": 1,
+        "holds_pii": false
+      },
+      {
+        "id": "n6",
+        "label": "Docs store",
+        "type": "storage",
+        "zone": "Private VPC",
+        "replicas": 1,
+        "holds_pii": false
+      }
+    ],
+    "edges": [
+      {
+        "source": "n1",
+        "target": "n2",
+        "label": "HTTPS"
+      },
+      {
+        "source": "n2",
+        "target": "n3",
+        "label": "HTTP"
+      },
+      {
+        "source": "n2",
+        "target": "n4",
+        "label": "SQL"
+      },
+      {
+        "source": "n3",
+        "target": "n4",
+        "label": "SQL"
+      },
+      {
+        "source": "n3",
+        "target": "n5",
+        "label": "prompt + customer data"
+      },
+      {
+        "source": "n3",
+        "target": "n6",
+        "label": "read"
+      }
+    ],
+    "public_zones": [
+      "Public"
+    ]
+  },
+  "risks": [
+    {
+      "severity": "critical",
+      "code": "PUBLIC_TO_DATASTORE",
+      "title": "Data store reachable from the public zone",
+      "evidence": "Web app (Public) -> Customer DB (PAN, income) [SQL]",
+      "recommendation": "Remove the direct connection; route through an authenticated service in the private zone.",
+      "nodes": [
+        "n2",
+        "n4"
+      ]
+    },
+    {
+      "severity": "high",
+      "code": "UNENCRYPTED_HOP",
+      "title": "Unencrypted traffic across a trust boundary",
+      "evidence": "Web app -> Loan API is labelled 'HTTP' between Public and Private VPC",
+      "recommendation": "Use HTTPS (TLS 1.2+) for every hop that crosses a zone.",
+      "nodes": [
+        "n2",
+        "n3"
+      ]
+    },
+    {
+      "severity": "high",
+      "code": "NO_AUTH",
+      "title": "No authentication or gateway in front of the services",
+      "evidence": "No auth or API gateway component on any user path",
+      "recommendation": "Add an API gateway with token validation (OIDC/OAuth2) in front of the services.",
+      "nodes": [
+        "n3"
+      ]
+    },
+    {
+      "severity": "high",
+      "code": "PII_TO_LLM_NO_GUARDRAIL",
+      "title": "Personal data can reach a third-party model unfiltered",
+      "evidence": "Loan API reads Customer DB (PAN, income) and calls LLM API (3rd party) directly [prompt + customer data]",
+      "recommendation": "Put a PII redaction / guardrail step between the service and the model, and log what is sent.",
+      "nodes": [
+        "n3",
+        "n5"
+      ]
+    },
+    {
+      "severity": "medium",
+      "code": "DB_TLS_NOT_SHOWN",
+      "title": "TLS not shown on a connection to personal data",
+      "evidence": "Web app -> Customer DB (PAN, income) [SQL]",
+      "recommendation": "Confirm and label TLS on database connections; enforce it in the database config.",
+      "nodes": [
+        "n2",
+        "n4"
+      ]
+    },
+    {
+      "severity": "medium",
+      "code": "DB_TLS_NOT_SHOWN",
+      "title": "TLS not shown on a connection to personal data",
+      "evidence": "Loan API -> Customer DB (PAN, income) [SQL]",
+      "recommendation": "Confirm and label TLS on database connections; enforce it in the database config.",
+      "nodes": [
+        "n3",
+        "n4"
+      ]
+    },
+    {
+      "severity": "medium",
+      "code": "SINGLE_POINT_OF_FAILURE",
+      "title": "Web app has no redundancy shown",
+      "evidence": "Web app (web) is on the user path with 1 instance",
+      "recommendation": "Run at least two instances across zones (or a managed HA option for databases).",
+      "nodes": [
+        "n2"
+      ]
+    },
+    {
+      "severity": "medium",
+      "code": "SINGLE_POINT_OF_FAILURE",
+      "title": "Loan API has no redundancy shown",
+      "evidence": "Loan API (service) is on the user path with 1 instance",
+      "recommendation": "Run at least two instances across zones (or a managed HA option for databases).",
+      "nodes": [
+        "n3"
+      ]
+    },
+    {
+      "severity": "medium",
+      "code": "SINGLE_POINT_OF_FAILURE",
+      "title": "Customer DB (PAN, income) has no redundancy shown",
+      "evidence": "Customer DB (PAN, income) (database) is on the user path with 1 instance",
+      "recommendation": "Run at least two instances across zones (or a managed HA option for databases).",
+      "nodes": [
+        "n4"
+      ]
+    },
+    {
+      "severity": "low",
+      "code": "NO_MONITORING",
+      "title": "No monitoring or audit logging shown",
+      "evidence": "No monitoring / logging component in the diagram",
+      "recommendation": "Add metrics, logs and an audit trail, especially for model calls and data access.",
+      "nodes": []
+    }
+  ],
+  "risk_score": 36,
+  "model": "mock",
+  "cost_usd": 0.00123
+}

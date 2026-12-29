@@ -1,0 +1,6 @@
+{
+  "_note": "Risks designed into each diagram.",
+  "loan_assistant_A.png": ["PUBLIC_TO_DATASTORE", "UNENCRYPTED_HOP", "NO_AUTH", "PII_TO_LLM_NO_GUARDRAIL",
+                           "DB_TLS_NOT_SHOWN", "SINGLE_POINT_OF_FAILURE", "NO_MONITORING"],
+  "loan_assistant_B.png": []
+}
