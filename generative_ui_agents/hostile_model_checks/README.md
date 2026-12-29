@@ -1,6 +1,6 @@
 # Misbehaving-model checks
 
-Every generative UI demo that calls a model (24 of them) is run against fake models that misbehave on purpose, to check
+Every generative UI demo that calls a model (25 of them) is run against fake models that misbehave on purpose, to check
 that limits, approvals and figures are enforced in code and not left to the model.
 
 ```bash
@@ -26,7 +26,7 @@ in the fake model's run counts:
 ## What it found, and what changed
 
 The first run found three demos that let something through. All three are fixed, each with a test, and the sweep is
-now clean on all 24.
+now clean on all of them, including the policy answer desk added after it.
 
 | Demo | What got through | Fix |
 |---|---|---|

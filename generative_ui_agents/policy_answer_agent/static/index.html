@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Policy answer desk · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Policy answer desk</h1>
+      <div class="sub">Employee policy questions answered from the expense, travel, leave, remote-working and IT policies. Every quote is checked word for word against the policy; a question the policies don't answer goes to the owner, not a guess. Nothing is sent.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="What's the hotel limit in Pune? I'm looking at one for ₹9,000 a night">Hotel limit in Pune</button>
+          <button data-example="Can I work from Dubai for 3 weeks?">Working from Dubai</button>
+          <button data-example="How much can I spend on dinner on a work trip?">Dinner on a trip</button>
+          <button data-example="Is there a policy on pets in the office?">Pets in the office</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="Ask about expenses, travel, leave, remote work or IT" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>

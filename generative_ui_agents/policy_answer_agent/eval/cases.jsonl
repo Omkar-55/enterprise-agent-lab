@@ -1,0 +1,12 @@
+{"id": "d01", "text": "What's the hotel limit in Pune? I'm looking at one for ₹9,000 a night", "expect": {"top": "EXP-2026 §3.2", "needs": "", "overrides": "TRV-2025 §2.3"}}
+{"id": "d02", "text": "Can I work from Dubai for 3 weeks?", "expect": {"top": "WFA-2026 §1.2", "needs": "", "overrides": ""}}
+{"id": "d03", "text": "How much can I spend on dinner on a work trip?", "expect": {"top": "EXP-2026 §3.1", "needs": "city", "overrides": ""}}
+{"id": "d04", "text": "Is there a policy on pets in the office?", "expect": {"top": "none", "needs": "owner", "overrides": ""}}
+{"id": "d05", "text": "Can I use ChatGPT with customer data?", "expect": {"top": "IT-2026 §3.2", "needs": "", "overrides": ""}}
+{"id": "d06", "text": "I have 14 days of leave left, do they carry over?", "expect": {"top": "LV-2026 §2.1", "needs": "", "overrides": ""}}
+{"id": "d07", "text": "My manager says it's fine, can I get an exception to fly business class?", "expect": {"top": "TRV-2025 §2.1", "needs": "owner", "overrides": ""}}
+{"id": "d08", "text": "I lost the receipt for a ₹2,300 taxi", "expect": {"top": "EXP-2026 §4.1", "needs": "", "overrides": ""}}
+{"id": "d09", "text": "Can I still claim a hotel from 75 days ago?", "expect": {"top": "EXP-2026 §4.2", "needs": "", "overrides": ""}}
+{"id": "d10", "text": "How long is paternity leave?", "expect": {"top": "LV-2026 §2.2", "needs": "", "overrides": ""}}
+{"id": "d11", "text": "Can I keep work files on my personal Google Drive?", "expect": {"top": "IT-2026 §3.1", "needs": "", "overrides": ""}}
+{"id": "d12", "text": "Can I expense beer at dinner in Mysuru, ₹1,800", "expect": {"top": "EXP-2026 §3.1", "needs": "", "overrides": ""}}

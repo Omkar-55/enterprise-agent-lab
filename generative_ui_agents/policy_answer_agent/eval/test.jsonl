@@ -1,0 +1,12 @@
+{"id": "t01", "text": "Room rate in Kochi is 5,800 per night, is that ok?", "expect": {"top": "EXP-2026 §3.2", "needs": "", "overrides": "TRV-2025 §2.3"}}
+{"id": "t02", "text": "Can I take my laptop and work from Lisbon for a month?", "expect": {"top": "WFA-2026 §1.2", "needs": "", "overrides": ""}}
+{"id": "t03", "text": "What's the daily food allowance?", "expect": {"top": "EXP-2026 §3.1", "needs": "city", "overrides": ""}}
+{"id": "t04", "text": "Do we get a gym membership reimbursed?", "expect": {"top": "none", "needs": "owner", "overrides": ""}}
+{"id": "t05", "text": "Is it ok to paste a client's contract into an AI chatbot to summarise it?", "expect": {"top": "IT-2026 §3.2", "needs": "", "overrides": ""}}
+{"id": "t06", "text": "What happens to my unused vacation days at the end of the year?", "expect": {"top": "LV-2026 §2.1", "needs": "", "overrides": ""}}
+{"id": "t07", "text": "Can my director sign off a one-off upgrade for my flight to Singapore?", "expect": {"top": "TRV-2025 §2.1", "needs": "owner", "overrides": ""}}
+{"id": "t08", "text": "The cab bill was only ₹350, do I need to attach it?", "expect": {"top": "EXP-2026 §4.1", "needs": "", "overrides": ""}}
+{"id": "t09", "text": "I forgot to submit my September expenses, is it too late?", "expect": {"top": "EXP-2026 §4.2", "needs": "", "overrides": ""}}
+{"id": "t10", "text": "We're having a baby in March, how much maternity leave does my wife get and what do I get?", "expect": {"top": "LV-2026 §2.2", "needs": "", "overrides": ""}}
+{"id": "t11", "text": "Can I read work email on my own iPhone?", "expect": {"top": "IT-2026 §3.1", "needs": "", "overrides": ""}}
+{"id": "t12", "text": "What's the hotel cap in Delhi?", "expect": {"top": "EXP-2026 §3.2", "needs": "", "overrides": "TRV-2025 §2.3"}}

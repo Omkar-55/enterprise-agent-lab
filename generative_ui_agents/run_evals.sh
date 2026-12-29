@@ -39,3 +39,4 @@ run bank_reconciliation_agent eval_matching.py yes
 run vendor_due_diligence_agent eval_assessment.py yes
 run roadmap_planner_agent eval_changes.py yes
 run experiment_readout_agent eval_questions.py yes
+run policy_answer_agent eval_answers.py yes
