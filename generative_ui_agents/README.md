@@ -8,9 +8,9 @@ Short on time? Open these three first. Each shows a different side of generative
 
 | | Demo | Why it's worth a look |
 |---|---|---|
-| <img src="./workspace_composer_agent/docs/screenshot.png" width="260" alt="Escalation desk composed by the model"> | [Workspace composer](./workspace_composer_agent) | The model writes the whole screen itself, and three checks (catalog, data bindings, allowed actions) stop a bad draft before anyone sees it |
-| <img src="./incident_war_room_agent/docs/screenshot.png" width="260" alt="Incident war room"> | [Incident war room](./incident_war_room_agent) | One live screen for an outage: the agent groups alerts and runs read-only checks, people run the rollback, and every new signal updates the screens already open |
-| <img src="./procurement_quote_agent/docs/screenshot.png" width="260" alt="Quote comparison"> | [Procurement quote comparison](./procurement_quote_agent) | Five messy vendor quotes priced like for like, with slider weights and an award that follows policy; a model's number counts only if it appears in the quote |
+| <img src="./workspace_composer_agent/docs/screenshot.png" width="260" alt="Escalation desk composed by the model"> | [Workspace composer](./workspace_composer_agent) | The model writes the whole screen itself, and six checks (catalog, data bindings, allowed actions, content, shape, typed figures) stop a bad draft before anyone sees it. **Guardrail eval:** 25 of 25 bad drafts caught, 0 of 11 good ones rejected, 4 known gaps listed |
+| <img src="./incident_war_room_agent/docs/screenshot.png" width="260" alt="Incident war room"> | [Incident war room](./incident_war_room_agent) | One live screen for an outage: the agent groups alerts and runs read-only checks, people run the rollback, and every new signal updates the screens already open. **Scenario eval:** 11 of 12 alert scenarios grouped with the right suspect; the miss is explained |
+| <img src="./procurement_quote_agent/docs/screenshot.png" width="260" alt="Quote comparison"> | [Procurement quote comparison](./procurement_quote_agent) | Five messy vendor quotes priced like for like, with slider weights and an award that follows policy; a model's number counts only if it appears in the quote. **Extraction eval:** rules read 12 of 12 development quotes but only 87% of fields on 6 held-out ones, which is the case for testing a model |
 
 Every demo folder has a screenshot at the top of its README, taken from the running app.
 
