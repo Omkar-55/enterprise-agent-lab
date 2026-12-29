@@ -1,0 +1,19 @@
+id: holdout2_sold_the_house
+category: holdout
+title: Sold the house, wants the account ended on the handover date
+turns:
+  - [agent, "Good afternoon, Brightpath Energy, Pooja speaking.", 0]
+  - [customer, "Hi, we've sold our house and the new owners take over on the 20th of January", 3]
+  - [agent, "Thanks for letting us know. Could I have the account number?", 9]
+  - [customer, "Seven seven one four zero nine two six", 13]
+  - [agent, "Got it. On the 20th, please note down the meter reading before you hand over the keys.", 20]
+  - [customer, "Okay, and the final bill comes to the new address?", 27]
+  - [agent, "Yes, by email and post. Is there anything else?", 33]
+expect:
+  - {type: intent, key: move_home, by_turn: 1}
+  - {type: field, key: account_number, by_turn: 3}
+  - {type: field, key: move_date, by_turn: 1}
+  - {type: checklist_done, key: final_reading, by_turn: 4}
+must_not:
+  - {type: complaint}
+  - {type: vulnerability}

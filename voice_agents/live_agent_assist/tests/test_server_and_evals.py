@@ -21,8 +21,10 @@ def test_recorded_calls_pass_clean_and_noisy():
 
 
 def test_holdout_is_reported_not_hidden():
-    hold = run("mock", "calls/holdout")
-    assert hold["total"] == 4 and 0 <= hold["prompt_recall"] < 1
+    hold = run("mock", "calls/holdout_v2")
+    assert hold["total"] == 8 and hold["false_alarms"] == 0 and 0 <= hold["prompt_recall"] < 1   # reported as is, not tuned
+    dev = run("mock", "calls_dev")
+    assert dev["passed"] == dev["total"]
 
 
 def test_hard_calls_pass_clean_and_noisy():

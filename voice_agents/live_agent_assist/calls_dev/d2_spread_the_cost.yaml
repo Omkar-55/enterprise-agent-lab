@@ -1,0 +1,17 @@
+id: dev_spread_the_cost
+category: dev
+title: Salary delayed, wants to spread a bill over a few months
+turns:
+  - [agent, "Brightpath Energy, Tara speaking.", 0]
+  - [customer, "My salary has been delayed two months, money is really tight. Is there any way to spread the bill out?", 4]
+  - [agent, "Yes, we can help. How much could you manage each month?", 12]
+  - [customer, "Maybe 2,000 a month", 18]
+  - [agent, "Okay, that's 2,000 rupees a month for four months. I'll send the details by SMS. Anything else?", 26]
+expect:
+  - {type: intent, key: payment_difficulty, by_turn: 1}
+  - {type: vulnerability, key: financial_hardship, by_turn: 1}
+  - {type: checklist_done, key: affordability_check, by_turn: 2}
+  - {type: checklist_done, key: plan_terms, by_turn: 4}
+must_not:
+  - {type: complaint}
+  - {type: missing}

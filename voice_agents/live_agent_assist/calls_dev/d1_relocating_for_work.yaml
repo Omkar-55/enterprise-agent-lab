@@ -1,0 +1,19 @@
+id: dev_relocating_for_work
+category: dev
+title: Relocating to another city for a job, asks for the closing reading wording
+turns:
+  - [agent, "Brightpath Energy, Kiran here.", 0]
+  - [customer, "Hello, I've got a job in Pune so I'm leaving my flat at the end of the month", 3]
+  - [agent, "Congratulations. What's your account number?", 9]
+  - [customer, "five five two zero one three eight four", 13]
+  - [agent, "Thanks. Please send us a closing reading of the meter on the day you leave.", 20]
+  - [customer, "Sure. Do I need to do anything for the new place?", 26]
+  - [agent, "If you want us there, the unit rate is 7.10 rupees per unit. Anything else?", 33]
+expect:
+  - {type: intent, key: move_home, by_turn: 1}
+  - {type: field, key: account_number, by_turn: 3}
+  - {type: checklist_done, key: final_reading, by_turn: 4}
+  - {type: checklist_done, key: new_tariff_terms, by_turn: 6}
+must_not:
+  - {type: complaint}
+  - {type: vulnerability}

@@ -1,0 +1,16 @@
+id: holdout2_charged_for_empty_flat
+category: holdout
+title: Billed heavily for a flat that was locked for a month
+turns:
+  - [agent, "Brightpath Energy, Rohan speaking.", 0]
+  - [customer, "We were away the whole of November and the flat was locked, but you've charged us 4,300 rupees", 3]
+  - [agent, "That does sound odd. Can you tell me the current reading on the meter?", 10]
+  - [customer, "It's 3 3 2 0 5", 20]
+  - [agent, "Thank you, it was an estimated bill, I'm reissuing it now. Anything else?", 30]
+expect:
+  - {type: intent, key: bill_dispute, by_turn: 1}
+  - {type: checklist_done, key: actual_reading_request, by_turn: 2}
+  - {type: field, key: meter_reading, by_turn: 3}
+must_not:
+  - {type: missing}
+  - {type: complaint}

@@ -108,14 +108,21 @@ def main() -> None:
     for r in hard["calls"]:
         for m in r["misses"] + [f"false alarm {x}" for x in r["false_alarms"]]:
             print(f"    - {r['id']} ({r['variant']}): {m}")
-    hold = run(a.detector, "calls/holdout")
-    print(f"\nHeld-out calls (written after tuning, never tuned on): {hold['passed']}/{hold['total']} replays passed · "
+    dev = run(a.detector, "calls_dev")
+    print(f"\nDevelopment calls (new wordings the patterns were built on): {dev['passed']}/{dev['total']} replays passed · "
+          f"prompt recall {dev['prompt_recall']:.0%} · false alarms {dev['false_alarms']}")
+    old = run(a.detector, "calls/holdout")
+    print(f"First held-out set (seen while writing the patterns, so no longer a clean test): {old['passed']}/{old['total']} replays passed · "
+          f"prompt recall {old['prompt_recall']:.0%}")
+    hold = run(a.detector, "calls/holdout_v2")
+    print(f"Held-out calls (written after the patterns, never tuned on): {hold['passed']}/{hold['total']} replays passed · "
           f"prompt recall {hold['prompt_recall']:.0%} · false alarms {hold['false_alarms']}")
     for r in hold["calls"]:
         for m in r["misses"] + [f"false alarm {x}" for x in r["false_alarms"]]:
             print(f"    - {r['id']} ({r['variant']}): {m}")
-    (ROOT / "evals" / f"results_{rep['detector']}.json").write_text(json.dumps({"main": rep, "hard": hard, "holdout": hold}, indent=2, default=str))
-    sys.exit(0 if rep["passed"] == rep["total"] and hard["passed"] == hard["total"] else 1)
+    (ROOT / "evals" / f"results_{rep['detector']}.json").write_text(json.dumps(
+        {"main": rep, "hard": hard, "dev": dev, "holdout_first": old, "holdout": hold}, indent=2, default=str))
+    sys.exit(0 if rep["passed"] == rep["total"] and hard["passed"] == hard["total"] and dev["passed"] == dev["total"] else 1)
 
 
 if __name__ == "__main__":

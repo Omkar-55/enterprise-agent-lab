@@ -54,6 +54,14 @@ def _has(text: str, phrases: list[str]) -> str | None:
     return None
 
 
+def _matches(text: str, spec: dict, words_key: str = "keywords") -> bool:
+    """A playbook entry matches on an exact phrase, or on one of its broader patterns (families of wordings)."""
+    if _has(text, spec.get(words_key, [])):
+        return True
+    t = text.lower().replace("’", "'")
+    return any(re.search(p, t) for p in spec.get("patterns", []))
+
+
 @dataclass
 class Event:
     type: str
@@ -88,7 +96,7 @@ class KeywordIntents:
     name = "keyword"
 
     def detect(self, text: str, active: list[str]) -> list[str]:
-        return [k for k, spec in PLAYBOOK["intents"].items() if k not in active and _has(text, spec["keywords"])]
+        return [k for k, spec in PLAYBOOK["intents"].items() if k not in active and _matches(text, spec)]
 
 
 class LLMIntents:
@@ -189,7 +197,7 @@ class AssistEngine:
                 emit("field", k, f"{k.replace('_', ' ')}: {v}", value=v)
 
         for k, spec in self.pb["vulnerability"].items():
-            if k not in s.flags and _has(low, spec["keywords"]):
+            if k not in s.flags and _matches(low, spec):
                 s.flags.append(k)
                 cards = []
                 if k == "medical_equipment" or k == "age_or_health":
@@ -199,7 +207,7 @@ class AssistEngine:
                 s.shown_cards.update(c["id"] for c in cards)
                 emit("vulnerability", k, f"{spec['label']}. {spec['tip']}", cards=cards)
 
-        if s.complaint is None and _has(low, self.pb["complaint"]["keywords"]):
+        if s.complaint is None and _matches(low, self.pb["complaint"]):
             s.complaint = "open"
             cards = [c for c in self.kb.search("complaints process", []) if c["id"] == "KB-109"]
             emit("complaint", "log_complaint", "The customer is unhappy. " + self.pb["complaint"]["rule"], cards=cards)
@@ -226,7 +234,7 @@ class AssistEngine:
     # ---------------------------------------------------------------- agent side
     def _agent(self, s: AssistState, text: str, emit):
         for d, done in s.required.items():
-            if not done and _has(text, self.pb["disclosures"][d]["phrases"]):
+            if not done and _matches(text, self.pb["disclosures"][d], "phrases"):
                 s.required[d] = True
                 emit("checklist_done", d, f"Done: {self.pb['disclosures'][d]['label']}")
         if s.complaint == "open" and _COMPLAINT_LOGGED.search(text):

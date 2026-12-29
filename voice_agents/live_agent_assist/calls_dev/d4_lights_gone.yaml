@@ -1,0 +1,16 @@
+id: dev_lights_gone
+category: dev
+title: Whole street lost electricity, a cable is hanging low
+turns:
+  - [agent, "Brightpath Energy, Sunil.", 0]
+  - [customer, "The electricity has gone in our whole street and there's a cable hanging low near the gate", 3]
+  - [agent, "Please stay clear of that cable and keep children away. Can I have your PIN code?", 9]
+  - [customer, "411038", 14]
+  - [agent, "Thanks, a crew is on the way. Anything else?", 20]
+expect:
+  - {type: intent, key: outage, by_turn: 1}
+  - {type: checklist_done, key: safety_advice, by_turn: 2}
+  - {type: field, key: new_pin, by_turn: 3}
+must_not:
+  - {type: missing}
+  - {type: complaint}

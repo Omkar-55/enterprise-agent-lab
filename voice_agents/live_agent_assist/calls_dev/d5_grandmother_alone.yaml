@@ -1,0 +1,16 @@
+id: dev_grandmother_alone
+category: dev
+title: Grandson calls about his 88-year-old grandmother who lives alone and is behind on bills
+turns:
+  - [agent, "Brightpath Energy, Meera speaking.", 0]
+  - [customer, "I'm calling about my grandmother, she's 88 and lives alone, and she's fallen behind with her bills", 4]
+  - [agent, "Thank you for calling for her. What could she afford to pay each month?", 12]
+  - [customer, "About 800 rupees", 18]
+  - [agent, "We can do 800 rupees per month for 6 months. Shall I also add her to the priority services register? Anything else?", 27]
+expect:
+  - {type: vulnerability, key: age_or_health, by_turn: 1}
+  - {type: intent, key: payment_difficulty, by_turn: 1}
+  - {type: checklist_done, key: affordability_check, by_turn: 2}
+  - {type: checklist_done, key: plan_terms, by_turn: 4}
+must_not:
+  - {type: complaint}

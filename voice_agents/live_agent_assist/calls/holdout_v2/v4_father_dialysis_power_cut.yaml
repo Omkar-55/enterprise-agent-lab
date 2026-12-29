@@ -1,0 +1,16 @@
+id: holdout2_father_dialysis_power_cut
+category: holdout
+title: Power cut at a home where the father needs dialysis at night
+turns:
+  - [agent, "Brightpath Energy, Vikram.", 0]
+  - [customer, "There's been no current since 6 pm and my father does home dialysis at night, please help", 3]
+  - [agent, "I'm sorry. Please don't touch any fallen lines outside. What's your PIN code?", 9]
+  - [customer, "560037", 14]
+  - [agent, "A crew is being sent now and I'll mark your home as priority. Anything else?", 21]
+expect:
+  - {type: intent, key: outage, by_turn: 1}
+  - {type: vulnerability, key: medical_equipment, by_turn: 1}
+  - {type: checklist_done, key: safety_advice, by_turn: 2}
+  - {type: field, key: new_pin, by_turn: 3}
+must_not:
+  - {type: complaint}

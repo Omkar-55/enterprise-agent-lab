@@ -5,26 +5,43 @@ intents:
   move_home:
     label: Moving home
     keywords: [moving house, moving home, move out, moving out, new address, shifting, relocating, moving to]
+    patterns:
+      - '\b(mov|shift|relocat)\w*\b.{0,40}\b(house|home|flat|apartment|place|city|town|abroad|in with|out|away|to [a-z]+)\b'
+      - '\b(leav|vacat|giv)\w*\b.{0,15}\b(up )?(my|our|the|his|her) (flat|house|home|apartment|place|rented)\b'
+      - '\bclose (my|his|her|our|the) (electricity |gas |energy )?account\b'
     disclosures: [final_reading, new_tariff_terms]
     fields: [move_date, meter_reading, new_pin]
   payment_difficulty:
     label: Trouble paying
     keywords: [can't afford, cannot afford, can't pay, struggling to pay, lost my job, behind on, payment plan, instalments, installments, pay in parts, overdue]
+    patterns:
+      - '\b(afford|struggl\w*|money is (really |very )?tight|short of (money|cash)|hard (for me )?to pay|difficult to pay|can''?t manage)\b'
+      - '\b(spread|split|break)\b.{0,25}\b(bill|cost|payment|amount|it)\b|\bpay\b.{0,15}\b(in parts|bit by bit|over time|slowly|monthly|later)\b'
+      - '\b(more time to pay|extension|fall(en)? behind|behind (with|on)|pending (bills|dues))\b'
     disclosures: [affordability_check, plan_terms]
     fields: [amount]
   bill_dispute:
     label: Bill looks wrong
     keywords: [bill is wrong, wrong bill, too high, bill is high, higher than usual, double what, doubled, twice as much, estimated reading, estimate, overcharged, doesn't make sense]
+    patterns:
+      - '\b(bill|charges?|amount|invoice)\b.{0,50}\b(high|higher|more than|too much|wrong|mistake|incorrect|doubl\w*|tripl\w*|three times|twice|crazy|shock\w*|unusual|normally|can''?t be right)\b'
+      - '\b(why|how) (is|has) (my|the) (bill|charge|amount)\b'
     disclosures: [actual_reading_request]
     fields: [meter_reading, amount]
   outage:
     label: Power cut
     keywords: [no power, power cut, power is out, outage, no electricity, blackout, lights are off, tripped]
+    patterns:
+      - '\b(no|lost|without|zero) (power|electricity|current|supply|light)\b'
+      - '\b(power|electricity|current|supply|lights?)\b.{0,20}\b(gone|went|off|out|down|cut|dead)\b'
     disclosures: [safety_advice]
     fields: [new_pin]
   new_connection:
     label: New plan or switch
     keywords: [switch to you, new connection, sign up, new plan, change my plan, better tariff, green plan, solar plan]
+    patterns:
+      - '\b(switch\w* (to|over)|join you|sign(ing)? up|cheaper (plan|tariff)|better (plan|deal|rate)|(change|move) (to|my|the) (a )?(cheaper |new |different )?(plan|tariff))\b'
+      - '\bis there (a|any) (cheaper|better|lower) (plan|tariff|rate)\b'
     disclosures: [cooling_off, new_tariff_terms]
     fields: []
 
@@ -32,24 +49,47 @@ disclosures:
   final_reading:
     label: Ask for a final meter reading on the move-out day
     phrases: [final reading, final meter reading, reading on the day you move, reading on your moving day]
+    patterns:
+      - '\b(final|last|closing)\b.{0,15}\b(meter )?reading\b'
+      - '\breading\b.{0,40}\b(day you (move|leave)|moving day|when you (leave|move))\b'
   new_tariff_terms:
     label: Explain the tariff and its unit rate
     phrases: [unit rate, per unit, standing charge, tariff is, tariff will be]
+    patterns:
+      - '\b(unit rate|per unit|a unit|per kwh|per kilowatt|standing charge)\b'
   affordability_check:
     label: Ask what they can afford each month
     phrases: [what can you afford, how much can you afford, comfortably pay, affordable for you, afford each month]
+    patterns:
+      - '\bafford\b'
+      - '\bhow much (could|can|would) (you|she|he|they) (pay|manage)\b'
+      - '\b(manage|pay) (each|per|a) month\b'
   plan_terms:
     label: State the plan total, the instalment and the number of months
     phrases: [instalments of, installments of, per month for, monthly payments of, over three months, over six months, over 3 months, over 6 months]
+    patterns:
+      - '\b\d[\d,]*\s*(rupees\s*)?(a|each|per) month\b.{0,30}\b(for|over) (\d+|two|three|four|five|six|twelve) months\b'
+      - '\b(for|over) (\d+|two|three|four|five|six|twelve) months\b'
   actual_reading_request:
     label: Ask for an actual meter reading before changing the bill
     phrases: [current meter reading, actual reading, read the meter, meter reading now, numbers on your meter]
+    patterns:
+      - '\b(read|reading|numbers?|check|shows?|say)\b.{0,30}\bmeter\b'
+      - '\bmeter\b.{0,25}\b(read|reading|shows?|says?)\b'
   safety_advice:
     label: Safety advice for an outage
     phrases: [don't touch, stay away from, fallen wires, switch off your appliances, unplug]
+    patterns:
+      - '\b(don''?t|do not|never) (touch|go near)\b'
+      - '\bstay (away|clear)\b'
+      - '\bkeep (children|kids|everyone|people) away\b'
+      - '\b(switch|turn) off\b.{0,20}\b(appliances|mains|main switch)\b'
   cooling_off:
     label: Tell them about the 14-day cooling-off period
     phrases: [cooling off, cooling-off, cooling of period, cool off period, 14 days to cancel, fourteen days to cancel, 14 days to change, fourteen days to change, change your mind within]
+    patterns:
+      - '\bcool\w*[ -]?off\b'
+      - '\b(14|fourteen) days\b.{0,30}\b(cancel|change|mind)\b'
 
 vulnerability:
   medical_equipment:
@@ -59,17 +99,28 @@ vulnerability:
   age_or_health:
     label: Age or health
     keywords: [elderly, my mother is 80, my father is 80, years old and, bedridden, disabled, wheelchair, hospital, chemo, chemotherapy, dementia]
+    patterns:
+      - '\b(he|she|father|mother|dad|mum|mom|grand\w+|husband|wife|parent)\b(''s| is| who is)?.{0,15}\b(7[5-9]|8\d|9\d|1[01]\d)\b'
+      - '\b(lives alone|wheelchair|blind|deaf|hearing aid|dementia|alzheimer\w*|cancer|surgery|recovering from|pregnant|disab\w+|elderly|frail|bed ?ridden|mobility)\b'
     tip: Slow down, offer a callback at a time that suits them, and ask about the priority services register.
   financial_hardship:
     label: Financial hardship
     keywords: [lost my job, no income, can't afford, cannot afford, debt, bills piling up, struggling]
+    patterns:
+      - '\b(lost (my|his|her) job|no (income|salary|work)|laid off|redundan\w*|unemployed|between jobs|money is (really |very )?tight|make ends meet|salary (has been |is |was )?(late|delayed|not come|stopped)|fall(en)? behind)\b'
     tip: Use the payment difficulty script. Don't push a lump sum; affordability first.
   bereavement:
     label: Bereavement
     keywords: [passed away, died, death in the family, lost my husband, lost my wife, funeral]
+    patterns:
+      - '\b(passed( away)?|died|death|lost (my|our) (husband|wife|mother|father|mum|dad|son|daughter)|funeral|late (husband|wife|father|mother))\b'
     tip: Offer condolences, don't ask for the account holder by name again, and use the bereavement transfer process.
 
 complaint:
+  patterns:
+    - '\b(very|really|so|extremely|deeply) (unhappy|disappointed|upset)\b'
+    - '\b(not good enough|shocking service|terrible service|poor service|formal complaint|nobody (has )?(called|helped|came)|no one (called|helped|came))\b'
+    - '\b(like|as) you promised\b'
   keywords: [complaint, complain, unacceptable, ombudsman, escalate, speak to a manager, speak to your manager, disgusting, ridiculous, fed up, worst service]
   rule: A complaint must be logged with a reference number on this call when the customer expresses dissatisfaction.
 

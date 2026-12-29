@@ -75,7 +75,7 @@ def run_one(demo: str, args: list[str], env: dict, timeout: int) -> dict:
             extra.append("held-out accuracy " + re.search(r"accuracy (\d+)%", low).group(1) + "%")
         elif re.match(r"(dev|holdout)\s", low) and m:
             extra.append(("phrases dev " if low.startswith("dev") else "phrases held-out ") + m.group(0))
-        elif "kappa" in low or re.match(r"\w+\s+\d+%", low):
+        elif "kappa" in low or re.match(r"\w+\s+\d+%", low) or "no longer a clean test" in low:
             continue
         elif m and "passed" in low:
             bucket = held if ("holdout" in low or "held-out" in low) else scripted

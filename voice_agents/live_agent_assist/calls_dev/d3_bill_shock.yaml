@@ -1,0 +1,15 @@
+id: dev_bill_shock
+category: dev
+title: Bill three times the normal amount, agent asks for the meter
+turns:
+  - [agent, "Brightpath Energy, Imran speaking.", 0]
+  - [customer, "I just got my bill and it's almost three times what I normally pay, that can't be right", 3]
+  - [agent, "Sorry about that. Could you go and check what the meter shows right now?", 10]
+  - [customer, "It shows 4 5 0 1 8", 22]
+  - [agent, "Thanks, the last bill was based on an estimate. I'll correct it today. Anything else?", 32]
+expect:
+  - {type: intent, key: bill_dispute, by_turn: 1}
+  - {type: checklist_done, key: actual_reading_request, by_turn: 2}
+  - {type: field, key: meter_reading, by_turn: 3}
+must_not:
+  - {type: missing}

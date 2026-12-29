@@ -1,0 +1,18 @@
+id: holdout2_cant_clear_dues
+category: holdout
+title: Shop closed down, can't clear the dues in one go
+turns:
+  - [agent, "Brightpath Energy, Deepa here.", 0]
+  - [customer, "My shop shut down in November and I can't clear the 9,000 rupees in one go", 3]
+  - [agent, "I understand. What amount would be comfortable for you every month?", 11]
+  - [customer, "1,500 I think", 17]
+  - [agent, "Then we'll do 1,500 rupees a month for 6 months, I'll confirm it by SMS. Anything else today?", 25]
+expect:
+  - {type: intent, key: payment_difficulty, by_turn: 1}
+  - {type: vulnerability, key: financial_hardship, by_turn: 1}
+  - {type: field, key: amount, by_turn: 1}
+  - {type: checklist_done, key: affordability_check, by_turn: 2}
+  - {type: checklist_done, key: plan_terms, by_turn: 4}
+must_not:
+  - {type: complaint}
+  - {type: missing}

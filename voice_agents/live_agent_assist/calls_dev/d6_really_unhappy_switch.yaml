@@ -1,0 +1,17 @@
+id: dev_really_unhappy_then_switch
+category: dev
+title: Very disappointed with service, then asks about a cheaper plan
+turns:
+  - [agent, "Brightpath Energy, Arjun here.", 0]
+  - [customer, "Honestly I'm very disappointed, nobody called me back last week like you promised", 3]
+  - [agent, "I'm sorry. I've logged a complaint, the complaint reference is CMP-2026-1120.", 12]
+  - [customer, "Fine. Is there a cheaper tariff I could move to?", 18]
+  - [agent, "Yes, the Basic plan, the unit rate is 6.80 rupees per unit, and you have 14 days to change your mind. Anything else?", 27]
+expect:
+  - {type: complaint, key: log_complaint, by_turn: 1}
+  - {type: complaint_logged, key: log_complaint, by_turn: 2}
+  - {type: intent, key: new_connection, by_turn: 3}
+  - {type: checklist_done, key: new_tariff_terms, by_turn: 4}
+  - {type: checklist_done, key: cooling_off, by_turn: 4}
+must_not:
+  - {type: missing}

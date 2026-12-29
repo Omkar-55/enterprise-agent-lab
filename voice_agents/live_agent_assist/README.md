@@ -53,7 +53,9 @@ Seven recorded calls (moving home, payment difficulty with medical equipment, bi
 |---|---|---|---|
 | 7 recorded calls, clean and noisy (the engine was built against these) | 14/14 | 100% | 0 |
 | 6 hard calls, clean and noisy: interruptions, mishearing, anger | 12/12 (interruption 4/4, mishearing 4/4, angry 4/4) | 100% | 0 |
-| 2 held-out calls, clean and noisy (written afterwards, never tuned on) | 0/4 | 46% | 0 |
+| 6 development calls, clean and noisy: new wordings for every need, written to widen the engine | 12/12 (13% of prompts before the change) | 100% | 0 |
+| First held-out set, 2 calls (seen while the patterns were written, so no longer a clean test) | 4/4 (was 0/4) | 100% (was 46%) | 0 |
+| **Fresh held-out set, 4 calls, clean and noisy** (written after the change, run once, never tuned on) | **2/8** | **44%** | 0 |
 
 The hard calls are in `calls_hard/`:
 
@@ -65,7 +67,9 @@ Their first run passed 5/12. It exposed four general gaps, now fixed: speech fil
 
 Speed: p95 about 1 ms per line offline, so the assist is never the bottleneck.
 
-The held-out row is the real result. The keyword engine never raises a false alarm, but it misses needs phrased in words it hasn't seen ("far more than usual", "can I pay it in parts") and everything that depends on that need, like the checklist. That's what the LLM intent detector is for, and `--detector llm` measures it on the same held-out calls.
+The fresh held-out row is the real result. To widen the engine, each need, disclosure and vulnerability in `playbook.yaml` gained broader `patterns` (families of wordings, such as any "spread / split / pay in parts" for trouble paying) alongside its exact phrases, built on six new development calls in `calls_dev/`. That took the development calls from 13% to 100% of prompts on time with no false alarms. On four new held-out calls it got 44%: it caught the power cut with dialysis at home in full and moving home late, but missed "we've sold our house", "can't clear the dues in one go" with "my shop shut down", and "you've charged us 4,300 rupees" for a locked flat, plus every checklist item that hangs on those needs.
+
+The conclusion is plain: hand-written patterns don't carry a live assist to new callers. Precision is perfect (no false alarms anywhere), recall on unseen wording isn't. That's what the LLM intent detector is for, and `--detector llm` measures it on the same sets; until it has been run, this demo isn't one of the voice folder's featured picks.
 
 ## PM notes
 
@@ -90,7 +94,7 @@ app/engine.py       the live engine and the two intent detectors
 app/entities.py     spoken numbers, CRM fields, card masking
 app/retrieval.py    BM25 knowledge search
 app/summary.py      wrap-up code, template and LLM summaries
-calls/              recorded calls with expected prompts (calls/holdout/ is never tuned on)
+calls/              recorded calls with expected prompts (calls/holdout_v2/ is never tuned on; calls_dev/ holds the development calls)
 calls_hard/         interruptions, mishearing and anger
 server.py, static/, replay.py, evals/, tests/
 ```
