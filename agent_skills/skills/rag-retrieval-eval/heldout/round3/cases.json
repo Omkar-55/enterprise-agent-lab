@@ -1,0 +1,123 @@
+{
+ "about": "Round 3: five new label and run pairs, written and pushed before the round 2 fix was made.",
+ "cases": [
+  {
+   "id": "conflicting_grades",
+   "what": "One document labelled 0 and 2 for the same query",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/round3/labels_a_qrels.csv",
+    "heldout/round3/labels_a_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$stdout",
+     "contains",
+     "conflict"
+    ]
+   ]
+  },
+  {
+   "id": "same_label_twice",
+   "what": "The same label row repeated, with the same grade",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/round3/same_twice_qrels.csv",
+    "heldout/round3/same_twice_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "$stdout",
+     "not_contains",
+     "conflict"
+    ],
+    [
+     "runs.same_twice_run.overall.mrr",
+     "eq",
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "text_grades",
+   "what": "Relevance written as high and low instead of numbers",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/round3/text_grades_qrels.csv",
+    "heldout/round3/text_grades_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "relevance"
+    ],
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ]
+   ]
+  },
+  {
+   "id": "custom_separator",
+   "what": "Chunk ids like POL-9_chunk_4, with --chunk-sep _chunk_",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/round3/custom_sep_qrels.csv",
+    "heldout/round3/custom_sep_run.csv",
+    "--k",
+    "5",
+    "--chunk-sep",
+    "_chunk_"
+   ],
+   "checks": [
+    [
+     "runs.custom_sep_run.overall.hit@5",
+     "eq",
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "space_and_case",
+   "what": "Label kb-7 with a trailing space, run id KB-7#2",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/round3/space_case_qrels.csv",
+    "heldout/round3/space_case_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "runs.space_case_run.overall.hit@5",
+     "eq",
+     1.0
+    ],
+    [
+     "runs.space_case_run.warnings",
+     "contains",
+     "ignoring case"
+    ]
+   ]
+  }
+ ],
+ "first_run": "3 of 5"
+}

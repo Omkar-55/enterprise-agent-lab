@@ -178,5 +178,104 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "conflicting_grades",
+      "what": "One document labelled 0 and 2 for the same query",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "$stdout contains \"conflict\"",
+          "ok": false,
+          "got": "{\n  \"k\": 5,\n  \"runs\": {\n    \"labels_a_run\": {\n      \"queries_scored\": 1,\n      \"overall\": {\n        \"hit@5\": 1.0,\n        \"recall@5\": 1.0,\n        \"precision@5\"..."
+        }
+      ]
+    },
+    {
+      "id": "same_label_twice",
+      "what": "The same label row repeated, with the same grade",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stdout not_contains \"conflict\"",
+          "ok": true,
+          "got": "{\n  \"k\": 5,\n  \"runs\": {\n    \"same_twice_run\": {\n      \"queries_scored\": 1,\n      \"overall\": {\n        \"hit@5\": 1.0,\n        \"recall@5\": 1.0,\n        \"precision@..."
+        },
+        {
+          "check": "runs.same_twice_run.overall.mrr eq 1.0",
+          "ok": true,
+          "got": 1.0
+        }
+      ]
+    },
+    {
+      "id": "text_grades",
+      "what": "Relevance written as high and low instead of numbers",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"relevance\"",
+          "ok": false,
+          "got": "error: could not convert string to float: 'high'\n"
+        },
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: could not convert string to float: 'high'\n"
+        }
+      ]
+    },
+    {
+      "id": "custom_separator",
+      "what": "Chunk ids like POL-9_chunk_4, with --chunk-sep _chunk_",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "runs.custom_sep_run.overall.hit@5 eq 1.0",
+          "ok": true,
+          "got": 1.0
+        }
+      ]
+    },
+    {
+      "id": "space_and_case",
+      "what": "Label kb-7 with a trailing space, run id KB-7#2",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "runs.space_case_run.overall.hit@5 eq 1.0",
+          "ok": true,
+          "got": 1.0
+        },
+        {
+          "check": "runs.space_case_run.warnings contains \"ignoring case\"",
+          "ok": true,
+          "got": [
+            "matched 1 run id(s) to labels by ignoring case (e.g. KB-7 -> kb-7); check that ids are not case sensitive in your system"
+          ]
+        }
+      ]
+    }
   ]
 }

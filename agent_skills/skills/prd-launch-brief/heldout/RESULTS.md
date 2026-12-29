@@ -39,3 +39,20 @@ First run, before any fix: 1 of 5.
 | journeys_only | A short PRD whose user content is only a User journeys heading | fail: `sections_found.users eq null` got `"User journeys"` |
 
 Four misses on new files. The round 1 fixes were exact rather than general: bold lines are read as headings, but plain lines ending in a colon and underlined headings are not; Current is accepted for the baseline column but Today is not; and User stories is no longer counted as the users section, but User journeys still is. The next fix should read headings by their shape (a short line on its own) and judge columns by meaning, then be tested on a round 3.
+
+## Round 3: 2 of 8 pass
+
+Round 3: eight new PRD drafts, written and pushed before the round 2 fixes were made.
+
+First run, before any fix: 2 of 8.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| caps_lines | The good PRD with headings as ALL CAPS lines and no markdown | fail: `score gte 90` got `0` |
+| paren_numbered | The good PRD with headings as plain lines like 1) Problem | fail: `score gte 90` got `0` |
+| icon_headings | The good PRD with an emoji before each heading | pass |
+| asis_tobe | Metrics table headed KPI, As-is, To-be, Data source | fail: `issues not_contains "Metrics table has no"` got `[{"section": "metrics", "severity": "high", "message": "Metrics table has no 'target' column", "fix": "Add a table with metric, baseline, target and how it is measured.", "points": 6}]` |
+| now_target_owner | Metrics table headed Metric, Now, Target by Q2, Owner | fail: `issues not_contains "Metrics table has no"` got `[{"section": "metrics", "severity": "high", "message": "Metrics table has no 'baseline' column", "fix": "Add a table with metric, baseline, target and how it is measured.", "points": 6}]` |
+| who_its_for | The users section headed Who it's for | fail: `sections_found.users eq "Who it's for"` got `null` |
+| bold_sentence_in_body | A whole-line bold sentence inside the body, which is not a heading | pass |
+| user_flows_only | A short PRD whose user content is only a User flows heading | fail: `sections_found.users eq null` got `"User flows"` |

@@ -39,3 +39,17 @@ First run, before any fix: 2 of 4.
 Two checks were corrected after the first run of this round because they were wrong, not the script: id_case and conflicting_labels looked for the words case and conflict anywhere in the output, and the run names (case_run, conflict_run) contain those words. Both now look only at the run's warnings.
 
 One miss on new files: the same query and document labelled twice with different relevance (1 and 3) is not reported; the script keeps one of the two without saying which, so nDCG can move by chance. That is the next fix.
+
+## Round 3: 3 of 5 pass
+
+Round 3: five new label and run pairs, written and pushed before the round 2 fix was made.
+
+First run, before any fix: 3 of 5.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| conflicting_grades | One document labelled 0 and 2 for the same query | fail: `$stdout contains "conflict"` got `"{\n  \"k\": 5,\n  \"runs\": {\n    \"labels_a_run\": {\n      \"queries_scored\": 1,\n      \"overall\": {\n        \"hit@5\": 1.0,\n        \"recall@5\": 1.0,\n        \"precision@5\"..."` |
+| same_label_twice | The same label row repeated, with the same grade | pass |
+| text_grades | Relevance written as high and low instead of numbers | fail: `$stderr contains "relevance"` got `"error: could not convert string to float: 'high'\n"` |
+| custom_separator | Chunk ids like POL-9_chunk_4, with --chunk-sep _chunk_ | pass |
+| space_and_case | Label kb-7 with a trailing space, run id KB-7#2 | pass |
