@@ -12,11 +12,13 @@ One demo per theme, if you only have a few minutes.
 
 | See it work | Why start with this one |
 |---|---|
-| <a href="voice_agents/live_agent_assist"><img src="voice_agents/live_agent_assist/docs/screenshot.png" width="420" alt="A support call on the left and live prompts for the human agent on the right"></a> | 🎙️ **Voice**<br>**[Live agent assist](voice_agents/live_agent_assist)** listens to a support call and coaches the human agent line by line: what they must say, warning signs, and the summary at the end. |
+| <a href="voice_agents/lpg_refill_hinglish_line"><img src="voice_agents/lpg_refill_hinglish_line/docs/screenshot.png" width="420" alt="A caller booking a gas refill in mixed Hindi and English, with the agent's actions alongside"></a> | 🎙️ **Voice**<br>**[Gas refill line](voice_agents/lpg_refill_hinglish_line)** books cooking gas for callers who mix Hindi and English in one sentence, and puts leak reports first.<br>**Held-out calls: 9 of 10** |
 | <a href="computer_use_agents/invoice_entry_agent"><img src="computer_use_agents/invoice_entry_agent/docs/run.gif" width="420" alt="The agent typing vendor invoices into an old finance portal"></a> | 🖥️ **Computer use**<br>**[Invoice entry agent](computer_use_agents/invoice_entry_agent)** reads vendor PDFs and types them into an old finance portal that has no API. A person approves every submit. |
 | *A 97-row bank statement goes in. Out comes: fixed obligations at 67.4% of income with the new loan, against a 55% limit, so refer to a credit officer.* | 🧰 **Agent skills**<br>**[Bank statement underwriting](agent_skills/skills/bank-statement-underwriting)** shows the split that makes skills useful: a script gets every number right, and the model writes the credit memo. |
-| <a href="generative_ui_agents/incident_war_room_agent"><img src="generative_ui_agents/incident_war_room_agent/docs/screenshot.png" width="420" alt="An incident screen with severity, error rate, evidence and tabs"></a> | 🧩 **Generative UI**<br>**[Incident war room](generative_ui_agents/incident_war_room_agent)** turns a burst of alerts into one live screen that updates in place. People confirm the rollback. |
+| <a href="generative_ui_agents/incident_war_room_agent"><img src="generative_ui_agents/incident_war_room_agent/docs/demo.gif" width="420" alt="A burst of alerts becoming one incident screen that updates in place"></a> | 🧩 **Generative UI**<br>**[Incident war room](generative_ui_agents/incident_war_room_agent)** turns a burst of alerts into one live screen that updates in place. People confirm the rollback.<br>**Held-out alert scenarios: 6 of 6** |
 | <a href="image_video_agents/claim_photo_triage"><img src="image_video_agents/claim_photo_triage/example_output/contact_sheet.png" width="420" alt="Six motor claims, each routed to fast-track, adjuster review or investigation"></a> | 🖼️ **Image and video**<br>**[Claim photo triage](image_video_agents/claim_photo_triage)** fast-tracks clean motor claims and sends reused or edited photos to an investigator, with the reason. |
+
+*Held-out cases were written after the rules were finished and never used to improve it. These scores are for offline mode, without a model. The other three picks don't have a held-out set yet.*
 
 *Every picture comes from an offline run on synthetic sample data. The voice, generative UI, image and computer use demos have pictures or recordings in their own READMEs.*
 
@@ -29,7 +31,7 @@ One demo per theme, if you only have a few minutes.
 
 ## Gallery
 
-80 demos and skills: 10 voice, 11 computer use, 26 agent skills, 19 generative UI and 14 image and video.
+85 demos and skills: 12 voice, 11 computer use, 28 agent skills, 20 generative UI and 14 image and video.
 
 ### 🎙️ [Voice agents](voice_agents)
 
@@ -45,6 +47,8 @@ One demo per theme, if you only have a few minutes.
 | [Post-visit survey caller](voice_agents/post_call_survey_agent) | Survey scores arrive without reasons. Calls after a repair visit, codes the reason and routes safety issues urgently. |
 | [Live agent assist](voice_agents/live_agent_assist) | Support agents miss disclosures and warning signs mid-call. Prompts them line by line, then writes the summary and wrap-up code. |
 | [Candidate phone screen](voice_agents/candidate_phone_screen) | High-volume hiring stalls at the first call. Asks every applicant the same approved questions and books interviews; recruiters decide. |
+| [Gas refill line (Hindi and English)](voice_agents/lpg_refill_hinglish_line) | Indian callers mix Hindi and English in one sentence. Understands both scripts and odd spellings, books the refill and puts gas leaks first. |
+| [Hotel guest services](voice_agents/hotel_guest_services) | Room requests get lost between departments. Turns a guest's call into the right ticket or booking and never reveals who is staying. |
 
 ### 🖥️ [Computer use agents](computer_use_agents)
 
@@ -94,6 +98,8 @@ Folders in the open [Agent Skills](https://agentskills.io/specification) format 
 | [Sales commission calculator](agent_skills/skills/sales-commission-calc) | Works out commission per rep from deals and the pay plan, and lists what to fix before payroll. |
 | [Demand forecast backtest](agent_skills/skills/demand-forecast-backtest) | Compares past forecasts with actual sales and ranks the products whose errors cost the most. |
 | [RAG retrieval eval](agent_skills/skills/rag-retrieval-eval) | Measures whether an enterprise search finds the right documents, and compares two versions query by query. |
+| [Access review](agent_skills/skills/access-review) | Finds leavers, unowned accounts and risky combinations of access in an entitlements export. |
+| [Feedback theme coding](agent_skills/skills/feedback-theme-coding) | Turns open-text feedback into themes with reliable shares and shows which ones move customer scores. |
 
 ### 🧩 [Generative UI agents](generative_ui_agents)
 
@@ -120,6 +126,7 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Access review agent](generative_ui_agents/access_review_agent) | Quarterly access reviews turn into rubber-stamping. Recommends keep or revoke with a reason for every item and blocks unsafe approvals. |
 | [Field service dispatch](generative_ui_agents/field_service_dispatch_agent) | One sick call can break the day's job plan. Plans jobs by skill, shift and parts, then re-plans on the same screen. |
 | [Travel request agent](generative_ui_agents/travel_request_agent) | Trips get rejected after booking for policy reasons. Marks each option against policy and shows who approves before anything is submitted. |
+| [Quality deviation agent](generative_ui_agents/quality_deviation_agent) | A failed factory check needs fast containment. Traces the affected batches and plans the fix until the report can close. |
 
 ### 🖼️ [Image and video agents](image_video_agents)
 
@@ -183,6 +190,7 @@ Several demos also run a set of harder scenarios. Their READMEs give the offline
 
 - **No demo has been run on a live model yet.** The model code is tested against stand-in models and mocked responses only. Offline mode uses rules, scripts or canned responses.
 - **Offline scores measure the code around the model, not the model.** Quality, speed and cost with a real model are still to be measured. Cost figures in the READMEs are estimates from published prices.
+- **Offline rules often miss wording they haven't seen.** On held-out cases, live agent assist passed 0 of 4 call replays and contract review read 0 of 6 clauses correctly. Closing that gap is the model's job, and it still has to be measured.
 - **Voice quality is untested.** The tests use text. Accents, background noise and interruptions need real calls.
 - **All data is synthetic**, and the business systems are mock apps. Targets in the "PM notes" are proposals, not results.
 
