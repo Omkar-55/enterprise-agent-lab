@@ -1,0 +1,195 @@
+{
+ "about": "Eight small RFQs with the unit, currency, pack and date traps real bid sheets have, written before the script was run on them.",
+ "cases": [
+  {
+   "id": "grams_vs_kg",
+   "what": "One supplier quotes per gram, the other per kg",
+   "args": [
+    "scripts/compare_quotes.py",
+    "heldout/grams_vs_kg_rfq.csv",
+    "heldout/grams_vs_kg_quotes.csv",
+    "--fx",
+    "assets/fx.example.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "recommendation.award_to",
+     "eq",
+     "Alpha Traders"
+    ],
+    [
+     "suppliers[supplier=Alpha Traders].landed_cost",
+     "eq",
+     15000
+    ]
+   ]
+  },
+  {
+   "id": "per_pair",
+   "what": "Gloves asked for each, quoted per pair with no pack size",
+   "args": [
+    "scripts/compare_quotes.py",
+    "heldout/per_pair_rfq.csv",
+    "heldout/per_pair_quotes.csv",
+    "--fx",
+    "assets/fx.example.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "suppliers[0].comparable",
+     "eq",
+     false
+    ],
+    [
+     "recommendation",
+     "eq",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "expired",
+   "what": "The cheaper quote expired before the as-of date",
+   "args": [
+    "scripts/compare_quotes.py",
+    "heldout/expired_rfq.csv",
+    "heldout/expired_quotes.csv",
+    "--fx",
+    "assets/fx.example.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "recommendation.award_to",
+     "eq",
+     "Fresh Quote Co"
+    ],
+    [
+     "suppliers[supplier=Old Quote Co].not_comparable_because",
+     "contains",
+     "expired"
+    ]
+   ]
+  },
+  {
+   "id": "missing_rate",
+   "what": "A quote in GBP with no GBP rate in the rates file",
+   "args": [
+    "scripts/compare_quotes.py",
+    "heldout/missing_rate_rfq.csv",
+    "heldout/missing_rate_quotes.csv",
+    "--fx",
+    "assets/fx.example.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "GBP"
+    ]
+   ]
+  },
+  {
+   "id": "pack_rounding",
+   "what": "250 bolts needed, sold in boxes of 100",
+   "args": [
+    "scripts/compare_quotes.py",
+    "heldout/pack_rounding_rfq.csv",
+    "heldout/pack_rounding_quotes.csv",
+    "--fx",
+    "assets/fx.example.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "suppliers[0].landed_cost",
+     "eq",
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "rupee_text",
+   "what": "Price and freight written with a rupee sign and Rs.",
+   "args": [
+    "scripts/compare_quotes.py",
+    "heldout/rupee_text_rfq.csv",
+    "heldout/rupee_text_quotes.csv",
+    "--fx",
+    "assets/fx.example.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "suppliers[0].landed_cost",
+     "eq",
+     14500
+    ]
+   ]
+  },
+  {
+   "id": "all_late",
+   "what": "The only supplier's lead time misses the required-by date",
+   "args": [
+    "scripts/compare_quotes.py",
+    "heldout/all_late_rfq.csv",
+    "heldout/all_late_quotes.csv",
+    "--fx",
+    "assets/fx.example.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "recommendation.caution",
+     "contains",
+     "late"
+    ]
+   ]
+  },
+  {
+   "id": "extra_item",
+   "what": "A supplier also quotes an item the RFQ did not ask for",
+   "args": [
+    "scripts/compare_quotes.py",
+    "heldout/extra_item_rfq.csv",
+    "heldout/extra_item_quotes.csv",
+    "--fx",
+    "assets/fx.example.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "suppliers[0].issues",
+     "contains",
+     "not in the RFQ"
+    ],
+    [
+     "suppliers[0].landed_cost",
+     "eq",
+     900
+    ]
+   ]
+  }
+ ]
+}

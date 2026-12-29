@@ -1,0 +1,3 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+Alpha Traders,SALT-1,0.30,g,,,INR,,7,30,2027-02-28
+Beta Supplies,SALT-1,320,kg,,,INR,,7,30,2027-02-28

@@ -1,0 +1,2 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+Gamma Gloves,GLV-1,12,pair,,,INR,,7,30,2027-02-28

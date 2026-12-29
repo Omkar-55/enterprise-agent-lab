@@ -1,0 +1,2 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+Lumen Co,LMP-1,"₹1,250.00",each,,,INR,"Rs. 2,000",7,30,2027-02-28

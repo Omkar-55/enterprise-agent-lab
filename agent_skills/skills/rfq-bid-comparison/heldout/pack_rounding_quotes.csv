@@ -1,0 +1,2 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+Bolt House,BLT-1,1000,box,100,,INR,,7,30,2027-02-28

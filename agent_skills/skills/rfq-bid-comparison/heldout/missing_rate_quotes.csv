@@ -1,0 +1,2 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+London Wire Ltd,CBL-1,0.50,m,,,GBP,,7,30,2027-02-28

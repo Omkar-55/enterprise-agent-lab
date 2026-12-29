@@ -1,0 +1,3 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+Old Quote Co,CBL-1,40,m,,,INR,,7,30,2026-12-20
+Fresh Quote Co,CBL-1,45,m,,,INR,,7,30,2027-02-28
