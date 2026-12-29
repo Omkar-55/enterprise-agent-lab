@@ -28,6 +28,7 @@ class AgentRun:
     output_tokens: int = 0
     seconds: float = 0.0
     transcript: list[Any] = field(default_factory=list)
+    request_tokens: list[int] = field(default_factory=list)  # estimated input tokens of each model call
 
 
 def run_agent(

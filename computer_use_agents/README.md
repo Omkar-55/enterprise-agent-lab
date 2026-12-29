@@ -15,6 +15,34 @@ injected failures (changed layout, expired session, a popup, a slow page, text p
 | [access_provisioning_agent](access_provisioning_agent) | Joiners, movers and leavers carried out in two SaaS consoles from a role-based policy. A plan gate judges every submit by what the form would send, so planted instructions can't grant admin rights. | [Recovered 9 of 10](access_provisioning_agent/docs/fault_report.md) |
 | [supplier_price_monitor](supplier_price_monitor) | Read-only monitoring of two distributor catalogs against contract prices. Every value is checked against the page it came from before it can drive a finding. | [Recovered 9 of 10](supplier_price_monitor/docs/fault_report.md) |
 
+### Before the first live model run
+
+No demo has run on a real model yet: this workspace can't reach DeepSeek or OpenRouter. To keep that
+first run cheap and its results readable, the model client was tested and trimmed first, all offline.
+
+- **Tested through the real client.** A stand-in model on a local port answers in the OpenAI format, and
+  the DeepSeek planner reaches it through `LLM_BASE_URL`, as a live run would. Tests in
+  [invoice_entry_agent/tests/test_planner_over_http.py](invoice_entry_agent/tests/test_planner_over_http.py)
+  cover a full batch from the command line, four kinds of broken tool call (each gets an error and the
+  run recovers), the same action repeated (a warning at three, a stop at five, nothing submitted) and a
+  model that obeys text planted in the page (the URL policy refuses the link it was given, and the
+  portal's duplicate check refuses the second submission it was talked into).
+- **Fewer tokens per step.** Each model call re-sends the whole conversation. Cutting old page reads to
+  a line, keeping only a fresh screenshot and capping one result at 6,000 characters took a 22-call
+  invoice run from about 4,960 to about 3,130 input tokens a call (37% fewer), with the same result.
+  The numbers, call by call, are in [invoice_entry_agent/docs/token_budget.md](invoice_entry_agent/docs/token_budget.md).
+  `LLM_TRIM=0` turns the cuts off. Whether a real model reasons as well with the shorter history is what
+  the first run checks.
+- **A step cap.** `LLM_MAX_STEPS` caps every agent run, so a confused model costs a bounded amount.
+
+The cheap first run: each featured demo once without faults and under two failures picked to test a
+model (planted text, a lost session around a submit, a changed page), nine runs in all.
+
+```bash
+python -m cua_kit.first_model_run --estimate            # about $0.53 to $1.26 at DeepSeek Flash list prices
+python -m cua_kit.first_model_run --planner deepseek    # needs DEEPSEEK_API_KEY; writes docs/fault_report_sample_model.md
+```
+
 ```bash
 cd computer_use_agents
 python -m pip install -r requirements.txt && python -m playwright install chromium
@@ -65,7 +93,9 @@ The web demos drive a real browser through one small harness built on Anthropic'
 | `approval.py` | Approval gate that recognises consequential clicks by what the element is, shows the approver a review packet |
 | `policies.py` | URL allow-list checked before every navigation |
 | `audit.py` | Append-only JSONL log of every action, approval and blocked request |
-| `llm_agent.py` | Runs DeepSeek or any OpenRouter model (OpenAI-compatible tool calling) on the same driver and guardrails |
+| `llm_agent.py` | Runs DeepSeek or any OpenRouter model (OpenAI-compatible tool calling) on the same driver and guardrails. Cuts old page reads and screenshots from what each step re-sends, answers broken tool calls with an error, and stops an action that keeps giving the same result |
+| `standin_model.py` | A stand-in model on a local port that speaks the OpenAI chat format, so the planner is tested through the real client |
+| `first_model_run.py` | A cheap first live run: nine runs across the three featured demos, with a step cap and a cost estimate first |
 | `claude_agent.py` | Runs Claude on the native toolset with the Anthropic SDK tool runner |
 | `scripted.py` | Offline planner that sends the same tool calls, for keyless runs, tests and a baseline; it dismisses notices, waits for slow pages and heals reworded labels. `submit_once` runs a step that changes another system and, if the session ran out during it, looks the result up before any redo |
 | `faults.py`, `fault_eval.py` | Failure injection for the mock apps (layout, session timeout, popup, slow page, planted text) and the eval that measures recovery |

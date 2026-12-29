@@ -61,12 +61,15 @@ def _resp(content="", calls=()):
 
 
 def _stand_in(script):
-    seen = {"images": 0, "tools": None}
+    seen = {"images": 0, "tools": None, "most_images_in_one_call": 0}
 
     def create(*, messages, tools, **_):
         seen["tools"] = [t["function"]["name"] for t in tools]
-        seen["images"] = sum(1 for m in messages if m["role"] == "user" and isinstance(m["content"], list)
-                             for part in m["content"] if part.get("type") == "image_url")
+        now = sum(1 for m in messages if m["role"] == "user" and isinstance(m["content"], list)
+                  for part in m["content"] if part.get("type") == "image_url")
+        dropped = sum(1 for m in messages if m["role"] == "user" and m["content"] == "[earlier screenshot removed to save tokens]")
+        seen["images"] = now + dropped  # every screenshot sent so far, including ones later cut from the history
+        seen["most_images_in_one_call"] = max(seen["most_images_in_one_call"], now)
         return script.pop(0) if script else _resp("Done.")
 
     return NS(chat=NS(completions=NS(create=create))), seen
@@ -97,6 +100,7 @@ def test_vision_loop_registers_a_claim_from_screenshots():
     assert out.status == "registered" and app.claims[0]["amount"] == 85000
     assert "screenshot" in seen["tools"] and "read_page" not in seen["tools"]  # pixels only, no DOM
     assert seen["images"] >= 4  # a fresh screenshot arrives after every turn that changed the screen
+    assert seen["most_images_in_one_call"] == 1  # older screenshots are cut, so each call carries one
 
 
 def test_model_report_is_checked_against_the_terminal():

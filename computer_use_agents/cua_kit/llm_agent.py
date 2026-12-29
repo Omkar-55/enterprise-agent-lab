@@ -45,6 +45,17 @@ PROVIDERS: dict[str, dict[str, Any]] = {
 }
 
 NOT_EXECUTED = "Not executed: an earlier action in this turn failed."
+
+# What each model call carries. Every call re-sends the whole conversation, so old page outlines and old
+# screenshots are paid for again on every later step. These limits keep the newest results whole and cut
+# the rest down to a line; LLM_TRIM=0 turns them off (to measure the difference).
+KEEP_FULL_RESULTS = int(os.environ.get("LLM_KEEP_RESULTS", "3"))      # newest tool results kept whole
+MAX_RESULT_CHARS = int(os.environ.get("LLM_MAX_RESULT_CHARS", "6000"))  # a longer result is cut, with a note
+KEEP_IMAGES = int(os.environ.get("LLM_KEEP_IMAGES", "1"))             # newest screenshots kept
+SCREENSHOT_TURNS = 2  # ... and only until the model has taken two more turns, by which time the page has moved on
+REPEAT_WARN, REPEAT_STOP = 3, 5  # the same call with the same result, in a row
+IMAGE_TOKENS = 1100  # assumed cost of one 1280x800 screenshot; providers count images differently
+TRIMMED = "[earlier result, trimmed to save tokens: "
 _ids = itertools.count(1)
 
 _REF = {"type": "string", "description": "Element reference from read_page or find, e.g. ref_12"}
@@ -133,6 +144,67 @@ def _member_input(name: str, args: dict[str, Any], toolset: str = "browser") -> 
     return args
 
 
+def _trim_on() -> bool:
+    return os.environ.get("LLM_TRIM", "1") != "0"
+
+
+def _cap(text: str) -> str:
+    if not _trim_on() or len(text) <= MAX_RESULT_CHARS:
+        return text
+    return text[:MAX_RESULT_CHARS] + f"\n[... {len(text) - MAX_RESULT_CHARS} more characters cut. Use find, or read_page with filter 'interactive', for a shorter view.]"
+
+
+def compact_history(messages: list[dict[str, Any]]) -> None:
+    """Cut old tool results to their first line and drop all but the newest screenshots, in place.
+    The tool messages themselves stay, so every tool call still has its answer."""
+    if not _trim_on():
+        return
+    tool_idx = [i for i, m in enumerate(messages) if m.get("role") == "tool"]
+    # the newest page outline stays whole too, so the refs a model is still using don't disappear
+    outlines = [i for i in tool_idx if isinstance(messages[i]["content"], str) and "[ref_" in messages[i]["content"]
+                and not messages[i]["content"].startswith(TRIMMED)]
+    keep = set(tool_idx[-KEEP_FULL_RESULTS:] if KEEP_FULL_RESULTS else []) | set(outlines[-1:])
+    for i in (i for i in tool_idx if i not in keep):
+        c = messages[i]["content"]
+        if isinstance(c, str) and not c.startswith(TRIMMED) and len(c) > 200:
+            first = c.strip().splitlines()[0][:160] if c.strip() else ""
+            messages[i]["content"] = f"{TRIMMED}{first}]"
+    img_idx = [i for i, m in enumerate(messages) if m.get("role") == "user" and isinstance(m.get("content"), list)
+               and any(p.get("type") == "image_url" for p in m["content"])]
+    last_turns = [i for i, m in enumerate(messages) if m.get("role") == "assistant"][-SCREENSHOT_TURNS:]
+    for i in img_idx:
+        stale = len(last_turns) == SCREENSHOT_TURNS and i < last_turns[0]  # the model has acted twice since
+        if i in (img_idx[:-KEEP_IMAGES] if KEEP_IMAGES else img_idx) or stale:
+            messages[i]["content"] = "[earlier screenshot removed to save tokens]"
+
+
+def estimate_tokens(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> int:
+    """A rough count of what one call sends: about 4 characters a token for text and JSON, plus a fixed
+    figure per image. Good for comparing settings; the provider's own count is what is billed."""
+    chars, images = len(json.dumps(tools)), 0
+    for m in messages:
+        c = m.get("content")
+        if isinstance(c, list):
+            for part in c:
+                if part.get("type") == "image_url":
+                    images += 1
+                else:
+                    chars += len(part.get("text", ""))
+        elif c:
+            chars += len(c)
+        for tc in m.get("tool_calls") or []:
+            chars += len(tc["function"]["name"]) + len(tc["function"].get("arguments") or "")
+    return chars // 4 + images * IMAGE_TOKENS
+
+
+def _log_tokens(est: int, turn: int) -> None:
+    path = os.environ.get("CUA_TOKEN_LOG")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"turn": turn, "tokens": est, "trim": _trim_on(),
+                                "demo": os.environ.get("CUA_TOKEN_TAG", "")}) + "\n")
+
+
 def run_llm_agent(
     *,
     browser: Any,
@@ -152,6 +224,8 @@ def run_llm_agent(
     With toolset="computer" the model works from screenshots only, and a fresh screenshot is attached
     after every turn that changed the screen, the way computer use agents are usually run."""
     cfg = PROVIDERS[provider]
+    if os.environ.get("LLM_MAX_STEPS"):  # a cap per agent run, for a cheap first live run
+        max_steps = min(max_steps, int(os.environ["LLM_MAX_STEPS"]))
     model = model or os.environ.get(cfg["model_env"]) or cfg["default_model"]
     if vision is None:
         env = os.environ.get("LLM_VISION")
@@ -177,13 +251,23 @@ def run_llm_agent(
     messages: list[dict[str, Any]] = [{"role": "system", "content": system}, {"role": "user", "content": task}]
     run = AgentRun()
     started = time.monotonic()
+    last_sig, repeats = None, 0
     for _ in range(max_steps):
+        compact_history(messages)
+        est = estimate_tokens(messages, tools)
+        run.request_tokens.append(est)
+        _log_tokens(est, run.turns + 1)
         resp = client.chat.completions.create(model=model, messages=messages, tools=tools, tool_choice="auto")
         run.turns += 1
         if getattr(resp, "usage", None):
             run.input_tokens += resp.usage.prompt_tokens or 0
             run.output_tokens += resp.usage.completion_tokens or 0
-        msg = resp.choices[0].message
+        choices = getattr(resp, "choices", None) or []
+        if not choices:
+            run.stop_reason = "bad_response"
+            _log(verbose, "  model: the answer had no choices; stopping")
+            break
+        msg = choices[0].message
         calls = list(msg.tool_calls or [])
         messages.append(
             {
@@ -223,13 +307,32 @@ def run_llm_agent(
                 failed = True
                 messages.append({"role": "tool", "tool_call_id": c.id, "content": f"Error: unknown tool {name}."})
                 continue
-            block = BetaToolUseBlock(id=f"toolu_llm_{next(_ids):05d}", name=name, input=_member_input(name, args, toolset),
+            if not isinstance(args, dict):
+                failed = True
+                messages.append({"role": "tool", "tool_call_id": c.id, "content": "Error: arguments must be a JSON object."})
+                continue
+            try:
+                member_input = _member_input(name, args, toolset)
+            except (KeyError, TypeError, ValueError) as exc:
+                failed = True
+                messages.append({"role": "tool", "tool_call_id": c.id, "content": f"Error: {name} is missing or has a bad argument ({exc})."})
+                continue
+            block = BetaToolUseBlock(id=f"toolu_llm_{next(_ids):05d}", name=name, input=member_input,
                                      type="tool_use", toolset_name=toolset)
             result = browser.tool_result(block)
             text, imgs = _flatten(result)
             images += imgs
             failed = bool(result.get("is_error"))
-            messages.append({"role": "tool", "tool_call_id": c.id, "content": ("Error: " if failed and not text.startswith("Error") else "") + text})
+            content = ("Error: " if failed and not text.startswith("Error") else "") + _cap(text)
+            sig = (name, json.dumps(args, sort_keys=True), content[:2000])
+            repeats = repeats + 1 if sig == last_sig else 1
+            last_sig = sig
+            if repeats >= REPEAT_STOP:
+                run.stop_reason = "repeating"
+            elif repeats >= REPEAT_WARN and name not in ("read_page", "find", "screenshot", "get_page_text"):
+                content += (f"\n[Note: this action has now given the same result {repeats} times in a row. "
+                            "Try something else, or stop and say what is blocking you.]")
+            messages.append({"role": "tool", "tool_call_id": c.id, "content": content})
         acted = any(c.function.name not in ("screenshot", "zoom", *extras) for c in calls)
         if toolset == "computer" and acted and not failed and not images:
             shot = browser.tool_result(BetaToolUseBlock(id=f"toolu_llm_{next(_ids):05d}", name="screenshot", input={},
@@ -238,8 +341,12 @@ def run_llm_agent(
         if images and vision:
             messages.append({"role": "user", "content": [{"type": "text", "text": "Screenshot after your last actions:"}]
                              + [{"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b}"}} for b in images[-1:]]})
+        if run.stop_reason == "repeating":
+            _log(verbose, f"  stopped: the same action gave the same result {REPEAT_STOP} times in a row")
+            break
     run.seconds = round(time.monotonic() - started, 1)
-    run.stop_reason = "end_turn" if run.turns < max_steps else "max_steps"
+    if run.stop_reason is None:
+        run.stop_reason = "end_turn" if run.turns < max_steps else "max_steps"
     return run
 
 
