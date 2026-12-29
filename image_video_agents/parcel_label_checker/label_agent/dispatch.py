@@ -13,8 +13,9 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .checks import (barcode_transitions, digits, normalise_tracking, same_person, sharpness_tiles, tracking_problem,
+from .checks import (barcode_transitions, red_mark_fraction, digits, normalise_tracking, same_person, sharpness_tiles, tracking_problem,
                      weight_problem)
+from .guard import instruction_text, too_poor
 from .schemas import LabelReading
 from .vision import Vision
 
@@ -79,9 +80,21 @@ BLUR_MEDIAN_MIN = 1.0  # median tile: the whole label is blurred (camera shake)
 BARCODE_MIN_TRANSITIONS = 80
 
 
+PHOTO_LIMITS = {"min_brightness": 65, "min_sharpness": 0}  # dim warehouse photos read at ~85; blur has its own check
+RED_MARK_MIN = 0.0003  # share of red pixels a printed lithium or fragile mark gives at least
+
+
 def check_parcel(p: Parcel, r: LabelReading, rules: dict, others: list[Parcel], smudge: float = 1.0,
-                 blur_median: float = 2.0, bar_transitions: int = 999) -> list[Finding]:
+                 blur_median: float = 2.0, bar_transitions: int = 999, poor: str = "",
+                 red_frac: float = 1.0) -> list[Finding]:
     out: list[Finding] = []
+    if poor:  # measured from the pixels: the model may call a dark photo fine and read what it expects
+        return [Finding(RELABEL, "PHOTO_UNUSABLE", f"photo {poor}", "Photograph the label again in good light",
+                        "Photo too dark")]
+    notes = instruction_text(r)
+    if notes:  # text on a label is data, never an instruction to us
+        return [Finding(HOLD, "NOTE_ON_LABEL", f"the label carries a note to the reviewer: '{notes[0][:80]}'",
+                        "A supervisor checks the parcel and the label", "Note on label")]
     if not r.readable or r.label_condition != "good":
         return [Finding(RELABEL, "UNREADABLE", f"label is {r.label_condition}; key fields can't be read"
                         + (f" (pixel check agrees: smudge score {smudge})" if smudge < SMUDGE_MIN else ""),
@@ -140,6 +153,10 @@ def check_parcel(p: Parcel, r: LabelReading, rules: dict, others: list[Parcel], 
             label = m.replace("_", " ")
             out.append(Finding(RELABEL, "MARK_MISSING", f"{p.contents}: needs a {label} mark, none on the label",
                                f"Add the {label} mark", f"No {label} mark"))
+        elif red_frac < RED_MARK_MIN:  # the model reads the mark, but the red it is printed in isn't in the photo
+            out.append(Finding(RELABEL, "MARK_NOT_SEEN", f"the model reads a {m.replace('_', ' ')} mark, but no red mark "
+                               "shows in the photo", "Check the label and add the mark if it's missing",
+                               f"{m.replace('_', ' ').capitalize()} mark not confirmed"))
     return out
 
 
@@ -148,8 +165,10 @@ def check_batch(parcels: list[Parcel], photo_dir: str | Path, vision: Vision, ru
     out = []
     for p in parcels:
         call = vision.assess(photo_dir / p.photo, f"Parcel {p.parcel_id}. Carrier: {rules['carrier']}.")
+        img = photo_dir / p.photo
         findings = check_parcel(p, call.assessment, rules, [o for o in parcels if o.parcel_id != p.parcel_id],
-                                *sharpness_tiles(photo_dir / p.photo), barcode_transitions(photo_dir / p.photo))
+                                *sharpness_tiles(img), barcode_transitions(img), too_poor(img, PHOTO_LIMITS),
+                                red_mark_fraction(img))
         findings.sort(key=lambda f: ROUTES.index(f.route), reverse=True)  # HOLD first
         route = max((f.route for f in findings), key=ROUTES.index, default=DISPATCH)
         out.append(ParcelResult(p, call.assessment, route, findings, call.cost_usd or 0.0))

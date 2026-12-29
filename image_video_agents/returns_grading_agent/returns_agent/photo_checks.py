@@ -130,6 +130,15 @@ def catalog_match(f: PhotoFacts, catalog_hashes: dict, max_distance: int = 22,
     return best if best and best[1] <= max_distance else None
 
 
+def closer_product(f: PhotoFacts, catalog: dict, ordered: str, margin: float = 0.6) -> str | None:
+    """Another catalog product whose colours are clearly closer to the photo than the ordered one's, or None."""
+    if not f.hist or ordered not in catalog or not isinstance(catalog[ordered], dict):
+        return None
+    d = {sku: hist_distance(f.hist, e["hist"]) for sku, e in catalog.items() if isinstance(e, dict)}
+    best = min(d, key=d.get)
+    return best if best != ordered and d[ordered] - d[best] >= margin else None
+
+
 def quality_issues(f: PhotoFacts) -> list[str]:
     out = []
     if f.brightness < 50:

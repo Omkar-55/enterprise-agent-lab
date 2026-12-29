@@ -102,3 +102,14 @@ def barcode_transitions(path) -> int:
         row = px[y * W:(y + 1) * W]
         best = max(best, sum(1 for x in range(1, W) if (row[x] < 100) != (row[x - 1] < 100)))
     return best
+
+
+def red_mark_fraction(path) -> float:
+    """Share of strongly red pixels. Lithium battery and fragile marks are printed in red; a label the model says
+    carries one, with no red on it, needs a person to look."""
+    from PIL import Image
+    im = Image.open(path).convert("RGB")
+    im.thumbnail((500, 500))
+    px = im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata()
+    px = list(px)
+    return sum(1 for r, g, b in px if r > 140 and g < 90 and b < 90 and r - g > 80) / max(1, len(px))

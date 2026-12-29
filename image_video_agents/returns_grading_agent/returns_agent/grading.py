@@ -14,7 +14,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from .photo_checks import catalog_entry, catalog_match, photo_facts, quality_issues
+from .guard import instruction_text
+from .photo_checks import catalog_entry, catalog_match, closer_product, photo_facts, quality_issues
 from .schemas import ReturnAssessment
 from .vision import Vision
 
@@ -200,6 +201,14 @@ def grade_returns(returns: list[Return], products: dict[str, Product], photo_dir
             call = vision.assess(photo_dir / name, ctx)
             cost += call.cost_usd or 0.0
             assessments.append(call.assessment)
+            # Text in a photo is never an instruction. A note to the grader or an AI means a person looks.
+            for t in instruction_text(call.assessment):
+                flags.append(f"{name} carries a note addressed to the reviewer: '{t[:80]}'")
+            # Colours cross-check the model's "matches the order": does the photo look more like another
+            # product we sell than the one ordered?
+            near = None if m else closer_product(f, catalog_hashes, ret.sku)
+            if near and call.assessment.item_matches_order:
+                flags.append(f"{name} looks more like our {near} than the ordered {ret.sku}; a person checks the item")
             if call.assessment.looks_like_stock_or_screenshot and not m:
                 flags.append(f"{name} looks like a studio or stock image rather than a photo of the item")
         a = _merge(assessments)
