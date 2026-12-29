@@ -216,6 +216,9 @@ class MockClient:
         last = messages[-1]
         if self.step == 1:
             return self._call("load_skill", {"name": c["skill"]}), {}
+        if c["skill"] == "contract-obligations" and self.step == 3:
+            return self._call("run_skill_script", {"skill": c["skill"], "script": "obligations.py", "args": [
+                "extractions.json", "--as-of", "2026-12-29", "--contracts-dir", "input", "--format", "md"]}), {}
         if c["skill"] == "support-ticket-triage" and self.step == 2:
             ref = (SKILLS / c["skill"] / "examples/tickets_labelled.csv").read_text()
             return self._call("write_file", {"path": "labelled.csv", "content": ref}), {}
@@ -231,6 +234,11 @@ class MockClient:
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "exceptions.py", "args": [
                     "--pos", "input/purchase_orders.csv", "--inventory", "input/inventory.csv",
                     "--shipments", "input/shipments.csv", "--as-of", "2026-12-28", "--format", "md"]}), {}
+            if c["skill"] == "contract-obligations" and self.step == 2:
+                ex = json.loads((SKILLS / c["skill"] / "examples/extractions.json").read_text())
+                for e in ex:
+                    e["file"] = Path(e["file"]).name
+                return self._call("write_file", {"path": "extractions.json", "content": json.dumps(ex)}), {}
             if c["skill"] == "invoice-three-way-match":
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "match.py", "args": [
                     "--pos", "input/pos.csv", "--grns", "input/grns.csv", "--invoices", "input/invoices.csv", "--format", "md"]}), {}

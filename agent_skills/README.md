@@ -18,6 +18,7 @@ below can be reproduced on a laptop with no API key.
 | [eval-case-writer](skills/eval-case-writer) | Golden eval set from a spec, then scoring outputs against it | Schema and coverage check (every requirement, category mix, duplicates, vague rubrics); pass rates by category and requirement; critical cases block launch | Writing the cases: boundaries, prompt injection, out-of-scope asks; judging rubric items |
 | [prd-launch-brief](skills/prd-launch-brief) | Write or review a PRD for an AI feature, then a launch brief | Lint score: missing sections, placeholders, metrics without baseline/target, eval plan without size or pass bar, no kill switch | The draft itself, and a reviewer's read of substance |
 | [invoice-three-way-match](skills/invoice-three-way-match) | Accounts payable: which invoices are safe to pay | PO vs receipt vs invoice per line, cumulative billing, price/tax tolerance, duplicate numbers in any format, amount at risk | Explaining holds, spotting fraud patterns, vendor queries |
+| [contract-obligations](skills/contract-obligations) | Renewal deadlines and obligations across vendor contracts | Notice deadlines (including already-missed ones that roll to the next term), escalations, recurring deliverables; every key value checked against a verbatim quote from the contract | Reading the clauses into the schema, flagging unclear terms for legal |
 
 More are planned in this folder through early January 2027 (see the roadmap at
 the end).
@@ -29,7 +30,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 50 tests: goldens, formulas, SLA clock and stock-out edge cases, matching rules, eval-set rules, lint rules, eval harness
+python3 -m pytest -q tests                       # 57 tests: goldens, formulas, date and SLA clock edge cases, matching and quote checks, eval-set rules, lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -158,6 +159,21 @@ and 75% happy paths.
 | QX-77 | Cites a PO that does not exist | 29,500 |
 | NIT-0093 | Clean match, but above the auto-approval limit | 0 |
 
+### contract-obligations
+
+**Before:** three synthetic contracts (SaaS subscription, facility management, logistics MSA).
+**After** (as of 29 Dec 2026):
+
+| Date | Contract | What |
+|---|---|---|
+| 1 Feb 2027 | CloudNote SaaS (INR 18 lakh/yr) | **Act now:** renews automatically for 12 months, up to 8% more; the notice deadline was 2 Dec 2026 |
+| 1 Jan, 1 Apr 2027 | SwiftMove logistics | Fuel surcharge revision |
+| 7th of each month | BrightFacility | Monthly service report due from the contractor |
+| 1 Apr 2027 | BrightFacility | 5% price escalation |
+
+The quote check also catches a made-up value: an extraction that says 30-day
+payment terms fails because the contract's text says sixty days.
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -234,6 +250,7 @@ agent_skills/
 │   ├── supply-chain-exceptions/      SKILL.md, scripts/exceptions.py, references/exception_playbook.md, assets/thresholds.json, examples/
 │   └── prd-launch-brief/             SKILL.md, scripts/prd_lint.py, assets/ templates, references/, examples/
 │   ├── invoice-three-way-match/      SKILL.md, scripts/match.py, references/exception_codes.md, assets/match_policy.json, examples/
+│   ├── contract-obligations/         SKILL.md, scripts/obligations.py, references/extraction_schema.md, examples/contracts/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh
@@ -243,7 +260,6 @@ agent_skills/
 
 ## Roadmap
 
-- `contract-obligations`: pull dates, renewal terms, SLAs and penalties out of vendor contracts into a tracker.
 - `metric-definition-check`: check a SQL metric against its written definition (filters, grain, time zone) before it goes on a dashboard.
 - Publish with/without-skill results for two or three models in this README.
 

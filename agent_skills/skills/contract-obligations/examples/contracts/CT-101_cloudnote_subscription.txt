@@ -1,0 +1,17 @@
+SOFTWARE SUBSCRIPTION AGREEMENT
+
+This Software Subscription Agreement is made between CloudNote Software Pvt Ltd ("Provider") and Riverbend Retail Ltd ("Customer").
+
+1. Term. The initial term of this Agreement begins on 1 February 2026 and ends on 31 January 2027.
+
+2. Renewal. This Agreement will automatically renew for successive periods of twelve (12) months unless either party gives written notice of non-renewal at least sixty (60) days before the end of the then-current term.
+
+3. Fees. Customer shall pay an annual subscription fee of INR 18,00,000. Fees for any renewal term may increase by up to 8% over the fees for the preceding term.
+
+4. Payment. Invoices are payable within thirty (30) days of the invoice date.
+
+5. Service levels. Provider will make the service available 99.9% of the time in each calendar month. If availability falls below 99.9%, Customer is entitled to a service credit of 5% of the monthly fee for each 0.1% below the target, up to 25%.
+
+6. Data. On termination, Provider will return all Customer data in CSV format within thirty (30) days and delete it within ninety (90) days.
+
+7. Liability. Each party's total liability is limited to the fees paid in the twelve (12) months before the claim.

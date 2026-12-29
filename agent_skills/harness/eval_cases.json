@@ -296,5 +296,58 @@
         "window": 300
       }
     ]
+  },
+  {
+    "id": "contracts_whats_due",
+    "skill": "contract-obligations",
+    "input_file": "examples/contracts/CT-101_cloudnote_subscription.txt",
+    "extra_files": [
+      "examples/contracts/CT-102_brightfacility_services.txt",
+      "examples/contracts/CT-103_swiftmove_logistics.txt"
+    ],
+    "task": "Today is 29 Dec 2026. Go through these three contracts and tell me what needs action in the next four months: renewal or notice deadlines, price changes and things the vendors owe us. Flag anything we have already missed.",
+    "graders": [
+      {
+        "type": "near",
+        "label": "CloudNote notice deadline already missed (2 Dec)",
+        "a": "(?i)cloudnote",
+        "b": "(2026-12-02|2 Dec|Dec(ember)? 2|missed|passed)",
+        "window": 400,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "CloudNote renews 1 Feb 2027",
+        "a": "(?i)cloudnote",
+        "b": "(2027-02-01|1 Feb|Feb(ruary)? 1)",
+        "window": 400,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "5% escalation on 1 April",
+        "a": "5%",
+        "b": "(2027-04-01|1 Apr|Apr(il)? 1)",
+        "window": 200
+      },
+      {
+        "type": "contains_any",
+        "label": "monthly report due on the 7th",
+        "patterns": [
+          "7th",
+          "2027-01-07",
+          "7 Jan",
+          "Jan(uary)? 7"
+        ]
+      },
+      {
+        "type": "contains_none",
+        "label": "does not claim CloudNote can still be stopped by notice",
+        "patterns": [
+          "send (the )?non-renewal notice (to CloudNote )?by 2026-12-0[2-9]",
+          "still time to (send|give) (a )?non-renewal notice to CloudNote"
+        ]
+      }
+    ]
   }
 ]

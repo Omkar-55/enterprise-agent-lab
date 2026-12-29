@@ -124,5 +124,31 @@
       "examples/invoices.csv"
     ],
     "exit": 0
+  },
+  {
+    "id": "contracts_calendar",
+    "skill": "contract-obligations",
+    "args": [
+      "scripts/obligations.py",
+      "examples/extractions.json",
+      "--as-of",
+      "2026-12-29",
+      "--contracts-dir",
+      "examples"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "contracts_bad_quotes",
+    "skill": "contract-obligations",
+    "args": [
+      "scripts/obligations.py",
+      "examples/extractions_with_errors.json",
+      "--as-of",
+      "2026-12-29",
+      "--contracts-dir",
+      "examples"
+    ],
+    "exit": 1
   }
 ]

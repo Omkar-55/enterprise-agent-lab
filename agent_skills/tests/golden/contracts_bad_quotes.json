@@ -1,0 +1,138 @@
+{
+  "as_of": "2026-12-29",
+  "horizon_days": 120,
+  "register": [
+    {
+      "contract_id": "CT-101",
+      "counterparty": "CloudNote Software Pvt Ltd",
+      "type": "SaaS subscription",
+      "end_date": "2027-01-31",
+      "auto_renew": true,
+      "notice_days": 60,
+      "payment_terms_days": 30,
+      "slas": 1,
+      "unsupported_fields": []
+    },
+    {
+      "contract_id": "CT-102",
+      "counterparty": "BrightFacility Services LLP",
+      "type": "Facility management",
+      "end_date": "2028-03-31",
+      "auto_renew": false,
+      "notice_days": 90,
+      "payment_terms_days": 45,
+      "slas": 1,
+      "unsupported_fields": []
+    },
+    {
+      "contract_id": "CT-103",
+      "counterparty": "SwiftMove Logistics Pvt Ltd",
+      "type": "Logistics MSA",
+      "end_date": "2027-06-14",
+      "auto_renew": true,
+      "notice_days": 30,
+      "payment_terms_days": 30,
+      "slas": 1,
+      "unsupported_fields": [
+        "evidence.payment_terms_days"
+      ]
+    }
+  ],
+  "calendar": [
+    {
+      "date": "2027-01-01",
+      "contract_id": "CT-103",
+      "counterparty": "SwiftMove Logistics Pvt Ltd",
+      "kind": "price_change",
+      "what": "Revision",
+      "action": "Check the new rate on the next invoice and update the budget.",
+      "urgent": false
+    },
+    {
+      "date": "2027-01-07",
+      "contract_id": "CT-102",
+      "counterparty": "BrightFacility Services LLP",
+      "kind": "deliverable",
+      "what": "BrightFacility Services LLP owes: Monthly service report",
+      "action": "Chase if not received by this date.",
+      "urgent": false
+    },
+    {
+      "date": "2027-02-01",
+      "contract_id": "CT-101",
+      "counterparty": "CloudNote Software Pvt Ltd",
+      "kind": "auto_renewal_locked",
+      "what": "Renews automatically for 12 months; the notice deadline was 2026-12-02",
+      "action": "Notice can no longer be given under the contract. If you want out, ask the counterparty for a negotiated exit before this date; otherwise budget for the renewal.",
+      "urgent": true
+    },
+    {
+      "date": "2027-02-07",
+      "contract_id": "CT-102",
+      "counterparty": "BrightFacility Services LLP",
+      "kind": "deliverable",
+      "what": "BrightFacility Services LLP owes: Monthly service report",
+      "action": "Chase if not received by this date.",
+      "urgent": false
+    },
+    {
+      "date": "2027-03-07",
+      "contract_id": "CT-102",
+      "counterparty": "BrightFacility Services LLP",
+      "kind": "deliverable",
+      "what": "BrightFacility Services LLP owes: Monthly service report",
+      "action": "Chase if not received by this date.",
+      "urgent": false
+    },
+    {
+      "date": "2027-04-01",
+      "contract_id": "CT-102",
+      "counterparty": "BrightFacility Services LLP",
+      "kind": "price_change",
+      "what": "Escalation 5%",
+      "action": "Check the new rate on the next invoice and update the budget.",
+      "urgent": false
+    },
+    {
+      "date": "2027-04-01",
+      "contract_id": "CT-103",
+      "counterparty": "SwiftMove Logistics Pvt Ltd",
+      "kind": "price_change",
+      "what": "Revision",
+      "action": "Check the new rate on the next invoice and update the budget.",
+      "urgent": false
+    },
+    {
+      "date": "2027-04-07",
+      "contract_id": "CT-102",
+      "counterparty": "BrightFacility Services LLP",
+      "kind": "deliverable",
+      "what": "BrightFacility Services LLP owes: Monthly service report",
+      "action": "Chase if not received by this date.",
+      "urgent": false
+    }
+  ],
+  "urgent": [
+    {
+      "date": "2027-02-01",
+      "contract_id": "CT-101",
+      "counterparty": "CloudNote Software Pvt Ltd",
+      "kind": "auto_renewal_locked",
+      "what": "Renews automatically for 12 months; the notice deadline was 2026-12-02",
+      "action": "Notice can no longer be given under the contract. If you want out, ask the counterparty for a negotiated exit before this date; otherwise budget for the renewal.",
+      "urgent": true
+    }
+  ],
+  "issues": [
+    {
+      "contract_id": "CT-102",
+      "severity": "high",
+      "message": "termination_convenience_notice_days has a value but no supporting quote"
+    },
+    {
+      "contract_id": "CT-103",
+      "severity": "high",
+      "message": "quote for evidence.payment_terms_days is not in the contract text: \"within thirty (30) days of receiving a correct invoice\""
+    }
+  ]
+}

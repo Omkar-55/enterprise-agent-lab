@@ -369,3 +369,48 @@ def test_ap_possible_duplicate_by_amount():
 def test_ap_vendor_mismatch_and_total():
     res = ap.match(PO, GRN, [inv("Z", "10", vendor="Other", total="999")], AP_POLICY)
     assert {"VENDOR_MISMATCH", "TOTAL_MISMATCH"} <= set(codes(res, 0))
+
+
+# ---------- contract obligations ----------
+co = load("contract-obligations", "obligations.py")
+CO_EX = json.loads((SKILLS / "contract-obligations/examples/extractions.json").read_text())
+
+
+def _co(contracts, as_of="2026-12-29", horizon=120, cdir=None):
+    from datetime import date
+    return co.build(contracts, date.fromisoformat(as_of), horizon, cdir)
+
+
+def test_co_notice_deadline_upcoming_is_urgent():
+    c = {"contract_id": "X", "end_date": "2027-03-20", "auto_renew": True, "renewal_term_months": 12,
+         "non_renewal_notice_days": 60, "evidence": {"end_date": "q", "auto_renew": "q", "non_renewal_notice_days": "q"}}
+    res = _co([c])
+    assert res["calendar"][0]["date"] == "2027-01-19" and res["calendar"][0]["urgent"]
+
+
+def test_co_missed_deadline_rolls_to_next_term():
+    res = _co([CO_EX[0]], horizon=400)
+    kinds = [(e["kind"], e["date"]) for e in res["calendar"] if e["contract_id"] == "CT-101"]
+    assert ("auto_renewal_locked", "2027-02-01") in kinds
+    assert ("renewal_decision", "2027-12-02") in kinds  # next term ends 2028-01-31, minus 60 days
+
+
+def test_co_recurrences():
+    from datetime import date
+    assert co.next_dates({"recurrence": "monthly", "day": 31}, date(2027, 2, 1), date(2027, 3, 1)) == [date(2027, 2, 28)]
+    assert co.next_dates({"recurrence": "annual", "month": 4, "day": 1}, date(2026, 12, 29), date(2028, 1, 1)) == [date(2027, 4, 1)]
+    assert co.next_dates({"event": "on termination"}, date(2026, 1, 1), date(2027, 1, 1)) == []
+
+
+def test_co_quote_check_catches_unsupported_value():
+    bad = json.loads(json.dumps(CO_EX[2]))
+    bad["evidence"]["payment_terms_days"] = "within thirty (30) days of receiving a correct invoice"
+    res = _co([bad], cdir=SKILLS / "contract-obligations/examples")
+    assert res["register"][0]["unsupported_fields"] == ["evidence.payment_terms_days"]
+
+
+def test_co_whitespace_and_case_ignored_in_quotes():
+    ok = json.loads(json.dumps(CO_EX[2]))
+    ok["evidence"]["end_date"] = "CONTINUES   until 14 June\n2027"
+    res = _co([ok], cdir=SKILLS / "contract-obligations/examples")
+    assert res["register"][0]["unsupported_fields"] == []

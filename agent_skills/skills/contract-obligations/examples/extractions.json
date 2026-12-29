@@ -1,0 +1,90 @@
+[
+  {
+    "contract_id": "CT-101",
+    "file": "contracts/CT-101_cloudnote_subscription.txt",
+    "counterparty": "CloudNote Software Pvt Ltd",
+    "contract_type": "SaaS subscription",
+    "start_date": "2026-02-01",
+    "end_date": "2027-01-31",
+    "auto_renew": true,
+    "renewal_term_months": 12,
+    "non_renewal_notice_days": 60,
+    "termination_convenience_notice_days": null,
+    "payment_terms_days": 30,
+    "fee": {"amount": 1800000, "period": "year", "currency": "INR"},
+    "price_changes": [
+      {"type": "cap", "pct": 8, "when": {"event": "each renewal"}, "quote": "may increase by up to 8% over the fees for the preceding term"}
+    ],
+    "slas": [
+      {"metric": "monthly availability", "target": "99.9%", "remedy": "5% credit per 0.1% below, max 25%", "quote": "service credit of 5% of the monthly fee for each 0.1% below the target, up to 25%"}
+    ],
+    "obligations": [
+      {"party": "them", "what": "Return customer data in CSV", "when": {"event": "within 30 days of termination"}, "quote": "return all Customer data in CSV format within thirty (30) days"}
+    ],
+    "evidence": {
+      "end_date": "ends on 31 January 2027",
+      "auto_renew": "will automatically renew for successive periods of twelve (12) months",
+      "non_renewal_notice_days": "at least sixty (60) days before the end of the then-current term",
+      "payment_terms_days": "payable within thirty (30) days of the invoice date"
+    }
+  },
+  {
+    "contract_id": "CT-102",
+    "file": "contracts/CT-102_brightfacility_services.txt",
+    "counterparty": "BrightFacility Services LLP",
+    "contract_type": "Facility management",
+    "start_date": "2025-04-01",
+    "end_date": "2028-03-31",
+    "auto_renew": false,
+    "renewal_term_months": null,
+    "non_renewal_notice_days": null,
+    "termination_convenience_notice_days": 90,
+    "payment_terms_days": 45,
+    "fee": {"amount": 420000, "period": "month", "currency": "INR"},
+    "price_changes": [
+      {"type": "escalation", "pct": 5, "when": {"recurrence": "annual", "month": 4, "day": 1}, "quote": "escalated by 5% on 1 April of each year"}
+    ],
+    "slas": [
+      {"metric": "critical requests resolved within 4 hours", "target": "95% per month", "remedy": "3% reduction of monthly charge", "quote": "the monthly charge shall be reduced by 3%"}
+    ],
+    "obligations": [
+      {"party": "them", "what": "Monthly service report", "when": {"recurrence": "monthly", "day": 7}, "quote": "submit a monthly service report to the Client by the 7th day of the following month"},
+      {"party": "them", "what": "Public liability insurance certificate", "when": {"recurrence": "annual", "month": 4, "day": 30}, "quote": "provide the certificate to the Client every year by 30 April"}
+    ],
+    "evidence": {
+      "end_date": "ending on 31 March 2028",
+      "auto_renew": "for a period of three (3) years",
+      "termination_convenience_notice_days": "ninety (90) days' written notice",
+      "payment_terms_days": "within forty-five (45) days"
+    }
+  },
+  {
+    "contract_id": "CT-103",
+    "file": "contracts/CT-103_swiftmove_logistics.txt",
+    "counterparty": "SwiftMove Logistics Pvt Ltd",
+    "contract_type": "Logistics MSA",
+    "start_date": "2026-06-15",
+    "end_date": "2027-06-14",
+    "auto_renew": true,
+    "renewal_term_months": 12,
+    "non_renewal_notice_days": 30,
+    "termination_convenience_notice_days": null,
+    "payment_terms_days": 60,
+    "fee": null,
+    "price_changes": [
+      {"type": "revision", "pct": null, "when": {"recurrence": "quarterly", "dates": ["01-01", "04-01", "07-01", "10-01"]}, "quote": "Fuel surcharge is revised quarterly on 1 January, 1 April, 1 July and 1 October"}
+    ],
+    "slas": [
+      {"metric": "on-time delivery", "target": "96% per month", "remedy": "INR 50,000 penalty per month", "quote": "Carrier shall pay a penalty of INR 50,000 for that month"}
+    ],
+    "obligations": [
+      {"party": "us", "what": "Report loss or damage", "when": {"event": "within 7 days of delivery"}, "quote": "within seven (7) days of delivery"}
+    ],
+    "evidence": {
+      "end_date": "continues until 14 June 2027",
+      "auto_renew": "renew automatically for one (1) year at a time",
+      "non_renewal_notice_days": "thirty (30) days' prior written notice before the expiry date",
+      "payment_terms_days": "within sixty (60) days of receiving a correct invoice"
+    }
+  }
+]
