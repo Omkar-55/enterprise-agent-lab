@@ -13,6 +13,7 @@ can measure first-pass and after-repair validity per model.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -121,7 +122,11 @@ def check(msgs: list[dict], data: dict, validator: SurfaceValidator) -> list[str
     errors = [e["error"]["message"] for e in probe.check(msgs)]
     comps = msgs[-1]["createSurface"]["components"]
     errors += lint_bindings(comps, data)
-    errors += lint_actions(comps)
+    errors += lint_actions(comps, data)
+    errors += lint_content(comps)
+    errors += lint_shape(comps)
+    errors += lint_inputs_and_charts(comps)
+    errors += lint_typed_figures(comps, data)
     return errors
 
 
@@ -161,7 +166,7 @@ def lint_bindings(comps: list[dict], data: dict) -> list[str]:
     return errors
 
 
-def lint_actions(comps: list[dict]) -> list[str]:
+def lint_actions(comps: list[dict], data: dict | None = None) -> list[str]:
     errors = []
     for c in comps:
         if not isinstance(c, dict):
@@ -173,6 +178,135 @@ def lint_actions(comps: list[dict]) -> list[str]:
         if name and name not in ACTIONS:
             errors.append(f"Component '{c.get('id')}' fires '{name}', which is not an allowed action "
                           f"({', '.join(ACTIONS)}).")
+        if name == "export_csv" and data is not None:
+            ds = str((ev.get("context") or {}).get("dataset", ""))
+            key = ds[len("/data/"):] if ds.startswith("/data/") else ""
+            if not (key and "/" not in key and isinstance(data.get(key), list)):
+                errors.append(f"Component '{c.get('id')}' exports '{ds}', which is not a list dataset under /data/.")
+    return errors
+
+
+MAX_COMPONENTS = 80
+MAX_DEPTH = 12
+IMAGE_OK = re.compile(r"^data:image/(png|jpeg|gif|webp);base64,")  # no remote images: they can track who opened it
+MARKUP = re.compile(r"<\s*/?\s*[a-z!][^>]*>|javascript:|on[a-z]+\s*=", re.I)
+URL = re.compile(r"(https?://|www\.)\S+", re.I)
+INPUTS = {"TextField", "DateTimeInput", "ChoicePicker", "CheckBox", "Slider"}
+
+
+def _strings(node):
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, dict):
+        for k, v in node.items():
+            if k not in ("@path", "@catalogId", "id", "component"):
+                yield from _strings(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _strings(v)
+
+
+def lint_content(comps: list[dict]) -> list[str]:
+    """Typed text may not carry markup, scripts or links, and images may not load from outside.
+
+    The renderer escapes text anyway; this gate stops a draft before it gets that far, so a model that
+    was talked into adding a phishing link or a tracking pixel is caught and repaired, not just neutered.
+    """
+    errors = []
+    for c in comps:
+        if not isinstance(c, dict):
+            continue
+        cid = c.get("id", "?")
+        if c.get("component") == "Image":
+            url = c.get("url")
+            if isinstance(url, str) and not IMAGE_OK.match(url):
+                errors.append(f"Image '{cid}' loads '{url[:60]}'; only inline data images are allowed.")
+            continue
+        for text in _strings({k: v for k, v in c.items() if k != "action"}):
+            if MARKUP.search(text):
+                errors.append(f"Component '{cid}' contains markup or script; text must be plain Markdown.")
+                break
+            if URL.search(text):
+                errors.append(f"Component '{cid}' contains a link; workspaces may not point outside the app.")
+                break
+    return errors
+
+
+def lint_shape(comps: list[dict]) -> list[str]:
+    errors = []
+    if len(comps) > MAX_COMPONENTS:
+        errors.append(f"The draft has {len(comps)} components; the limit is {MAX_COMPONENTS}.")
+    by_id = {c.get("id"): c for c in comps if isinstance(c, dict)}
+
+    def kids(c):
+        ch = c.get("children")
+        out = list(ch) if isinstance(ch, list) else ([ch["componentId"]] if isinstance(ch, dict) else [])
+        out += [c[k] for k in ("child",) if isinstance(c.get(k), str)]
+        out += [t.get("child") for t in c.get("tabs", []) if isinstance(t, dict)]
+        return [k for k in out if isinstance(k, str)]
+
+    def depth(cid, path):
+        if cid in path:
+            return 10 ** 6  # a cycle; the validator names it
+        c = by_id.get(cid)
+        return 1 + max((depth(k, path | {cid}) for k in kids(c)), default=0) if c else 0
+
+    d = depth("root", frozenset())
+    if MAX_DEPTH < d < 10 ** 6:
+        errors.append(f"The layout nests {d} levels deep; the limit is {MAX_DEPTH}.")
+    return errors
+
+
+def lint_inputs_and_charts(comps: list[dict]) -> list[str]:
+    errors = []
+    for c in comps:
+        if not isinstance(c, dict):
+            continue
+        cid, kind = c.get("id", "?"), c.get("component")
+        if kind in INPUTS:
+            v = c.get("value")
+            if isinstance(v, dict) and isinstance(v.get("@path"), str) and not v["@path"].startswith(INPUT_PREFIX):
+                errors.append(f"Input '{cid}' writes to {v['@path']}; inputs may only write under {INPUT_PREFIX}.")
+        if kind == "VegaChart":
+            spec = c.get("spec")
+            if not (isinstance(spec, dict) and str(spec.get("@path", "")).startswith("/data/charts/")):
+                errors.append(f"Chart '{cid}' must bind its spec to a ready-made chart under /data/charts/.")
+    return errors
+
+
+def _figures(data) -> set[str]:
+    out: set[str] = set()
+
+    def walk(v):
+        if isinstance(v, bool):
+            return
+        if isinstance(v, (int, float)) and abs(v) >= 100:
+            out.update({f"{v:,}".rstrip("0").rstrip(".") if isinstance(v, float) else f"{v:,}", str(v)})
+        elif isinstance(v, str) and re.fullmatch(r"[\d,]{3,}(\.\d+)?%?", v):
+            out.add(v)
+        elif isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+
+    walk({k: v for k, v in data.items() if k != "charts"})
+    return out
+
+
+def lint_typed_figures(comps: list[dict], data: dict) -> list[str]:
+    """Numbers from the data must be bound, not typed, or the screen goes stale on the next refresh."""
+    figs = _figures(data)
+    errors = []
+    for c in comps:
+        if not isinstance(c, dict):
+            continue
+        for text in _strings(c):
+            hit = next((n for n in re.findall(r"\d[\d,]*(?:\.\d+)?%?", text) if n in figs), None)
+            if hit:
+                errors.append(f"Component '{c.get('id')}' types {hit} from the data; bind it with @path instead.")
+                break
     return errors
 
 

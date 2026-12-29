@@ -102,3 +102,12 @@ def test_app_flow_and_actions():
     r2 = cl.post("/api/turn", json={"sessionId": "s", "message": "store health please"}).json()
     kinds = [next(k for k in m if k != "version") for m in r2["messages"]]
     assert kinds[:2] == ["deleteSurface", "deleteSurface"] and kinds.count("createSurface") == 2
+
+
+def test_guardrail_eval_catches_every_bad_draft_and_no_good_one():
+    import eval_guardrails as ev
+    r = ev.run()
+    missed = [name for name, errs in r["bad"] if not errs]
+    rejected = [(name, errs) for name, errs in r["good"] if errs]
+    assert not missed, missed
+    assert not rejected, rejected
