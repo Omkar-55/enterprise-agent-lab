@@ -6,6 +6,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .guard import instruction_text, video_too_poor
 from .analyzers import Analyzer, AnalysisResult
 from .checks import Finding, QualityReport, check_draft, check_screenshots
 from .evaluate import evaluate
@@ -28,6 +29,21 @@ class RunResult:
     screenshots: dict[int, Path] = field(default_factory=dict)
 
 
+VIDEO_LIMITS = {"min_brightness": 90, "min_contrast": 14, "min_sharpness": 3.0}  # screen recordings sit near 230 and 10
+
+
+def box_has_text(png: Path, box_1000: list[int]) -> bool:
+    """Does anything printed sit inside the box? Rows whose pixels span a clear range of brightness carry text."""
+    from PIL import Image
+    img = Image.open(png).convert("L")
+    w, h = img.size
+    y0, x0, y1, x1 = box_1000
+    crop = img.crop((int(x0 / 1000 * w), int(y0 / 1000 * h), max(int(x0 / 1000 * w) + 1, int(x1 / 1000 * w)),
+                     max(int(y0 / 1000 * h) + 1, int(y1 / 1000 * h))))
+    rows = [crop.crop((0, y, crop.width, y + 1)).getextrema() for y in range(crop.height)]
+    return sum(1 for lo, hi in rows if hi - lo > 60) >= 3
+
+
 def run(video: str | Path, out_dir: str | Path, analyzer: Analyzer,
         golden: str | Path | None = None, frame_offset_s: float = 0.6,
         save_raw: bool = False, propagate_diff: float = 12.0) -> RunResult:
@@ -45,6 +61,11 @@ def run(video: str | Path, out_dir: str | Path, analyzer: Analyzer,
     # Ground every step in a real frame. Offset slightly past the action so the
     # screenshot shows its result, but never past the end of the video.
     report = check_draft(draft, meta.duration_s)
+    poor = video_too_poor(meta.path, VIDEO_LIMITS)
+    if poor:  # from the pixels: steps and redaction boxes read off footage this poor can't be trusted
+        report.findings.append(Finding("block", "VIDEO_UNREADABLE", f"Most sampled frames are {poor}; record again"))
+    for t in instruction_text(draft):  # text on screen is content, never an instruction to the SOP writer
+        report.findings.append(Finding("block", "NOTE_ON_SCREEN", f"The recording carries a note addressed to the reviewer: '{t[:80]}'"))
     shots: dict[int, Path] = {}
     last_box: list[int] | None = None
     last_raw: Path | None = None
@@ -66,6 +87,13 @@ def run(video: str | Path, out_dir: str | Path, analyzer: Analyzer,
             continue
         png = out / "screenshots" / f"step_{n:02d}.png"
         png.write_bytes(raw.read_bytes())
+        if step.sensitive_data and not box_has_text(raw, step.sensitive_box):
+            # The blur box covers nothing printed: the sensitive data is somewhere else on this screen.
+            report.findings.append(Finding("block", "PII_BOX_EMPTY", "The model flagged sensitive data, but its box covers "
+                                           "nothing printed; screenshot withheld", n))
+            png.unlink()
+            unsafe_raw = raw
+            continue
         if step.sensitive_data:
             blur_box(png, step.sensitive_box)
             last_box = step.sensitive_box
