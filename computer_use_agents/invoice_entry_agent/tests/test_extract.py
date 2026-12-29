@@ -34,3 +34,12 @@ def test_arithmetic_error_goes_to_exception_queue():
 
 def test_portal_date_format():
     assert portal_date("2026-12-02") == "02/12/2026"
+
+
+def test_pdf_text_is_one_run_per_line_on_any_pypdf():
+    """pypdf 7 joins runs on a baseline in extract_text(); our reader must not depend on that layout."""
+    from invoice_entry_agent.extract import pdf_text
+
+    lines = pdf_text(SAMPLES / "01_brightline_INV-BP-4471.pdf").splitlines()
+    assert "Currency: INR" in lines and "Bill to: Halcyon Retail Pvt Ltd" in lines
+    assert "1,250.00" in lines and "Total Amount Due:" in lines

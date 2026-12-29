@@ -97,8 +97,6 @@ def extract_with_llm(pdf: Path, provider: str = "openrouter", model: str | None 
     import json
     import os
 
-    from pypdf import PdfReader
-
     from cua_kit.llm_agent import PROVIDERS
 
     cfg = PROVIDERS[provider]
@@ -110,7 +108,7 @@ def extract_with_llm(pdf: Path, provider: str = "openrouter", model: str | None 
             raise SystemExit(f"Set {cfg['key_env']} to use the {provider} extractor.")
         client = OpenAI(base_url=cfg["base_url"], api_key=key)
     model = model or os.environ.get(cfg["model_env"]) or cfg["default_model"]
-    text = "\n".join(page.extract_text() or "" for page in PdfReader(str(pdf)).pages)
+    text = pdf_text(pdf)
     schema = json.dumps(Invoice.model_json_schema(), indent=1)
     resp = client.chat.completions.create(
         model=model,
@@ -163,10 +161,22 @@ def _iso_date(text: str) -> str:
     raise ValueError(f"unrecognised date {text!r}")
 
 
-def extract_offline(pdf: Path) -> Invoice:
+def pdf_text(pdf: Path) -> str:
+    """One text run per line, in drawing order.
+
+    `page.extract_text()` changed its layout in pypdf 7 (it joins runs on the same baseline into one line),
+    which broke a parser written against pypdf 6. Collecting the runs with a visitor gives the same
+    output on pypdf 4 through 7, so the offline parser and the model prompt see stable text."""
     from pypdf import PdfReader
 
-    text = "\n".join(page.extract_text() or "" for page in PdfReader(str(pdf)).pages)
+    runs: list[str] = []
+    for page in PdfReader(str(pdf)).pages:
+        page.extract_text(visitor_text=lambda text, *_: runs.append(text))
+    return "\n".join(r.strip() for r in runs if r.strip())
+
+
+def extract_offline(pdf: Path) -> Invoice:
+    text = pdf_text(pdf)
     lines = [l.strip() for l in text.splitlines() if l.strip()]
 
     def field(name: str) -> str | None:
