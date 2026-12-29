@@ -4,6 +4,8 @@ Voice agents for jobs where people can't or won't type: callers on a support lin
 
 > **Today's headline: 12 → 24 of 28 on calls written before the fix.** Reading every held-out miss across seven demos showed three shared causes, not seven sets of bugs. One shared module ([`shared/voicekit.py`](shared/voicekit.py)) fixes them, and 28 fresh held-out calls, written and pushed before the fix and never used to tune it, went from 12/28 to 24/28 with the offline brain. [How it was measured](#what-the-misses-have-in-common). The product write-up, with what to measure in production: [What 17 voice agents taught us](LESSONS.md).
 
+> **And the model mode, before any real model touched it:** a scripted fake model that claims "I've refunded you" without doing anything got those words to the caller in all 15 model brains. That's fixed in code now; [the full table](#model-mode-tested-with-a-model-that-misbehaves).
+
 ## Start here: three to try first
 
 | [Order Support Voice Desk](order_support_voice_desk) | [Gas Refill Line (Hindi-English)](lpg_refill_hinglish_line) | [Payment Reminder Outbound Call](payment_reminder_outbound_call) |

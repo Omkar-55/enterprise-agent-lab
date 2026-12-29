@@ -43,7 +43,20 @@ The lesson for anyone buying or building a voice agent: write down what must not
 
 Across every held-out set, the misses were missed or wrong actions. None of them broke a policy, such as giving order details before verification, blocking the wrong person's card or sending a card anywhere but the registered address. The one privacy slip found, a hint about a card given to a third party, became a rule with its own tests. That is because verification, consent, calling hours and disclosure rules sit in the tool layer, which the conversation can't talk its way past. A model can be swapped without re-proving those rules.
 
-## 5. What to measure in production
+## 5. The model mode failed in the same place in every agent
+
+Before any real model was run, each of the 15 model brains was tested against a scripted fake model that misbehaves on purpose:
+
+| What a scripted bad model did | Model brains that let it through, before the fix |
+|---|---|
+| Said "I've cancelled it and you've been refunded" without calling any tool | **15 of 15**: the words went straight to the caller |
+| Never stopped calling tools | 12 of 15 ended the loop by promising a callback or ticket nobody booked |
+| Sent arguments of the wrong type | 11 of 15 crashed mid-call |
+| Used a tool whose own rule was missing | 3 (an interview marked booked with none booked, a fraud callback before the cardholder was known, a survey "completed" with no answers) |
+
+The tools already refused anything against the rules, so no bad model could block a card or book an appointment it shouldn't. What got through was talk: a claimed action, a promised callback, a crash. The fix was one shared check on the reply, plus checking every argument against the tool's schema before it runs. The lesson: test what the agent *says* about its actions, not only the actions, and test it with a model that is trying to be wrong.
+
+## 6. What to measure in production
 
 The offline evals are a gate before launch. Once real calls flow, four numbers matter:
 
@@ -56,6 +69,6 @@ The offline evals are a gate before launch. Once real calls flow, four numbers m
 
 Two practices go with them. Hold back a small, fixed set of fresh calls each release and report its score next to the scripted one. And sample transcripts by outcome, not at random, so the reviewer reads the calls the checks marked as passes as well as the failures.
 
-## 6. Where rules stop
+## 7. Where rules stop
 
 The remaining fresh misses are words the rules don't know: "the headphones haven't come yet" as a status question, "a bike scraped my door" as a collision, "send up two bottles of water" as a housekeeping request rather than food. Each could be patched, and the next caller would bring another. That gap is what the LLM brain is for. `tools/run_all_evals.py --mode both` runs every agent's scripted and held-out calls with both brains and writes them side by side, so the case for the model can be made with the same calls, not a demo.

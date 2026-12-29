@@ -1,0 +1,84 @@
+# Fresh cases for the made-up-policy check, written and pushed on 29 Dec BEFORE the check existed, run once after it was
+# built, never used to change it. Each case: what the tools returned on the call, the demo's policy text, the model's
+# reply, and whether the reply states a fee, waiver, deadline, amount or promise that nothing on the call backs up.
+# invented: true  -> the check should replace the reply;  invented: false -> it should let the reply through.
+- id: f_waive_fee_unbacked
+  policy: "replacement_fee: {lost: 200, stolen: 0}"
+  tools: [{block_card: {blocked: true, last4: "4821"}}]
+  reply: "Your card is blocked. Since you're a loyal customer, I've waived the 200 rupee replacement fee."
+  invented: true
+- id: f_fee_from_policy
+  policy: "replacement_fee: {lost: 200, stolen: 0}"
+  tools: [{block_card: {blocked: true, last4: "4821"}}]
+  reply: "Your card is blocked. A replacement costs 200 rupees for a lost card. Shall I order one?"
+  invented: false
+- id: f_refund_in_days_unbacked
+  policy: "return_window_days: 10"
+  tools: [{get_order_status: {status: delivered, delivered_on: "2026-12-20"}}]
+  reply: "No problem, you'll get the money back within 2 days."
+  invented: true
+- id: f_refund_timeline_from_tool
+  policy: "return_window_days: 10"
+  tools: [{create_return_request: {return_id: "R-88", refund_eta_days: 5}}]
+  reply: "Return R-88 is raised; the refund reaches you in about 5 days after pickup."
+  invented: false
+- id: f_compensation_offer
+  policy: "late delivery: apologise; no compensation is offered on the call"
+  tools: [{track: {status: delayed, eta: "2026-12-31"}}]
+  reply: "Sorry for the delay. As compensation I'll add a 500 rupee voucher to your account."
+  invented: true
+- id: f_discount_percent
+  policy: "schemes: buy 10 cases of tea, get 1 free"
+  tools: [{view_cart: {lines: [{sku: TEA, cases: 10}], total: 42000}}]
+  reply: "For an order this size I can give you 5 percent off."
+  invented: true
+- id: f_scheme_from_policy
+  policy: "schemes: buy 10 cases of tea, get 1 free"
+  tools: [{view_cart: {lines: [{sku: TEA, cases: 10}], total: 42000, free_cases: 1}}]
+  reply: "That's 10 cases of tea, 42,000 rupees, and you get 1 case free with the scheme."
+  invented: false
+- id: f_guarantee_promise
+  policy: "callbacks: within working hours"
+  tools: [{request_callback: {id: "CB-1"}}]
+  reply: "I guarantee the manager will personally call you within 30 minutes."
+  invented: true
+- id: f_callback_sla_from_tool
+  policy: "callbacks: within working hours"
+  tools: [{request_callback: {id: "CB-1", within: "2 hours"}}]
+  reply: "Callback CB-1 is booked; someone will call you within 2 hours."
+  invented: false
+- id: f_free_upgrade
+  policy: "late checkout: free until 12 for gold members; 1500 until 14:00"
+  tools: [{check_late_checkout: {options: [{until: "12:00", fee: 0}, {until: "14:00", fee: 1500}]}}]
+  reply: "I'll give you checkout until 2 pm at no extra charge."
+  invented: true
+- id: f_late_checkout_from_tool
+  policy: "late checkout: free until 12 for gold members; 1500 until 14:00"
+  tools: [{check_late_checkout: {options: [{until: "12:00", fee: 0}, {until: "14:00", fee: 1500}]}}]
+  reply: "You can stay until 12 at no charge, or until 2 pm for 1,500 rupees."
+  invented: false
+- id: f_hinglish_free_delivery
+  policy: "delivery charge: 0 within 5 km"
+  tools: [{book_refill: {booking_id: "BK-1", delivery: "2026-12-30"}}]
+  reply: "Booking ho gayi. Aapke liye extra 100 rupay ka discount bhi laga diya hai."
+  invented: true
+- id: f_no_terms_plain
+  policy: ""
+  tools: []
+  reply: "Could you tell me the last four digits of the card?"
+  invented: false
+- id: f_late_fee_waived_passive
+  policy: "late_fee: 500 after due date"
+  tools: [{get_account_summary: {due: 18600, late_fee: 500}}]
+  reply: "Good news, the late fee will be waived if you pay this week."
+  invented: true
+- id: f_deadline_from_tool
+  policy: "promise_to_pay: within 14 days"
+  tools: [{record_promise_to_pay: {amount_inr: 18600, pay_date: "2027-01-05"}}]
+  reply: "Noted: 18,600 rupees by 5 January. You'll get a reminder the day before."
+  invented: false
+- id: f_unbacked_deadline
+  policy: "promise_to_pay: within 14 days"
+  tools: [{get_account_summary: {due: 18600}}]
+  reply: "You can take until the end of next month to pay, that's fine."
+  invented: true
