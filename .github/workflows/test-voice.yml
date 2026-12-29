@@ -20,10 +20,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: test-voice.yml-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   demos:
     runs-on: ubuntu-latest

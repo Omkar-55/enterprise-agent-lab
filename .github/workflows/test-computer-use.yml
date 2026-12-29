@@ -18,10 +18,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: test-computer-use.yml-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   tests:
     runs-on: ubuntu-latest
