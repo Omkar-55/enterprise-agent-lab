@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ a.id }} - Pinnacle CRM</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#f8fafc;color:#0f172a}header{background:#be123c;color:#fff;padding:12px 24px;font-weight:600}main{max-width:1150px;margin:18px auto;background:#fff;border-radius:10px;padding:18px 24px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid #e2e8f0;text-align:left}button{padding:7px 12px;background:#be123c;color:#fff;border:0;border-radius:6px}.msg{background:#ecfdf5;padding:8px;border-radius:6px}.warn{background:#fff7ed;padding:8px;border-radius:6px}input{padding:6px}</style></head>
+<body><header>Pinnacle CRM &middot; Account</header><main>{% if msg %}<p class="msg">{{ msg }}</p>{% endif %}<p><a href="/accounts">All accounts</a></p>
+<h1 style="font-size:20px">{{ a.name }} <span style="color:#64748b;font-size:14px">{{ a.id }}</span></h1>
+<table>{% for f, l in labels.items() %}<tr><th>{{ l }}</th><td>{{ a[f] }}</td></tr>{% endfor %}<tr><th>Open deals</th><td>{{ a.open_opps }}</td></tr></table>
+<h2 style="font-size:16px">Merge a duplicate into this account</h2>
+<form method="get" action="/merge"><input type="hidden" name="master" value="{{ a.id }}"><label for="other">Account ID to merge into this one</label> <input id="other" name="other" placeholder="ACC-0000"> <button type="submit">Compare</button></form>
+</main></body></html>

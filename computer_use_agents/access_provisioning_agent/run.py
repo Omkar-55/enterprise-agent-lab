@@ -70,7 +70,7 @@ class PlanGate:
         if context.member not in ("left_click", "double_click") or self.browser is None:
             return True
         form = self.browser.form_of(context.input.target)
-        if not form or form.get("method") != "post":
+        if not form or form.get("method") != "post" or not form.get("is_submit"):
             return True
         if self.reading or app not in self.ROUTES:
             return self._refuse(f"submit {form.get('action')} on {APP_NAMES.get(app, origin)} (read-only)")

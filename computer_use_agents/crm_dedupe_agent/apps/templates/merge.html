@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Merge accounts - Pinnacle CRM</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#f8fafc;color:#0f172a}header{background:#be123c;color:#fff;padding:12px 24px;font-weight:600}main{max-width:1150px;margin:18px auto;background:#fff;border-radius:10px;padding:18px 24px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid #e2e8f0;text-align:left}button{padding:7px 12px;background:#be123c;color:#fff;border:0;border-radius:6px}.msg{background:#ecfdf5;padding:8px;border-radius:6px}.warn{background:#fff7ed;padding:8px;border-radius:6px}input{padding:6px}</style></head>
+<body><header>Pinnacle CRM &middot; Merge accounts</header><main>
+<p class="warn">{{ o.id }} will be deleted and its deals, contacts and activity moved to {{ m.id }}. This can't be undone.</p>
+<form method="post" action="/merge"><input type="hidden" name="master" value="{{ m.id }}"><input type="hidden" name="other" value="{{ o.id }}">
+<table><tr><th>Field</th><th>Keep from {{ m.id }} (master)</th><th>Keep from {{ o.id }}</th></tr>
+{% for f in fields %}<tr><th>{{ labels[f] }}</th>
+<td><label><input type="radio" name="f_{{ f }}" value="master" checked aria-label="{{ labels[f] }} from {{ m.id }}"> {{ m[f] or '(empty)' }}</label></td>
+<td><label><input type="radio" name="f_{{ f }}" value="other" aria-label="{{ labels[f] }} from {{ o.id }}"> {{ o[f] or '(empty)' }}</label></td></tr>{% endfor %}
+</table><p><button type="submit" data-action="merge-accounts">Merge accounts</button></p></form></main></body></html>

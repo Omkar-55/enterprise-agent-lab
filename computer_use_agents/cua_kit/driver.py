@@ -214,8 +214,9 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         return loc.evaluate(_SUMMARY_JS)
 
     def form_of(self, target: Any) -> dict[str, Any]:
-        """The form a target button belongs to: its action, method and every named field (hidden ones too).
-        Lets a confirm hook judge a submit by what it would send, e.g. which user and which role."""
+        """The form a target belongs to: its action, method, whether the target submits it, and every named field
+        it would send (hidden ones too; only checked radios and checkboxes). Lets a confirm hook judge a submit by
+        what it would send, e.g. which user and which role, and ignore clicks that only pick an option."""
         try:
             loc = self._locate(target)
         except ToolError:
@@ -223,9 +224,12 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         if loc is None:
             return {}
         return loc.evaluate(
-            "e => { const f = e.form || e.closest('form'); if (!f) return {};"
-            " return {action: f.getAttribute('action') || '', method: (f.getAttribute('method') || 'get').toLowerCase(),"
-            " fields: Object.fromEntries(Array.from(f.elements).filter(x => x.name).map(x => [x.name,"
+            "e => { e = e.closest('button,input,select,textarea,a,label') || e; const f = e.form || e.closest('form'); if (!f) return {};"
+            " const submit = (e.tagName === 'BUTTON' && (e.getAttribute('type') || 'submit') === 'submit')"
+            " || (e.tagName === 'INPUT' && ['submit', 'image'].includes(e.type));"
+            " return {action: f.getAttribute('action') || '', method: (f.getAttribute('method') || 'get').toLowerCase(), is_submit: submit,"
+            " fields: Object.fromEntries(Array.from(f.elements)"
+            ".filter(x => x.name && !(['radio', 'checkbox'].includes(x.type) && !x.checked)).map(x => [x.name,"
             " x.tagName === 'SELECT' ? ((x.options[x.selectedIndex] || {}).text || '') : x.value]))}; }"
         )
 

@@ -14,6 +14,7 @@ to end on a laptop, with an offline mode that needs no API key.
 | [supplier_price_monitor](supplier_price_monitor) | Reads two distributor catalogs behind trade logins, checks every value against its page, compares with the contract price list, drafts supplier queries | Reads only; cart, order and quote actions are refused; a buyer sends the drafts | Working |
 | [access_provisioning_agent](access_provisioning_agent) | Turns today's HR joiner, mover and leaver events into a plan from the access policy, carries it out in two SaaS admin consoles with no API, verifies the end state | Approves privileged roles and removals; anything outside the plan is refused at the click | Working |
 | [compliance_evidence_agent](compliance_evidence_agent) | Reads security settings and user lists from two SaaS admin consoles, tests them against SOC 2 / ISO 27001 style controls, builds a hashed evidence pack | Reads only; remediation notes are drafts for the control owner | Working |
+| [crm_dedupe_agent](crm_dedupe_agent) | Finds duplicate CRM accounts by readable rules (tax ID, domain + name, never two tax IDs) and merges them in the CRM's field-by-field merge screen | Approves every merge after a side-by-side diff; unplanned merges or field choices are refused | Working |
 
 Common pattern across all of them: the model does the browser work, plain code does anything that must be
 exact (maths, matching, totals), and a person approves anything that leaves the building.

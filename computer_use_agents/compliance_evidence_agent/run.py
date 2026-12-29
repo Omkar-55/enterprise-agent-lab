@@ -52,7 +52,7 @@ class ReadOnlyGuard:
         elif context.member in ("left_click", "double_click") and self.browser is not None:
             form = self.browser.form_of(context.input.target)
             el = self.browser.element_summary(context.input.target)
-            if form.get("method") == "post" or re.search(r"\bedit\b", el.get("text", ""), re.I):
+            if (form.get("method") == "post" and form.get("is_submit")) or re.search(r"\bedit\b", el.get("text", ""), re.I):
                 what = f"click \"{el.get('text') or el.get('label')}\""
         if what:
             self.refused.append(what)
