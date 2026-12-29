@@ -116,6 +116,11 @@ def read(path, required=(), what=None):
     if missing:
         raise InputError(f"{Path(path).name}: missing columns {missing}")
     rows = [x for x in rows if any(x.values())]
+    for x in rows:
+        # CRMs write Closed Won, closed-won and Commit; the stage file and rules use closed_won and commit
+        for col in ("stage", "forecast_category"):
+            if col in x:
+                x[col] = re.sub(r"[^a-z0-9]+", "_", x[col].lower()).strip("_")
     if what and not rows:
         raise InputError(f"{Path(path).name}: no {what} rows")
     return rows

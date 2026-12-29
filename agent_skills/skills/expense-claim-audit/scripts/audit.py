@@ -84,7 +84,12 @@ def read(path):
         missing = [c for c in REQUIRED if c not in (r.fieldnames or [])]
         if missing:
             raise ValueError(f"{Path(path).name}: missing columns {missing}")
-        return [{k: (v or "").strip() for k, v in row.items()} for row in r]
+        rows = [{k: (v or "").strip() for k, v in row.items()} for row in r]
+    for row in rows:
+        # g2, G 2 and G2 are one grade; Local Transport and local-transport one category
+        row["grade"] = re.sub(r"\s+", "", row["grade"]).upper()
+        row["category"] = re.sub(r"[^a-z0-9]+", "_", row["category"].lower()).strip("_")
+    return rows
 
 
 def audit(claims, pol):
@@ -100,6 +105,10 @@ def audit(claims, pol):
         cid, amt = c["claim_id"], float(c["amount"])
         d = date.fromisoformat(c["expense_date"])
         text = f"{c.get('description', '')} {c['merchant']}".lower()
+        known = pol.get("categories")
+        if known and c["category"] not in known:
+            find(cid, "query", "UNKNOWN_CATEGORY", f"category {c['category']!r} is not in the policy; ask which category it is "
+                                                   f"({', '.join(known)}) before applying limits", amt)
         if amt > pol["receipt_required_above"] and c.get("receipt", "").lower() not in ("yes", "y", "true"):
             find(cid, "query", "NO_RECEIPT", f"no receipt for {amt:,.0f} (required above {pol['receipt_required_above']})", amt)
         for kw in pol["not_reimbursable_keywords"]:

@@ -83,6 +83,25 @@ class PolicyError(ValueError):
     pass
 
 
+WARNINGS = []
+
+
+def has_zone(s: str) -> bool:
+    s = (s or "").strip()
+    return s.endswith("Z") or bool(re.search(r"[+-]\d{2}:?\d{2}$", s))
+
+
+def normalise(rows, policy):
+    """p1 and 'P1 ' are P1; 'Enterprise ' is enterprise: match labels to the policy's own spelling, ignoring case and spaces."""
+    keys = {"priority": list(policy["first_response_minutes"]), "customer_tier": list(policy["tiers"]),
+            "category": list(policy["categories"])}
+    for r in rows:
+        for col, allowed in keys.items():
+            v = (r.get(col) or "").strip()
+            hit = [k for k in allowed if k.lower() == v.lower()]
+            r[col] = hit[0] if hit else v
+
+
 def parse_ts(s: str, tz) -> datetime:
     s = (s or "").strip().replace("Z", "+00:00")
     try:
@@ -186,6 +205,9 @@ def build_queue(rows, policy, now):
     out = []
     for r in rows:
         created = parse_ts(r["created_at"], tz)
+        if not has_zone(r["created_at"]):
+            WARNINGS.append(f"{r['ticket_id']}: created_at {r['created_at']!r} has no time zone; read as {policy.get('timezone_offset', '+00:00')} "
+                            "from the policy, so check the helpdesk export setting")
         tier, pri = r["customer_tier"], r["priority"]
         target = policy["first_response_minutes"][pri][tier]
         cal_kind = policy["tiers"][tier]["calendar"]
@@ -198,6 +220,9 @@ def build_queue(rows, policy, now):
         responded = (r.get("first_response_at") or "").strip()
         if responded:
             resp = parse_ts(responded, tz)
+            if resp < created:
+                WARNINGS.append(f"{r['ticket_id']}: first response {responded!r} is before the ticket was created; "
+                                "the SLA result for this ticket cannot be trusted until the timestamps are fixed")
             status = "met" if resp <= due else "missed"
             left = None
         elif now > due:
@@ -247,6 +272,8 @@ def to_markdown(res):
         L.append(f"| {t['ticket_id']} | {t['priority']} | {t['customer_tier']} | {t['category']} | {t['team']} | {t['first_response_due'][:16].replace('T', ' ')} | {left} | {t['status']} |")
     L += ["", "## By team", "", "| Team | Open | Breached | At risk |", "|---|---|---|---|"]
     L += [f"| {k} | {v['open']} | {v['breached']} | {v['at_risk']} |" for k, v in res["by_team"].items()]
+    for w in res.get("data_warnings", []):
+        L.append(f"\n**Check:** {w}")
     return "\n".join(L) + "\n"
 
 
@@ -267,6 +294,7 @@ def main(argv=None):
     if missing or not rows:
         print(f"error: {a.tickets.name}: " + (f"missing columns {missing}" if missing else "no ticket rows"), file=sys.stderr)
         return 2
+    normalise(rows, policy)
     errors = validate(rows, policy)
     if errors:
         print(json.dumps({"valid": False, "errors": errors}, indent=2))
@@ -287,6 +315,8 @@ def main(argv=None):
         "by_team": summarize(queue),
         "queue": queue,
     }
+    if WARNINGS:
+        res["data_warnings"] = list(WARNINGS)
     print(json.dumps(res, indent=2) if a.format == "json" else to_markdown(res))
     return 0
 

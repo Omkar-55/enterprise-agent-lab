@@ -22,19 +22,19 @@
     {
       "id": "two_digit_year",
       "what": "Dates as 01-06-26 with a two-digit year",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "period.from eq \"2026-06-01\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "2026-06-01"
         },
         {
           "check": "transactions eq 12",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 12
         }
       ]
     },
@@ -61,19 +61,19 @@
     {
       "id": "bank_preamble",
       "what": "Four lines of account details above the header row",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: Could not find column(s) ['date', 'narration', 'debit', 'credit']. Found headers: ['Account Statement']. Expected something like: date, narration, debit,..."
+          "got": ""
         },
         {
           "check": "transactions eq 12",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 12
         }
       ]
     },
@@ -150,7 +150,7 @@
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: Could not find column(s) ['date', 'narration', 'debit', 'credit']. Found headers: ['ORCHID BANK']. Expected something like: date, narration, debit, credi..."
+          "got": "error: Row 17: Unrecognised date: '*** End of statement ***'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%..."
         },
         {
           "check": "transactions eq 12",

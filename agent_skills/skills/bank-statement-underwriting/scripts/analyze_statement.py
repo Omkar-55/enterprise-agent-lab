@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import re
 import statistics
@@ -34,7 +35,7 @@ HEADER_ALIASES = {
     "credit": ["credit", "deposit", "deposit amt.", "deposit amount", "cr", "credit amount"],
     "balance": ["balance", "closing balance", "running balance", "balance amount"],
 }
-DATE_FORMATS = ["%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d-%b-%Y", "%d %b %Y", "%d/%m/%y", "%d-%b-%y"]
+DATE_FORMATS = ["%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d-%b-%Y", "%d %b %Y", "%d/%m/%y", "%d-%b-%y", "%d-%m-%y", "%d.%m.%Y", "%d.%m.%y"]
 
 SALARY_RE = re.compile(r"\b(SALARY|SAL\b|PAYROLL|SAL CREDIT|SAL FOR)", re.I)
 OBLIGATION_RE = re.compile(r"\b(EMI|NACH|ECS|ACH[ -]?D|LOAN|SI[- ]|MANDATE|AUTOPAY|RENT)\b", re.I)
@@ -96,9 +97,12 @@ def _date(v) -> date:
     s = str(v or "").strip()
     for fmt in DATE_FORMATS:
         try:
-            return datetime.strptime(s, fmt).date()
+            d = datetime.strptime(s, fmt).date()
         except ValueError:
             continue
+        if d.year < 1900:  # a two-digit year read by a four-digit format: try the two-digit one
+            continue
+        return d
     raise StatementError(f"Unrecognised date: {v!r}. Supported: {DATE_FORMATS}")
 
 
@@ -114,13 +118,27 @@ def counterparty(narration: str) -> str:
     return s[:40] or narration.upper()[:40]
 
 
+def _find_header(lines):
+    """Banks put account details above the table. The header is the first line in the first 30 that names a date
+    column, a narration column and a debit or credit column."""
+    for i, line in enumerate(lines[:30]):
+        cells = {_norm(c) for c in next(csv.reader([line]), [])}
+        if all(any(a in cells for a in HEADER_ALIASES[k]) for k in ("date", "narration")) and \
+                any(a in cells for k in ("debit", "credit") for a in HEADER_ALIASES[k]):
+            return i
+    return 0
+
+
 def load_statement(path: Path):
     with open(path, newline="", encoding="utf-8-sig") as f:
+        lines = f.read().splitlines()
+    start = _find_header(lines)
+    with io.StringIO("\n".join(lines[start:])) as f:
         reader = csv.DictReader(f)
         m = _map_headers(reader.fieldnames)
         rows = []
-        for i, r in enumerate(reader, start=2):
-            if not any((v or "").strip() for v in r.values()):
+        for i, r in enumerate(reader, start=start + 2):
+            if not any((v or "").strip() for v in r.values() if isinstance(v, str)):
                 continue
             try:
                 rows.append({

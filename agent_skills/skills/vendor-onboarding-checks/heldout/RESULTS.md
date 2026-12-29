@@ -18,6 +18,8 @@ First run, before any fix: 5 of 5.
 | abbreviated_account_name | Account name KESTREL FABRICATION PVT. LTD. for Kestrel Fabrication Private Limited | pass |
 | watchlist_spacing | A director on the watchlist, written in lower case with a double space | pass |
 
+Round 1 passed in full, so it gave nothing to fix.
+
 ## Round 2: 1 of 4 pass
 
 Round 2: four new vendor requests, written and pushed with round 1, before any fix.
@@ -30,3 +32,5 @@ First run, before any fix: 1 of 4.
 | dashed_bank_account | Bank account written with dashes, the same as one already on file | fail: `vendors[0].findings contains "DUPLICATE_VENDOR"` got `[{"severity": "high", "code": "ACCOUNT_FORMAT", "detail": "Bank account number should be 9 to 18 digits."}]` |
 | ms_prefix | Account name M/s Kestrel Fabrication Pvt Ltd | pass |
 | watchlist_surname_first | A watchlist director written surname first: Lokande, Arvind | fail: `vendors[0].findings contains "WATCHLIST_HIT"` got `[]` |
+
+Three misses on new files, none found by round 1: a GSTIN typed in groups with spaces is rejected, a bank account written with dashes is not matched to the same account already on file, and a watchlist name written surname first is not matched. Round 2 is now used for fixes, and round 3 measures them.

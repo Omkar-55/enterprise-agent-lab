@@ -88,5 +88,6 @@
    ]
   }
  ],
- "first_run": "1 of 4"
+ "first_run": "1 of 4",
+ "notes": "Three misses on new files, none found by round 1. Disputed written as the word Disputed is not read as disputed; an overpaid invoice is not reported; and a customer id in a different case from the customer file is not matched. Round 2 is now used for fixes, and round 3 measures them."
 }

@@ -3,7 +3,7 @@
     {
       "id": "no_time_zone",
       "what": "created_at with no time zone (2026-12-28 08:40)",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -14,7 +14,7 @@
         },
         {
           "check": "$stdout contains \"zone\"",
-          "ok": false,
+          "ok": true,
           "got": "{\n  \"valid\": true,\n  \"now\": \"2026-12-28T10:00:00+05:30\",\n  \"counts\": {\n    \"breached\": 1,\n    \"at_risk\": 0,\n    \"ok\": 0,\n    \"met\": 0,\n    \"missed\": 0,\n    \"ope..."
         }
       ]
@@ -22,45 +22,47 @@
     {
       "id": "priority_lower",
       "what": "Priority written p1",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "valid eq true",
-          "ok": false,
-          "got": false
+          "ok": true,
+          "got": true
         },
         {
           "check": "page_oncall contains \"T-2\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": [
+            "T-2"
+          ]
         }
       ]
     },
     {
       "id": "tier_caps_space",
       "what": "Tier written 'Enterprise ' with a capital and a trailing space",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "valid eq true",
-          "ok": false,
-          "got": false
+          "ok": true,
+          "got": true
         },
         {
           "check": "queue[0].target_minutes eq 30",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 30
         }
       ]
     },
     {
       "id": "response_before_created",
       "what": "First response logged before the ticket was created",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -71,7 +73,7 @@
         },
         {
           "check": "$stdout contains \"before\"",
-          "ok": false,
+          "ok": true,
           "got": "{\n  \"valid\": true,\n  \"now\": \"2026-12-28T10:00:00+05:30\",\n  \"counts\": {\n    \"breached\": 0,\n    \"at_risk\": 0,\n    \"ok\": 0,\n    \"met\": 1,\n    \"missed\": 0,\n    \"ope..."
         }
       ]
@@ -123,7 +125,7 @@
     {
       "id": "response_before_created_2",
       "what": "First response a day before creation (date typed wrong)",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -134,7 +136,7 @@
         },
         {
           "check": "$stdout contains \"before\"",
-          "ok": false,
+          "ok": true,
           "got": "{\n  \"valid\": true,\n  \"now\": \"2026-12-28T10:00:00+05:30\",\n  \"counts\": {\n    \"breached\": 0,\n    \"at_risk\": 0,\n    \"ok\": 0,\n    \"met\": 1,\n    \"missed\": 0,\n    \"ope..."
         }
       ]
@@ -142,7 +144,7 @@
     {
       "id": "day_first_no_zone",
       "what": "created_at written 28-12-2026 08:40 with no zone",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -158,7 +160,7 @@
         },
         {
           "check": "$stdout contains \"zone\"",
-          "ok": false,
+          "ok": true,
           "got": "{\n  \"valid\": true,\n  \"now\": \"2026-12-28T10:00:00+05:30\",\n  \"counts\": {\n    \"breached\": 1,\n    \"at_risk\": 0,\n    \"ok\": 0,\n    \"met\": 0,\n    \"missed\": 0,\n    \"ope..."
         }
       ]

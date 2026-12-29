@@ -67,5 +67,6 @@
    ]
   }
  ],
- "first_run": "2 of 4"
+ "first_run": "2 of 4",
+ "notes": "One miss on new files after the fixes: the same hotel night claimed twice is not caught when the merchant is written Lake View in one and Lakeview in the other."
 }

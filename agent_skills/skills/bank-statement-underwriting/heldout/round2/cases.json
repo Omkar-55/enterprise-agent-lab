@@ -80,5 +80,6 @@
    ]
   }
  ],
- "first_run": "3 of 4"
+ "first_run": "3 of 4",
+ "notes": "One miss on new files after the fixes: closing lines below the data (End of statement) stop the run instead of being skipped."
 }

@@ -78,5 +78,6 @@
    ]
   }
  ],
- "first_run": "1 of 4"
+ "first_run": "1 of 4",
+ "notes": "Three misses on new files, none found by round 1: a GSTIN typed in groups with spaces is rejected, a bank account written with dashes is not matched to the same account already on file, and a watchlist name written surname first is not matched. Round 2 is now used for fixes, and round 3 measures them."
 }

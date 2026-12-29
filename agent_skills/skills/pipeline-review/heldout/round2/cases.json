@@ -104,5 +104,6 @@
    ]
   }
  ],
- "first_run": "1 of 4"
+ "first_run": "1 of 4",
+ "notes": "Two misses on new files after the fixes: an amount written 1.8M is not handled with a clear error, and a next step written N/A counts as a next step."
 }

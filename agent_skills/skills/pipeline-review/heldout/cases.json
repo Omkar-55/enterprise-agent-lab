@@ -132,5 +132,6 @@
    ]
   }
  ],
- "first_run": "3 of 5"
+ "first_run": "3 of 5",
+ "notes": "Round 1 was used for fixes (stage and forecast labels like Closed Won and Commit normalised), so it now counts as seen."
 }

@@ -107,5 +107,6 @@
    ]
   }
  ],
- "first_run": "1 of 5"
+ "first_run": "1 of 5",
+ "notes": "Round 1 was used for fixes (priority and tier labels matched to the policy ignoring case and spaces; a timestamp with no time zone is read in the policy's zone and reported; a first response before creation is reported), so it now counts as seen."
 }

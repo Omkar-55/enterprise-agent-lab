@@ -107,5 +107,6 @@
    ]
   }
  ],
- "first_run": "3 of 5"
+ "first_run": "3 of 5",
+ "notes": "Round 1 was used for fixes (two-digit years read; the header row found below account details), so it now counts as seen."
 }

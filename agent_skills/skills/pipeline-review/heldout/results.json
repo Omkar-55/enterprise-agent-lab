@@ -17,38 +17,38 @@
     {
       "id": "stage_title_case",
       "what": "Stages written Closed Won and Negotiation",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: D-1: unknown stage 'Closed Won'; known: ['closed_lost', 'closed_won', 'discovery', 'negotiation', 'proposal', 'solutioning']\n"
+          "got": ""
         },
         {
           "check": "team.closed_won eq 2200000",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 2200000.0
         },
         {
           "check": "team.commit eq 1000000",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 1000000.0
         }
       ]
     },
     {
       "id": "forecast_caps",
       "what": "Forecast category written Commit",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "team.commit eq 1000000",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 1000000.0
         }
       ]
     },
@@ -90,14 +90,14 @@
     {
       "id": "stage_slash",
       "what": "Stage written Closed/Won and closed-won",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "team.closed_won eq 2700000",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 2700000.0
         }
       ]
     },

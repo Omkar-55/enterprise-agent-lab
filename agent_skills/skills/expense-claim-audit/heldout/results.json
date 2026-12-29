@@ -57,21 +57,27 @@
     {
       "id": "grade_lower",
       "what": "Grade written g2, meal of 2,600 against the 2,500 limit",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "claims[0].findings contains \"OVER_DAILY_LIMIT\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "severity": "query",
+              "code": "OVER_DAILY_LIMIT",
+              "detail": "meals on 2026-12-09 totals 2,600 vs daily limit 2,500"
+            }
+          ]
         }
       ]
     },
     {
       "id": "unknown_category",
       "what": "Category Food, which is not in the policy",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -82,8 +88,8 @@
         },
         {
           "check": "claims[0].decision ne \"approve\"",
-          "ok": false,
-          "got": "approve"
+          "ok": true,
+          "got": "query"
         }
       ]
     }
@@ -146,7 +152,7 @@
     {
       "id": "category_taxi",
       "what": "Category Taxi, not a policy category",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -157,8 +163,8 @@
         },
         {
           "check": "claims[0].decision ne \"approve\"",
-          "ok": false,
-          "got": "approve"
+          "ok": true,
+          "got": "query"
         }
       ]
     }

@@ -82,5 +82,6 @@
    ]
   }
  ],
- "first_run": "3 of 5"
+ "first_run": "3 of 5",
+ "notes": "Round 1 was used for fixes (grades and categories normalised; a category not in the policy is queried, not approved), so it now counts as seen."
 }
