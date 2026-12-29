@@ -80,7 +80,9 @@ Eval: precision 1.0, recall 1.0
 
 `python evals/run_evals.py` draws 17 one-element screens whose contrast ratio or tap size sits close to a WCAG threshold, with colours computed to hit an exact ratio, and checks that exactly the right checks fire. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
 
-**First run: dev 9/9 (100%), held-out 7/8 (88%).** Full table: [`evals/results.md`](evals/results.md).
+**First run: dev 9/9 (100%), held-out 7/8 (88%).** The one held-out failure was the eval's mistake, not the audit's: "exactly 4.5:1" had been drawn with the nearest grey, which is 4.48:1, so flagging it was right. The test now draws the first grey at or above the target. The audit code was not changed. **Now: dev 9/9, held-out 8/8.**
+
+**Watch-out, not a miss.** On a JPEG screenshot, text drawn at 4.8:1 measured 5.5:1, because compression leaves a few darker pixels around the letters and the measurement takes the darkest 3%. That direction can hide a real failure near 4.5:1, so audit PNG screenshots where you can. Full table: [`evals/results.md`](evals/results.md).
 
 ## PM notes
 

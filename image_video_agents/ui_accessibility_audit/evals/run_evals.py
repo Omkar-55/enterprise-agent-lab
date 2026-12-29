@@ -37,14 +37,16 @@ def font(size, bold=False):
 
 
 def grey_for(ratio: float, bg=(255, 255, 255)) -> tuple:
-    """The grey that has exactly `ratio` contrast against `bg` (darker if bg is light, lighter if dark)."""
+    """The grey whose contrast against `bg` is closest to `ratio` without going under it (darker on a light
+    background, lighter on a dark one). Grey levels are whole numbers, so "exactly 4.5:1" is the first level
+    at or above 4.5."""
     lb = luminance(bg)
     best = None
     for v in range(256):
         c = (v, v, v)
         lc = luminance(c)
         r = (max(lb, lc) + 0.05) / (min(lb, lc) + 0.05)
-        if (lc < lb) == (lb > 0.18) and (best is None or abs(r - ratio) < abs(best[1] - ratio)):
+        if (lc < lb) == (lb > 0.18) and r >= ratio and (best is None or r < best[1]):
             best = (c, r)
     return best[0]
 
