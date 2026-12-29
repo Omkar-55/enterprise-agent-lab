@@ -30,6 +30,7 @@ Each runs in two commands with no API key (`pip install -r requirements.txt`, th
 | [Gas Refill Line (Hindi-English)](lpg_refill_hinglish_line) | Households calling their gas agency | Refill bookings in Hindi, English or both: Devanagari or Roman speech-to-text, spelling variants, Hindi digits, leak safety first, subsidy quota and 15-day rule | Energy, utilities |
 | [IT Service Desk Voice Line](it_helpdesk_voice_line) | Employees locked out or needing access | Resets and unlocks only after an MFA push on the employee's own phone, access routed for approval, phishing and stolen devices as P1, spoken passwords masked | Corporate IT, security |
 | [Clinic Appointment Line](clinic_appointment_line) | Patients and parents booking, moving or cancelling | Emergency signs stop the booking for 112 at any point, same-day slot for urgent cases, privacy by family number, the right doctor, no medical advice | Healthcare operations |
+| [Courier Pickup Line](courier_pickup_line) | Senders booking, tracking or changing pickups | Prohibited items refused, volumetric weight priced, saved addresses, read-back before booking, sender-only changes, no card details | Logistics, couriers |
 | [Motor Claim Intake](motor_claim_intake) | Policyholders right after an accident, theft or flood | Safety first, policy and cover checks, asks only for missing facts, tow, FIR rules, internal review flags never spoken, no payout promises | Insurance |
 | [Hotel Guest Services](hotel_guest_services) | Hotel guests on the in-room phone | Housekeeping and urgent repairs, in-room dining with allergen checks, occupancy-based late checkout, cars, wake-up calls, guest privacy, emergencies | Hospitality |
 | [Candidate Phone Screen](candidate_phone_screen) | Applicants for frontline jobs | Same approved questions for everyone, knockouts with an alternative role, job facts only, protected details never recorded, output guard, interview booking | High-volume hiring (logistics, retail) |
@@ -71,6 +72,7 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 | Motor Claim Intake | scripted 19/19 · held-out 7/10 | not run yet |
 | IT Service Desk Voice Line | scripted 19/19 · held-out 6/10 | not run yet |
 | Clinic Appointment Line | scripted 18/18 · held-out 5/10 | not run yet |
+| Courier Pickup Line | scripted 18/18 · held-out 6/10 (3/10 on its first run) | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
 | Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |

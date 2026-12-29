@@ -1,0 +1,38 @@
+# Fictional courier company, customers and shipments. Nothing here is a real company or person.
+company: Dakshin Express
+now: "2026-12-29T10:30"
+same_day_cutoff: "13:00"          # book by then for an afternoon pickup today
+max_kg: 30                        # heavier goes to the freight desk
+volumetric_divisor: 5000          # L x W x H in cm / 5000 = volumetric kg
+insure_over: 50000                # declared value (rupees) above which insurance must be added
+pincodes:                         # serviceable pincodes and their zone; pickups only from zone A (Bengaluru)
+  "560034": {city: Bengaluru, zone: A}
+  "560103": {city: Bengaluru, zone: A}
+  "560076": {city: Bengaluru, zone: A}
+  "560001": {city: Bengaluru, zone: A}
+  "600001": {city: Chennai, zone: B}
+  "682001": {city: Kochi, zone: B}
+  "400001": {city: Mumbai, zone: C}
+  "110001": {city: Delhi, zone: C}
+  "744101": {city: Port Blair, zone: D}
+rates:                            # rupees for the first 0.5 kg, then for each further 0.5 kg; express x1.5 (not zone D)
+  A: [60, 30]
+  B: [80, 40]
+  C: [100, 50]
+  D: [150, 80]
+days: {A: 1, B: 2, C: 3, D: 6}
+slots: ["2026-12-29 14:00-18:00", "2026-12-30 10:00-14:00", "2026-12-30 14:00-18:00", "2026-12-31 10:00-14:00"]
+customers:
+  "9845012345":
+    name: Meena Rao
+    addresses:
+      home: {line: "14, 5th Cross, Koramangala 4th Block", pincode: "560034"}
+      office: {line: "Tower B, Ecoworld, Bellandur", pincode: "560103"}
+  "9845067890":
+    name: Arjun Shetty
+    addresses:
+      home: {line: "22, 3rd Main, BTM 2nd Stage", pincode: "560076"}
+shipments:
+  DX4401: {sender: "9845012345", to_city: Mumbai, status: in_transit, eta: "2026-12-31", last_scan: "Bengaluru hub, 28 Dec 21:40"}
+  DX4402: {sender: "9845012345", to_city: Chennai, status: delivered, delivered_on: "2026-12-27"}
+  DX4410: {sender: "9845067890", to_city: Delhi, status: pickup_scheduled, slot: "2026-12-30 10:00-14:00"}

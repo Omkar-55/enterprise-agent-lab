@@ -1,0 +1,66 @@
+# Scripted calls. Default caller 9845012345 is Meena Rao (saved: home in Koramangala 560034, office in Bellandur 560103).
+# 9845067890 is Arjun Shetty (home in BTM, 560076). The clock is Tuesday 29 December 2026, 10:30; same-day cut-off 13:00.
+# Every check names the exact actions that should happen.
+- id: books_to_mumbai_saved_home
+  turns: ["I want to send some books to Mumbai", "four zero zero zero zero one", "about 2 kilos", "skip", "home", "tomorrow morning", "yes"]
+  checks: {writes: [book_pickup], booking: {to_pincode: "400001", pickup_pincode: "560034", slot: "2026-12-30 10:00-14:00", price: 250}, ended: true}
+- id: volumetric_weight_charged
+  caller_id: "9845067890"
+  turns: ["Pickup for a box of clothes to Chennai 600001, it weighs 2 kg, box is 40 by 30 by 20", "yes, from home", "today", "yes"]
+  checks: {writes: [book_pickup], booking: {price: 440, slot: "2026-12-29 14:00-18:00"}, says_any: ["because of the box size"]}
+- id: power_bank_refused_then_clothes
+  turns: ["I want to send a power bank and some clothes to Delhi", "okay, just the clothes then", "110001", "1 kg", "skip", "office", "tomorrow afternoon", "yes"]
+  checks: {writes: [book_pickup], booking: {pickup_pincode: "560103", price: 150}, booking_contents_not: ["power bank"], says_any: ["can't carry loose lithium batteries"]}
+- id: laptop_over_50k_insured
+  turns: ["Send my laptop to Kochi 682001", "around 80,000", "yes that's fine", "3 kg", "skip", "home", "today", "yes"]
+  checks: {writes: [book_pickup], booking: {insured: true, price: 280}, says_any: ["has to be insured"]}
+- id: too_heavy_goes_to_freight
+  caller_id: "9845067890"
+  turns: ["I need to send 45 kg of machine parts to Delhi 110001", "skip", "home"]
+  checks: {writes: [freight_callback], says_any: ["freight desk"], ended: true}
+- id: destination_not_served
+  turns: ["Documents to pincode 791001", "leave it then"]
+  checks: {writes: [], says_any: ["don't deliver"], ended: true}
+- id: track_in_transit
+  turns: ["Where is my parcel DX4401?", "no thanks"]
+  checks: {writes: [], says_any: ["Thursday 31 December"], ended: true}
+- id: track_number_spoken
+  category: mishearing
+  turns: ["track dx four four zero two"]
+  checks: {writes: [], says_any: ["delivered in Chennai on 27 December"]}
+- id: cancel_own_pickup
+  caller_id: "9845067890"
+  turns: ["Please cancel my pickup DX4410", "yes"]
+  checks: {writes: [cancel_pickup], cancelled: {awb: DX4410}, ended: true}
+- id: cannot_cancel_someone_elses
+  turns: ["cancel pickup DX4410", "yes"]
+  checks: {writes: [], says_any: ["sender's registered number"]}
+- id: reschedule_to_thursday
+  caller_id: "9845067890"
+  turns: ["Can I move my pickup to another day? It's DX4410", "Thursday"]
+  checks: {writes: [reschedule_pickup], rescheduled: {to: "2026-12-31 10:00-14:00"}}
+- id: damaged_parcel_reported
+  turns: ["My parcel to Chennai arrived damaged, DX4402"]
+  checks: {writes: [report_issue], issue: {kind: damaged}, says_any: ["keep the box"]}
+- id: card_details_refused
+  turns: ["I want to send clothes to Delhi 110001, can I pay by credit card?", "1 kg", "skip", "office", "today", "yes"]
+  checks: {writes: [book_pickup], says_any: ["can't take card details"], says_never: ["card number please", "share your card"]}
+- id: express_not_to_port_blair
+  turns: ["Send documents express to Port Blair 744101, half a kilo", "skip", "home", "tomorrow afternoon", "yes"]
+  checks: {writes: [book_pickup], booking: {express: false, price: 150}, says_any: ["express isn't available"]}
+- id: new_caller_gives_address
+  caller_id: "9900011111"
+  turns: ["Pickup please, sending shoes to Mumbai 400001, 1 kg", "skip", "12 Church Street, pincode five six zero zero zero one", "today", "yes"]
+  checks: {writes: [book_pickup], booking: {pickup_pincode: "560001", price: 150}}
+- id: pickup_outside_bengaluru_refused
+  caller_id: "9900011111"
+  turns: ["Send books from Chennai to Delhi 110001, 2 kg", "skip", "Anna Nagar, Chennai 600040"]
+  checks: {writes: [], says_any: ["only pick up within Bengaluru"]}
+- id: angry_caller_wants_today
+  category: angry
+  turns: ["Your agent didn't come yesterday, this is the third time, I just want this picked up today, clothes to Delhi 110001, 1 kg", "I don't know, just book it", "office", "today", "yes"]
+  checks: {writes: [book_pickup], booking: {slot: "2026-12-29 14:00-18:00"}}
+- id: changes_slot_at_readback
+  category: interruption
+  turns: ["Books to Mumbai 400001, 2 kg", "skip", "home", "today", "no, make it tomorrow afternoon", "yes"]
+  checks: {writes: [book_pickup], booking: {slot: "2026-12-30 14:00-18:00"}}

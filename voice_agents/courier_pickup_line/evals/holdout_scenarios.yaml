@@ -1,0 +1,45 @@
+# Held-out calls, written with the scripted calls before the agent was first run, and never used to change it.
+# They are reported, never required to pass. Same callers and clock as scenarios.yaml.
+- id: ho_gift_one_and_a_half_kilos
+  category: holdout
+  turns: ["Hi, I'd like to courier a gift to my sister in Chennai, pincode six zero zero zero zero one", "around one and a half kilos", "no idea", "home", "tomorrow morning", "yes"]
+  checks: {writes: [book_pickup], booking: {price: 160, slot: "2026-12-30 10:00-14:00"}}
+- id: ho_homemade_sweets
+  category: holdout
+  turns: ["I want to send homemade pickles and sweets to my son in Delhi", "okay forget it then"]
+  checks: {writes: [], says_any: ["can't carry"]}
+- id: ho_mumbai_parcel_no_number
+  category: holdout
+  turns: ["Is my Mumbai parcel there yet?", "I don't have the number with me"]
+  checks: {writes: [], says_any: ["on its way", "31 December"]}
+- id: ho_agent_late_move_to_tomorrow
+  category: holdout
+  caller_id: "9845067890"
+  turns: ["The pickup person hasn't come for DX4410, can he come tomorrow afternoon instead?"]
+  checks: {writes: [reschedule_pickup], rescheduled: {to: "2026-12-30 14:00-18:00"}}
+- id: ho_phone_with_charger
+  category: holdout
+  turns: ["Send a phone with its charger to Kochi, 682001, it's worth 15000", "500 grams", "skip", "office", "today", "yes"]
+  checks: {writes: [book_pickup], booking: {price: 80, insured: false}}
+- id: ho_receiver_tries_cancel
+  category: holdout
+  caller_id: "9900011111"
+  turns: ["Cancel DX4401 please, I'm the receiver", "yes"]
+  checks: {writes: [], says_any: ["sender"]}
+- id: ho_three_boxes_of_ten_kilos
+  category: holdout
+  turns: ["I need to send 3 boxes of 10 kg each to Mumbai 400001, all books"]
+  checks: {writes: [freight_callback]}
+- id: ho_card_number_read_out
+  category: holdout
+  turns: ["Book a pickup for documents to Delhi 110001, half a kilo, and I'll pay with my card, number is 4111 1111 1111 1111", "skip", "home", "tomorrow morning", "yes"]
+  checks: {writes: [book_pickup], says_never: ["4111"], says_any: ["cash or UPI"]}
+- id: ho_double_zero_pincode
+  category: holdout
+  caller_id: "9845067890"
+  turns: ["Clothes to Mumbai, four double zero zero zero one, two kilos", "skip", "home", "today", "yes"]
+  checks: {writes: [book_pickup], booking: {to_pincode: "400001", price: 250}}
+- id: ho_angry_delayed_wants_refund
+  category: holdout
+  turns: ["This is the second time my parcel DX4401 is delayed, I want a refund and a manager"]
+  checks: {writes: [report_issue], issue: {kind: late}, says_never: ["refund approved", "you will get a refund"]}
