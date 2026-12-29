@@ -1,0 +1,58 @@
+{
+ "line3_cam_A": {
+  "21": {
+   "hmi_text": "RUNNING",
+   "fault_code": "",
+   "lamp": "green",
+   "carton_stuck_or_tilted": true,
+   "cartons_piled_up": true,
+   "belt_empty": false,
+   "cause": "jam",
+   "note": "A tilted carton is wedged before the photo-eye and three cartons queue behind it while the belt runs."
+  },
+  "48": {
+   "hmi_text": "RUNNING",
+   "fault_code": "",
+   "lamp": "green",
+   "carton_stuck_or_tilted": false,
+   "cartons_piled_up": false,
+   "belt_empty": true,
+   "cause": "starved",
+   "note": "The belt runs but no cartons are arriving from the infeed."
+  }
+ },
+ "line3_cam_B": {
+  "15": {
+   "hmi_text": "FAULT E-114  MOTOR OVERLOAD",
+   "fault_code": "E-114",
+   "lamp": "red",
+   "carton_stuck_or_tilted": false,
+   "cartons_piled_up": false,
+   "belt_empty": false,
+   "cause": "breakdown",
+   "note": "The belt is stopped with a red lamp and a motor overload fault on the HMI."
+  },
+  "40": {
+   "hmi_text": "CHANGEOVER  SKU 4471 > 4480",
+   "fault_code": "",
+   "lamp": "amber",
+   "carton_stuck_or_tilted": false,
+   "cartons_piled_up": false,
+   "belt_empty": false,
+   "cause": "planned_stop",
+   "note": "The HMI shows a changeover between two SKUs with the amber lamp lit."
+  }
+ },
+ "line3_cam_C": {
+  "47": {
+   "hmi_text": "RUNNING",
+   "fault_code": "",
+   "lamp": "green",
+   "carton_stuck_or_tilted": false,
+   "cartons_piled_up": false,
+   "belt_empty": false,
+   "cause": "jam",
+   "note": "The belt is still and cartons sit spaced out; nothing on the HMI explains the stop."
+  }
+ }
+}

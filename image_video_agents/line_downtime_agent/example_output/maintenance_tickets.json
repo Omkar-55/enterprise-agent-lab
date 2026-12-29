@@ -1,0 +1,13 @@
+[
+  {
+    "status": "draft, not sent",
+    "line": "Line 3 packing (synthetic)",
+    "camera": "line3_cam_B",
+    "stopped_at_s": 15.0,
+    "downtime_s": 13.0,
+    "fault_code": "E-114",
+    "fault": "Motor overload",
+    "route_to": "Maintenance (electrical)",
+    "evidence": "Belt stopped, red lamp; HMI: FAULT E-114  MOTOR OVERLOAD"
+  }
+]

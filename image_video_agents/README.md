@@ -38,6 +38,7 @@ Every eval found real bugs on its first run, and each is fixed and noted in that
 | [🗒️ Whiteboard to action items](whiteboard_actions_agent/) | Meeting actions stay on sticky notes: no owner, ambiguous initials, dates on holidays, duplicates | Every note read (pixel count flags any the model skipped), actions with owner from the team list and a working-day date, duplicates merged, questions for the room, ticket import CSV | ~$0.0015 per board |
 | [🦺 Site safety check](site_safety_video/) | Camera footage sees PPE lapses and forklift near misses that nobody reviews | CLEAR / COACHING / INCIDENT per clip: zones per camera, people tracked frame to frame, hi-vis cross-checked on pixels, one-frame misreads dropped, near misses from the first frame, heads pixelated in every snapshot | ~$0.025 per minute of footage |
 | [🧾 Packaging artwork proofing](packaging_artwork_proofing/) | Packs go to print with an allergen not in bold, a barcode that won't scan, or an edit nobody asked for | APPROVE / RETURN_TO_DESIGN per proof: word diff vs the copy deck, allergen emphasis, net quantity form and measured height, veg mark, EAN-13, and a pixel diff vs the last approved artwork that catches unrequested changes; marked-up proofs | ~$0.001 per proof |
+| [🏭 Packing-line downtime](line_downtime_agent/) | Plants know the shift's output but not why it fell short; minor stops never get logged | Counts cartons at the photo-eye on every frame, finds each stop, decides jam / starved / breakdown / planned / short stop from belt motion, stack light and stuck cartons; the model reads the HMI and fault code, and disagreements go to review. OEE, slow running, ticket drafts | ~$0.0007 per stop |
 
 ## Shared pattern
 
@@ -100,6 +101,9 @@ python -m ppe_agent samples/clips/dock_cam_A.mp4 samples/clips/dock_cam_B.mp4 sa
 
 cd ../packaging_artwork_proofing && pip install -r requirements.txt
 python -m proof_agent samples/artwork/proof_A.png samples/artwork/proof_B.png samples/artwork/proof_C.png samples/artwork/proof_D.png --previous samples/artwork/v1_approved.png --deck samples/copy_deck.json --mock --truth samples/ground_truth.json
+
+cd ../line_downtime_agent && pip install -r requirements.txt
+python -m line_agent samples/clips/line3_cam_A.mp4 samples/clips/line3_cam_B.mp4 samples/clips/line3_cam_C.mp4 --mock --truth samples/ground_truth.json
 ```
 
 Needs Python 3.10+ and `ffmpeg` (for the video agents). For live runs, put `DEEPSEEK_API_KEY` (or `OPENROUTER_API_KEY`) in each demo's `.env`.

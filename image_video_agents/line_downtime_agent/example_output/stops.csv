@@ -1,0 +1,6 @@
+clip,start_s,end_s,seconds,cause,planned,status,model_cause,hmi_text,fault_code,evidence,notes
+line3_cam_A,21.0,31.8,10.8,jam,False,confirmed,jam,RUNNING,,"{""belt_moving"": 1.0, ""belt_speed"": 1.0, ""lamp"": ""green"", ""stuck_carton"": 0.61, ""belt_empty"": 0.0}",
+line3_cam_A,48.0,60.0,12.0,starved,False,confirmed,starved,RUNNING,,"{""belt_moving"": 1.0, ""belt_speed"": 1.0, ""lamp"": ""green"", ""stuck_carton"": 0.0, ""belt_empty"": 0.49}",
+line3_cam_B,15.0,28.0,13.0,breakdown,False,confirmed,breakdown,FAULT E-114  MOTOR OVERLOAD,E-114,"{""belt_moving"": 0.19, ""belt_speed"": 0.19, ""lamp"": ""red"", ""stuck_carton"": 0.0, ""belt_empty"": 0.0}",
+line3_cam_B,40.1,53.1,13.0,planned_stop,True,confirmed,planned_stop,CHANGEOVER  SKU 4471 > 4480,,"{""belt_moving"": 0.19, ""belt_speed"": 0.19, ""lamp"": ""amber"", ""stuck_carton"": 0.0, ""belt_empty"": 0.0}",
+line3_cam_C,46.8,51.8,5.0,short_stop,False,needs review,jam,RUNNING,,"{""belt_moving"": 0.38, ""belt_speed"": 0.38, ""lamp"": ""green"", ""stuck_carton"": 0.0, ""belt_empty"": 0.0}","Model says jam, pixel evidence says short_stop"

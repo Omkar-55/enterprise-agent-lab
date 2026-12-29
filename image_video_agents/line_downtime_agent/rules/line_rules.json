@@ -1,0 +1,28 @@
+{
+  "line": "Line 3 packing (synthetic)",
+  "ideal_cycle_s": 3.0,
+  "rated_belt_speed_px_s": 80,
+  "stop_gap_cycles": 2.0,
+  "slow_speed_ratio": 0.85,
+  "slow_min_s": 3.0,
+  "camera": {
+    "gate_x": 600,
+    "scan_band_y": [296, 322],
+    "belt_band_y": [348, 360],
+    "upstream_x": [0, 590],
+    "lamps": {"red": [870, 55, 880, 65], "amber": [870, 99, 880, 109], "green": [870, 143, 880, 153]},
+    "lamp_on_min": 115
+  },
+  "carton_colour": {"min_r": 60, "r_over_b": 1.8, "r_over_g": 1.15},
+  "causes": {
+    "belt_stopped": {"red": "breakdown", "amber": "planned_stop", "green": "short_stop", "off": "short_stop"},
+    "jam_min_fraction": 0.3,
+    "starved_min_fraction": 0.3
+  },
+  "planned_causes": ["planned_stop"],
+  "fault_codes": {
+    "E-114": {"text": "Motor overload", "owner": "Maintenance (electrical)"},
+    "E-207": {"text": "Photo-eye blocked", "owner": "Line technician"},
+    "E-310": {"text": "Low air pressure", "owner": "Maintenance (utilities)"}
+  }
+}
