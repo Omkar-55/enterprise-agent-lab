@@ -1,6 +1,6 @@
 # Architecture diagram reviewer scenario eval
 
-**dev: 7/8 (88%)**  
+**dev: 8/8 (100%)**  
 **held-out: 6/8 (75%)**  
 
 Pass means exactly the expected risks are raised for the changed design, nothing missed and nothing extra. The held-out set was written and committed with the dev set before any tuning and is never used to tune.
@@ -10,7 +10,7 @@ Pass means exactly the expected risks are raised for the changed design, nothing
 | Case | Scenario | Risks | Problems | |
 |---|---|---|---|---|
 | D01 | the reviewed design, unchanged | no risks | - | ✅ |
-| D02 | app calls the loan API around the gateway | no risks | missed AUTH_BYPASS | ❌ |
+| D02 | app calls the loan API around the gateway | AUTH_BYPASS | - | ✅ |
 | D03 | a second service reads customer data and calls the LLM directly | PII_TO_LLM_NO_GUARDRAIL | - | ✅ |
 | D04 | gateway to load balancer over plain http | UNENCRYPTED_HOP | - | ✅ |
 | D05 | customer DB connection labelled JDBC only | DB_TLS_NOT_SHOWN | - | ✅ |

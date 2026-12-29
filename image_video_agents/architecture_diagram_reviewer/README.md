@@ -79,7 +79,15 @@ Eval: precision 1.0, recall 1.0
 
 `python evals/run_evals.py` takes the reviewed design from the samples, makes one change to it per case (a bypass around the gateway, a second path to the LLM, a single load balancer), and checks that exactly the right risk appears. The model's part, transcribing a diagram into a graph, is assumed right here; this tests the rules. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
 
-**First run, before any fixes: dev 7/8 (88%), held-out 6/8 (75%).** Full table: [`evals/results.md`](evals/results.md).
+**First run, before any fixes: dev 7/8 (88%), held-out 6/8 (75%).** The dev miss was real: with a gateway and auth in the design, an extra arrow from the app straight to the loan API raised nothing, because the auth rule only asked whether any auth component existed. A new AUTH_BYPASS rule checks whether a user can reach a service without passing the gateway or auth.
+
+**Now: dev 8/8 (100%), held-out 6/8 (75%).**
+
+**Known misses (held-out).**
+- Customer data that reaches the LLM through a queue and a worker isn't flagged; the rule only looks at a service that reads personal data and calls the model itself. Following data across hops is the fix.
+- A partner system calling the loan API around the gateway isn't flagged, because the bypass rule starts from users only. It wasn't widened after seeing this miss, to keep the held-out score honest.
+
+Full table: [`evals/results.md`](evals/results.md).
 
 ## PM notes
 

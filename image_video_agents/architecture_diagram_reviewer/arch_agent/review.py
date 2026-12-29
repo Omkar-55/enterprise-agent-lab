@@ -95,6 +95,24 @@ def review(dg: Diagram) -> list[Risk]:
                           "Add an API gateway with token validation (OIDC/OAuth2) in front of the services.",
                           sorted(services)))
 
+    # 4b. Auth exists, but a user can reach a service without passing through it.
+    guards = {n.id for n in dg.nodes if n.type in ("auth", "gateway")}
+    if guards and users and services:
+        adj = _adj(dg)
+        seen, stack = set(users), list(users)
+        while stack:
+            cur = stack.pop()
+            for nxt in adj.get(cur, ()):
+                if nxt not in seen and nxt not in guards:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        reached = sorted(seen & services)
+        if reached:
+            risks.append(Risk("high", "AUTH_BYPASS", "A user path skips the gateway and auth",
+                              f"{', '.join(by_id[x].label for x in reached)} reachable from a user without passing "
+                              f"{', '.join(by_id[g].label for g in sorted(guards))}",
+                              "Remove the direct route; every user call should enter through the gateway.", reached))
+
     # 5. Personal data can flow to an LLM or third party with no guardrail in between.
     pii_readers = {e.source for e in dg.edges if by_id.get(e.target) and by_id[e.target].holds_pii}
     for e in dg.edges:
