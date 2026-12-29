@@ -34,3 +34,4 @@ run field_service_dispatch_agent 8118 '[{"say":"Plan today","wait":1500},{"say":
 run access_review_agent 8119 '[{"say":"Start the review","wait":2000}]'
 run quality_deviation_agent 8120 '[{"say":"Torque failures on line 3 brackets, 14 of 200 checked","wait":2000},{"click":"[data-component-id=\"b_sort\"] button","nth":0,"wait":1500}]'
 run bank_reconciliation_agent 8121 '[{"say":"Start the reconciliation","wait":2600},{"click":"[data-component-id=\"c_pause\"] button","wait":2500},{"say":"Allow up to ₹50 short as bank charges","wait":1500}]'
+run vendor_due_diligence_agent 8122 '[{"say":"Run due diligence on Kestrel Analytics","wait":900},{"eval":"new Promise(r=>setTimeout(r,6500)).then(()=>document.querySelector('"'"'.msg.surface'"'"').scrollIntoView({block:'"'"'start'"'"'}))","wait":200,"hold":1000}]'

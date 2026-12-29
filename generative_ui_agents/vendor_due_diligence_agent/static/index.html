@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vendor due diligence agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Vendor due diligence agent</h1>
+      <div class="sub">Third-party due diligence on a new vendor that runs for a while: ten checks, evidence arriving as it is found, a possible sanctions match for a person to decide, and documents you receive resolving findings. Nothing is sent to the vendor.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Run due diligence on Kestrel Analytics">Kestrel Analytics (data vendor)</button>
+          <button data-example="Run due diligence on Northbay Metals">Northbay Metals (parts supplier)</button>
+          <button data-example="SOC 2 Type II report received, valid until Sep 2027">SOC 2 report received</button>
+          <button data-example="The DPA was signed today">DPA signed</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="A vendor to check, or a document you received" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>
