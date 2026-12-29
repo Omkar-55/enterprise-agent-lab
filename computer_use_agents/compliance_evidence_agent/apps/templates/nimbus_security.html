@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Security - Nimbus Drive admin</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#f3f6fb;color:#1f2937}header{background:#0369a1;color:#fff;padding:12px 24px;font-weight:600}header a{color:#fff;margin-left:16px;font-weight:400}main{max-width:900px;margin:20px auto;background:#fff;border-radius:10px;padding:18px 24px}label{display:block;margin-top:12px;font-size:14px}input,select{padding:6px;width:260px}button{margin-top:16px;padding:8px 14px;background:#0369a1;color:#fff;border:0;border-radius:6px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;border-bottom:1px solid #e5e7eb;text-align:left}</style></head>
+<body><header>Nimbus Drive admin <a href="/admin/security">Security</a><a href="/admin/users">Users</a></header>
+<main><h1 style="font-size:20px">Security settings</h1>
+<form method="post" action="/admin/security">
+<label for="mfa">Two-step verification</label><select id="mfa" name="mfa">{% for o in ["Optional", "Required for admins", "Required for all users"] %}<option{% if o == s.mfa %} selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+<label for="pwlen">Minimum password length</label><input id="pwlen" name="password_min_length" type="number" value="{{ s.password_min_length }}">
+<label for="idle">Sign out idle sessions after (minutes)</label><input id="idle" name="idle_timeout_minutes" type="number" value="{{ s.idle_timeout_minutes }}">
+<label for="ret">Keep admin audit log for</label><select id="ret" name="audit_retention_days">{% for o in ["90 days", "180 days", "365 days", "730 days"] %}<option{% if o == s.audit_retention_days %} selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+<label for="links">Public link sharing</label><select id="links" name="public_links">{% for o in ["Off", "On"] %}<option{% if o == s.public_links %} selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+<br><button type="submit" data-action="save-settings">Save settings</button></form></main></body></html>

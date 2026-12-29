@@ -1,0 +1,53 @@
+# Access and logging controls tested each quarter for the SOC 2 / ISO 27001 audit at Northvale Logistics (fictional).
+# Each check reads one setting (or the user list) in one SaaS admin console. Expected values are the company's
+# own security standard, not the frameworks' wording.
+as_of: 2026-12-29
+controls:
+  - id: AC-01
+    name: Multi-factor sign-in is required for every user
+    refs: SOC 2 CC6.1, ISO 27001 A.8.5
+    owner: IT security
+    checks:
+      - {app: nimbus, setting: mfa, rule: {one_of: ["Required for all users"]}}
+      - {app: relay, setting: mfa, rule: {one_of: ["Required for everyone"]}}
+  - id: AC-02
+    name: Passwords are at least 12 characters
+    refs: SOC 2 CC6.1, ISO 27001 A.5.17
+    owner: IT security
+    checks:
+      - {app: nimbus, setting: password_min_length, rule: {min: 12}}
+      - {app: relay, setting: password_min_length, rule: {min: 12}}
+  - id: AC-03
+    name: Idle sessions end after 30 minutes or less
+    refs: SOC 2 CC6.1, ISO 27001 A.8.5
+    owner: IT security
+    checks:
+      - {app: nimbus, setting: idle_timeout_minutes, rule: {max: 30}}
+      - {app: relay, setting: idle_timeout_minutes, rule: {max: 30}}
+  - id: LG-01
+    name: Admin audit logs are kept for at least a year
+    refs: SOC 2 CC7.2, ISO 27001 A.8.15
+    owner: Security operations
+    checks:
+      - {app: nimbus, setting: audit_retention_days, rule: {min: 365}}
+      - {app: relay, setting: audit_retention_days, rule: {min: 365}}
+  - id: DS-01
+    name: Files can't be shared by public link
+    refs: SOC 2 CC6.7, ISO 27001 A.5.14
+    owner: IT security
+    checks:
+      - {app: nimbus, setting: public_links, rule: {one_of: ["Off"]}}
+  - id: AC-04
+    name: No active account has been unused for more than 90 days
+    refs: SOC 2 CC6.2, ISO 27001 A.5.18
+    owner: IT operations
+    checks:
+      - {app: nimbus, users: dormant, rule: {max: 0, days: 90}}
+      - {app: relay, users: dormant, rule: {max: 0, days: 90}}
+  - id: AC-05
+    name: No more than three admins per application
+    refs: SOC 2 CC6.3, ISO 27001 A.8.2
+    owner: IT operations
+    checks:
+      - {app: nimbus, users: admins, rule: {max: 3}}
+      - {app: relay, users: admins, rule: {max: 3}}

@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Workspace security - Relay Chat</title><style>body{font-family:Georgia,serif;margin:0;background:#fdf8f3;color:#2d2a26}header{background:#7c2d12;color:#fff;padding:14px 24px}header a{color:#fff;margin-left:16px}main{max-width:860px;margin:20px auto;padding:0 24px}dl{display:grid;grid-template-columns:260px 1fr;gap:10px;background:#fff;padding:16px;border-radius:10px}dt{font-weight:bold}table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}button{padding:7px 12px;background:#7c2d12;color:#fff;border:0;border-radius:6px}</style></head>
+<body><header>Relay Chat &middot; Workspace admin <a href="/workspace/security">Security</a><a href="/workspace/members">Members</a></header>
+<main><h1 style="font-size:20px">Workspace security</h1>
+{% if edit %}<form method="post" action="/workspace/security">
+<p><label>Two-factor authentication <select name="mfa"><option>Optional</option><option>Required for everyone</option></select></label></p>
+<p><label>Minimum password length <input name="password_min_length" value="{{ s.password_min_length }}"></label></p>
+<p><button type="submit" data-action="save-security">Save</button></p></form>
+{% else %}<dl id="security">
+<dt>Two-factor authentication</dt><dd>{{ s.mfa }}</dd>
+<dt>Minimum password length</dt><dd>{{ s.password_min_length }}</dd>
+<dt>Session timeout</dt><dd>{{ s.idle_timeout_minutes }}</dd>
+<dt>Audit log retention</dt><dd>{{ s.audit_retention_days }}</dd>
+</dl><p><a href="/workspace/security/edit">Edit security settings</a></p>{% endif %}
+</main></body></html>
