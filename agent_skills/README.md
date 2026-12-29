@@ -157,9 +157,9 @@ python3 scripts/analyze_statement.py examples/salaried_statement.csv --proposed-
 
 ## Use the skills in Claude Code
 
-The skills come as Claude Code plugins, one per team, from a marketplace in
-this folder (`.claude-plugin/marketplace.json`). Install only the bundle you
-need:
+The skills come as Claude Code plugins, one per team, from the plugin
+marketplace at the root of this repository (`.claude-plugin/marketplace.json`).
+Install only the bundle you need:
 
 | Plugin | Skills |
 |---|---|
@@ -171,17 +171,23 @@ need:
 | `enterprise-skills-all` | all of the above |
 
 ```bash
-git clone https://github.com/Omkar-55/enterprise-agent-lab.git
-claude plugin marketplace add ./enterprise-agent-lab/agent_skills
+claude plugin marketplace add Omkar-55/enterprise-agent-lab
 claude plugin install finance-skills@enterprise-agent-lab
+```
+
+Or, inside a Claude Code session:
+
+```text
+/plugin marketplace add Omkar-55/enterprise-agent-lab
+/plugin install finance-skills@enterprise-agent-lab
 ```
 
 Skills from a plugin are named with its prefix, such as
 `/finance-skills:invoice-three-way-match`, but you don't need to type them:
-Claude picks a skill when your request matches its description. These steps
-were checked with `claude plugin validate` and a clean install of every bundle
-on Claude Code 2.1.358. `tests/test_plugins.py` keeps the bundles in step with
-the skills folder.
+Claude picks a skill when your request matches its description. The shell
+commands above were tested from GitHub with a clean Claude Code 2.1.358
+setup, installing every bundle. `tests/test_plugins.py` keeps the bundles in
+step with the skills folder.
 
 Without plugins, copy the skill folders instead:
 
@@ -692,7 +698,6 @@ agent_skills/
 │   ├── feedback-theme-coding/        SKILL.md, scripts/themes.py, references/coding_guide.md, examples/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
 ├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, audit-readiness
-├── .claude-plugin/              marketplace.json: the team plugin bundles
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, trigger_eval.py, trigger_cases.jsonl, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, test_messy_inputs.py, test_awkward_inputs.py, test_workflows.py, test_plugins.py, golden/
 ├── install.sh

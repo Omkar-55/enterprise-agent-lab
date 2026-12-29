@@ -1,6 +1,7 @@
-"""The team bundles in .claude-plugin/marketplace.json must stay in step with
-the skills folder and the README groups, and pass Claude Code's own validator
-when it is installed (CI skips that part)."""
+"""The team bundles in the repository's .claude-plugin/marketplace.json must
+stay in step with the skills folder and the README groups, and pass Claude
+Code's own validator when it is installed (CI skips that part). Each entry's
+source is agent_skills/skills, so its skill paths are relative to that folder."""
 import json
 import re
 import shutil
@@ -10,7 +11,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-MK = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
+REPO = ROOT.parent
+MK = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text())
 SKILLS = sorted(p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists())
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
@@ -25,11 +27,14 @@ def test_marketplace_top_level():
 
 def test_entries_point_at_real_skill_folders():
     for p in MK["plugins"]:
-        assert p["source"] == "./" and p["description"]
+        # the skills folder itself is the plugin root: it has no skills/ subfolder,
+        # so only the listed skills load
+        assert p["source"] == "./agent_skills/skills" and p["description"]
+        assert not (REPO / p["source"] / "skills").exists()
         assert len(p["skills"]) == len(set(p["skills"]))
         for s in p["skills"]:
-            assert s.startswith("./skills/") and ".." not in s
-            assert (ROOT / s / "SKILL.md").exists(), s
+            assert s.startswith("./") and ".." not in s and s.count("/") == 1
+            assert (REPO / p["source"] / s / "SKILL.md").exists(), s
 
 
 def test_every_skill_in_exactly_one_team_bundle_and_in_the_all_bundle():
@@ -57,5 +62,5 @@ def test_bundles_match_readme_groups():
 
 @pytest.mark.skipif(shutil.which("claude") is None, reason="Claude Code CLI not installed")
 def test_claude_plugin_validate_passes():
-    r = subprocess.run(["claude", "plugin", "validate", str(ROOT)], capture_output=True, text=True, timeout=120)
+    r = subprocess.run(["claude", "plugin", "validate", str(REPO)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0 and "Validation passed" in r.stdout + r.stderr, r.stdout[-800:] + r.stderr[-400:]

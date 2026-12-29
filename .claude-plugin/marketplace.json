@@ -1,0 +1,143 @@
+{
+  "name": "enterprise-agent-lab",
+  "description": "Tested agent skills for enterprise work, grouped by team",
+  "owner": {
+    "name": "Omkar Reddy"
+  },
+  "plugins": [
+    {
+      "name": "finance-skills",
+      "source": "./agent_skills/skills",
+      "description": "Finance, lending and procurement: credit memos, ratio reviews, invoice matching, vendor and KYC checks, expense audits, collections",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": [
+        "agent-skills",
+        "enterprise"
+      ],
+      "skills": [
+        "./bank-statement-underwriting",
+        "./financial-ratio-review",
+        "./invoice-three-way-match",
+        "./vendor-onboarding-checks",
+        "./kyc-file-review",
+        "./expense-claim-audit",
+        "./collections-prioritiser"
+      ]
+    },
+    {
+      "name": "revenue-skills",
+      "source": "./agent_skills/skills",
+      "description": "Customer and revenue: ticket triage, pipeline review, customer health, commissions, feedback themes",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": [
+        "agent-skills",
+        "enterprise"
+      ],
+      "skills": [
+        "./support-ticket-triage",
+        "./pipeline-review",
+        "./customer-health-score",
+        "./sales-commission-calc",
+        "./feedback-theme-coding"
+      ]
+    },
+    {
+      "name": "operations-skills",
+      "source": "./agent_skills/skills",
+      "description": "Operations, data and engineering: supply chain exceptions, cloud cost, incident postmortems, data contracts, rosters, forecast backtests",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": [
+        "agent-skills",
+        "enterprise"
+      ],
+      "skills": [
+        "./supply-chain-exceptions",
+        "./cloud-cost-review",
+        "./incident-postmortem",
+        "./data-quality-contract",
+        "./workforce-roster-check",
+        "./demand-forecast-backtest"
+      ]
+    },
+    {
+      "name": "product-ai-skills",
+      "source": "./agent_skills/skills",
+      "description": "Product and AI: PRDs and launch briefs, eval sets, A/B readouts, metric SQL checks, LLM cost and latency, release notes, RAG retrieval evals",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": [
+        "agent-skills",
+        "enterprise"
+      ],
+      "skills": [
+        "./prd-launch-brief",
+        "./eval-case-writer",
+        "./ab-test-readout",
+        "./metric-definition-check",
+        "./llm-cost-latency",
+        "./release-notes-writer",
+        "./rag-retrieval-eval"
+      ]
+    },
+    {
+      "name": "compliance-skills",
+      "source": "./agent_skills/skills",
+      "description": "Legal and compliance: contract obligations, SOC 2 evidence, access reviews",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": [
+        "agent-skills",
+        "enterprise"
+      ],
+      "skills": [
+        "./contract-obligations",
+        "./soc2-evidence-check",
+        "./access-review"
+      ]
+    },
+    {
+      "name": "enterprise-skills-all",
+      "source": "./agent_skills/skills",
+      "description": "All 28 skills in one plugin",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": [
+        "agent-skills",
+        "enterprise"
+      ],
+      "skills": [
+        "./ab-test-readout",
+        "./access-review",
+        "./bank-statement-underwriting",
+        "./cloud-cost-review",
+        "./collections-prioritiser",
+        "./contract-obligations",
+        "./customer-health-score",
+        "./data-quality-contract",
+        "./demand-forecast-backtest",
+        "./eval-case-writer",
+        "./expense-claim-audit",
+        "./feedback-theme-coding",
+        "./financial-ratio-review",
+        "./incident-postmortem",
+        "./invoice-three-way-match",
+        "./kyc-file-review",
+        "./llm-cost-latency",
+        "./metric-definition-check",
+        "./pipeline-review",
+        "./prd-launch-brief",
+        "./rag-retrieval-eval",
+        "./release-notes-writer",
+        "./sales-commission-calc",
+        "./soc2-evidence-check",
+        "./supply-chain-exceptions",
+        "./support-ticket-triage",
+        "./vendor-onboarding-checks",
+        "./workforce-roster-check"
+      ]
+    }
+  ]
+}
