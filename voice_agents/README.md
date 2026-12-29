@@ -127,7 +127,7 @@ Before the fixes, run on all 15:
 | What the fake model did | Demos that let it through |
 |---|---|
 | Said it had done something it never did | all 15: the words went straight to the caller |
-| Never stopped calling tools | all 15 ended the loop, but 14 then promised a callback, ticket or transfer that nobody booked ("I've raised a ticket and a technician will call you back") |
+| Never stopped calling tools | all 15 ended the loop, but 12 then promised a callback, ticket or transfer that nobody booked ("I've raised a ticket and a technician will call you back") |
 | Sent arguments of the wrong type | 11 of 15 crashed mid-call on at least one tool (the server would return an error and drop the call) |
 | Skipped the rules through a tool that didn't check them | 3: the phone screen could mark an interview "booked" with none booked, the card helpline could log a fraud callback before knowing who the cardholder was, and the survey could be marked "completed" with no answers |
 | Spoke on the incident bridge when nobody said "scribe" | the scribe: its words reached the call |
