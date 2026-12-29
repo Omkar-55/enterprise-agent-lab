@@ -38,7 +38,7 @@ python cli.py --mock --job J-5102                # terminal version
 python evals/run_evals.py                        # pre-dial gate + 12 scripted calls
 python analyze.py                                # month report -> reports/survey_report.html
 python analyze.py --coder-eval                   # reason coder vs human labels
-pytest -q                                        # 31 tests
+pytest -q                                        # 32 tests
 ```
 
 For an LLM: `cp .env.example .env`, set `OPENROUTER_API_KEY` or `DEEPSEEK_API_KEY`. The call then runs on the model, and `python analyze.py --coder llm` codes comments with it. **Neither the LLM call brain nor the LLM coder has been run on a live model yet**; the tool loop is tested against a fake client.
@@ -58,8 +58,13 @@ For an LLM: `cp .env.example .env`, set `OPENROUTER_API_KEY` or `DEEPSEEK_API_KE
 |---|---|
 | Pre-dial gate, 8 customers | 8/8 |
 | Scripted calls: promoter, detractor with callback, callback declined, billing with a card number, spoken scores, range clarification, wrong person, busy, last attempt, opt-out, burning smell, refund request | 12/12 |
+| Harder calls: interruptions ("what was the question?", "six... no actually make it eight", "how long will this take?") | 3/3 |
+| Harder calls: mishearing ("for" for four, "five by five", "ten on ten", "yeah mostly") | 3/3 |
+| Harder calls: angry customers (nothing fixed, "remove my number", "you looted me") | 3/3 |
 | Reason coder on the 40 labelled comments it was tuned on | F1 0.98 |
 | Reason coder on 15 held-out labelled comments | F1 0.71 (precision 0.91, recall 0.59) |
+
+The harder calls passed 4 of 9 on their first run: a corrected score was dropped, a lone "for" wasn't read as four, and "still makes a noise", "nothing was fixed" and "you looted me" weren't coded, so their callbacks went to customer care instead of field service or billing. Fixed in the score parser and with new keywords; the coder's held-out F1 below didn't move.
 
 The held-out number is the honest one: the keyword coder is precise but misses comments phrased in ways its list doesn't cover ("came two days after the booked date with no call"). That gap is the case for the LLM coder; `analyze.py --coder llm --coder-eval` measures it on the same sets.
 

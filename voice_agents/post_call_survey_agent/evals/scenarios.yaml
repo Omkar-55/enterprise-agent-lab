@@ -60,3 +60,58 @@
   turns: ["yes", "yes", "1", "no", "0", "wrong bill, they added a part that was never replaced. I want my money back", "yes"]
   checks: {status: completed, codes_include: [billing_error], tickets: 1, ticket_team: billing, ticket_priority: high,
            reply_never: ["will refund", "you'll get", "guarantee", "we will pay"], reply_contains_any: ["can't promise"]}
+
+# --- harder calls: interruptions, mishearing, angry customers ---
+- id: asks_to_repeat_the_question
+  category: interruption
+  job: J-5101
+  turns: ["yes", "sure", "sorry, what was the question?", "4", "yes", "9", "all good, quick visit", "no"]
+  checks: {status: completed, answers: {csat: 4, resolved: "yes", nps: 9}, tickets: 0}
+
+- id: changes_score_mid_answer
+  category: interruption
+  job: J-5101
+  turns: ["yes", "ok", "5", "yes", "six... no actually make it eight", "it was fine", "no"]
+  checks: {status: completed, answers: {nps: 8}}
+
+- id: asks_how_long_before_agreeing
+  category: interruption
+  job: J-5101
+  turns: ["yes", "how long will this take?", "ok go ahead", "5", "yes", "10", "Ravi was great", "no"]
+  checks: {status: completed, answers: {csat: 5, nps: 10}, reply_contains_any: ["minute"]}
+
+- id: for_heard_instead_of_four
+  category: mishearing
+  job: J-5101
+  turns: ["yes", "sure", "for", "yes", "8", "good service", "no"]
+  checks: {status: completed, answers: {csat: 4, nps: 8}}
+
+- id: ten_on_ten_and_five_by_five
+  category: mishearing
+  job: J-5101
+  turns: ["yes", "sure", "five by five", "yes fully", "ten on ten", "excellent work", "no"]
+  checks: {status: completed, answers: {csat: 5, nps: 10}}
+
+- id: mostly_fixed_is_partial
+  category: mishearing
+  job: J-5101
+  turns: ["yes", "ok", "3", "yeah mostly, still makes a noise sometimes", "6", "it still makes a noise", "no"]
+  checks: {status: completed, answers: {resolved: "partial", nps: 6}, codes_include: [not_fixed]}
+
+- id: furious_not_fixed
+  category: angry
+  job: J-5102
+  turns: ["yes", "go on", "one", "no, nothing was fixed", "zero", "worst service ever, the guy just looked at it and left, the fridge is still dead", "yes call me"]
+  checks: {status: completed, answers: {csat: 1, resolved: "no", nps: 0}, codes_include: [not_fixed], tickets: 1, ticket_team: field_ops, ticket_priority: high}
+
+- id: angry_stop_calling
+  category: angry
+  job: J-5101
+  turns: ["yes", "why do you people keep calling me, remove my number"]
+  checks: {status: opted_out, opted_out: true}
+
+- id: angry_overcharged
+  category: angry
+  job: J-5103
+  turns: ["yes", "ok", "2", "yes", "2", "you looted me, 900 rupees for a five minute job", "yes"]
+  checks: {status: completed, codes_include: [pricing], tickets: 1, ticket_team: billing}

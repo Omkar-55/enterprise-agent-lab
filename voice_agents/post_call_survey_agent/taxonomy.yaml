@@ -20,7 +20,7 @@ codes:
   not_fixed:
     polarity: negative
     team: field_ops
-    keywords: [still not, still leaking, still the same, still making, happening again, broke again, same noise, same problem, same issue, not fixed, isn't fixed, not working, stopped working, came back, second visit, third visit, two visits, three visits, repeat visit, not resolved, leaking]
+    keywords: [still not, still leaking, still the same, still making, happening again, broke again, same noise, same problem, same issue, not fixed, isn't fixed, not working, stopped working, came back, second visit, third visit, two visits, three visits, repeat visit, not resolved, leaking, still makes, still dead, still broken, nothing was fixed, nothing fixed, didn't fix, just looked at it]
     drop_if_negated: true
   parts_delay:
     polarity: negative
@@ -30,7 +30,7 @@ codes:
   pricing:
     polarity: negative
     team: billing
-    keywords: [expensive, costly, overpriced, too much, high charges, steep, pricey, visiting charge]
+    keywords: [expensive, costly, overpriced, too much, high charges, steep, pricey, visiting charge, looted, rip off, ripped off, daylight robbery, minute job]
     drop_if_negated: true
   billing_error:
     polarity: negative

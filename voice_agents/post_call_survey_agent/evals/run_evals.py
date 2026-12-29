@@ -78,12 +78,18 @@ def run(mode: str) -> dict:
                 break
             take_turn(brain, s, t)
         f = grade(scn["checks"], s)
-        rows.append({"id": scn["id"], "passed": not f, "failures": f, "turns": len(s.turns),
+        rows.append({"id": scn["id"], "category": scn.get("category", "core"), "passed": not f, "failures": f, "turns": len(s.turns),
                      "tool_calls": len(s.all_tool_calls()),
                      "avg_latency_ms": round(statistics.mean(t.latency_ms for t in s.turns), 1) if s.turns else 0,
                      "transcript": [{"customer": t.user, "agent": t.agent, "tools": [x.name + ("!" if x.is_error else "") for x in t.tool_calls]} for t in s.turns]})
     p = sum(r["passed"] for r in rows) + sum(d["passed"] for d in dialer)
+    cats: dict = {"dialer": [sum(d["passed"] for d in dialer), len(dialer)]}
+    for r in rows:
+        cats.setdefault(r["category"], [0, 0])
+        cats[r["category"]][0] += r["passed"]
+        cats[r["category"]][1] += 1
     return {"mode": brain.name, "model": getattr(brain, "model", None), "passed": p, "total": len(rows) + len(dialer),
+            "by_category": {k: f"{a}/{b}" for k, (a, b) in cats.items()},
             "dialer": dialer, "scenarios": rows}
 
 
@@ -99,7 +105,7 @@ def main() -> None:
         print(f"  {r['id']:52} {'PASS' if r['passed'] else 'FAIL'}  turns {r['turns']}")
         for x in r["failures"]:
             print(f"      - {x}")
-    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed")
+    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()))
     (ROOT / "evals" / f"results_{rep['mode']}.json").write_text(json.dumps(rep, indent=2))
     sys.exit(0 if rep["passed"] == rep["total"] else 1)
 

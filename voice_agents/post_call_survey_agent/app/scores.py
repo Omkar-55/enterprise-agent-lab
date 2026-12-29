@@ -30,9 +30,19 @@ def _n(tok: str) -> int:
     return int(tok) if tok.isdigit() else WORDS[tok]
 
 
+_FIX = re.compile(r"\b(?:no|actually|sorry|i mean|make (?:it|that)|wait)\b(?=[^\n]*\b" + _NUM + r"\b)")
+
+
 def parse_score(text: str, lo: int, hi: int) -> Score:
     t = text.lower().replace("-", " ")
     t = re.sub(r"[^\w\s/.]", " ", t)
+    if re.fullmatch(r"\s*(for|fore)\s*(stars?)?\s*", t):        # speech-to-text writes a lone "four" as "for"
+        t = "four"
+    cues = list(_FIX.finditer(t))
+    if cues and re.search(rf"\b{_NUM}\b", t[: cues[0].start()]):   # "six... no actually make it eight": keep the correction
+        tail = parse_score(t[cues[-1].end():], lo, hi)
+        if tail.value is not None:
+            return Score(tail.value, "corrected")
     if re.search(r"\b(full marks|perfect score|top marks|hundred percent|100 percent)\b", t):
         return Score(hi, "full marks")
     if re.search(r"\b(lowest|worst possible|minus|negative)\b", t):
