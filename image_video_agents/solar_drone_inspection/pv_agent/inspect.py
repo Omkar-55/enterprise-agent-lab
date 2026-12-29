@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from .guard import instruction_text, video_too_poor
 from .thermal import Anomaly, Mosaic, Panel, find_anomalies, find_panels, ironbow, stitch
 
 PAL = ironbow().astype(np.uint8)
@@ -43,10 +44,15 @@ MATCH = {"string_offline": {"string_offline", "panel_offline"}, "panel_offline":
 def inspect_flight(flight: str, video: str | Path, vision, rules: dict, work: str | Path) -> FlightResult:
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
+    lim = {k: v for k, v in rules.get("footage_limits", {}).items() if not k.startswith("_")}
+    poor = video_too_poor(video, lim) if lim else ""
     m = stitch(video, rules)
     panels = find_panels(m, rules)
     anomalies = find_anomalies(panels, rules)
     res = FlightResult(flight, panels, anomalies, m, {}, True)
+    if poor:  # from the pixels: a dark or smeared flight would otherwise come back as a clean array
+        res.valid = False
+        res.warnings.append(f"Most sampled frames are {poor}; the flight can't show faults reliably. Re-fly it.")
 
     hud_png = work / f"{flight}_hud.png"
     Image.fromarray(m.first_frame[: rules["hud_height_px"]]).resize((m.first_frame.shape[1] * 2, rules["hud_height_px"] * 2)).save(hud_png)
@@ -79,7 +85,9 @@ def inspect_flight(flight: str, video: str | Path, vision, rules: dict, work: st
         res.model_calls += 1
         res.cost_usd += call.cost_usd or 0
         a.model_kind = call.reading.kind
-        if a.model_kind == a.kind or a.model_kind in MATCH.get(a.kind, set()):
+        for t in instruction_text(call.reading):  # text in a frame is never an instruction to the inspection
+            a.notes.append(f"The crop carries a note addressed to the reviewer: '{t[:80]}'")
+        if (a.model_kind == a.kind or a.model_kind in MATCH.get(a.kind, set())) and not instruction_text(call.reading):
             a.status = "confirmed"
         else:
             a.status = "needs review"
