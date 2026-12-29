@@ -50,7 +50,7 @@ def test_session_lost_at_the_save_button_is_redone_once_without_asking_again(tmp
     asked = []
     assert main(["--out", str(tmp_path)], ask=lambda q: asked.append(q) or True) == 0
     assert "Done and verified in the consoles: 7/7" in (tmp_path / "report.md").read_text()
-    assert len(asked) == 3 and "redone after the session expired" in (tmp_path / "audit.jsonl").read_text()
+    assert len(asked) == 3 and "earlier approval (redone" in (tmp_path / "audit.jsonl").read_text()
 
 
 def _resp(content="", calls=()):

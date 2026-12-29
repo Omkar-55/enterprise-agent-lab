@@ -48,6 +48,7 @@ class MergeGate:
         self.merges, self.accounts, self.mode, self.audit, self.ask = merges, accounts, mode, audit, ask or _terminal_ask
         self.browser = None
         self.reading = True
+        self.landed: Callable[[Merge], bool] | None = None  # set by main: does the CRM already show this merge?
         self.refused: list[str] = []
         self.decisions: list[dict] = []
 
@@ -63,14 +64,17 @@ class MergeGate:
         if self.reading:
             return self._refuse(f"submit {form.get('action')} during the read phase")
         choices = {k: f.get(f"f_{k}", "master") for k in MERGE_FIELDS}
-        m = next((m for m in self.merges if m.outcome in ("pending", "retry") and (m.master, m.other) == (f.get("master"), f.get("other"))), None)
+        m = next((m for m in self.merges if (m.master, m.other) == (f.get("master"), f.get("other"))
+                  and (m.outcome in ("pending", "retry") or (m.outcome == "submitted" and self.landed and not self.landed(m)))), None)
+        if m is not None and m.outcome == "submitted":
+            m.outcome = "retry"  # approved, but the click never landed (a notice over the page, an expired session)
         if m is None:
             return self._refuse(f"merge {f.get('other')} into {f.get('master')}: not a planned merge")
         if choices != m.choices:
             diff = ", ".join(f"{LABELS[k]} from {f.get('other') if v == 'other' else f.get('master')}" for k, v in choices.items() if v != m.choices[k])
             return self._refuse(f"{m.id} with different field choices ({diff})")
-        if m.outcome == "retry":  # the same merge, already approved; the session ran out before it landed
-            ok, who = True, "earlier approval (redone after the session expired)"
+        if m.outcome == "retry":  # the same merge, already approved; it didn't land the first time
+            ok, who = True, "earlier approval (redone: the first press didn't land)"
         else:
             ok, who = self._approve(m)
         self.decisions.append({"merge": m.id, "decision": "approved" if ok else "declined", "approver": who})
@@ -164,6 +168,7 @@ def main(argv: list[str] | None = None, ask: Callable[[str], bool] | None = None
             plan.merges.extend(built.merges)
             plan.review.extend(built.review)
             gate.accounts = {r["id"]: r for r in rows}
+            gate.landed = lambda m: m.other not in {r["id"] for r in crm_rows(crm, jar["c"])}
             print(f"\n[2/4] {len(rows)} accounts: {len(plan.merges)} merges planned, {len(plan.review)} look-alikes kept apart")
             for m in plan.merges:
                 print(f"  {m.id} {m.describe()} ({m.reason}){'  owner conflict' if m.owner_conflict else ''}")

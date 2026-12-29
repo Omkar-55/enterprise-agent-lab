@@ -97,9 +97,10 @@ class ScriptedPlanner:
                 return not self.call("left_click", target=self.target(m.group("ref"))).get("is_error")
         return False
 
-    def ref(self, role: str, name_pattern: str, page_text: str | None = None) -> str:
+    def ref(self, role: str, name_pattern: str, page_text: str | None = None, _reread: bool = False) -> str:
         """Find the ref of the first element with this role whose accessible name matches."""
-        text = page_text if page_text is not None else self.must("read_page", filter="interactive")
+        # A fresh read covers the whole page ("all"): the interactive filter only sees the viewport of a long form.
+        text = page_text if page_text is not None else self.must("read_page", filter="all" if _reread else "interactive")
         rx = re.compile(rf'^\s*{re.escape(role)} "(?P<name>[^"]*)".*\[(?P<ref>ref_\d+)\]', re.MULTILINE)
         found = list(rx.finditer(text))
         for m in found:
@@ -107,7 +108,7 @@ class ScriptedPlanner:
                 return m.group("ref")
         if page_text is not None and self.recover:
             # The page may have changed since it was read (a slow load, a dismissed notice): read it again.
-            return self.ref(role, name_pattern, None)
+            return self.ref(role, name_pattern, None, _reread=True)
         healed = self._heal(role, name_pattern, found)
         if healed:
             return healed

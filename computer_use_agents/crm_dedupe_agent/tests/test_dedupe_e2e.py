@@ -48,7 +48,7 @@ def test_session_lost_at_the_merge_button_is_redone_once_without_asking_again(tm
     assert main(["--out", str(tmp_path)], ask=lambda q: asked.append(q) or True) == 0
     assert len(asked) == 3
     assert {m["outcome"] for m in json.loads((tmp_path / "plan.json").read_text())["merges"]} == {"done"}
-    assert "redone after the session expired" in (tmp_path / "audit.jsonl").read_text()
+    assert "earlier approval (redone" in (tmp_path / "audit.jsonl").read_text()
 
 
 def _resp(content="", calls=()):

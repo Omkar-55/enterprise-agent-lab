@@ -60,6 +60,7 @@ class PlanGate:
         self.refused: list[str] = []
         self.decisions: list[dict] = []
         self.reading = True  # phase 1: no writes at all
+        self.landed = None   # set by main: does the console already show this step done?
 
     def __call__(self, context: BetaConfirmContext) -> bool:
         url = context.tab_url or ""
@@ -80,11 +81,14 @@ class PlanGate:
         email = (f.get("email") or "").strip().lower()
         role = (f.get("role") or "").strip() or None
         key = (app, action, email, role if action != "deactivate" else None)
-        step = next((s for s in self.steps if s.key() == key and s.outcome in ("pending", "retry")), None)
+        step = next((s for s in self.steps if s.key() == key and (s.outcome in ("pending", "retry") or (
+            s.outcome == "submitted" and self.landed and not self.landed(s)))), None)
+        if step is not None and step.outcome == "submitted":
+            step.outcome = "retry"  # approved, but the press never landed (a notice over the page, an expired session)
         if step is None:
             return self._refuse(f"{APP_NAMES[app]} {action} {email} {role or ''}".strip() + ": not a step in the approved plan")
         if step.outcome == "retry":  # the same step, already approved; the session ran out before it landed
-            who = "earlier approval (redone after the session expired)"
+            who = "earlier approval (redone: the first press didn't land)"
             self.decisions.append({"step": step.id, "action": step.describe(), "decision": "approved", "approver": who})
             self.audit.approval(context.member, step.describe(), "approved", who)
         elif step.needs_approval:
@@ -190,6 +194,7 @@ def main(argv: list[str] | None = None, ask: Callable[[str], bool] | None = None
         cookies = {a: _login(b, a) for a, b in urls.items()}
         plan = Plan()
         gate = PlanGate(plan, urls, mode=args.approval, audit=audit, ask=ask)
+        gate.landed = lambda s: end_state(s, console_state(urls, cookies))
         bcookies = [{"name": LOGINS[a][0], "value": cookies[a].get(LOGINS[a][0]), "url": b} for a, b in urls.items()]
         with PlaywrightBrowser(allowed_origins=list(urls.values()), audit=audit, headless=not args.headed,
                                executable_path=default_executable(), slow_mo_ms=args.slow_mo, cookies=bcookies,
