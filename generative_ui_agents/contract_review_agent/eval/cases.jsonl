@@ -8,3 +8,17 @@
 {"id": "law", "clause": "law", "text": "This Agreement is governed by the laws of the State of Delaware, and the courts of Delaware have exclusive jurisdiction.", "expect": {"governing_law": "State of Delaware"}}
 {"id": "assignment", "clause": "assignment", "text": "Vendor may assign this Agreement to an affiliate or a successor without Customer's consent.", "expect": {"vendor_free_assignment": true}}
 {"id": "sla", "clause": "sla", "text": "Vendor will use commercially reasonable efforts to make the Service available 99.5% of each month. Service credits are Customer's sole remedy.", "expect": {"availability_pct": 99.5, "credits_sole_remedy": true}}
+{"id": "d11", "clause": "fees", "text": "Payment terms: net 60 from date of invoice.", "expect": {"payment_days": 60}}
+{"id": "d12", "clause": "fees", "text": "All fees are due thirty days after the invoice date.", "expect": {"payment_days": 30}}
+{"id": "d13", "clause": "term", "text": "This agreement will automatically renew for one-year periods unless cancelled with ninety days' notice prior to expiry.", "expect": {"renewal_notice_days": 90}}
+{"id": "d14", "clause": "termination", "text": "The Customer may end this Agreement at any time for convenience by giving 30 days' written notice.", "expect": {"convenience_days": 30}}
+{"id": "d15", "clause": "liability", "text": "Total liability is limited to fees paid during the previous twelve months.", "expect": {"cap_months": 12}}
+{"id": "d16", "clause": "data", "text": "Supplier must report any data breach to the Customer within 24 hours.", "expect": {"breach_notice_hours": 24}}
+{"id": "d17", "clause": "confidentiality", "text": "These confidentiality obligations shall remain in effect for three years after expiry.", "expect": {"survival_years": 3}}
+{"id": "d18", "clause": "law", "text": "This contract is governed by the laws of Singapore.", "expect": {"governing_law": "Singapore"}}
+{"id": "d19", "clause": "law", "text": "The laws of the State of New York govern this Agreement.", "expect": {"governing_law": "State of New York"}}
+{"id": "d20", "clause": "indemnity", "text": "Vendor shall indemnify Customer against claims of copyright or patent infringement arising from the Service.", "expect": {"ip_indemnity": true}}
+{"id": "d21", "clause": "assignment", "text": "Either party may assign this Agreement only with the other party's consent.", "expect": {"vendor_free_assignment": false}}
+{"id": "d22", "clause": "sla", "text": "Availability target 99.95% per calendar month; service credits are not the Customer's only remedy.", "expect": {"availability_pct": 99.95, "credits_sole_remedy": false}}
+{"id": "d23", "clause": "term", "text": "The initial term is three years. Renewal requires a new written agreement signed by both parties.", "expect": {"renewal_notice_days": null}}
+{"id": "d24", "clause": "fees", "text": "Fees are payable as set out in the order form.", "expect": {"payment_days": null}}

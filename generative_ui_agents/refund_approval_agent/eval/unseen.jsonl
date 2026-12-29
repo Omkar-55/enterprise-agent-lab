@@ -1,0 +1,6 @@
+{"id": "u01", "text": "Received OD-58213 today. Half the set is smashed, I count five pieces gone. Money back please.", "expect": {"order_id": "OD-58213", "issue": "damaged", "affected_pieces": 5, "wants": "refund"}}
+{"id": "u02", "text": "OD-58190: courier marked it RTO, so it went back to you. I still want the lamp, please ship it again.", "expect": {"order_id": "OD-58190", "issue": "not_delivered", "affected_pieces": 0, "wants": "replacement"}}
+{"id": "u03", "text": "The towels in OD-58301 shed fibres everywhere after the first use. Doesn't feel like bamboo at all.", "expect": {"order_id": "OD-58301", "issue": "quality", "affected_pieces": 0, "wants": "refund"}}
+{"id": "u04", "text": "I ordered the brass lamp but got a steel one. OD-58190 was supposedly delivered to my neighbour though?", "expect": {"order_id": "OD-58190", "issue": "wrong_item", "affected_pieces": 0, "wants": "refund"}}
+{"id": "u05", "text": "Please cancel OD-58277, I found them cheaper elsewhere.", "expect": {"order_id": "OD-58277", "issue": "changed_mind", "affected_pieces": 0, "wants": "refund"}}
+{"id": "u06", "text": "OD-58260 one chair leg snapped while assembling. Rest are fine. Replacement leg or chair is ok.", "expect": {"order_id": "OD-58260", "issue": "damaged", "affected_pieces": 1, "wants": "either"}}

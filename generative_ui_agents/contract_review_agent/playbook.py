@@ -73,6 +73,10 @@ def grade(clause: str, p: dict) -> Finding:
     def f(g, finding, position, redline=""):
         return Finding(clause, g, finding, position, redline if g != "green" else "")
 
+    if p.get("_review"):  # fail safe: a clause the reader isn't sure about goes to a lawyer, never to green
+        return Finding(clause, "unknown", f"Couldn't read this clause with confidence ({p['_review']}). "
+                                          "A lawyer should read it.", "See the playbook position for this clause.", "")
+
     if clause == "fees":
         d = p.get("payment_days")
         pos = "Pay within 45 days; 30 is acceptable."

@@ -62,13 +62,21 @@ RULES = [
     ("night", lambda v: v, 5, "Between midnight and 5 AM"),
     ("velocity", lambda v: v >= 2, 15, "Several payments within minutes"),
     ("amount_x", lambda v: v >= 5, 15, "Much larger than this customer's usual payments"),
-    ("card_testing", lambda v: v, 40, "₹1 test charges right before a big one (card testing)"),
+    ("card_testing", lambda v: v, 70, "₹1 test charges right before a payment (card testing)"),
     ("new_account", lambda v: v, 10, "Account opened less than 90 days ago"),
-    ("many_small_in", lambda v: v >= 10, 20, "Many small credits from different senders"),
+    ("many_small_in", lambda v: v >= 10, 40, "Many small credits from different senders"),
     ("pass_through", lambda v: v, 25, "Money sent on within minutes of arriving"),
     ("new_beneficiary", lambda v: v, 10, "First payment to this beneficiary"),
     ("customer_confirmed", lambda v: v, -35, "Customer confirmed the payment on a recorded call"),
 ]
+
+# Facts that only mean something together: (test on all flags, points, reason).
+COMBOS = [
+    (lambda f: f.get("new_device") and f.get("foreign_ip"), 20, "New device and foreign IP together (likely takeover)"),
+    (lambda f: f.get("night") and f.get("amount_x", 0) >= 5, 20, "A large payment in the middle of the night"),
+]
+KNOWN_FLAGS = {r[0] for r in RULES}
+STRONG = {"card_testing", "pass_through"}  # never released on the scorecard alone
 
 BANDS = [(70, "High"), (40, "Medium"), (0, "Low")]
 ACTIONS = {"release": "Release", "hold": "Hold and contact the customer", "block": "Block card or account",
@@ -81,6 +89,9 @@ def score(a: Alert) -> tuple[int, list[tuple[str, int]]]:
     fired = []
     for flag, test, points, reason in RULES:
         if flag in a.flags and test(a.flags[flag]):
+            fired.append((reason, points))
+    for test, points, reason in COMBOS:
+        if test(a.flags):
             fired.append((reason, points))
     return max(0, min(100, sum(p for _, p in fired))), fired
 
@@ -98,6 +109,26 @@ def recommend(a: Alert) -> str:
     return "sar" if mule_pattern(a) else RECOMMEND[band(score(a)[0])]
 
 
+def needs_second_look(a: Alert) -> str:
+    """Why the scorecard isn't sure about this one, or ''. Such cases go to a second analyst, whatever the band.
+
+    Fail safe: a case close to a band line, a case with a strong signal the scorecard still wants to release,
+    or a case with facts the scorecard doesn't know is never decided on the scorecard alone.
+    """
+    s, _ = score(a)
+    why = []
+    if any(abs(s - limit) < 10 for limit, _ in BANDS if limit):
+        why.append(f"score {s} is close to a band line")
+    if recommend(a) == "release" and (STRONG & {k for k, v in a.flags.items() if v} or a.flags.get("many_small_in", 0) >= 10
+                                      or (a.flags.get("new_device") and a.flags.get("foreign_ip"))):
+        if not a.flags.get("customer_confirmed"):
+            why.append("a strong fraud signal with a release recommendation")
+    unknown = set(a.flags) - KNOWN_FLAGS
+    if unknown:
+        why.append("facts the scorecard doesn't know: " + ", ".join(sorted(unknown)))
+    return "; ".join(why)
+
+
 def decide_rules(a: Alert, action: str, reason: str, note: str, reviewer: str) -> list[str]:
     """Problems that stop a decision. Four-eyes: releasing a High case needs a second reviewer."""
     s, _ = score(a)
@@ -109,6 +140,9 @@ def decide_rules(a: Alert, action: str, reason: str, note: str, reviewer: str) -
         problems.append("Pick a reason for the block.")
     if action == "release" and b == "High" and not reviewer.strip():
         problems.append("Releasing a High-risk case needs a second reviewer's name (four-eyes rule).")
+    elif action == "release" and needs_second_look(a) and not reviewer.strip():
+        problems.append(f"The scorecard isn't sure about this case ({needs_second_look(a)}), so releasing it needs "
+                        "a second reviewer's name.")
     rec = recommend(a)
     if action in ACTIONS and action != rec and len(note.strip()) < 15:
         problems.append(f"The scorecard recommends '{ACTIONS[rec]}'. Write a note of at least 15 characters "

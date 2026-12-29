@@ -4,3 +4,11 @@
 {"id": "d04", "text": "OD-58260: one of the four chairs has a broken leg joint, it wobbles badly. Customer wants a full refund for the whole set and says he will not reorder.", "expect": {"order_id": "OD-58260", "issue": "damaged", "affected_pieces": 1, "wants": "refund"}}
 {"id": "d05", "text": "Towels from OD-58301 are a different colour from what I ordered. Refund please.", "expect": {"order_id": "OD-58301", "issue": "wrong_item", "affected_pieces": 0, "wants": "refund"}}
 {"id": "d06", "text": "I don't need the cushion covers from OD-58277 anymore, can I send them back?", "expect": {"order_id": "OD-58277", "issue": "changed_mind", "affected_pieces": 0, "wants": "refund"}}
+{"id": "d07", "text": "OD-58277 - the cushion covers arrived with a big tear along the zip. Send new ones please.", "expect": {"order_id": "OD-58277", "issue": "damaged", "affected_pieces": 0, "wants": "replacement"}}
+{"id": "d08", "text": "Two mugs in OD-58213 were chipped at the rim when I opened the box", "expect": {"order_id": "OD-58213", "issue": "damaged", "affected_pieces": 2, "wants": "refund"}}
+{"id": "d09", "text": "My order OD-58190 never came. Can you resend it or refund me, whichever works?", "expect": {"order_id": "OD-58190", "issue": "not_delivered", "affected_pieces": 0, "wants": "either"}}
+{"id": "d10", "text": "You sent me a queen size sheet instead of king for OD-57944. Please exchange.", "expect": {"order_id": "OD-57944", "issue": "wrong_item", "affected_pieces": 0, "wants": "replacement"}}
+{"id": "d11", "text": "Hi, three plates from my dinner set broke during delivery. Order OD-58213. Refund for those please.", "expect": {"order_id": "OD-58213", "issue": "damaged", "affected_pieces": 3, "wants": "refund"}}
+{"id": "d12", "text": "OD-58260 the chair arrived with the seat split down the middle", "expect": {"order_id": "OD-58260", "issue": "damaged", "affected_pieces": 0, "wants": "refund"}}
+{"id": "d13", "text": "The app says my parcel OD-58277 was delivered yesterday but I haven't received anything.", "expect": {"order_id": "OD-58277", "issue": "not_delivered", "affected_pieces": 0, "wants": "refund"}}
+{"id": "d14", "text": "Can you tell me if OD-58301 qualifies for anything? Not sure what to do.", "expect": {"order_id": "OD-58301", "issue": "other", "affected_pieces": 0, "wants": "refund"}}

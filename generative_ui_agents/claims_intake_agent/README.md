@@ -79,7 +79,7 @@ python eval_intake.py            # rules, no key needed
 python eval_intake.py --model    # the model reader from your .env, with its checks
 ```
 
-Measures reading a first claim message: the claim type and the fields it pre-fills (date, policy, vehicle, injuries, peril, hospital and so on). `eval/cases.jsonl` is the development set (the four demo messages), so the rules pass it by construction. `eval/heldout.jsonl` was written afterwards and never used to change the rules, so its number is the honest one.
+Measures reading a first claim message: the claim type and the fields it pre-fills (date, policy, vehicle, injuries, peril, hospital and so on). `eval/cases.jsonl` is the development set (the four demo messages), so the rules pass it by construction. `eval/test.jsonl` was written afterwards, is frozen, and is never used to change the rules, so its number is the honest one. Every pre-filled field goes back to the customer to confirm on the form, so a misread field costs one more question rather than a wrong claim.
 
 | Reader | Development set | Held-out set |
 |---|---|---|
@@ -95,7 +95,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-12 tests: the scenario eval (development set must pass, held-out floor), the rule planner, the full motor flow (form → review → filed), the injury follow-up, adjuster triage and the edit round-trip, stale-card protection, future-date rejection, filtering of hallucinated LLM fields, and the freeform repair and fallback loop with a scripted model. Renderer tests (jsdom) are in [`../a2ui_kit/web/tests`](../a2ui_kit/web/tests).
+12 tests: the scenario eval (development set must pass, test-set floor), the rule planner, the full motor flow (form → review → filed), the injury follow-up, adjuster triage and the edit round-trip, stale-card protection, future-date rejection, filtering of hallucinated LLM fields, and the freeform repair and fallback loop with a scripted model. Renderer tests (jsdom) are in [`../a2ui_kit/web/tests`](../a2ui_kit/web/tests).
 
 ## PM notes
 

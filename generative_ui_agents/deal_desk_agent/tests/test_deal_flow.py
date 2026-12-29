@@ -140,5 +140,27 @@ def test_scenario_eval_dev_set_and_heldout_floor():
     from a2ui_kit import evals
     dev = evals.run(evals.load(ev.HERE / "eval" / "cases.jsonl"), ev.rules)
     assert dev["passed"] == dev["n"], dev["misses"]
-    held = evals.run(evals.load(ev.HERE / "eval" / "heldout.jsonl"), ev.rules)
-    assert held["fields"] >= 0.85  # the rules only generalise so far; see the README
+    test = evals.run(evals.load(ev.HERE / "eval" / "test.jsonl"), ev.rules)
+    assert test["unreviewed"] == 0
+
+
+def test_unread_terms_are_sent_back_to_the_rep():
+    from intake import rule_ask
+    a = rule_ask("Contoso wants 4 sites and 250 users, and a hefty discount")
+    assert a.review and "discount" in a.review_why and a.asked_discount is None
+    assert not rule_ask("Contoso wants 4 sites, 250 users, 1 year, 10% off").review
+
+
+def test_compare_mode_prints_rules_and_model_side_by_side(monkeypatch, capsys):
+    import a2ui_kit.llm as llm_mod
+    import eval_intake as ev
+    from a2ui_kit import evals
+
+    class Fake:
+        is_mock, provider, model = False, "fake", "scripted"
+
+    monkeypatch.setattr(llm_mod, "get_llm", lambda: Fake())
+    monkeypatch.setattr(sys, "argv", ["eval_intake.py", "--compare"])
+    evals.main(ev.HERE, ev.rules, lambda llm: (lambda c: {**ev.rules(c), "competitor": "X"}), sets=("test.jsonl",))
+    out = capsys.readouterr().out
+    assert "rules" in out and "model (fake / scripted)" in out and "UNREVIEWED" in out

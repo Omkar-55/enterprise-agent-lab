@@ -16,20 +16,28 @@ Every demo folder has a screenshot at the top of its README, taken from the runn
 
 ## Evals
 
-Eight demos carry a scenario eval you can run with no key. Development sets are what the rules were written against; held-out sets were written afterwards and never used to change the rules, so the held-out column is the honest one. None of these has been run with a model yet; each eval takes `--model` to do that with your key.
+Eight demos carry a scenario eval you can run with no key, all at once:
 
-| Demo | What's measured | Development | Held out |
+```bash
+cd generative_ui_agents
+./run_evals.sh              # rules only
+./run_evals.sh --compare    # rules and your model side by side (put your key in generative_ui_agents/.env)
+```
+
+Each eval has a development set (what the rules are improved against) and a frozen test set that never changes the rules. Four of them, where a wrong reading could lead to a wrong decision, also have an unseen set written after the last change and run once, and a **fail-safe**: when the reader isn't sure, the case goes to a person instead of being decided. For those four, two numbers matter: how often it's right, and how often it's wrong with nobody asked.
+
+| Demo | What's measured | Test set (frozen) | Unseen set: right · wrong and unreviewed |
 |---|---|---|---|
-| [Workspace composer](./workspace_composer_agent) | Guardrails stop bad model-written screens | 25 of 25 bad drafts caught, 0 of 11 good rejected | 4 known gaps listed |
-| [Incident war room](./incident_war_room_agent) | Alert grouping and the suspect service | 12 of 12 | 6 of 6 |
-| [Procurement quote comparison](./procurement_quote_agent) | Reading vendor quotes | 12 of 12 | 1 of 6 quotes, 87% of fields |
-| [Fraud case review](./fraud_case_review_agent) | Scorecard action against an analyst's | 5 of 5 | 6 of 10 (all four misses too lenient) |
-| [Claims intake](./claims_intake_agent) | Claim type and pre-filled fields | 4 of 4 | 5 of 8 messages, 92% of fields |
-| [Deal desk](./deal_desk_agent) | Reading a deal request | 3 of 3 | 3 of 6 requests, 90% of fields |
-| [Refund approval](./refund_approval_agent) | Reading customer messages | 6 of 6 | 2 of 8 messages, 66% of fields |
-| [Contract review](./contract_review_agent) | Reading playbook terms from clauses | 10 of 10 | 7 of 15 clauses, 50% of fields |
+| [Refund approval](./refund_approval_agent) | Reading customer messages | 7 of 8 right, 1 unreviewed | 0 of 6 · 0 (all six sent to a person) |
+| [Contract review](./contract_review_agent) | Reading playbook terms from clauses | 15 of 15 right | 0 of 6 · 2 |
+| [Deal desk](./deal_desk_agent) | Reading a deal request | 6 of 6 right | 4 of 6 · 1 |
+| [Fraud case review](./fraud_case_review_agent) | Scorecard action against an analyst's | 10 of 10 right | 2 of 6 · 3 (all too lenient) |
+| [Workspace composer](./workspace_composer_agent) | Guardrails stop bad model-written screens | 25 of 25 bad caught, 0 of 11 good rejected | 4 known gaps listed |
+| [Incident war room](./incident_war_room_agent) | Alert grouping and the suspect service | 12 of 12, held out 6 of 6 | |
+| [Procurement quote comparison](./procurement_quote_agent) | Reading vendor quotes | 1 of 6 quotes, 87% of fields | |
+| [Claims intake](./claims_intake_agent) | Claim type and pre-filled fields | 5 of 8 messages, 92% of fields; the customer confirms every field | |
 
-The low held-out numbers are the point: regular expressions only know the wording they were written for, which is why every demo has a model path with checks, and why it should be measured on the held-out set before anyone relies on it.
+The test sets were seen once before this round's changes, so treat their numbers as optimistic; the unseen numbers are the honest ones. None of these has been run with a model yet. `--compare` is there so rules and model can be judged on the same cases before anyone relies on the model.
 
 ## All demos
 
@@ -95,7 +103,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 158 Python tests across the twenty demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all twenty servers started and answered real HTTP requests.
+- **Tested in a sandbox:** 163 Python tests across the twenty demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all twenty servers started and answered real HTTP requests.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

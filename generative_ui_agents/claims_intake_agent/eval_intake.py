@@ -3,8 +3,8 @@
     python eval_intake.py            # rules, no key needed
     python eval_intake.py --model    # the model reader from your .env, with its checks
 
-eval/cases.jsonl holds the four demo messages; eval/heldout.jsonl was written
-afterwards and never used to change the rules. Dates are read as if today
+eval/cases.jsonl holds the four demo messages; eval/test.jsonl is frozen and
+never used to change the rules. Dates are read as if today
 were 29 Dec 2026.
 """
 

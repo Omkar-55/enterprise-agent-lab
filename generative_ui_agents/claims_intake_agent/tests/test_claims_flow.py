@@ -141,5 +141,5 @@ def test_scenario_eval_dev_set_and_heldout_floor():
     from a2ui_kit import evals
     dev = evals.run(evals.load(ev.HERE / "eval" / "cases.jsonl"), ev.rules)
     assert dev["passed"] == dev["n"], dev["misses"]
-    held = evals.run(evals.load(ev.HERE / "eval" / "heldout.jsonl"), ev.rules)
+    held = evals.run(evals.load(ev.HERE / "eval" / "test.jsonl"), ev.rules)
     assert held["fields"] >= 0.9  # the rules only generalise so far; see the README

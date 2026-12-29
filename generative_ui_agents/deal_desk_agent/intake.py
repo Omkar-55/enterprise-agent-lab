@@ -25,10 +25,40 @@ class Ask:
     competitor: str = ""
     source: str = "rules"
     dropped: list[str] = field(default_factory=list)
+    review: bool = False  # something the rep said couldn't be read: the rep confirms before pricing goes out
+    review_why: str = ""
 
 
 ADDON_WORDS = {"analytics": "analytics", "api": "api", "integration": "api", "premium support": "premium_support",
                "24x7": "premium_support", "24/7": "premium_support"}
+
+
+NUM_WORDS = {"one": 1, "a single": 1, "single": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+             "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30}
+NUM = r"(\d+|" + "|".join(sorted(NUM_WORDS, key=len, reverse=True)) + r")"
+
+
+def _num(s: str) -> int:
+    return int(s.replace(",", "")) if s.replace(",", "").isdigit() else NUM_WORDS[s]
+
+
+def review_reasons(a: Ask, text: str) -> list[str]:
+    """What the rep plainly said that the reader didn't pick up. Each one sends the request back to the rep."""
+    t = text.lower()
+    why = []
+    if a.asked_discount is None and re.search(r"%|percent|discount|\boff\b", t):
+        why.append("the discount they asked for")
+    if a.term_years is None and re.search(r"\byears?\b|\byrs?\b|term", t):
+        why.append("the term")
+    if a.sites is None and re.search(r"sites?|warehouses?|locations?|\bdcs?\b", t):
+        why.append("the number of sites")
+    if a.users is None and re.search(r"users|seats|people", t):
+        why.append("the number of users")
+    if not a.competitor and re.search(r"competitor|versus|\bvs\b|quote from|comparing|against", t):
+        why.append("the competitor")
+    if not a.customer:
+        why.append("the customer's name")
+    return why
 
 
 def rule_ask(text: str) -> Ask:
@@ -37,21 +67,23 @@ def rule_ask(text: str) -> Ask:
     m = re.match(r"\s*([A-Z][\w&.]*(?:\s+[A-Z][\w&.]*)*)\s+(?:wants|needs|is asking|asked)", text)
     if m:
         a.customer = m.group(1)
-    if (m := re.search(r"(\d+|one|a single)\s*(?:sites?|warehouses?|locations?|dcs?)\b", t)):
-        a.sites = 1 if not m.group(1).isdigit() else int(m.group(1))
+    if (m := re.search(NUM + r"\s*(?:sites?|warehouses?|locations?|dcs?)\b", t)):
+        a.sites = _num(m.group(1))
     if (m := re.search(r"([\d,]+)\s*(?:users|seats|people)", t)):
         a.users = int(m.group(1).replace(",", ""))
     a.addons = sorted({v for k, v in ADDON_WORDS.items() if k in t})
-    if (m := re.search(r"(\d)[\s-]*(?:year|yr)", t)):
-        a.term_years = int(m.group(1))
-    if "quarterly" in t:
+    if (m := re.search(NUM + r"[\s-]*(?:year|yr)", t)):
+        a.term_years = _num(m.group(1))
+    if "quarter" in t:
         a.payment = "quarterly"
     elif "annual" in t or "upfront" in t or "yearly" in t:
         a.payment = "annual"
-    if (m := re.search(r"(\d{1,2})\s*%\s*(?:off|discount)", t)) or (m := re.search(r"discount of (\d{1,2})\s*%", t)):
-        a.asked_discount = int(m.group(1)) / 100
-    if (m := re.search(r"(?:quote from|competitor|against|vs\.?|versus)\s+([A-Z][\w]+)", text)):
+    if (m := re.search(NUM + r"\s*(?:%|percent)\s*(?:off|discount)?", t)) or (m := re.search(r"discount of (\d{1,2})\s*%", t)):
+        a.asked_discount = _num(m.group(1)) / 100
+    if (m := re.search(r"(?:quote from|competitor(?: is|:)?|against|vs\.?|versus|comparing us with)\s+([A-Z][\w]+)", text)):
         a.competitor = m.group(1)
+    why = review_reasons(a, text)
+    a.review, a.review_why = bool(why), ", ".join(why)
     return a
 
 
@@ -102,4 +134,6 @@ def llm_ask(llm: LLM, text: str) -> Ask:
     a.payment = raw.get("payment") if raw.get("payment") in ("annual", "quarterly") else None
     comp = str(raw.get("competitor") or "")
     a.competitor = comp if comp and comp.lower() in text.lower() else ""
+    why = review_reasons(a, text) + [k.replace("_", " ") for k in a.dropped]
+    a.review, a.review_why = bool(why), ", ".join(dict.fromkeys(why))
     return a

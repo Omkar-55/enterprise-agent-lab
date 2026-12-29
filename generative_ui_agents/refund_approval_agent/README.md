@@ -72,18 +72,24 @@ Open http://localhost:8103 and click **Show the queue**. Try TCK-9104: change th
 ### Scenario eval
 
 ```bash
-python eval_triage.py            # rules, no key needed
-python eval_triage.py --model    # the model reader from your .env, with its checks
+python eval_triage.py              # rules, no key needed
+python eval_triage.py --compare    # rules and your model side by side (key in .env)
 ```
 
-Measures reading customer messages (order id, issue, pieces affected, what they want). `eval/cases.jsonl` is the development set (the demo inbox plus one), so the rules pass it by construction. `eval/heldout.jsonl` was written afterwards and never used to change the rules, so its number is the honest one.
+Three sets: `eval/cases.jsonl` is the development set the rules are improved against; `eval/test.jsonl` is the frozen test set (the held-out set from the first round), never used to change the rules; `eval/unseen.jsonl` was written after the last rule change and run once. The test set was seen once before this round's changes, and the new development cases cover the same kinds of wording, so treat the test number as optimistic and the unseen number as the honest one.
 
-| Reader | Development set | Held-out set |
+Two numbers matter: how often the reader is **right**, and how often it is **wrong without anyone being asked** (the errors that would go through). When the reader isn't sure, it sends the case to a person instead of deciding.
+
+**Fail-safe.** When the reader can't tell what went wrong, finds no order number, sees two issues at once, or can't count the damaged pieces in a set, the queue and the approval card say **✋ Check the reading** and why. With a model, a disagreement with the rules does the same. Every refund is still approved by a person; this flag makes sure they don't trust a wrong reading.
+
+| Set | Right | Wrong and unreviewed |
 |---|---|---|
-| Rules | 6 of 6 (the demo inbox plus one) | 2 of 8 messages fully correct, 66% of fields |
+| Development (14) | 14 of 14 | 0 |
+| Test, frozen (8) | 7 of 8 | 1 (a piece count: "two chairs ... and one has a split seat" read as 2) |
+| Unseen (6) | 0 of 6 | 0 (all six went to a person) |
 | Model + checks | Not run yet | Not run yet |
 
-Messages that say *chipped*, *split*, *broke*, *hasn't arrived* or *instead of* fall through to "other", so the case lands in the wrong queue. That's what the model reader is for, and the eval is how to show it before trusting it.
+The unseen set is the fail-safe working: the rules didn't know any of the six phrasings (*smashed*, *RTO*, *shed fibres*, *got a steel one*, *cancel*, *snapped*), and every one was sent to a person rather than decided as "other".
 
 ### Tests
 
@@ -92,7 +98,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-10 tests: the scenario eval (development set must pass, held-out floor), triage rules on every seeded ticket (including "one of the four chairs" counting as one), policy recommendations, the templated queue, approve with audit, the limit and override-note rules, the server-side order-total check, pasted tickets and stale cards, and the LLM paths with a scripted model. Two renderer tests in `../a2ui_kit/web/tests` check the list template and the Approve limit in jsdom.
+11 tests: the scenario eval (development set must pass, at most the one known unreviewed error on the frozen test set), the fail-safe, triage rules on every seeded ticket (including "one of the four chairs" counting as one), policy recommendations, the templated queue, approve with audit, the limit and override-note rules, the server-side order-total check, pasted tickets and stale cards, and the LLM paths with a scripted model. Two renderer tests in `../a2ui_kit/web/tests` check the list template and the Approve limit in jsdom.
 
 ## PM notes
 

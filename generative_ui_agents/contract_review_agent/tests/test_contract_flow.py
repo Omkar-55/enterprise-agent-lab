@@ -146,5 +146,13 @@ def test_scenario_eval_dev_set_and_heldout_floor():
     from a2ui_kit import evals
     dev = evals.run(evals.load(ev.HERE / "eval" / "cases.jsonl"), ev.rules)
     assert dev["passed"] == dev["n"], dev["misses"]
-    held = evals.run(evals.load(ev.HERE / "eval" / "heldout.jsonl"), ev.rules)
-    assert held["fields"] >= 0.45  # the rules only generalise so far; see the README
+    test = evals.run(evals.load(ev.HERE / "eval" / "test.jsonl"), ev.rules)
+    assert test["unreviewed"] == 0
+
+
+def test_unclear_clauses_go_to_a_lawyer_not_to_green():
+    from extract import rule_params
+    from playbook import grade
+    p = rule_params("term", "The term renews unless either party objects in good time.")
+    assert p.get("_review") and grade("term", p).grade == "unknown"   # never "no automatic renewal"
+    assert grade("fees", rule_params("fees", "Customer pays invoices within 30 days.")).grade == "amber"

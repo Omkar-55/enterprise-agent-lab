@@ -85,18 +85,24 @@ Without a key, clauses are read with rules written for this contract. With a key
 ### Scenario eval
 
 ```bash
-python eval_clauses.py            # rules, no key needed
-python eval_clauses.py --model    # the model reader from your .env, with its checks
+python eval_clauses.py              # rules, no key needed
+python eval_clauses.py --compare    # rules and your model side by side (key in .env)
 ```
 
-Measures reading playbook terms from clauses (payment days, notice periods, liability cap, breach notice, governing law and so on). `eval/cases.jsonl` is the development set (this demo's contract), so the rules pass it by construction. `eval/heldout.jsonl` was written afterwards and never used to change the rules, so its number is the honest one.
+Three sets: `eval/cases.jsonl` is the development set the rules are improved against; `eval/test.jsonl` is the frozen test set (the held-out set from the first round), never used to change the rules; `eval/unseen.jsonl` was written after the last rule change and run once. The test set was seen once before this round's changes, and the new development cases cover the same kinds of wording, so treat the test number as optimistic and the unseen number as the honest one.
 
-| Reader | Development set | Held-out set |
+Two numbers matter: how often the reader is **right**, and how often it is **wrong without anyone being asked** (the errors that would go through). When the reader isn't sure, it sends the case to a person instead of deciding.
+
+**Fail-safe.** When a clause clearly talks about a term (payment, renewal, liability, breach, law...) but its value can't be read, the clause is graded **unknown: a lawyer should read it**, never green. Before this, a renewal clause in wording the rules didn't know was graded "no automatic renewal found". With a model, a dropped value or a disagreement with the rules also sends the clause to a lawyer.
+
+| Set | Right | Wrong and unreviewed |
 |---|---|---|
-| Rules | 10 of 10 (this demo's contract) | 7 of 15 clauses fully correct, 50% of fields |
+| Development (24) | 24 of 24 | 0 |
+| Test, frozen (15) | 15 of 15 | 0 |
+| Unseen (6) | 0 of 6 | 2 |
 | Model + checks | Not run yet | Not run yet |
 
-The rules know this contract's wording only: *net 45*, *upon ninety days*, *over the prior 6 months*, *continue for five years* and *patent, copyright or trademark* all slip through, and "England and Wales" is cut to "England". Each clause the rules can't read is graded as if it didn't say, so it's flagged for a lawyer rather than passed.
+The two unreviewed misses are the lesson: "terminate without cause" (the rules look for *convenience*, so it's graded as no right to end) and "extends for further periods" (no *renew*, so it's graded as no renewal). Both are wrong in the customer's favour or against it, with no one asked. Wider trigger words would catch them, but they're left as they are so the unseen number stays honest; a fresh unseen set should come with that change.
 
 ### Tests
 
@@ -105,7 +111,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-8 tests: the scenario eval (development set must pass, held-out floor), the rule reader on every clause, grading at each boundary, the review surface's counts and default decisions, the pack rules (red needs legal, amber needs a note) and the pack's priority order and cover note, refusing wording for a green clause, the evidence check on model output (wrong value, quote not in the clause, days to hours), and per-clause fallback when the model fails.
+9 tests: the scenario eval (development set must pass, no unreviewed errors on the frozen test set), the fail-safe, the rule reader on every clause, grading at each boundary, the review surface's counts and default decisions, the pack rules (red needs legal, amber needs a note) and the pack's priority order and cover note, refusing wording for a green clause, the evidence check on model output (wrong value, quote not in the clause, days to hours), and per-clause fallback when the model fails.
 
 **Not tested:** this hasn't run against a live model yet, so how well the model reads real contracts with different wording is unmeasured. The rules only know this example contract, and the playbook is a short invented one, not real legal positions.
 

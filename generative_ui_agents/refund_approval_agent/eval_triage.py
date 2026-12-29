@@ -3,8 +3,9 @@
     python eval_triage.py            # rules, no key needed
     python eval_triage.py --model    # the model reader from your .env
 
-eval/cases.jsonl is the development set (the demo inbox plus one); eval/heldout.jsonl
-was written afterwards and never used to change the rules.
+eval/cases.jsonl is the development set the rules are improved against; eval/test.jsonl
+is frozen and never used to change them. A message the reader isn't sure about is
+sent to a person ("review"), and the eval counts wrong readings that weren't.
 """
 
 import sys
@@ -23,7 +24,7 @@ from triage import llm_triage, rule_triage  # noqa: E402
 
 
 def rules(c):
-    return asdict(rule_triage(c["text"]))
+    return asdict(rule_triage(c["text"]))  # includes "review": the reader wasn't sure
 
 
 def model(llm):
@@ -31,4 +32,4 @@ def model(llm):
 
 
 if __name__ == "__main__":
-    evals.main(HERE, rules, model)
+    evals.main(HERE, rules, model, sets=("cases.jsonl", "test.jsonl", "unseen.jsonl"))

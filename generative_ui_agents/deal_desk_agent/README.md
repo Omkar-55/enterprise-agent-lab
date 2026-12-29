@@ -80,18 +80,24 @@ Without a key, messages are read with rules. With a key, the model reads them, a
 ### Scenario eval
 
 ```bash
-python eval_intake.py            # rules, no key needed
-python eval_intake.py --model    # the model reader from your .env, with its checks
+python eval_intake.py              # rules, no key needed
+python eval_intake.py --compare    # rules and your model side by side (key in .env)
 ```
 
-Measures reading a deal request: customer, sites, users, add-ons, term, payment, asked discount and competitor. `eval/cases.jsonl` is the development set (the three demo requests), so the rules pass it by construction. `eval/heldout.jsonl` was written afterwards and never used to change the rules, so its number is the honest one.
+Three sets: `eval/cases.jsonl` is the development set the rules are improved against; `eval/test.jsonl` is the frozen test set (the held-out set from the first round), never used to change the rules; `eval/unseen.jsonl` was written after the last rule change and run once. The test set was seen once before this round's changes, and the new development cases cover the same kinds of wording, so treat the test number as optimistic and the unseen number as the honest one.
 
-| Reader | Development set | Held-out set |
+Two numbers matter: how often the reader is **right**, and how often it is **wrong without anyone being asked** (the errors that would go through). When the reader isn't sure, it sends the case to a person instead of deciding.
+
+**Fail-safe.** When the rep plainly mentions a discount, term, sites, users, a competitor or the customer but the reader can't pick it up, the reply opens with **✋ I couldn't read ...** and asks the rep to check those on the Configure tab before submitting. With a model, any value dropped for not being in the message does the same.
+
+| Set | Right | Wrong and unreviewed |
 |---|---|---|
-| Rules | 3 of 3 (the three demo requests) | 3 of 6 requests fully correct, 90% of fields |
+| Development (8) | 8 of 8 | 0 |
+| Test, frozen (6) | 6 of 6 | 0 |
+| Unseen (6) | 4 of 6 | 1 ("9 hubs" and "Freightly is cheaper") |
 | Model + checks | Not run yet | Not run yet |
 
-The misses are wording: *two-year* in words, *30 percent discount* and *five warehouses* aren't read, and *competitor is Stackly* isn't caught. A missed discount means the desk prices list until the rep says what was asked.
+The unreviewed miss shows the limit of trigger words: *hubs* isn't a word for sites the rules know, and "Freightly is cheaper" has no competitor cue, so nothing told the rep to check.
 
 ### Tests
 
@@ -100,7 +106,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-9 tests: the scenario eval (development set must pass, held-out floor), the rule reader, pricing policy (authority tiers, margin floor, services cap, payment and term effects), option search reaching the ask with less approval, the quote surface and the Use this button, Recalculate with the services cap, the CFO case and bad input, Submit needing a reason and building the chain, the grounding check on model output, and fallback when the model fails.
+11 tests: the scenario eval (development set must pass, no unreviewed errors on the frozen test set), the fail-safe, the rule reader, pricing policy (authority tiers, margin floor, services cap, payment and term effects), option search reaching the ask with less approval, the quote surface and the Use this button, Recalculate with the services cap, the CFO case and bad input, Submit needing a reason and building the chain, the grounding check on model output, and fallback when the model fails.
 
 **Not tested:** this hasn't run against a live model yet, so reading real rep messages (ranges like "150 to 200 users", "same as last year") is unmeasured. Price book and policy are made up and much simpler than a real CPQ.
 

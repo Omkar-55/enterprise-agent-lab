@@ -60,6 +60,11 @@ class ContractReviewAgent:
                     source = "model, with evidence quotes"
                     if dropped:
                         notes.append(f"{heading}: dropped {', '.join(dropped)} (evidence not found in the clause)")
+                        params["_review"] = f"the model's {', '.join(dropped)} had no matching evidence"
+                    rules = rule_params(cid, text)
+                    if not params.get("_review") and any(params.get(k) != rules.get(k) for k in rules
+                                                         if not k.startswith("_") and rules.get(k) is not None):
+                        params["_review"] = "the model and the rules read it differently"
                 except LLMError as exc:
                     notes.append(f"{heading}: model failed ({exc}); read with rules")
                     params = rule_params(cid, text)

@@ -50,7 +50,11 @@ class DealDeskAgent:
                 ask = rule_ask(message or "")
         if not ask.users and not ask.sites:
             return Turn(reply="How many sites and users does the customer need?", notes=notes)
-        return self._quote(session, ask, notes)
+        turn = self._quote(session, ask, notes)
+        if ask.review:  # fail safe: say what wasn't read, so the rep fixes it before anything is priced for approval
+            turn.reply = (f"✋ I couldn't read {ask.review_why} from your message, so check those on the Configure "
+                          "tab before you submit. " + turn.reply)
+        return turn
 
     def _on_action(self, session: Session, act: dict) -> Turn:
         st = session.state

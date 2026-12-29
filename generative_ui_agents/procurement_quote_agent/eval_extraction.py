@@ -56,24 +56,27 @@ def run(reader, name: str = "quotes.jsonl") -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", action="store_true")
+    ap.add_argument("--model", action="store_true", help="the model reader from .env")
+    ap.add_argument("--compare", action="store_true", help="rules and model side by side")
     args = ap.parse_args()
-    if args.model:
+    readers = [("rules", lambda t: rule_extract("eval", t, TODAY))]
+    if args.model or args.compare:
         from a2ui_kit.llm import get_llm
         llm = get_llm()
-        reader = lambda t: llm_extract(llm, "eval", t, TODAY)  # noqa: E731
-        print(f"Reader: model ({llm.provider} / {llm.model})")
-    else:
-        reader = lambda t: rule_extract("eval", t, TODAY)  # noqa: E731
-        print("Reader: rules")
+        if llm.is_mock:
+            raise SystemExit("No model configured. Put OPENROUTER_API_KEY or DEEPSEEK_API_KEY in .env "
+                             "(see .env.example), then run this again.")
+        model = (f"model ({llm.provider} / {llm.model})", lambda t: llm_extract(llm, "eval", t, TODAY))
+        readers = [readers[0], model] if args.compare else [model]
     # quotes.jsonl is the development set the rules were written against; heldout.jsonl was written
     # afterwards and never used to change the rules, so it's the honest number.
     for name in ("quotes.jsonl", "heldout.jsonl"):
-        res = run(reader, name)
-        print(f"{name}: {res['passed']} of {res['n']} quotes fully correct ({res['passed'] / res['n']:.0%}); "
-              f"fields {sum(res['field_acc'].values()) / len(FIELDS):.0%}")
-        for qid, wrong in res["misses"]:
-            print(f"  miss {qid}: " + "; ".join(f"{f} got {g!r}, expected {e!r}" for f, (g, e) in wrong.items()))
+        for label, reader in readers:
+            res = run(reader, name)
+            print(f"[{label}] {name}: {res['passed']} of {res['n']} quotes fully correct "
+                  f"({res['passed'] / res['n']:.0%}); fields {sum(res['field_acc'].values()) / len(FIELDS):.0%}")
+            for qid, wrong in res["misses"]:
+                print(f"  miss {qid}: " + "; ".join(f"{f} got {g!r}, expected {e!r}" for f, (g, e) in wrong.items()))
 
 
 if __name__ == "__main__":

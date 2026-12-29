@@ -1,0 +1,6 @@
+{"id": "u01", "clause": "fees", "text": "The Client shall settle invoices no later than 21 days from the invoice date.", "expect": {"payment_days": 21}}
+{"id": "u02", "clause": "termination", "text": "Either party may terminate without cause by providing one hundred and twenty days' notice.", "expect": {"convenience_days": 120}}
+{"id": "u03", "clause": "liability", "text": "In no event shall Supplier's liability exceed an amount equal to two times the annual fees.", "expect": {"cap_months": 24}}
+{"id": "u04", "clause": "data", "text": "Processor shall notify Controller without undue delay, and in any case within one business day, of a personal data breach.", "expect": {"breach_notice_hours": 24}}
+{"id": "u05", "clause": "law", "text": "This Agreement and any dispute arising from it shall be construed under Indian law.", "expect": {"governing_law": "India"}}
+{"id": "u06", "clause": "term", "text": "Unless terminated, the Agreement extends for further periods of 12 months; notice to prevent extension must be given 45 days in advance.", "expect": {"renewal_notice_days": 45}}

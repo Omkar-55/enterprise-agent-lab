@@ -131,5 +131,14 @@ def test_scenario_eval_dev_set_and_heldout_floor():
     from a2ui_kit import evals
     dev = evals.run(evals.load(ev.HERE / "eval" / "cases.jsonl"), ev.predict)
     assert dev["passed"] == dev["n"], dev["misses"]
-    held = evals.run(evals.load(ev.HERE / "eval" / "heldout.jsonl"), ev.predict)
-    assert held["passed"] >= 6  # four known misses, all lenient; see the README
+    test = evals.run(evals.load(ev.HERE / "eval" / "test.jsonl"), ev.predict)
+    assert test["unreviewed"] == 0
+
+
+def test_unsure_cases_need_a_second_analyst_to_release():
+    from fraud import Alert, decide_rules, needs_second_look
+    near = Alert("x", "x", 900, 3000, "Pune", "card", [], {"new_beneficiary": True, "pass_through": True})  # 35
+    assert "close to a band line" in needs_second_look(near)
+    assert any("second reviewer" in p for p in decide_rules(near, "release", "", "Spoke to the customer, fine", ""))
+    odd = Alert("y", "y", 900, 3000, "Pune", "card", [], {"sim_swap": True})
+    assert "doesn't know" in needs_second_look(odd)

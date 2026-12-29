@@ -16,7 +16,7 @@ from a2ui_kit import builder as b
 from a2ui_kit.llm import LLM
 from a2ui_kit.server import Session, Turn
 
-from fraud import ACTIONS, ALERTS, BLOCK_REASONS, band, decide_rules, inr, recommend, score
+from fraud import needs_second_look, ACTIONS, ALERTS, BLOCK_REASONS, band, decide_rules, inr, recommend, score
 from narrative import narrative
 
 TONE_ICON = {"High": "🔴", "Medium": "🟠", "Low": "🟢"}
@@ -105,7 +105,7 @@ class FraudCaseReviewAgent:
         st["live"].discard(old)
         st["live"].add(sid)
         data = {
-            "kpi": {"score": str(s), "band": bd, "rec": ACTIONS[rec]},
+            "kpi": {"score": str(s), "band": bd, "rec": ACTIONS[rec] + (" (needs a second look)" if needs_second_look(a) else "")},
             "profile": f"{a.customer} · account {a.account_age_days} days old · usual payment {inr(a.avg_txn)} · "
                        f"home {a.home_city}",
             "timeline": [{"time": t.time, "what": KIND[t.kind], "amount": inr(t.amount) if t.amount else "–",

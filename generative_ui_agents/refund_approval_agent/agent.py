@@ -169,7 +169,7 @@ class RefundApprovalAgent:
                 "ticket_id": t.ticket_id,
                 "headline": f"**{t.ticket_id}** · {o.customer if o else '?'} · {t.order_id} · {inr(o.total) if o else ''}",
                 "preview": (t.message[:140] + "…") if len(t.message) > 140 else t.message,
-                "issue": ISSUES[tri.issue],
+                "issue": ("✋ Check the reading: " if tri.review else "") + ISSUES[tri.issue],
                 "meta": f"{t.channel}, {t.received}",
             })
         comps = [
@@ -246,7 +246,10 @@ class RefundApprovalAgent:
             b.data_table("items", [{"key": "name", "label": "Item"}, {"key": "qty", "label": "Qty", "format": "number"},
                                    {"key": "price", "label": "Price", "format": "currency"}], b.path("/items")),
             b.text("rec", f"**Recommendation:** {verdict}. {rec.rationale}"),
-            b.text("risk", "⚠️ Refund history needs a look before you approve." if rec.risk_flag else "",
+            b.text("risk", " ".join(x for x in [
+                f"✋ I wasn't sure how to read this message ({tri.review_why}). Check the issue and amount yourself "
+                "before deciding." if tri.review else "",
+                "⚠️ Refund history needs a look before you approve." if rec.risk_flag else ""] if x),
                    variant="caption"),
             b.divider("div"),
             b.text("decision_title", "### Your decision"),

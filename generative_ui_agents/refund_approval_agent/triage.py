@@ -26,37 +26,48 @@ class Triage:
     wants: str  # refund | replacement | either
     empathy: str
     source: str = "rules"
+    review: bool = False  # the reader isn't sure: a person should check the reading before anything is decided
+    review_why: str = ""
+
+
+NUM = r"(\d+|one|two|three|four|five|six|a|an)"
+NOUNS = r"(plates?|bowls?|cups?|chairs?|pieces?|glasses?|mugs?)"
+ISSUE_PATTERNS = {
+    "not_delivered": r"\b(lost|not (been )?(delivered|received|arrived)|never (arrived|came|showed up|reached)|"
+                     r"still (shows )?in transit|hasn'?t (arrived|come|reached)|haven'?t (received|got)|"
+                     r"(nothing|parcel never) (came|arrived)|where is my (parcel|order))\b",
+    "damaged": r"\b(crack\w*|broken|broke|damaged|shattered|dent\w*|torn|tear|wobbl\w*|chipped|split|"
+               r"scratch\w*)\b",
+    "wrong_item": r"\b(wrong|different (colou?r|size|item|product)|not what i ordered|instead of)\b",
+    "quality": r"\b(thinner|quality|not as (shown|described)|cheap|faded)\b",
+    "changed_mind": r"\b(don'?t (need|want)|changed my mind|no longer)\b",
+}
+
+
+def _count(n: str) -> int:
+    return int(n) if n.isdigit() else WORD_NUMS[n]
 
 
 def rule_triage(message: str) -> Triage:
     t = message.lower()
     m = re.search(r"\b(OD-\d{5})\b", message, re.I)
     order_id = m.group(1).upper() if m else ""
-    if re.search(r"\b(lost|not (been )?delivered|never arrived|still (shows )?in transit)\b", t):
-        issue = "not_delivered"
-    elif re.search(r"\b(crack\w*|broken|damaged|shattered|dent\w*|torn|wobbl\w*)\b", t):
-        issue = "damaged"
-    elif re.search(r"\b(wrong|different (colou?r|size|item|product)|not what i ordered)\b", t):
-        issue = "wrong_item"
-    elif re.search(r"\b(thinner|quality|not as (shown|described)|cheap|faded)\b", t):
-        issue = "quality"
-    elif re.search(r"\b(don'?t (need|want)|changed my mind|no longer)\b", t):
-        issue = "changed_mind"
-    else:
-        issue = "other"
+    matched = [k for k, p in ISSUE_PATTERNS.items() if re.search(p, t)]
+    issue = matched[0] if matched else "other"
 
     pieces = 0
     if issue == "damaged":
-        nouns = r"(plates?|bowls?|cups?|chairs?|pieces?|glasses?|mugs?)"
         # "one of the four chairs" means one chair, not four.
-        for num in re.findall(rf"\b(\d+|one|two|three|four|five|six) of (?:the|my) (?:\w+ )?{nouns}", t):
-            pieces += int(num[0]) if num[0].isdigit() else WORD_NUMS[num[0]]
-        t_counts = re.sub(rf"\b(\d+|one|two|three|four|five|six) of (?:the|my) (?:\w+ )?{nouns}", " ", t)
-        for num, _ in re.findall(r"\b(\d+|one|two|three|four|five|six|a|an)\s+(plates?|bowls?|cups?|chairs?|pieces?|glasses?|mugs?)\b", t_counts):
-            pieces += int(num) if num.isdigit() else WORD_NUMS[num]
+        of_the = rf"\b(\d+|one|two|three|four|five|six) of (?:the|my) (?:\w+ )?{NOUNS}"
+        for num in re.findall(of_the, t):
+            pieces += _count(num[0])
+        rest = re.sub(of_the, " ", t)
+        for num, _ in re.findall(rf"\b{NUM}\s+{NOUNS}\b", rest):
+            pieces += _count(num)
 
-    wants = ("either" if re.search(r"\bor (a )?replacement|whichever\b", t)
-             else "replacement" if "replace" in t else "refund")
+    wants = ("either" if re.search(r"\bor (a )?(replacement|refund|resend)|whichever|either\b", t)
+             else "replacement" if re.search(r"replace|exchange|send (new|the right|another)|need the right", t)
+             else "refund")
     empathy = {
         "damaged": "I'm sorry your order arrived damaged; that's not the experience we want for you.",
         "not_delivered": "I'm sorry your parcel hasn't reached you, especially when it was meant as a gift."
@@ -66,7 +77,16 @@ def rule_triage(message: str) -> Triage:
         "changed_mind": "Thanks for letting us know.",
         "other": "Thanks for reaching out about your order.",
     }[issue]
-    return Triage(order_id, issue, pieces, wants, empathy)
+    why = []
+    if not order_id:
+        why.append("no order number")
+    if issue == "other":
+        why.append("couldn't tell what went wrong")
+    if len(set(matched) - {"quality"}) > 1:
+        why.append("the message fits more than one issue (" + ", ".join(matched) + ")")
+    if issue == "damaged" and pieces == 0 and re.search(rf"\b{NUM}\b", t) and re.search(r"\b(set|pieces?|pcs)\b", t):
+        why.append("couldn't count the damaged pieces")
+    return Triage(order_id, issue, pieces, wants, empathy, review=bool(why), review_why="; ".join(why))
 
 
 TRIAGE_SCHEMA = {
@@ -95,11 +115,22 @@ def llm_triage(llm: LLM, message: str) -> Triage:
     empathy = str(raw.get("empathy", "")).strip()
     if re.search(r"[₹\d]|refund|replace|days?\b", empathy, re.I) or not empathy:
         empathy = rules.empathy  # keep commitments out of model-written text
+    order_id = order_id if re.fullmatch(r"OD-\d{5}", order_id) and order_id.lower() in message.lower() else rules.order_id
+    issue = raw.get("issue") if raw.get("issue") in ISSUES else rules.issue
+    why = []
+    if not order_id:
+        why.append("no order number")
+    if issue == "other":
+        why.append("couldn't tell what went wrong")
+    if rules.issue not in ("other", issue):  # two readers disagree: let a person look
+        why.append(f"the rules read it as {ISSUES[rules.issue].lower()}")
     return Triage(
-        order_id=order_id if re.fullmatch(r"OD-\d{5}", order_id) else rules.order_id,
-        issue=raw.get("issue") if raw.get("issue") in ISSUES else rules.issue,
+        order_id=order_id,
+        issue=issue,
         affected_pieces=max(0, min(int(raw.get("affected_pieces") or 0), 50)),
         wants=raw.get("wants") if raw.get("wants") in {"refund", "replacement", "either"} else rules.wants,
         empathy=empathy[:240],
         source="llm",
+        review=bool(why),
+        review_why="; ".join(why),
     )

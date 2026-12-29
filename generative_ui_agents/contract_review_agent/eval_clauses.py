@@ -4,8 +4,9 @@
     python eval_clauses.py --model    # the model reader from your .env, with the evidence check
 
 eval/cases.jsonl is this demo's contract (what the rules were written for);
-eval/heldout.jsonl rewords each kind of clause the way other contracts do and
-was never used to change the rules. With the model, a value whose evidence
+eval/test.jsonl rewords each kind of clause the way other contracts do; it is
+frozen and never used to change the rules. A clause the reader can't read with
+confidence goes to a lawyer ("review"). With the model, a value whose evidence
 quote isn't in the clause is dropped, so it counts as a miss.
 """
 
@@ -24,12 +25,17 @@ from extract import llm_params, rule_params  # noqa: E402
 
 
 def rules(c):
-    return rule_params(c["clause"], c["text"])
+    p = rule_params(c["clause"], c["text"])
+    return {**p, "review": bool(p.get("_review"))}
 
 
 def model(llm):
-    return lambda c: llm_params(llm, c["clause"], c["text"])[0]
+    def predict(c):
+        p, dropped = llm_params(llm, c["clause"], c["text"])
+        missing = [k for k in c["expect"] if p.get(k) is None and c["expect"][k] is not None]
+        return {**p, "review": bool(dropped or p.get("_review") or missing)}
+    return predict
 
 
 if __name__ == "__main__":
-    evals.main(HERE, rules, model)
+    evals.main(HERE, rules, model, sets=("cases.jsonl", "test.jsonl", "unseen.jsonl"))

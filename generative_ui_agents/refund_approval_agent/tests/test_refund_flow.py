@@ -165,5 +165,12 @@ def test_scenario_eval_dev_set_and_heldout_floor():
     from a2ui_kit import evals
     dev = evals.run(evals.load(ev.HERE / "eval" / "cases.jsonl"), ev.rules)
     assert dev["passed"] == dev["n"], dev["misses"]
-    held = evals.run(evals.load(ev.HERE / "eval" / "heldout.jsonl"), ev.rules)
-    assert held["fields"] >= 0.6  # the rules only generalise so far; see the README
+    test = evals.run(evals.load(ev.HERE / "eval" / "test.jsonl"), ev.rules)
+    assert test["unreviewed"] <= 1 and test["passed"] >= 7  # frozen set; see the README
+
+
+def test_unclear_messages_are_sent_to_a_person():
+    from triage import rule_triage
+    assert rule_triage("Can you check my order? Not sure what to do.").review  # no order, no issue
+    assert rule_triage("OD-58213 arrived broken and it's the wrong colour").review  # two issues
+    assert not rule_triage("Two plates from OD-58213 arrived cracked").review

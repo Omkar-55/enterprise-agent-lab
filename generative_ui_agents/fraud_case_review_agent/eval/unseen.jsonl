@@ -1,0 +1,6 @@
+{"id": "u01", "name": "New device, three payments within minutes, four times usual", "flags": {"new_device": true, "velocity": 3, "amount_x": 4}, "expect": {"action": "hold"}}
+{"id": "u02", "name": "Card testing, customer says it was their own test", "flags": {"card_testing": true, "customer_confirmed": true}, "expect": {"action": "hold"}}
+{"id": "u03", "name": "Foreign IP at night, normal amount", "flags": {"foreign_ip": true, "night": true, "amount_x": 1.1}, "expect": {"action": "hold"}}
+{"id": "u04", "name": "New account, 20 small credits sent straight on to a new payee", "flags": {"new_account": true, "many_small_in": 20, "pass_through": true, "new_beneficiary": true}, "expect": {"action": "sar"}}
+{"id": "u05", "name": "Large first payment to a new payee, eight times usual", "flags": {"new_beneficiary": true, "amount_x": 8}, "expect": {"action": "hold"}}
+{"id": "u06", "name": "Two payments a minute apart, usual size", "flags": {"velocity": 2, "amount_x": 1.0}, "expect": {"action": "release"}}

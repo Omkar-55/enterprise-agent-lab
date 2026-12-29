@@ -3,8 +3,8 @@
     python eval_intake.py            # rules, no key needed
     python eval_intake.py --model    # the model reader from your .env, with its checks
 
-eval/cases.jsonl holds the three demo requests; eval/heldout.jsonl was written
-afterwards and never used to change the rules.
+eval/cases.jsonl is the development set; eval/test.jsonl is frozen; eval/unseen.jsonl
+was written after the last rule change and run once.
 """
 
 import sys
@@ -23,7 +23,7 @@ from intake import llm_ask, rule_ask  # noqa: E402
 
 
 def _flat(a):
-    d = asdict(a)
+    d = asdict(a)  # includes "review": something said couldn't be read
     d["addons"] = sorted(d["addons"])
     return d
 
@@ -37,4 +37,4 @@ def model(llm):
 
 
 if __name__ == "__main__":
-    evals.main(HERE, rules, model)
+    evals.main(HERE, rules, model, sets=("cases.jsonl", "test.jsonl", "unseen.jsonl"))

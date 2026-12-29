@@ -85,14 +85,19 @@ Open http://localhost:8116 and click **Show the alert queue**. Review FA-7101 an
 python eval_scorecard.py
 ```
 
-Measures the scorecard's recommended action (release, hold, block, or a suspicious activity report) against what an experienced analyst would do. `eval/cases.jsonl` is the development set (the five demo alerts), so the rules pass it by construction. `eval/heldout.jsonl` was written afterwards and never used to change the rules, so its number is the honest one.
+Three sets: `eval/cases.jsonl` is the development set the rules are improved against; `eval/test.jsonl` is the frozen test set (the held-out set from the first round), never used to change the rules; `eval/unseen.jsonl` was written after the last rule change and run once. The test set was seen once before this round's changes, and the new development cases cover the same kinds of wording, so treat the test number as optimistic and the unseen number as the honest one.
 
-| Set | Result |
-|---|---|
-| Development (5, the five demo alerts) | 5 of 5 |
-| Held out (10) | 6 of 10 alerts get the analyst's action |
+Two numbers matter: how often the reader is **right**, and how often it is **wrong without anyone being asked** (the errors that would go through). When the reader isn't sure, it sends the case to a person instead of deciding.
 
-The four misses all lean lenient: a daytime account takeover and card testing with normal-size payments score Medium (hold) where an analyst blocks, and a 3 AM payment six times usual or a new account collecting 15 small credits score Low (release) where an analyst holds. That's a finding for the risk team, not something to quietly tune here: raising card testing to 50 points and adding a takeover combination rule would fix three of them, and the held-out set would then need fresh cases.
+**Fail-safe.** A case is marked **needs a second look** when its score is within 10 points of a band line, when a strong signal (card testing, money passed straight through, many small credits, a new device with a foreign IP) sits under a release recommendation, or when it carries facts the scorecard doesn't know. Releasing such a case needs a second reviewer's name, like a High case. The scorecard was also tuned on the development set: card testing now blocks on its own, and two combinations were added (new device with foreign IP; a large payment at night).
+
+| Set | Right | Wrong and unreviewed |
+|---|---|---|
+| Development (13) | 13 of 13 | 0 |
+| Test, frozen (10) | 10 of 10 | 0 |
+| Unseen (6) | 2 of 6 | 3 |
+
+The unseen set says the scorecard is still too lenient on low scores with several weak signals: a new device with three quick payments, a foreign IP at night, and a first payment eight times usual all come out as Low and release, and none is close enough to a band line to trigger the second look. That's a finding for the risk team; changing the rule now would need a fresh unseen set to check it.
 
 ### Tests
 
@@ -101,7 +106,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-7 tests: the scenario eval (development set must pass, held-out floor), scorecard scores and recommendations (including the customer confirmation pulling a score to zero), the decision rules (four-eyes, block reason, report pattern), the queue and case flow with in-place queue updates, the report draft for the mule case, refusing to reopen a decided case, and the narrative grounding check with a scripted model.
+8 tests: the scenario eval (development set must pass, no unreviewed errors on the frozen test set), the fail-safe, scorecard scores and recommendations (including the customer confirmation pulling a score to zero), the decision rules (four-eyes, block reason, report pattern), the queue and case flow with in-place queue updates, the report draft for the mule case, refusing to reopen a decided case, and the narrative grounding check with a scripted model.
 
 **Not tested:** this hasn't run against a live model yet, so report narratives written by a model are unmeasured. The scorecard weights are invented and untuned; a real team calibrates them on labelled fraud and false-positive history.
 

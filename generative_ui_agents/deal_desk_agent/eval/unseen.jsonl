@@ -1,0 +1,6 @@
+{"id": "u01", "text": "Oscorp Chemicals: 6 plants, ~450 users, wants the API add-on, 36 months, 15% off.", "expect": {"customer": "Oscorp Chemicals", "sites": 6, "users": 450, "addons": ["api"], "term_years": 3, "asked_discount": 0.15}}
+{"id": "u02", "text": "Tyrell Retail wants pricing for 1 site and 60 users. No discount asked.", "expect": {"customer": "Tyrell Retail", "sites": 1, "users": 60, "asked_discount": null}}
+{"id": "u03", "text": "Gringotts Freight needs 9 hubs, 700 users, analytics plus 24x7 support, 2 years, they mentioned Freightly is cheaper", "expect": {"customer": "Gringotts Freight", "sites": 9, "users": 700, "addons": ["analytics", "premium_support"], "term_years": 2, "competitor": "Freightly"}}
+{"id": "u04", "text": "Duff Beverages asked for 3 sites, 210 users, yearly billing, and wants us to match 18 percent", "expect": {"customer": "Duff Beverages", "sites": 3, "users": 210, "payment": "annual", "asked_discount": 0.18}}
+{"id": "u05", "text": "Cyberdyne needs 15 sites and 1,500 users over five years with a 25% discount", "expect": {"customer": "Cyberdyne", "sites": 15, "users": 1500, "term_years": 5, "asked_discount": 0.25}}
+{"id": "u06", "text": "Monarch Paper is asking for 2 sites, 95 users, quarterly payments", "expect": {"customer": "Monarch Paper", "sites": 2, "users": 95, "payment": "quarterly"}}

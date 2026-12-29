@@ -3,3 +3,11 @@
 {"id": "FA-7103", "name": "Mule: many small credits sent straight on", "flags": {"new_account": true, "many_small_in": 14, "pass_through": true, "new_beneficiary": true}, "expect": {"action": "sar"}}
 {"id": "FA-7104", "name": "New payee, confirmed by the customer on a call", "flags": {"new_beneficiary": true, "amount_x": 6, "customer_confirmed": true}, "expect": {"action": "release"}}
 {"id": "FA-7105", "name": "Card testing then gift cards", "flags": {"card_testing": true, "amount_x": 5.7, "velocity": 3}, "expect": {"action": "block"}}
+{"id": "d06", "name": "Card testing then one normal payment", "flags": {"card_testing": true}, "expect": {"action": "block"}}
+{"id": "d07", "name": "New device and foreign IP, two quick payments", "flags": {"new_device": true, "foreign_ip": true, "velocity": 2}, "expect": {"action": "block"}}
+{"id": "d08", "name": "Ten times usual at 2 AM on a known device", "flags": {"night": true, "amount_x": 10}, "expect": {"action": "hold"}}
+{"id": "d09", "name": "Old account, 11 small credits, nothing sent on", "flags": {"many_small_in": 11}, "expect": {"action": "hold"}}
+{"id": "d10", "name": "Usual amount, usual time", "flags": {"amount_x": 1.0}, "expect": {"action": "release"}}
+{"id": "d11", "name": "New payee only, usual amount", "flags": {"new_beneficiary": true, "amount_x": 1.3}, "expect": {"action": "release"}}
+{"id": "d12", "name": "New account sending money straight on", "flags": {"new_account": true, "pass_through": true, "new_beneficiary": true}, "expect": {"action": "hold"}}
+{"id": "d13", "name": "Foreign IP only, customer travelling and confirmed", "flags": {"foreign_ip": true, "customer_confirmed": true}, "expect": {"action": "release"}}
