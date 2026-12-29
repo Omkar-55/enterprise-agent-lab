@@ -1,0 +1,13 @@
+{
+  "name": "a2ui-demo-screenshots",
+  "private": true,
+  "type": "module",
+  "description": "Takes the README screenshot of each generative UI demo from the running app (mock mode).",
+  "dependencies": {
+    "@sparticuz/chromium": "*",
+    "puppeteer-core": "*",
+    "vega": "^5",
+    "vega-lite": "^5",
+    "vega-embed": "^6"
+  }
+}

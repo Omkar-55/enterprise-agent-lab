@@ -4,6 +4,10 @@ A pricing assistant for B2B sales reps. The rep describes what the customer want
 
 > Demo only. The product, price book, policy and customers are invented. No quote is sent and nobody is asked to approve anything.
 
+![Northwind quote with three structures that reach 25% off with less approval](docs/screenshot.png)
+
+*Northwind quote with three structures that reach 25% off with less approval. Captured from the running app in mock mode, without a model.*
+
 ## The problem
 
 Discount requests are where B2B margin leaks. Reps negotiate in email, guess at what their manager will accept, and send the deal desk a spreadsheet. The deal desk then spends days on back-and-forth that could have been avoided if the rep had known that a 3-year term gets the customer the same price with half the approval. Meanwhile the margin floor and the services discount cap are enforced by memory.

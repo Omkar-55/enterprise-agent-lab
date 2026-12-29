@@ -7,6 +7,10 @@ The same parcel-carrier use case shown two ways, side by side, from **one MCP se
 
 Fix a missed delivery in one pane, then open the shipment again: the other pane sees the change, because both call the same tools.
 
+![The same delivery exception as an MCP App (left) and as A2UI (right)](docs/screenshot.png)
+
+*The same delivery exception as an MCP App (left) and as A2UI (right). Captured from the running app in mock mode, without a model.*
+
 ## The use case
 
 A courier missed a delivery or can't find the address. The customer (or a support agent) wants to see what happened and fix it: pick a new day and slot, add the missing flat number, or send the parcel to a pickup locker. Business rules live in the MCP server: no Sunday deliveries, three attempts at most, address detail required for address exceptions, and no lockers for cash-on-delivery parcels.

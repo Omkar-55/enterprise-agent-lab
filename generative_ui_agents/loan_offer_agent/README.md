@@ -6,6 +6,10 @@ The live numbers use the newest part of [A2UI v1.0](https://a2ui.org/specificati
 
 > Demo Bank, its products and rates are fictional. Nothing is sent to a lender.
 
+![Personal loan offers with sliders for amount and tenure](docs/screenshot.png)
+
+*Personal loan offers with sliders for amount and tenure. Captured from the running app in mock mode, without a model.*
+
 ## The problem
 
 Loan journeys lose people between "how much can I get?" and "what will it cost me?". Static calculators don't know the customer's income or which products they're eligible for. Chatbots answer one number per message. Lenders must also disclose the full cost before the customer signs: in India the RBI requires a Key Fact Statement with the all-in annual percentage rate (APR) for retail loans, and lenders can't charge fees that aren't in it.

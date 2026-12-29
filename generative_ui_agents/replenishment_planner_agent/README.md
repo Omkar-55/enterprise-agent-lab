@@ -4,6 +4,10 @@ A weekly ordering assistant for one warehouse. It works out how much of each pro
 
 > Demo only. Products, suppliers, stock and sales are invented (generated with a fixed seed). No purchase order is sent.
 
+![Next week's plan with decision cards for flagged products (top of the page)](docs/screenshot.png)
+
+*Next week's plan with decision cards for flagged products (top of the page). Captured from the running app in mock mode, without a model.*
+
 ## The problem
 
 Replenishment planners spend Monday morning in a spreadsheet: pull sales, pull stock, apply a reorder rule, then fix everything the rule gets wrong. A festival promo inflates next week's order. A fresh product gets ordered for a week it can't last. A supplier minimum forces three months of stock. A slow supplier causes a stockout the rule didn't see coming. Raising the service level is a guess about cost, because nobody can see what it adds to the order.

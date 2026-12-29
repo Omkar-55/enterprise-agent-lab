@@ -2,6 +2,10 @@
 
 Ask a sales question in plain English. Instead of a paragraph of numbers, the agent answers with a **small live dashboard**: KPI tiles, a narrative, a chart and a table, plus filters you can change. Changing a filter doesn't start a new chat turn; the agent updates the same dashboard in place.
 
+![Revenue by region for Q3 2026: KPI tiles, year-on-year chart and filters](docs/screenshot.png)
+
+*Revenue by region for Q3 2026: KPI tiles, year-on-year chart and filters. Captured from the running app in mock mode, without a model.*
+
 Built on [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/) with **three component catalogs on one surface**: the A2UI basic catalog, the official VegaChart catalog, and a custom insights catalog (KPI tile, data table, status badge).
 
 ## The problem

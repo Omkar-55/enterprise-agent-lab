@@ -4,6 +4,10 @@ An on-call assistant that turns a burst of alerts into one live incident screen.
 
 > Demo only. The services, alerts, deploy, clock and rollback are simulated. Nothing touches a real system and nothing is published.
 
+![The war room right after declaring the payments incident](docs/screenshot.png)
+
+*The war room right after declaring the payments incident. Captured from the running app in mock mode, without a model.*
+
 ## The problem
 
 In the first fifteen minutes of an outage, on-call engineers spend more time assembling context than fixing anything: twenty alerts across five services, a deploy log in another tab, a runbook in a wiki, a status page someone has to remember to update, and a timeline nobody writes down until the postmortem. Severity gets argued, customer updates promise times nobody can keep, and the postmortem is reconstructed from chat scroll.

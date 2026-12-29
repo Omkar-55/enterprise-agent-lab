@@ -2,6 +2,10 @@
 
 An ops lead types the screen they want ("a stand-up board with KPIs, high-priority escalations and who's on call") and the model **writes the A2UI itself**: layout, components, bindings and buttons. That's the most flexible form of generative UI, and the riskiest. So every draft passes three gates before anyone sees it, failures go back to the model with the exact errors, and a guardrail report under the screen shows every attempt.
 
+![An escalation desk screen from a recorded model draft, shown after passing every check](docs/screenshot.png)
+
+*An escalation desk screen from a recorded model draft, shown after passing every check. Captured from the running app in mock mode, which replays recorded drafts instead of calling a model.*
+
 The other demos in this folder let code compile the UI from a model's plan. This one shows the other end of the spectrum, and how to make it safe enough to try.
 
 ## The three gates

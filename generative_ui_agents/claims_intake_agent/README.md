@@ -4,6 +4,10 @@ A customer describes an incident in their own words. The agent answers with a **
 
 > Demo only. Nothing is sent to an insurer; the claim reference is made up.
 
+![The motor claim form the agent built from one message, with 8 of 11 fields filled in](docs/screenshot.png)
+
+*The motor claim form the agent built from one message, with 8 of 11 fields filled in. Captured from the running app in mock mode, without a model.*
+
 ## The problem
 
 First notice of loss (FNOL) is where most claims journeys lose people. Static forms ask every question to every customer, and a chat-only bot asks them one at a time over twenty messages. Call-centre agents re-type what the customer already said.

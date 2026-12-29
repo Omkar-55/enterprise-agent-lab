@@ -4,6 +4,10 @@ An employee service desk where one message turns into the right form, a live app
 
 > Demo only. No access is granted, no laptop is ordered and no leave is booked. People, apps and balances are invented.
 
+![Request tracker after submitting a Salesforce access request](docs/screenshot.png)
+
+*Request tracker after submitting a Salesforce access request. Captured from the running app in mock mode, without a model.*
+
 ## The problem
 
 Access, hardware and leave requests are a big share of IT and HR tickets, and most of them stall for the same reasons: the employee picked the wrong form, left out the role or the reason, or doesn't know who approves it, so the ticket bounces. Approvers get a stream of emails with no context. Auditors later ask who approved privileged access and whether anyone approved their own request.

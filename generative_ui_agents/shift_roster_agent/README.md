@@ -4,6 +4,10 @@ A weekly roster for a dark store (a small, delivery-only warehouse) that a store
 
 > Demo only. The store, staff and forecast are invented, the rules are simplified, and publishing sends nothing.
 
+![Next week's roster with coverage, cost, open slots and rule issues](docs/screenshot.png)
+
+*Next week's roster with coverage, cost, open slots and rule issues. Captured from the running app in mock mode, without a model.*
+
 ## The problem
 
 Store and warehouse managers rebuild rosters every week in spreadsheets, then patch them all week as people call in sick. Each patch risks a rule break nobody notices (someone closing at 23:00 and opening at 07:00, a seventh day in a row, hours over contract) and shifts that end up short at the busiest times. Scheduling tools exist, but most are form-heavy, so the last-minute changes still happen over chat and never reach the tool.

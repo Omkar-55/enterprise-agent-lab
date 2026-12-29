@@ -4,6 +4,10 @@ A first-pass reviewer for vendor agreements on the buyer's side. It reads each c
 
 > Demo only, and not legal advice. The contract, vendor and playbook are invented and simplified. Nothing is sent to anyone.
 
+![Clause cards graded against the playbook (top of the page)](docs/screenshot.png)
+
+*Clause cards graded against the playbook (top of the page). Captured from the running app in mock mode, without a model.*
+
 ## The problem
 
 Most vendor contracts that procurement and business teams see are the vendor's own paper, and most of them differ from the company's positions in the same ten places: payment terms, auto-renewal, liability caps, data breach notice, governing law. Legal teams don't have time to read every one first, so either everything queues for legal, or business owners sign things they didn't notice. A playbook exists, but it's a PDF nobody checks clause by clause.

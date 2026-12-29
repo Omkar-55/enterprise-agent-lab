@@ -1,6 +1,20 @@
 # Generative UI agents
 
-Agents that answer with **interface, not just text**: a claim form built from a customer's story, a filterable sales dashboard built from a question, a refund approval card for a support lead, a loan you shape with sliders, one MCP server shown as an MCP App and as A2UI side by side, and screens the model designs itself behind three checks. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
+Agents that answer with **interface, not just text**: forms, dashboards, approval cards, war rooms and planning screens built for the person in front of them, and updated in place as the work moves. Thirteen enterprise use cases, from insurance claims to incident response to contract review. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
+
+## Start here
+
+Short on time? Open these three first. Each shows a different side of generative UI.
+
+| | Demo | Why it's worth a look |
+|---|---|---|
+| <img src="./workspace_composer_agent/docs/screenshot.png" width="260" alt="Escalation desk composed by the model"> | [Workspace composer](./workspace_composer_agent) | The model writes the whole screen itself, and three checks (catalog, data bindings, allowed actions) stop a bad draft before anyone sees it |
+| <img src="./incident_war_room_agent/docs/screenshot.png" width="260" alt="Incident war room"> | [Incident war room](./incident_war_room_agent) | One live screen for an outage: the agent groups alerts and runs read-only checks, people run the rollback, and every new signal updates the screens already open |
+| <img src="./procurement_quote_agent/docs/screenshot.png" width="260" alt="Quote comparison"> | [Procurement quote comparison](./procurement_quote_agent) | Five messy vendor quotes priced like for like, with slider weights and an award that follows policy; a model's number counts only if it appears in the quote |
+
+Every demo folder has a screenshot at the top of its README, taken from the running app.
+
+## All demos
 
 | Demo | Enterprise use case | What the agent renders | Port |
 |---|---|---|---|
@@ -58,7 +72,8 @@ There are three layers people often mix up. They complement each other.
 ## What is and isn't tested
 
 - **Tested in a sandbox:** 97 Python tests across the thirteen demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all thirteen servers started and answered real HTTP requests.
-- **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox), and a real browser screenshot. Run the apps locally to see them.
+- **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
+- **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 
 ## Sources
 

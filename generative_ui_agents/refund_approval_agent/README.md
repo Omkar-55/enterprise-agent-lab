@@ -4,6 +4,10 @@ A support agent that **prepares** refund decisions and lets a person **make** th
 
 > Demo only. No money moves and no message is sent. Orders, customers and tickets are invented.
 
+![Approval card for a broken chair: policy checks, recommendation and decision](docs/screenshot.png)
+
+*Approval card for a broken chair: policy checks, recommendation and decision. Captured from the running app in mock mode, without a model.*
+
 ## The problem
 
 Refund tickets are high-volume, repetitive and risky. Fully automated refunds leak money to abuse; fully manual ones make customers wait days while agents dig through the order system, the courier portal and the policy PDF. Most teams want the middle: let the agent do the digging, keep a person on the decision, and keep an audit trail.
