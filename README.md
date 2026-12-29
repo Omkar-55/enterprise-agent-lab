@@ -34,15 +34,15 @@ You can also **[click through recorded runs in your browser](https://omkar-55.gi
 
 ## What testing taught us
 
-- **Shared causes beat separate bugs.** Missed calls across seven voice demos came down to three causes. One shared fix took them from 12 to 24 of 28 on calls written before the fix. [How it was done](voice_agents#what-the-misses-have-in-common)
-- **A lost session can hide a finished payment.** If the login expires right at Submit, trying again could post the invoice twice. The agent now checks the register first, so it is posted once. [Failure tests](computer_use_agents/invoice_entry_agent/docs/fault_report.md)
+- **Shared causes beat separate bugs.** Missed calls across seven voice demos came down to three causes. One shared fix took them from 12 to 24 of 28 on calls written before the fix. [What 17 voice agents taught us](voice_agents/LESSONS.md)
+- **A lost session can hide a finished payment.** When the login expired just as Submit was pressed, the first version of the invoice agent keyed the invoice again, and only the portal's own duplicate check stopped a second payment. The agents now look the result up before any redo. Across 14 demos they recovered from 133 of 147 planted failures. [What broke when we broke the page](computer_use_agents/WHAT_BROKE.md)
 - **One small word can flip a request.** "Except", "don't" and "what if" were being missed. A shared check now asks instead of acting, which cut wrong changes nobody was asked about from 6 to 4 in 32 fresh cases. [The numbers](generative_ui_agents#evals)
 
-All of this is offline testing. Nothing here has run on a live model yet.
+All of this is offline testing. Nothing here has run on a live model yet; [one command](tools/live_run) is ready to do it.
 
 ## Gallery
 
-103 demos and skills: 17 voice, 13 computer use, 31 agent skills, 25 generative UI and 17 image and video.
+104 demos and skills: 17 voice, 14 computer use, 31 agent skills, 25 generative UI and 17 image and video.
 
 ### 🎙️ [Voice agents](voice_agents)
 
@@ -73,10 +73,10 @@ All of this is offline testing. Nothing here has run on a live model yet.
 
 ### 🖥️ [Computer use agents](computer_use_agents)
 
-Agents that work through real screens. Eight are also tested with things going wrong: sessions that expire, popups, slow pages and planted instructions. Each recovered from all but one of its 10 to 12 planted failures.
+Agents that work through real screens. Each is also tested with [things going wrong](computer_use_agents/WHAT_BROKE.md): sessions that expire, popups, slow pages and planted instructions. The one kind of failure they all stop at is a field renamed beyond recognition.
 
 <details>
-<summary><b>See all 13 demos</b></summary>
+<summary><b>See all 14 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -93,6 +93,7 @@ Agents that work through real screens. Eight are also tested with things going w
 | [Job posting agent](computer_use_agents/job_posting_agent) | Copying one opening into several job boards invites slips. Fills each board from the approved spec and checks the preview before a person publishes. |
 | [Supplier certificate agent](computer_use_agents/supplier_certificate_agent) | A lapsed certificate can block a supplier from new orders. Uploads renewed documents to each customer portal and chases missing ones. |
 | [Marketplace sync agent](computer_use_agents/marketplace_sync_agent) | Re-keying prices into seller portals invites costly slips. Keeps two marketplaces in step with the master list and holds suspicious prices. |
+| [Payer claims agent](computer_use_agents/payer_claims_agent) | Unread insurance claims run past filing limits. Checks each claim on two insurer portals, works out the next step and sends the records they ask for. |
 
 </details>
 
@@ -238,6 +239,13 @@ Copy the demo's `.env.example` to `.env` and add **one** key:
 | `OPENROUTER_API_KEY` | `deepseek/deepseek-v4.1-flash`, or any OpenRouter model that supports what the demo needs |
 
 The `computer_use_agents` demos also need `--planner deepseek` or `--planner openrouter` on the command. The skills run inside Claude Code; a key is only needed for their with-and-without-skill comparison. Some demos accept other providers too, and their READMEs say which.
+
+To measure many demos at once, the [live run](tools/live_run) compares offline rules with a real model across every theme except image and video. It prints the cost before it starts and stops at a spending cap. The estimate is $4.93 to $12.34 at DeepSeek Flash prices, or $2.77 to $5.87 without computer use. It hasn't been run against a real provider yet.
+
+```bash
+cp tools/live_run/.env.example tools/live_run/.env     # add one key
+python tools/live_run/live_run.py --estimate           # shows the plan and cost, makes no model calls
+```
 
 ## How it's tested
 
