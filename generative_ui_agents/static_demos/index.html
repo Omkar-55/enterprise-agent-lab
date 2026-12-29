@@ -3,36 +3,68 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Generative UI agents · recorded runs</title>
+  <title>Generative UI agents: try four enterprise demos in your browser</title>
+  <meta name="description" content="AI agents that answer with an interface, not just text: a roadmap planner, a live bank reconciliation, a screen the model writes itself and an incident war room. Recorded runs on A2UI, no install." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Generative UI agents: try four enterprise demos in your browser" />
+  <meta property="og:description" content="AI agents that answer with an interface, not just text: a roadmap planner, a live bank reconciliation, a screen the model writes itself and an incident war room. Recorded runs on A2UI, no install." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/Omkar-55/enterprise-agent-lab/main/generative_ui_agents/static_demos/img/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="627" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="kit/app.css" />
   <link rel="stylesheet" href="replay.css" />
   <style>body { display: block; height: auto; }</style>
 </head>
 <body>
   <main class="gallery">
-    <h1>Generative UI agents: try them in your browser</h1>
-    <p class="intro">Agents that answer with an interface, not just text. These are <b>recorded offline runs</b> of four demos from
-    <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/generative_ui_agents">enterprise-agent-lab</a>: each was driven through the real app in mock mode (no model), and every
-    screen replays through the same A2UI renderer the live demos use. Nothing runs on a server here; to change the inputs, run a demo yourself.</p>
+    <p class="kicker">Generative UI agents · enterprise-agent-lab</p>
+    <h1>Agents that answer with an interface, not just text</h1>
+    <p class="intro">Each agent builds the screen the job needs (a plan, a live reconciliation, an incident room) and updates it as the work moves.
+    They speak <a href="https://a2ui.org/">A2UI</a>, Google's open protocol for agent-generated UI. Pick one below and click through; it takes about a minute.</p>
+    <p class="cta"><a class="button" href="play.html?d=roadmap_planner_agent">Start with the roadmap planner →</a>
+    <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/generative_ui_agents/">All 23 demos and the code</a></p>
     <div class="cards">
-      <a class="card" href="play.html?d=roadmap_planner_agent">
-        <img src="img/roadmap_planner_agent.png" alt="Roadmap planner screen" loading="lazy">
-        <div class="body"><h2>Roadmap planner</h2><p>Customer signals to a RICE-scored quarter that fits team capacity; see what gets bumped and why.</p><div class="go">Play the recorded run (5 steps) →</div></div>
-      </a>
-      <a class="card" href="play.html?d=bank_reconciliation_agent">
-        <img src="img/bank_reconciliation_agent.png" alt="Bank reconciliation screen" loading="lazy">
-        <div class="body"><h2>Bank reconciliation</h2><p>A long run whose screen updates live; pause it, correct a rule in words, resume.</p><div class="go">Play the recorded run (6 steps) →</div></div>
-      </a>
-      <a class="card" href="play.html?d=workspace_composer_agent">
-        <img src="img/workspace_composer_agent.png" alt="Workspace composer screen" loading="lazy">
-        <div class="body"><h2>Workspace composer</h2><p>The model writes the whole screen; six checks stop a bad draft before anyone sees it.</p><div class="go">Play the recorded run (3 steps) →</div></div>
-      </a>
-      <a class="card" href="play.html?d=incident_war_room_agent">
-        <img src="img/incident_war_room_agent.png" alt="Incident war room screen" loading="lazy">
-        <div class="body"><h2>Incident war room</h2><p>Alerts grouped into incidents, a suspect deploy, a typed-confirmation rollback and a gated status page.</p><div class="go">Play the recorded run (5 steps) →</div></div>
-      </a>
+      <article class="card first">
+        <a href="play.html?d=roadmap_planner_agent" class="shot"><img src="img/roadmap_planner_agent.png" alt="Roadmap planner screen" loading="lazy"></a>
+        <div class="body">
+          <h2><a href="play.html?d=roadmap_planner_agent">Roadmap planner</a></h2>
+          <p>Start here if you plan products: pin what must ship and watch what gets bumped, with the reason.</p>
+          <div class="links"><a class="go" href="play.html?d=roadmap_planner_agent">Play the recorded run (5 steps)</a>
+          <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/generative_ui_agents/roadmap_planner_agent">See the code</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a href="play.html?d=bank_reconciliation_agent" class="shot"><img src="img/bank_reconciliation_agent.png" alt="Bank reconciliation screen" loading="lazy"></a>
+        <div class="body">
+          <h2><a href="play.html?d=bank_reconciliation_agent">Bank reconciliation</a></h2>
+          <p>A long job with a live screen: pause it, correct a rule in plain words, resume.</p>
+          <div class="links"><a class="go" href="play.html?d=bank_reconciliation_agent">Play the recorded run (6 steps)</a>
+          <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/generative_ui_agents/bank_reconciliation_agent">See the code</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a href="play.html?d=workspace_composer_agent" class="shot"><img src="img/workspace_composer_agent.png" alt="Workspace composer screen" loading="lazy"></a>
+        <div class="body">
+          <h2><a href="play.html?d=workspace_composer_agent">Workspace composer</a></h2>
+          <p>The model writes the whole screen; guardrails reject a bad draft before you see it.</p>
+          <div class="links"><a class="go" href="play.html?d=workspace_composer_agent">Play the recorded run (3 steps)</a>
+          <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/generative_ui_agents/workspace_composer_agent">See the code</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a href="play.html?d=incident_war_room_agent" class="shot"><img src="img/incident_war_room_agent.png" alt="Incident war room screen" loading="lazy"></a>
+        <div class="body">
+          <h2><a href="play.html?d=incident_war_room_agent">Incident war room</a></h2>
+          <p>One screen for an outage: grouped alerts, a suspect deploy, a typed-confirmation rollback.</p>
+          <div class="links"><a class="go" href="play.html?d=incident_war_room_agent">Play the recorded run (5 steps)</a>
+          <a href="https://github.com/Omkar-55/enterprise-agent-lab/tree/main/generative_ui_agents/incident_war_room_agent">See the code</a></div>
+        </div>
+      </article>
     </div>
-    <p class="foot">Recordings are rebuilt from the code with <code>python build.py</code> and checked in CI, so they match what the apps do today.</p>
+    <p class="foot"><b>What you're seeing:</b> recorded offline runs. Each demo was driven through the real app in mock mode (no model), and every screen
+    replays through the same A2UI renderer the live demos use. Nothing runs on a server here; to change the inputs, run a demo yourself from its code.
+    The recordings are rebuilt from the code and checked in CI.</p>
   </main>
 </body>
 </html>

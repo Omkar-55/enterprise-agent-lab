@@ -21,3 +21,14 @@ def test_every_session_plays_and_is_labelled():
         assert s["steps"] and s["greeting"]
         assert any(m.get("createSurface") for st in s["steps"] for m in st["messages"])
         assert f.stem in (HERE / "player.js").read_text(encoding="utf-8")
+
+
+def test_link_previews_have_a_title_description_and_absolute_image():
+    for page in ("index.html", "play.html"):
+        html = (HERE / page).read_text(encoding="utf-8")
+        for tag in ('property="og:title"', 'property="og:description"', 'name="twitter:card"', 'name="description"'):
+            assert tag in html, (page, tag)
+        assert 'property="og:image" content="https://' in html, page  # previews need an absolute image URL
+    assert (HERE / "img" / "og.png").stat().st_size > 10_000
+    index = (HERE / "index.html").read_text(encoding="utf-8")
+    assert index.count("See the code") == 4 and "Start with the roadmap planner" in index

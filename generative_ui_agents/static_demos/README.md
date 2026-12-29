@@ -9,6 +9,8 @@ A static, clickable version of four featured demos, for visitors who won't clone
 | [Workspace composer](../workspace_composer_agent) | Escalation desk, assign, an orders chart |
 | [Incident war room](../incident_war_room_agent) | Alerts, declare, rollback, advance the clock, redraft the status page |
 
+The landing page (`index.html`) says what the project is, suggests the roadmap planner first, and links each demo to both its recorded run and its code. Pasted into LinkedIn or Slack, either page shows a title, a one-line description and `img/og.png` (1200 × 627, drawn by `make_og.py`). The preview image uses an absolute link to the file on GitHub, because link previews ignore relative paths.
+
 ## Look at it locally
 
 ```bash

@@ -21,6 +21,19 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 KIT_FILES = ["renderer.js", "app.css"]
+REPO = "https://github.com/Omkar-55/enterprise-agent-lab"
+CODE = REPO + "/tree/main/generative_ui_agents/"
+OG_IMAGE = "https://raw.githubusercontent.com/Omkar-55/enterprise-agent-lab/main/generative_ui_agents/static_demos/img/og.png"
+TITLE = "Generative UI agents: try four enterprise demos in your browser"
+DESCRIPTION = ("AI agents that answer with an interface, not just text: a roadmap planner, a live bank reconciliation, "
+               "a screen the model writes itself and an incident war room. Recorded runs on A2UI, no install.")
+ORDER = ["roadmap_planner_agent", "bank_reconciliation_agent", "workspace_composer_agent", "incident_war_room_agent"]
+WHY = {
+    "roadmap_planner_agent": "Start here if you plan products: pin what must ship and watch what gets bumped, with the reason.",
+    "bank_reconciliation_agent": "A long job with a live screen: pause it, correct a rule in plain words, resume.",
+    "workspace_composer_agent": "The model writes the whole screen; guardrails reject a bad draft before you see it.",
+    "incident_war_room_agent": "One screen for an outage: grouped alerts, a suspect deploy, a typed-confirmation rollback.",
+}
 
 DEMOS = {
     "workspace_composer_agent": {
@@ -189,9 +202,66 @@ def build(out_dir: Path) -> None:
                                                            encoding="utf-8")
     for f in KIT_FILES:
         shutil.copyfile(ROOT / "a2ui_kit" / "web" / f, out_dir / "kit" / f)
+    write_index(out_dir)
     (out_dir / "img").mkdir(parents=True, exist_ok=True)
     for name in DEMOS:
         shutil.copyfile(ROOT / name / "docs" / "screenshot.png", out_dir / "img" / f"{name}.png")
+
+
+def meta(title: str, description: str) -> str:
+    return f"""  <title>{title}</title>
+  <meta name="description" content="{description}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{title}" />
+  <meta property="og:description" content="{description}" />
+  <meta property="og:image" content="{OG_IMAGE}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="627" />
+  <meta name="twitter:card" content="summary_large_image" />"""
+
+
+def write_index(out_dir: Path) -> None:
+    cards = []
+    for n in ORDER:
+        s = json.loads((out_dir / "sessions" / f"{n}.json").read_text(encoding="utf-8"))
+        cards.append(f"""      <article class="card{' first' if n == ORDER[0] else ''}">
+        <a href="play.html?d={n}" class="shot"><img src="img/{n}.png" alt="{s['title']} screen" loading="lazy"></a>
+        <div class="body">
+          <h2><a href="play.html?d={n}">{s['title']}</a></h2>
+          <p>{WHY[n]}</p>
+          <div class="links"><a class="go" href="play.html?d={n}">Play the recorded run ({len(s['steps'])} steps)</a>
+          <a href="{CODE}{n}">See the code</a></div>
+        </div>
+      </article>""")
+    html = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+{meta(TITLE, DESCRIPTION)}
+  <link rel="stylesheet" href="kit/app.css" />
+  <link rel="stylesheet" href="replay.css" />
+  <style>body {{ display: block; height: auto; }}</style>
+</head>
+<body>
+  <main class="gallery">
+    <p class="kicker">Generative UI agents · enterprise-agent-lab</p>
+    <h1>Agents that answer with an interface, not just text</h1>
+    <p class="intro">Each agent builds the screen the job needs (a plan, a live reconciliation, an incident room) and updates it as the work moves.
+    They speak <a href="https://a2ui.org/">A2UI</a>, Google's open protocol for agent-generated UI. Pick one below and click through; it takes about a minute.</p>
+    <p class="cta"><a class="button" href="play.html?d={ORDER[0]}">Start with the roadmap planner →</a>
+    <a href="{CODE}">All 23 demos and the code</a></p>
+    <div class="cards">
+{chr(10).join(cards)}
+    </div>
+    <p class="foot"><b>What you're seeing:</b> recorded offline runs. Each demo was driven through the real app in mock mode (no model), and every screen
+    replays through the same A2UI renderer the live demos use. Nothing runs on a server here; to change the inputs, run a demo yourself from its code.
+    The recordings are rebuilt from the code and checked in CI.</p>
+  </main>
+</body>
+</html>
+"""
+    (out_dir / "index.html").write_text(html, encoding="utf-8")
 
 
 if __name__ == "__main__":
