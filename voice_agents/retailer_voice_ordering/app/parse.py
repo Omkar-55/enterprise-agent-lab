@@ -31,6 +31,24 @@ def _num_value(tok: str) -> int | None:
     return _NUM.get(tok.lower())
 
 
+_NUMWORD = r"(\d+|" + "|".join(sorted(_NUM, key=len, reverse=True)) + r")"
+_SELF_FIX = re.compile(r"[,.]?\s*\b(?:no wait|no no|actually|sorry|i mean|nahi nahi|nahi)\b[,.]?\s*(?:make (?:that|it)\s+)?"
+                       + _NUMWORD + r"(?:\s+(?:cases?|peti|box(?:es)?))?\s*$", re.I)
+
+
+def apply_self_correction(text: str) -> str:
+    """'5 cases atta, no wait, make that 3' -> '3 cases atta': the caller fixed the number in the same breath."""
+    m = _SELF_FIX.search(text)
+    if not m:
+        return text
+    head = text[: m.start()]
+    nums = list(re.finditer(r"\b" + _NUMWORD + r"\b(?=\s+\S)", head, re.I))
+    if not nums:
+        return text
+    last = nums[-1]
+    return head[: last.start()] + m.group(1) + head[last.end():]
+
+
 def split_items(text: str) -> list[str]:
     return [p for p in _SPLIT.split(text) if p and p.strip()]
 
@@ -39,6 +57,9 @@ def parse_segment(seg: str) -> dict | None:
     """Return {'qty', 'unit': 'case'|'piece', 'phrase'} or None if there is no quantity."""
     s = seg.lower().strip()
     s = s.replace("twenty five", "25")
+    # speech-to-text often writes "four cases" as "for cases" and "two cases" as "to cases"
+    s = re.sub(rf"\bfor\s+(?={_CASE_UNITS})", "4 ", s)
+    s = re.sub(rf"\b(to|too)\s+(?={_CASE_UNITS})", "2 ", s)
     m = re.search(rf"\b(\d+|{'|'.join(sorted(_NUM, key=len, reverse=True))})\s+{_CASE_UNITS}\b", s)
     unit = "case"
     if not m:

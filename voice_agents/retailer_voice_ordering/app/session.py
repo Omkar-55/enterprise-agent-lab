@@ -34,6 +34,7 @@ class OrderCall:
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:10])
     cart: dict[str, int] = field(default_factory=dict)
     placed: dict | None = None
+    callbacks: list[dict] = field(default_factory=list)
     ended: bool = False
     turns: list[Turn] = field(default_factory=list)
     memory: dict[str, Any] = field(default_factory=dict)
@@ -54,6 +55,6 @@ class OrderCall:
     def summary(self) -> dict:
         lat = [t.latency_ms for t in self.turns]
         return {"call_id": self.id, "retailer_id": self.retailer_id, "shop": self.retailer["shop"],
-                "order": self.placed, "open_cart": dict(self.cart), "turns": len(self.turns),
+                "order": self.placed, "callbacks": self.callbacks, "open_cart": dict(self.cart), "turns": len(self.turns),
                 "tool_calls": len(self.all_tool_calls()),
                 "avg_turn_latency_ms": round(sum(lat) / len(lat), 1) if lat else 0.0}

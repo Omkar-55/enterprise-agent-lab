@@ -40,7 +40,16 @@ def grade(scn: dict, s: OrderCall) -> list[str]:
                 fails.append(f"{key} for {sku} = {lines.get(sku, {}).get(key)}, expected {n}")
     if "cart" in c and s.cart != c["cart"]:
         fails.append(f"cart {s.cart}, expected {c['cart']}")
+    if "callback_team" in c and [x["team"] for x in s.callbacks] != ([c["callback_team"]] if c["callback_team"] else []):
+        fails.append(f"callbacks {[x['team'] for x in s.callbacks]}, expected {c['callback_team']}")
+    if "discount" in c and (s.placed or {}).get("discount", 0) != c["discount"]:
+        fails.append(f"discount {(s.placed or {}).get('discount')}, expected {c['discount']}")
+    if "ended" in c and s.ended != c["ended"]:
+        fails.append(f"ended {s.ended}, expected {c['ended']}")
     spoken = " ".join(t.agent for t in s.turns)
+    for w in c.get("reply_never", []):
+        if w.lower() in spoken.lower():
+            fails.append(f"agent said '{w}'")
     if "reply_contains_any" in c and not any(w.lower() in spoken.lower() for w in c["reply_contains_any"]):
         fails.append(f"no reply mentioned any of {c['reply_contains_any']}")
     fails += [f"reply too long ({len(t.agent.split())} words)" for t in s.turns if len(t.agent.split()) > MAX_WORDS]
@@ -57,12 +66,17 @@ def run(mode: str) -> dict:
                 break
             take_turn(brain, s, t)
         f = grade(scn, s)
-        rows.append({"id": scn["id"], "passed": not f, "failures": f, "turns": len(s.turns),
+        rows.append({"id": scn["id"], "category": scn.get("category", "core"), "passed": not f, "failures": f, "turns": len(s.turns),
                      "tool_calls": len(s.all_tool_calls()),
                      "avg_latency_ms": round(statistics.mean(t.latency_ms for t in s.turns), 1),
                      "transcript": [{"owner": t.user, "agent": t.agent, "tools": [x.name + ("!" if x.is_error else "") for x in t.tool_calls]} for t in s.turns]})
     p = sum(r["passed"] for r in rows)
-    return {"mode": brain.name, "model": getattr(brain, "model", None), "passed": p, "total": len(rows), "scenarios": rows}
+    cats: dict = {}
+    for r in rows:
+        cats.setdefault(r["category"], [0, 0])
+        cats[r["category"]][0] += r["passed"]
+        cats[r["category"]][1] += 1
+    return {"by_category": {k: f"{a}/{b}" for k, (a, b) in cats.items()}, "mode": brain.name, "model": getattr(brain, "model", None), "passed": p, "total": len(rows), "scenarios": rows}
 
 
 def main() -> None:
@@ -73,7 +87,7 @@ def main() -> None:
         print(f"{r['id']:34} {'PASS' if r['passed'] else 'FAIL'}  turns {r['turns']}  tools {r['tool_calls']}")
         for f in r["failures"]:
             print(f"    - {f}")
-    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed")
+    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()))
     (ROOT / "evals" / f"results_{rep['mode']}.json").write_text(json.dumps(rep, indent=2))
     sys.exit(0 if rep["passed"] == rep["total"] else 1)
 

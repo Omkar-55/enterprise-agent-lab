@@ -30,6 +30,11 @@ TOOL_SCHEMAS = [
     {"name": "place_order",
      "description": "Place the order. Only after reading the cart total back and hearing a clear yes; set confirmed=true only then.",
      "input_schema": _obj({"confirmed": {"type": "boolean"}}, ["confirmed"])},
+    {"name": "request_callback",
+     "description": "Log a callback from the order desk for a complaint (late or short delivery, damaged goods), a discount "
+                    "request beyond the published schemes, or when the owner wants a person.",
+     "input_schema": _obj({"reason": {"type": "string"}, "team": {"type": "string", "enum": ["order_desk", "accounts", "sales"]}},
+                          ["reason", "team"])},
 ]
 
 
@@ -118,7 +123,15 @@ def place_order(s, confirmed: bool) -> dict:
     return order
 
 
-REGISTRY: dict[str, Callable[..., dict]] = {"search_catalog": search_catalog, "set_cart_line": set_cart_line,
+def request_callback(s, reason: str, team: str) -> dict:
+    if team not in ("order_desk", "accounts", "sales"):
+        raise ToolError("team must be order_desk, accounts or sales")
+    cb = {"ref": f"CB-{5100 + len(s.callbacks) + 1}", "team": team, "reason": reason[:200], "within": "2 working hours"}
+    s.callbacks.append(cb)
+    return cb
+
+
+REGISTRY: dict[str, Callable[..., dict]] = {"request_callback": request_callback, "search_catalog": search_catalog, "set_cart_line": set_cart_line,
                                             "repeat_last_order": repeat_last_order, "view_cart": view_cart,
                                             "place_order": place_order}
 

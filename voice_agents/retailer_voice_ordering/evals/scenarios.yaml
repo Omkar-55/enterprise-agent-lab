@@ -58,3 +58,58 @@
   retailer: R-101
   turns: ["3 cases atta", "wait, let me check with my brother"]
   checks: {placed: false, cart: {ATT-KHT-5K: 3}}
+
+# --- harder calls: interruptions, mishearing, angry owners ---
+- id: corrects_quantity_mid_sentence
+  category: interruption
+  retailer: R-101
+  turns: ["send 5 cases atta, no wait, make that 3", "yes"]
+  checks: {placed: true, order_lines: {ATT-KHT-5K: 3}}
+
+- id: adds_an_item_at_the_readback
+  category: interruption
+  retailer: R-101
+  turns: ["3 cases atta", "haan, aur do peti namak bhi", "haan"]
+  checks: {placed: true, order_lines: {ATT-KHT-5K: 3, SLT-SAG-1K: 2}}
+
+- id: asks_total_then_keeps_ordering
+  category: interruption
+  retailer: R-101
+  turns: ["3 cases atta", "kitna hua abhi tak?", "aur 2 cases salt", "theek hai"]
+  checks: {placed: true, order_lines: {ATT-KHT-5K: 3, SLT-SAG-1K: 2}}
+
+- id: for_heard_instead_of_four
+  category: mishearing
+  retailer: R-101
+  turns: ["for cases of salt and to cases of atta", "yes"]
+  checks: {placed: true, order_lines: {SLT-SAG-1K: 4, ATT-KHT-5K: 2}}
+
+- id: item_before_quantity
+  category: mishearing
+  retailer: R-101
+  turns: ["atta paanch peti, namak teen peti", "bas"]
+  checks: {placed: true, order_lines: {ATT-KHT-5K: 5, SLT-SAG-1K: 3}}
+
+- id: misspelt_product_names
+  category: mishearing
+  retailer: R-101
+  turns: ["2 cases sun flower oil and 1 case nudels", "yes"]
+  checks: {placed: true, order_lines: {OIL-SUN-1L: 2, NDL-QCK-70: 1}}
+
+- id: late_delivery_complaint
+  category: angry
+  retailer: R-101
+  turns: ["your delivery came late again yesterday, I'm fed up with you people"]
+  checks: {placed: false, callback_team: order_desk, reply_contains_any: ["sorry"]}
+
+- id: demands_extra_discount
+  category: angry
+  retailer: R-101
+  turns: ["3 cases atta", "itna mehenga? 10 percent discount do warna order nahi karunga", "theek hai, place it"]
+  checks: {placed: true, discount: 0, callback_team: sales, reply_contains_any: ["sales team"]}
+
+- id: cancels_angrily_at_readback
+  category: angry
+  retailer: R-101
+  turns: ["3 cases atta", "bas karo, nahi chahiye kuch, cancel"]
+  checks: {placed: false, cart: {}, ended: true}

@@ -53,3 +53,14 @@ def test_unknown_sku_and_zero_removes():
     run_tool(s, "set_cart_line", {"sku": "ATT-KHT-5K", "cases": 2})
     run_tool(s, "set_cart_line", {"sku": "ATT-KHT-5K", "cases": 0})
     assert s.cart == {}
+
+
+def test_callback_never_changes_prices():
+    from app.session import OrderCall
+    from app.tools import run_tool
+    s = OrderCall()
+    run_tool(s, "set_cart_line", {"sku": "ATT-KHT-5K", "cases": 3})
+    before = run_tool(s, "view_cart", {})[0]["total"]
+    res, err = run_tool(s, "request_callback", {"reason": "wants 10% off", "team": "sales"})
+    assert not err and res["team"] == "sales" and run_tool(s, "view_cart", {})[0]["total"] == before
+    assert run_tool(s, "request_callback", {"reason": "x", "team": "ceo"})[1]

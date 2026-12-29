@@ -9,7 +9,7 @@ items:
   - {sku: TEA-GLD-500, name: Chaiwala Gold Tea 500 g, aliases: [chaiwala gold, gold tea], case_units: 24, price: 6720, stock: 15}
   - {sku: BIS-GLU-250, name: Sunrise Glucose Biscuits 250 g, aliases: [sunrise glucose, glucose biscuits, glucose biscuit, biscuits, biscuit], case_units: 48, price: 1200, stock: 120}
   - {sku: BIS-CSH-100, name: Sunrise Cashew Cookies 100 g, aliases: [cashew cookies, cashew biscuits, cookies], case_units: 60, price: 1500, stock: 3}
-  - {sku: DET-BRT-1K, name: Brite Washing Powder 1 kg, aliases: [brite, washing powder, detergent, surf], case_units: 12, price: 1500, stock: 25}
+  - {sku: DET-BRT-1K, name: Brite Washing Powder 1 kg, aliases: [brite, washing powder, detergent], case_units: 12, price: 1500, stock: 25}
   - {sku: ATT-KHT-5K, name: Khet Fresh Atta 5 kg, aliases: [khet fresh, atta, aata, wheat flour], case_units: 4, price: 1080, stock: 60}
   - {sku: SLT-SAG-1K, name: Sagar Iodised Salt 1 kg, aliases: [sagar salt, salt, namak], case_units: 30, price: 840, stock: 80}
   - {sku: OIL-SUN-1L, name: Suryamukhi Sunflower Oil 1 litre, aliases: [suryamukhi, sunflower oil, oil, tel], case_units: 12, price: 1860, stock: 30}

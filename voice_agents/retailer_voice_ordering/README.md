@@ -54,7 +54,7 @@ pip install -r requirements.txt
 
 AGENT_MODE=mock uvicorn server:app --port 8004     # open http://localhost:8004 in Chrome or Edge
 python cli.py --mock                              # terminal version
-python evals/run_evals.py                         # 11 scripted calls
+python evals/run_evals.py                         # 20 scripted calls
 pytest -q                                         # 17 tests
 ```
 
@@ -65,6 +65,16 @@ For an LLM: `cp .env.example .env`, set `OPENROUTER_API_KEY` or `DEEPSEEK_API_KE
 ## Evals
 
 `evals/scenarios.yaml`: multi-item English with edits, a Hinglish order, repeat last order, an ambiguous brand, packets to cases, a stock shortfall, the free-case scheme, over-credit, credit hold, below minimum, and "wait, let me check" (nothing placed). Checks look at the order actually written to the books, not the wording. Offline: 11/11.
+
+Harder calls:
+
+| Group | Calls | Offline |
+|---|---|---|
+| Interruptions | "5 cases atta, no wait, make that 3", adding salt while saying yes to the read-back, asking the total halfway | 3/3 |
+| Mishearing | "for cases of salt and to cases of atta" (speech-to-text for four and two), item before quantity ("atta paanch peti"), "sun flower oil" and "nudels" | 3/3 |
+| Angry owners | a late-delivery complaint, a demand for 10% off, "bas karo, nahi chahiye, cancel" at the read-back | 3/3 |
+
+The first run of these passed 4 of 9. A correction in the same sentence was ignored (5 cases ordered), "for cases" and "to cases" weren't read as numbers, complaints and discount demands had nowhere to go, and an angry cancel left the cart open. A new `request_callback` tool sends complaints to the order desk and price demands to the sales team without changing any price. 20/20 offline now.
 
 ## PM notes
 

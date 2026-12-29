@@ -25,3 +25,10 @@ def test_alias_and_hindi_matching():
 def test_brand_only_is_ambiguous_but_specific_name_is_not():
     assert is_ambiguous(match_item("chaiwala", ITEMS))
     assert not is_ambiguous(match_item("chaiwala gold", ITEMS))
+
+
+def test_same_breath_correction_and_misheard_numbers():
+    from app.parse import apply_self_correction
+    assert apply_self_correction("send 5 cases atta, no wait, make that 3") == "send 3 cases atta"
+    assert parse_segment("for cases of salt")["qty"] == 4
+    assert parse_segment("to cases of atta")["qty"] == 2

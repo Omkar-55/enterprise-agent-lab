@@ -10,7 +10,7 @@ import time
 
 from .data import CATALOG
 from .llm import detect_provider, load_config, make_client, to_openai_tools
-from .parse import is_ambiguous, match_item, parse_segment, split_items
+from .parse import apply_self_correction, is_ambiguous, match_item, parse_segment, split_items
 from .session import OrderCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, run_tool
 
@@ -25,6 +25,9 @@ How to work:
   back-order, free cases or discount the cart shows, then ask "Shall I place it?".
 - place_order only after a clear yes, with confirmed=true. If it's refused for credit, give the numbers and
   offer to reduce the order; never promise credit extensions or discounts the cart doesn't show.
+- A complaint (late, short or damaged delivery) or a request for a person: request_callback with team order_desk,
+  apologise once, and offer to carry on with the order. A demand for a better price: tell them the published
+  schemes, request_callback with team sales, and don't change any price.
 - Speak briefly (under 40 words), amounts as "12,340 rupees", no SKUs or lists. Reply in the owner's language mix."""
 
 _YES = re.compile(r"\b(yes|yeah|haan|ha|ok|okay|theek hai|thik hai|place it|confirm|go ahead|done|kar do|bhej do)\b", re.I)
@@ -33,6 +36,10 @@ _REPEAT = re.compile(r"\b(same as last|last order|repeat|pichhli baar|pichla ord
 _REMOVE = re.compile(r"\b(remove|hatao|hata do|delete|drop|no more)\b", re.I)
 _CHANGE = re.compile(r"\b(make it|change|instead|badal)\b", re.I)
 _READ = re.compile(r"\b(read back|what'?s in|cart|total|kitna hua|how much)\b", re.I)
+_COMPLAINT = re.compile(r"\b(late again|came late|always late|fed up|complain\w*|damaged|short delivery|missing|"
+                        r"short supply|kam aaya|der se|manager|real person|insaan)\b", re.I)
+_DISCOUNT = re.compile(r"\b(discount|mehenga|mehnga|rate kam|kam karo|cheaper|better (price|rate)|too expensive)\b", re.I)
+_CANCEL_ALL = re.compile(r"\b(cancel|nahi chahiye|kuch nahi|forget it|rehne do|chhodo)\b", re.I)
 _DONE = re.compile(r"\b(that'?s all|that is all|bas|itna hi|place the order|order kar do|finish)\b", re.I)
 
 
@@ -130,6 +137,7 @@ class MockBrain:
             tail = " ".join(notes) or "Anything else, or shall I place it?"
             return f"{prefix}{readback(cart)} {tail}".strip(), calls
 
+        text = apply_self_correction(text)
         low = text.lower()
         if s.placed:
             return f"Your order {s.placed['order_id']} is placed. Anything else?", calls
@@ -148,6 +156,23 @@ class MockBrain:
                 cart, _ = call("set_cart_line", sku=pick["sku"], cases=cur + m.pop("pending_qty"))
                 return ask_confirm(cart, "Got it. ")
             return f"Sorry, which one: {opts[0]['name']} or {opts[1]['name']}?", calls
+
+        if _COMPLAINT.search(low):
+            res, _ = call("request_callback", reason=text[:200], team="order_desk")
+            tail = " Shall I go ahead with your order meanwhile?" if s.cart else " Would you like to place an order meanwhile?"
+            return (f"I'm sorry about that. I've asked the order desk to call you back within 2 working hours to sort it out.{tail}"), calls
+        if _DISCOUNT.search(low):
+            res, _ = call("request_callback", reason=("Pricing request: " + text)[:200], team="sales")
+            offers = "; ".join(x["text"] for x in CATALOG["schemes"])
+            m["awaiting"] = "confirm" if s.cart else m.get("awaiting")
+            tail = " Shall I place the order at today's price?" if s.cart else ""
+            return (f"I can't change prices on this line. Today's offers are: {offers}. "
+                    f"I've asked our sales team to call you about pricing.{tail}"), calls
+        if _CANCEL_ALL.search(low) and not any(x["score"] >= 0.7 for x in match_item(re.sub(_CANCEL_ALL, " ", low), s.books.items)):
+            for sku in list(s.cart):
+                call("set_cart_line", sku=sku, cases=0)
+            s.ended = True
+            return "Okay, I've cancelled it. Nothing is ordered. Call us whenever you need anything.", calls
 
         if _REPEAT.search(low):
             cart, _ = call("repeat_last_order")
