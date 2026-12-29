@@ -123,7 +123,7 @@ export class A2uiRenderer {
       el.setAttribute("role", "region");
       el.setAttribute("aria-label", b.surfaceId.replace(/[-_]\d+$/, "").replace(/[-_]/g, " "));
       const s = { id: b.surfaceId, el, catalogId: b.catalogId, sendDataModel: !!b.sendDataModel, components: new Map(), data: structuredClone(b.dataModel || {}), refreshers: [],
-        fnCache: new Map(), fnLast: new Map(), fnBusy: new Set(), fnQueued: new Map() };
+        fnCache: new Map(), fnLast: new Map(), fnBusy: new Set(), fnQueued: new Map(), openTabs: new Map() };
       this.surfaces.set(b.surfaceId, s);
       (b.components || []).forEach((c) => s.components.set(c.id, c));
       this.render(s);
@@ -327,6 +327,7 @@ export class A2uiRenderer {
         body.tabIndex = 0;
         const tabs = [];
         const select = (i, focus) => {
+          s.openTabs?.set(uid, i); // survives re-renders, so a data update doesn't bounce you back to the first tab
           tabs.forEach((x, j) => { const on = j === i; x.classList.toggle("on", on); x.setAttribute("aria-selected", String(on)); x.tabIndex = on ? 0 : -1; });
           body.setAttribute("aria-labelledby", tabs[i].id);
           body.replaceChildren(this.node(s, c.tabs[i].child, base, seen));
@@ -336,6 +337,7 @@ export class A2uiRenderer {
           const b = mk("button", "a2ui-tab");
           b.type = "button";
           b.id = `${uid}-tab-${i}`;
+          b.dataset.key = b.id;
           b.setAttribute("role", "tab");
           b.setAttribute("aria-controls", body.id);
           this.bindText(s, b, t.title, base);
@@ -350,7 +352,7 @@ export class A2uiRenderer {
           tabs.push(b);
           bar.append(b);
         });
-        if (tabs.length) select(0, false);
+        if (tabs.length) select(Math.min(s.openTabs?.get(uid) ?? 0, tabs.length - 1), false);
         e.append(bar, body);
         return e;
       }

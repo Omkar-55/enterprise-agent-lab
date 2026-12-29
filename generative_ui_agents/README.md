@@ -1,6 +1,6 @@
 # Generative UI agents
 
-Agents that answer with **interface, not just text**: forms, dashboards, approval cards, war rooms and planning screens built for the person in front of them, and updated in place as the work moves. Twenty-two enterprise use cases, from insurance claims to incident response to contract review, including two whose screens update live while a long job runs. Three of them also run as MCP servers you can add to an MCP client on your own laptop ([below](#use-as-mcp-servers)). All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
+Agents that answer with **interface, not just text**: forms, dashboards, approval cards, war rooms and planning screens built for the person in front of them, and updated in place as the work moves. Twenty-three enterprise use cases, from insurance claims to incident response to contract review, including two whose screens update live while a long job runs. Three of them also run as MCP servers you can add to an MCP client on your own laptop ([below](#use-as-mcp-servers)). All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
 
 ## Start here
 
@@ -12,6 +12,7 @@ Short on time? Open these three first. Each shows a different side of generative
 | <img src="./incident_war_room_agent/docs/screenshot.png" width="260" alt="Incident war room"> | [Incident war room](./incident_war_room_agent) | One live screen for an outage: the agent groups alerts and runs read-only checks, people run the rollback, and every new signal updates the screens already open. **Scenario eval:** 12 of 12 alert scenarios and 6 of 6 held-out ones grouped with the right suspect |
 | <img src="./bank_reconciliation_agent/docs/screenshot.png" width="260" alt="Bank reconciliation paused after a rule was added"> | [Bank reconciliation](./bank_reconciliation_agent) | A long month-end run whose screen updates live, batch by batch. Pause it, correct a rule in plain words ("allow up to ₹50 short as bank charges"), watch earlier exceptions get checked again, and resume. Possible duplicate payments are never matched automatically. **Run:** 41 of 47 lines matched with three corrections, against 32 with none |
 | [Vendor due diligence](./vendor_due_diligence_agent) | Third-party risk and procurement | **Live updates:** ten checks stream evidence with sources as it's found; a possible sanctions match goes to a person while the run continues; documents received resolve findings; recommendation and conditions | 8122 |
+| [Roadmap planner](./roadmap_planner_agent) | Product management | Customer signals grouped into a backlog, RICE-scored and fitted to each team's capacity; pin, defer or change capacity in words and see what got bumped and why; approve for a stakeholder update draft | 8123 |
 
 Every demo folder has a screenshot at the top of its README, taken from the running app. These three also have a short GIF of the demo in use.
 
@@ -111,7 +112,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 182 Python tests across the twenty-two demos (mock mode plus scripted fake models for the LLM paths), 26 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and four MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-two servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium. On Dec 29 every demo was walked as a first-time visitor at desktop and phone width (390 px): no horizontal scrolling, example chips send on one click, and a greeting that matches no case gets a hint instead of an empty screen.
+- **Tested in a sandbox:** 188 Python tests across the twenty-three demos (mock mode plus scripted fake models for the LLM paths), 27 browser tests in jsdom (A2UI renderer, keyboard and screen-reader checks, and four MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty-three servers started and answered real HTTP requests; the two live-updating demos were also driven in headless Chromium. On Dec 29 every demo was walked as a first-time visitor at desktop and phone width (390 px): no horizontal scrolling, example chips send on one click, a greeting that matches no case gets a hint instead of an empty screen, and the open tab stays open when the screen updates.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roadmap planner agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Roadmap planner agent</h1>
+      <div class="sub">Customer signals from support, sales and interviews grouped into a backlog, scored, and fitted to each team's capacity for the quarter. Pin, defer or change capacity and see what gets bumped and why. Nothing is sent.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Plan next quarter">Plan next quarter</button>
+          <button data-example="We must ship SSO this quarter for the Northwind deal">Must ship SSO</button>
+          <button data-example="Mobile loses one engineer in February">Mobile loses an engineer</button>
+          <button data-example="Weigh revenue more">Weigh revenue more</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="Plan the quarter, or tell me what changed" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>

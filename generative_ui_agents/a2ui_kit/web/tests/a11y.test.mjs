@@ -101,3 +101,13 @@ test("all focusable controls are reachable by keyboard (none removed from the ta
     }
   }
 });
+
+test("the open tab survives a data update (live screens don't bounce back to the first tab)", () => {
+  const { r, body } = render("fixture_sales_insight.json");
+  const tabs = () => [...body.querySelectorAll("[role=tab]")];
+  tabs()[1].click();
+  const sid = body.querySelector(".a2ui-surface").dataset.surfaceId;
+  r.process([{ version: "1.0", updateDataModel: { surfaceId: sid, path: "/kpi/total", value: "₹2.00 Cr" } }]);
+  assert.equal(tabs()[1].getAttribute("aria-selected"), "true");
+  assert.ok(body.querySelector("[role=tabpanel] .a2ui-table"));
+});
