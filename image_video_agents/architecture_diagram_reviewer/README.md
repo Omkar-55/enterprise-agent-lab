@@ -2,7 +2,7 @@
 
 Give it an architecture diagram: a draw.io or slide export, or a whiteboard photo. The model **reads it into a typed graph** of components, zones, replicas and labelled connections. Then **rules in code** find design risks: a database reachable from the public zone, plain HTTP across a trust boundary, no authentication in front of the services, customer data sent to a third-party LLM with no redaction, single points of failure, and no monitoring. It also redraws the graph as Mermaid, so the reviewer can check what the model read.
 
-![Draft design (top) and reviewed design (bottom)](samples/loan_assistant_A.png)
+![The draft design the sample review runs on](samples/loan_assistant_A.png)
 
 > **Status:** runs end to end in mock mode and in the offline tests. It has **not yet been run against a live model**; that needs a `DEEPSEEK_API_KEY` (see Run it).
 
