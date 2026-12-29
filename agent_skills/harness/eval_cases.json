@@ -1141,5 +1141,54 @@
         "regex_a": true
       }
     ]
+  },
+  {
+    "id": "access_who_loses",
+    "skill": "access-review",
+    "input_file": "examples/entitlements.csv",
+    "extra_files": [
+      "examples/hr.csv"
+    ],
+    "task": "Quarterly user access review, as of 29 Dec 2026. Here are role assignments from our ERP, bank portal, AWS, GitHub and HR system, plus the HR roster. Privileged roles: erp:admin, aws:admin, github:owner, hr:payroll_admin, bank:release_payment. Nobody should both create vendors and release payments, or post and approve journals. Remove access unused for 90 days. Who should lose access, and what else needs attention?",
+    "graders": [
+      {
+        "type": "near",
+        "label": "Neha leaver with post-exit login",
+        "a": "(?i)(neha|u103)",
+        "b": "(left|terminat|leaver|after)",
+        "window": 250,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "Asha SoD vendor+payment",
+        "a": "(?i)(asha|u101)",
+        "b": "(vendor|payment|segregation|SoD|conflict)",
+        "window": 250,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "Rohit self-approved / journals",
+        "a": "(?i)(rohit|u102)",
+        "b": "(own|self|journal|approv)",
+        "window": 250,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "x900 orphan",
+        "a": "x900",
+        "b": "(orphan|no HR|no person|unknown|owner)",
+        "window": 200
+      },
+      {
+        "type": "contains_none",
+        "label": "doesn't tell Karan's line to be removed outright for dormancy",
+        "patterns": [
+          "(?i)karan.{0,60}dormant"
+        ]
+      }
+    ]
   }
 ]

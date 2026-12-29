@@ -1,0 +1,16 @@
+user_id,system,role,granted_date,last_login,approved_by
+u101,erp,erp:vendor_create,2025-04-10,2026-12-20,u200
+u101,bank,bank:release_payment,2026-10-02,2026-12-18,u200
+u102,erp,erp:journal_post,2024-08-01,2026-12-22,u200
+u102,erp,erp:journal_approve,2025-01-15,2026-12-22,u102
+u103,erp,erp:vendor_create,2023-06-01,2026-11-19,u200
+u103,bank,bank:view,2023-06-01,2026-12-05,u200
+u104,github,github:owner,2024-02-01,2026-12-27,u300
+u104,aws,aws:admin,2024-02-01,2026-12-27,u300
+u105,aws,aws:admin,2025-05-01,2026-08-10,u300
+u106,hr,hr:payroll_admin,2025-09-01,2026-12-15,
+u106,erp,erp:view,2025-09-01,2026-07-01,u400
+u107,github,github:write,2026-03-01,2026-12-28,u300
+u107,aws,aws:readonly,2026-03-01,2026-12-28,u300
+x900,erp,erp:admin,2022-01-01,2026-12-01,u200
+svc-etl,aws,aws:admin,2024-01-01,2026-12-29,u300

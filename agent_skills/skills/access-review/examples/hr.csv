@@ -1,0 +1,12 @@
+user_id,name,status,termination_date,department,manager_id
+u101,Asha Menon,active,,Finance,u200
+u102,Rohit Bansal,active,,Finance,u200
+u103,Neha Joshi,terminated,2026-11-20,Finance,u200
+u104,Karan Shah,active,,Engineering,u300
+u105,Pooja Reddy,leave,,Engineering,u300
+u106,Imran Qureshi,active,,People,u400
+u107,Divya Nair,active,,Engineering,u300
+u200,Sanjay Kulkarni,active,,Finance,u500
+u300,Leela Das,active,,Engineering,u500
+u400,Farah Khan,active,,People,u500
+u500,Vivek Arora,active,,Leadership,

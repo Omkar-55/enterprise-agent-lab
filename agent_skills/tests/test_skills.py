@@ -1185,3 +1185,48 @@ def test_no_test_helper_is_defined_twice():
         elif isinstance(n, ast.Assign):
             seen.update(t.id for t in n.targets if isinstance(t, ast.Name))
     assert [k for k, v in seen.items() if v > 1] == []
+
+
+# ---------- access review ----------
+acc = load("access-review", "access_review.py")
+ACC_POL = json.loads((SKILLS / "access-review/assets/access_policy.json").read_text())
+
+
+def _acc_ent(u, role, last="2026-12-20", appr="m1"):
+    return {"user_id": u, "system": role.split(":")[0], "role": role, "granted_date": "2026-01-01",
+            "last_login": last, "approved_by": appr}
+
+
+def _acc_hr(u, status="active", td="", mgr="m1"):
+    return {"user_id": u, "name": u.upper(), "status": status, "termination_date": td, "department": "x", "manager_id": mgr}
+
+
+def _acc_codes(res):
+    return {(f["code"], f["user_id"]) for f in res["findings"]}
+
+
+def test_access_leaver_login_after_exit_and_orphan():
+    r = acc.review([_acc_ent("a", "erp:view", last="2026-12-02"), _acc_ent("ghost", "erp:view"), _acc_ent("svc-x", "aws:admin")],
+                   [_acc_hr("a", "terminated", "2026-12-01")], ACC_POL, acc.date(2026, 12, 29))
+    c = _acc_codes(r)
+    assert ("TERMINATED_ACTIVE", "a") in c and ("ORPHAN_ACCOUNT", "ghost") in c and ("SERVICE_ACCOUNT", "svc-x") in c
+    assert "security incident" in next(f["detail"] for f in r["findings"] if f["code"] == "TERMINATED_ACTIVE")
+
+
+def test_access_sod_case_insensitive_and_not_for_leavers():
+    ents = [_acc_ent("a", "ERP:Vendor_Create"), _acc_ent("a", "bank:release_payment"),
+            _acc_ent("b", "erp:vendor_create"), _acc_ent("b", "bank:release_payment")]
+    r = acc.review(ents, [_acc_hr("a"), _acc_hr("b", "terminated", "2026-10-01")], ACC_POL, acc.date(2026, 12, 29))
+    assert ("SOD_CONFLICT", "a") in _acc_codes(r) and ("SOD_CONFLICT", "b") not in _acc_codes(r)
+
+
+def test_access_dormant_self_approved_and_unapproved_privileged():
+    ents = [_acc_ent("a", "erp:view", last="2026-09-01"), _acc_ent("a", "erp:journal_approve", appr="a"), _acc_ent("a", "aws:admin", appr="")]
+    c = _acc_codes(acc.review(ents, [_acc_hr("a")], ACC_POL, acc.date(2026, 12, 29)))
+    assert {("DORMANT", "a"), ("SELF_APPROVED", "a"), ("PRIVILEGED_NO_APPROVAL", "a")} <= c
+
+
+def test_access_packets_go_to_manager_or_security():
+    r = acc.review([_acc_ent("a", "erp:view"), _acc_ent("ghost", "erp:view")], [_acc_hr("a", mgr="boss")], ACC_POL, acc.date(2026, 12, 29))
+    pk = {p["reviewer"]: p for p in r["packets"]}
+    assert pk["boss"]["lines"][0]["recommended"] == "keep" and pk["security team"]["to_revoke"] == 1

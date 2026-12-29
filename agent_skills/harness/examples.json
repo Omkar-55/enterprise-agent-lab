@@ -506,5 +506,18 @@
       "examples/reps.csv"
     ],
     "exit": 1
+  },
+  {
+    "id": "access_review",
+    "skill": "access-review",
+    "args": [
+      "scripts/access_review.py",
+      "examples/entitlements.csv",
+      "--hr",
+      "examples/hr.csv",
+      "--as-of",
+      "2026-12-29"
+    ],
+    "exit": 1
   }
 ]

@@ -75,7 +75,7 @@ health with receivables into one plan per account.
 
 ## All skills
 
-26 skills so far, grouped by the team that would use them.
+27 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -127,6 +127,7 @@ health with receivables into one plan per account.
 |---|---|---|---|
 | [contract-obligations](skills/contract-obligations) | Renewal deadlines and obligations across vendor contracts | Notice deadlines (including already-missed ones that roll to the next term), escalations, recurring deliverables; every key value checked against a verbatim quote from the contract | Reading the clauses into the schema, flagging unclear terms for legal |
 | [soc2-evidence-check](skills/soc2-evidence-check) | Are we ready for the SOC 2 auditor? | Expected periods per control, missing or late evidence, evidence dated before its period, missing or self approval, leavers with access not removed in time | Fixes per finding, exceptions worded honestly, never backdating |
+| [access-review](skills/access-review) | Who should lose access, and what each manager must certify | Leavers with access (and logins after leaving), orphan and service accounts, SoD conflict pairs, self-approved and unapproved privileged roles, dormant access, one packet per manager | Outcome for each SoD conflict, wording for managers, what to escalate to security |
 
 More are planned in this folder through early January 2027 (see the roadmap at
 the end).
@@ -138,7 +139,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 245 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, commission tiers and clawbacks, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 253 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -499,6 +500,16 @@ The average hasn't moved (interval spans 0), but the new retriever drops every e
 - **Chitra:** joined 16 Nov, so quota is halved; INR 1.5 lakh draw recovered.
 - **Fix before payroll:** D-4110 splits add up to 80%; a deal credited to someone not on the rep list; a January deal is out of period.
 
+### access-review
+
+**Before:** 15 role assignments across ERP, bank portal, AWS, GitHub and HR systems, plus the HR roster (synthetic).
+**After:** 6 high findings and 4 review packets.
+
+- **Leaver:** Neha left on 20 Nov, still holds two roles and logged in to the bank portal on 5 Dec: a possible security incident.
+- **SoD conflict:** Asha can create vendors and release payments.
+- **Self-approval:** Rohit posts and approves journals, and approved his own access.
+- **Orphan account:** an ERP admin account belongs to no one in HR.
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -557,7 +568,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (245 tests, no network):** every script on every example
+- **Tested here (253 tests, no network):** every script on every example
   against saved output; both workflows' decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; edge cases per skill (SLA clocks across weekends and
@@ -567,7 +578,7 @@ Design choices that matter for enterprise use:
   that it rejects a bad skill; and the eval harness end to end with a mock model.
 - **Not yet run with a live model:** the model's own part (labelling tickets,
   writing memos and PRDs, extracting contract terms, writing eval cases and
-  SQL). `harness/skill_eval.py` has 28 cases ready for any OpenAI-compatible
+  SQL). `harness/skill_eval.py` has 29 cases ready for any OpenAI-compatible
   API; results will be published here once run.
 - All data in `examples/` is synthetic. Names, companies and amounts are made up.
 
@@ -599,6 +610,7 @@ agent_skills/
 │   ├── soc2-evidence-check/          SKILL.md, scripts/evidence_check.py, references/auditor_expectations.md, assets/controls.json, examples/
 │   ├── demand-forecast-backtest/     SKILL.md, scripts/backtest.py, references/reading_a_backtest.md, assets/backtest_policy.json, examples/
 │   ├── rag-retrieval-eval/           SKILL.md, scripts/retrieval_eval.py, references/retrieval_metrics.md, examples/
+│   ├── access-review/                SKILL.md, scripts/access_review.py, references/review_guide.md, assets/access_policy.json, examples/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
 ├── workflows/                    skills chained into one job: weekly-payment-run, account-review
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py

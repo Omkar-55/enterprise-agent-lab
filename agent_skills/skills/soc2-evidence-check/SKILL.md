@@ -1,6 +1,6 @@
 ---
 name: soc2-evidence-check
-description: Audit-readiness check of SOC 2 (or ISO 27001 style) control evidence for an observation window. Matches an evidence index against the control set and flags missing monthly, quarterly or annual evidence, late collection, evidence dated before its period, missing approvers, self-approval (segregation of duties), unapproved items, and leavers whose access was removed late or never. Use when a user shares an evidence tracker, control matrix, or termination and access-removal logs and asks whether they are ready for a SOC 2 audit, what the auditor will flag, or what to fix before fieldwork.
+description: Audit-readiness check of SOC 2 (or ISO 27001 style) control evidence for an observation window. Matches an evidence index against the control set and flags missing monthly, quarterly or annual evidence, late collection, evidence dated before its period, missing approvers, self-approval (segregation of duties), unapproved items, and leavers whose access was removed late or never. Use when a user shares an evidence tracker, control matrix, or termination and access-removal logs and asks whether they are ready for a SOC 2 audit, what the auditor will flag, or what to fix before fieldwork. For reviewing who holds which access and SoD conflicts, use access-review.
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only).
 metadata:

@@ -1,0 +1,248 @@
+{
+  "as_of": "2026-12-29",
+  "summary": {
+    "accounts": 9,
+    "entitlements": 15,
+    "high": 6,
+    "medium": 4,
+    "low": 2,
+    "recommended_revocations": 5
+  },
+  "findings": [
+    {
+      "severity": "high",
+      "code": "ORPHAN_ACCOUNT",
+      "user_id": "x900",
+      "role": "erp:admin",
+      "detail": "no HR record for this account",
+      "recommended": "revoke"
+    },
+    {
+      "severity": "high",
+      "code": "SELF_APPROVED",
+      "user_id": "u102",
+      "role": "erp:journal_approve",
+      "detail": "access approved by the person who holds it",
+      "recommended": "decide"
+    },
+    {
+      "severity": "high",
+      "code": "SOD_CONFLICT",
+      "user_id": "u101",
+      "role": "erp:vendor_create + bank:release_payment",
+      "detail": "holds erp:vendor_create and bank:release_payment: a person can create a vendor and pay it",
+      "recommended": "decide"
+    },
+    {
+      "severity": "high",
+      "code": "SOD_CONFLICT",
+      "user_id": "u102",
+      "role": "erp:journal_post + erp:journal_approve",
+      "detail": "holds erp:journal_post and erp:journal_approve: a person can post and approve their own journal entries",
+      "recommended": "decide"
+    },
+    {
+      "severity": "high",
+      "code": "TERMINATED_ACTIVE",
+      "user_id": "u103",
+      "role": "erp:vendor_create",
+      "detail": "Neha Joshi left on 2026-11-20",
+      "recommended": "revoke"
+    },
+    {
+      "severity": "high",
+      "code": "TERMINATED_ACTIVE",
+      "user_id": "u103",
+      "role": "bank:view",
+      "detail": "Neha Joshi left on 2026-11-20; last login 2026-12-05, after leaving: treat as a possible security incident",
+      "recommended": "revoke"
+    },
+    {
+      "severity": "medium",
+      "code": "DORMANT",
+      "user_id": "u105",
+      "role": "aws:admin",
+      "detail": "no login for 141 days",
+      "recommended": "revoke"
+    },
+    {
+      "severity": "medium",
+      "code": "DORMANT",
+      "user_id": "u106",
+      "role": "erp:view",
+      "detail": "no login for 181 days",
+      "recommended": "revoke"
+    },
+    {
+      "severity": "medium",
+      "code": "PRIVILEGED_NO_APPROVAL",
+      "user_id": "u106",
+      "role": "hr:payroll_admin",
+      "detail": "privileged role with no approver on record",
+      "recommended": "decide"
+    },
+    {
+      "severity": "medium",
+      "code": "SOD_CONFLICT",
+      "user_id": "u104",
+      "role": "github:owner + aws:admin",
+      "detail": "holds github:owner and aws:admin: a person can change code and production with no second person",
+      "recommended": "decide"
+    },
+    {
+      "severity": "low",
+      "code": "LEAVE_PRIVILEGED",
+      "user_id": "u105",
+      "role": "aws:admin",
+      "detail": "Pooja Reddy is on leave with a privileged role",
+      "recommended": "decide"
+    },
+    {
+      "severity": "low",
+      "code": "SERVICE_ACCOUNT",
+      "user_id": "svc-etl",
+      "role": "aws:admin",
+      "detail": "service account: needs a named owner and a key rotation date",
+      "recommended": "decide"
+    }
+  ],
+  "packets": [
+    {
+      "reviewer": "security team",
+      "reviewer_name": "security team",
+      "lines": [
+        {
+          "user_id": "svc-etl",
+          "name": "",
+          "role": "aws:admin",
+          "recommended": "decide",
+          "why": "SERVICE_ACCOUNT: service account: needs a named owner and a key rotation date"
+        },
+        {
+          "user_id": "x900",
+          "name": "",
+          "role": "erp:admin",
+          "recommended": "revoke",
+          "why": "ORPHAN_ACCOUNT: no HR record for this account"
+        }
+      ],
+      "to_revoke": 1,
+      "to_decide": 1
+    },
+    {
+      "reviewer": "u200",
+      "reviewer_name": "Sanjay Kulkarni",
+      "lines": [
+        {
+          "user_id": "u101",
+          "name": "Asha Menon",
+          "role": "erp:vendor_create",
+          "recommended": "decide",
+          "why": "SOD_CONFLICT: holds erp:vendor_create and bank:release_payment: a person can create a vendor and pay it"
+        },
+        {
+          "user_id": "u101",
+          "name": "Asha Menon",
+          "role": "bank:release_payment",
+          "recommended": "decide",
+          "why": "SOD_CONFLICT: holds erp:vendor_create and bank:release_payment: a person can create a vendor and pay it"
+        },
+        {
+          "user_id": "u102",
+          "name": "Rohit Bansal",
+          "role": "erp:journal_post",
+          "recommended": "decide",
+          "why": "SOD_CONFLICT: holds erp:journal_post and erp:journal_approve: a person can post and approve their own journal entries"
+        },
+        {
+          "user_id": "u102",
+          "name": "Rohit Bansal",
+          "role": "erp:journal_approve",
+          "recommended": "decide",
+          "why": "SELF_APPROVED: access approved by the person who holds it; SOD_CONFLICT: holds erp:journal_post and erp:journal_approve: a person can post and approve their own journal entries"
+        },
+        {
+          "user_id": "u103",
+          "name": "Neha Joshi",
+          "role": "erp:vendor_create",
+          "recommended": "revoke",
+          "why": "TERMINATED_ACTIVE: Neha Joshi left on 2026-11-20"
+        },
+        {
+          "user_id": "u103",
+          "name": "Neha Joshi",
+          "role": "bank:view",
+          "recommended": "revoke",
+          "why": "TERMINATED_ACTIVE: Neha Joshi left on 2026-11-20; last login 2026-12-05, after leaving: treat as a possible security incident"
+        }
+      ],
+      "to_revoke": 2,
+      "to_decide": 4
+    },
+    {
+      "reviewer": "u300",
+      "reviewer_name": "Leela Das",
+      "lines": [
+        {
+          "user_id": "u104",
+          "name": "Karan Shah",
+          "role": "github:owner",
+          "recommended": "decide",
+          "why": "SOD_CONFLICT: holds github:owner and aws:admin: a person can change code and production with no second person"
+        },
+        {
+          "user_id": "u104",
+          "name": "Karan Shah",
+          "role": "aws:admin",
+          "recommended": "decide",
+          "why": "SOD_CONFLICT: holds github:owner and aws:admin: a person can change code and production with no second person"
+        },
+        {
+          "user_id": "u105",
+          "name": "Pooja Reddy",
+          "role": "aws:admin",
+          "recommended": "revoke",
+          "why": "DORMANT: no login for 141 days; LEAVE_PRIVILEGED: Pooja Reddy is on leave with a privileged role"
+        },
+        {
+          "user_id": "u107",
+          "name": "Divya Nair",
+          "role": "github:write",
+          "recommended": "keep",
+          "why": ""
+        },
+        {
+          "user_id": "u107",
+          "name": "Divya Nair",
+          "role": "aws:readonly",
+          "recommended": "keep",
+          "why": ""
+        }
+      ],
+      "to_revoke": 1,
+      "to_decide": 2
+    },
+    {
+      "reviewer": "u400",
+      "reviewer_name": "Farah Khan",
+      "lines": [
+        {
+          "user_id": "u106",
+          "name": "Imran Qureshi",
+          "role": "hr:payroll_admin",
+          "recommended": "decide",
+          "why": "PRIVILEGED_NO_APPROVAL: privileged role with no approver on record"
+        },
+        {
+          "user_id": "u106",
+          "name": "Imran Qureshi",
+          "role": "erp:view",
+          "recommended": "revoke",
+          "why": "DORMANT: no login for 181 days"
+        }
+      ],
+      "to_revoke": 1,
+      "to_decide": 1
+    }
+  ]
+}
