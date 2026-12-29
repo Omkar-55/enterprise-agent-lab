@@ -846,3 +846,48 @@ def test_wr_example_story():
     res = wr.check(wr.read(ex / "roster.csv"), wr.read(ex / "staff.csv"), json.loads((SKILLS / "workforce-roster-check/assets/rules.json").read_text()))
     assert {(g["date"], g["shift"]) for g in res["coverage_gaps"]} == {("2027-01-07", "morning"), ("2027-01-09", "evening")}
     assert res["overtime_cost_total"] == 6240
+
+
+# ---------- KYC file review ----------
+ky = load("kyc-file-review", "kyc_review.py")
+KY_REQ = json.loads((SKILLS / "kyc-file-review/assets/requirements.json").read_text())
+
+
+def _kyc(c, as_of="2026-12-29"):
+    from datetime import date
+    return ky.review_file(c, KY_REQ, date.fromisoformat(as_of))
+
+
+def _ind(**kw):
+    base = {"customer_id": "X", "segment": "individual", "risk": "low", "name": "Asha Rao", "last_kyc_date": "2020-01-01",
+            "documents": [{"type": "aadhaar", "name": "Asha Rao", "dob": "1990-01-01", "verified": True},
+                          {"type": "pan", "name": "Asha Rao", "dob": "1990-01-01", "verified": True},
+                          {"type": "photograph", "verified": True}]}
+    base.update(kw)
+    return base
+
+
+def test_ky_complete_file():
+    assert _kyc(_ind())["status"] == "complete"
+
+
+def test_ky_periodic_update_by_risk():
+    assert "PERIODIC_UPDATE_OVERDUE" in {f["code"] for f in _kyc(_ind(risk="high"))["findings"]}  # 2020 + 2 years
+    assert _kyc(_ind(risk="low"))["next_periodic_update"] == "2030-01-01"
+
+
+def test_ky_name_variants():
+    c = _ind()
+    c["documents"][1]["name"] = "Asha R Rao"
+    f = [x for x in _kyc(c)["findings"] if x["code"] == "NAME_MISMATCH"][0]
+    assert f["severity"] == "action"
+    c["documents"][1]["name"] = "Vikram Shah"
+    assert [x for x in _kyc(c)["findings"] if x["code"] == "NAME_MISMATCH"][0]["severity"] == "blocking"
+
+
+def test_ky_beneficial_owner_threshold():
+    c = {"customer_id": "Y", "segment": "private_company", "risk": "low", "name": "Acme Pvt Ltd", "last_kyc_date": "2025-01-01",
+         "beneficial_owners": [{"name": "A", "stake_pct": 90, "kyc_on_file": True}, {"name": "B", "stake_pct": 10, "kyc_on_file": False}],
+         "documents": [{"type": t, "verified": True} for t in ["certificate_of_incorporation", "moa_aoa", "pan", "board_resolution", "beneficial_owner_declaration"]]}
+    codes = [f["code"] for f in _kyc(c)["findings"]]
+    assert codes == ["BO_WITHOUT_KYC"]  # 10% is at the threshold

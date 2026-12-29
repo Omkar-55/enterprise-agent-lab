@@ -14,7 +14,7 @@ The skills have not yet been run end to end with a live model; the
 with/without-skill comparison below is ready to run but has no published
 results yet.
 
-19 skills so far, grouped by the team that would use them.
+20 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -24,6 +24,7 @@ results yet.
 | [financial-ratio-review](skills/financial-ratio-review) | Credit or supplier-risk note from 3 years of financials | Margins, ROCE, leverage, coverage, DSCR, DSO/DIO/DPO, cash conversion, FCF; green/amber/red vs sector bands; adverse trends | The story that connects the ratios, questions for management |
 | [invoice-three-way-match](skills/invoice-three-way-match) | Accounts payable: which invoices are safe to pay | PO vs receipt vs invoice per line, cumulative billing, price/tax tolerance, duplicate numbers in any format, amount at risk | Explaining holds, spotting fraud patterns, vendor queries |
 | [vendor-onboarding-checks](skills/vendor-onboarding-checks) | New Indian vendors: create, review or reject? | PAN and GSTIN structure and check digit, PAN inside GSTIN, holder type, state, IFSC, account holder name, Udyam 45-day rule, duplicates and watchlist (fuzzy) | Explaining each hold and what document to ask for |
+| [kyc-file-review](skills/kyc-file-review) | Which KYC files are incomplete, stale or inconsistent? | Required document categories per segment, expiry, verification, name and DOB mismatches, periodic update by risk, beneficial owners above threshold | Judging spelling variants vs identity issues, the request list per customer |
 
 **Customer and revenue**
 
@@ -70,7 +71,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 131 tests: goldens, statistics and formulas, anomaly detection, checksums, data contracts, scoring, token pricing, rostering rules, time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, eval harness
+python3 -m pytest -q tests                       # 136 tests: goldens, statistics and formulas, anomaly detection, checksums, data contracts, scoring, token pricing, rostering and KYC rules, time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -349,6 +350,19 @@ The lint passes the finished notes and fails a draft with "PAY-1182, #821", "Ref
 | Imran | Seven days in a row, 56 hours |
 | Overtime | 16 hours, INR 6,240 at double pay |
 
+### kyc-file-review
+
+**Before:** six synthetic customer files (individuals, a sole proprietor, a company).
+**After** (29 Dec 2026): 1 complete, 1 action needed, 4 blocked.
+
+| File | Why |
+|---|---|
+| CU-202, high risk | Dates of birth differ between passport and PAN; 2-year update overdue since May 2026 |
+| CU-203 | Driving licence expired in November; no photograph |
+| CU-204 | Sole proprietor with one business proof (policy needs two) |
+| CU-205 | A 30% owner with no KYC; listed owners add up to 93% |
+| CU-206 | Passport expires 10 Feb 2027 (action, not blocked) |
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -407,7 +421,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (131 tests, no network):** every script on every example
+- **Tested here (136 tests, no network):** every script on every example
   against saved output; edge cases per skill (SLA clocks across weekends and
   holidays, stock-out projection, cumulative invoice billing, GSTIN check
   digits, statistics against textbook values, anomaly baselines, time zones in
@@ -415,7 +429,7 @@ Design choices that matter for enterprise use:
   that it rejects a bad skill; and the eval harness end to end with a mock model.
 - **Not yet run with a live model:** the model's own part (labelling tickets,
   writing memos and PRDs, extracting contract terms, writing eval cases and
-  SQL). `harness/skill_eval.py` has 21 cases ready for any OpenAI-compatible
+  SQL). `harness/skill_eval.py` has 22 cases ready for any OpenAI-compatible
   API; results will be published here once run.
 - All data in `examples/` is synthetic. Names, companies and amounts are made up.
 
@@ -441,6 +455,7 @@ agent_skills/
 │   ├── llm-cost-latency/             SKILL.md, scripts/llm_costs.py, references/cost_levers.md, assets/prices.example.json, examples/
 │   ├── release-notes-writer/         SKILL.md, scripts/release_notes.py, references/style_guide.md, examples/
 │   ├── workforce-roster-check/       SKILL.md, scripts/roster.py, references/rules_and_fixes.md, assets/rules.json, examples/
+│   ├── kyc-file-review/              SKILL.md, scripts/kyc_review.py, references/kyc_notes.md, assets/requirements.json, examples/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh
@@ -451,7 +466,6 @@ agent_skills/
 ## Roadmap
 
 - Publish with/without-skill results for two or three models in this README.
-- `kyc-document-checklist`: check a customer file against the document list for its segment, with expiry dates and mismatched names.
 
 ## License
 

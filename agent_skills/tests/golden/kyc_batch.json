@@ -1,0 +1,134 @@
+{
+  "as_of": "2026-12-29",
+  "counts": {
+    "complete": 1,
+    "action_needed": 1,
+    "blocked": 4
+  },
+  "files": [
+    {
+      "customer_id": "CU-201",
+      "name": "Meera Raghavan",
+      "segment": "individual",
+      "risk": "low",
+      "status": "complete",
+      "next_periodic_update": "2029-03-12",
+      "findings": []
+    },
+    {
+      "customer_id": "CU-202",
+      "name": "Farid Qureshi",
+      "segment": "individual",
+      "risk": "high",
+      "status": "blocked",
+      "next_periodic_update": "2026-05-02",
+      "findings": [
+        {
+          "severity": "action",
+          "code": "EXPIRING_DOCUMENT",
+          "detail": "passport expires on 2027-01-20"
+        },
+        {
+          "severity": "action",
+          "code": "NAME_MISMATCH",
+          "detail": "pan shows 'Fareed Qureshi' vs 'Farid Qureshi' (similarity 0.89)"
+        },
+        {
+          "severity": "blocking",
+          "code": "DOB_MISMATCH",
+          "detail": "dates of birth differ across documents: 1979-11-03, 1979-11-30"
+        },
+        {
+          "severity": "blocking",
+          "code": "PERIODIC_UPDATE_OVERDUE",
+          "detail": "high risk: update was due 2026-05-02 (2-year cycle)"
+        }
+      ]
+    },
+    {
+      "customer_id": "CU-203",
+      "name": "Ananya Bose",
+      "segment": "individual",
+      "risk": "medium",
+      "status": "blocked",
+      "next_periodic_update": "2030-08-19",
+      "findings": [
+        {
+          "severity": "blocking",
+          "code": "MISSING_DOCUMENT",
+          "detail": "no photo document (any of: photograph)"
+        },
+        {
+          "severity": "blocking",
+          "code": "EXPIRED_DOCUMENT",
+          "detail": "driving_licence expired on 2026-11-30"
+        },
+        {
+          "severity": "action",
+          "code": "UNVERIFIED_DOCUMENT",
+          "detail": "pan has not been verified against the original or the issuer"
+        }
+      ]
+    },
+    {
+      "customer_id": "CU-204",
+      "name": "Kumar Hardware Stores",
+      "segment": "sole_proprietor",
+      "risk": "medium",
+      "status": "blocked",
+      "next_periodic_update": "2031-01-10",
+      "findings": [
+        {
+          "severity": "blocking",
+          "code": "MISSING_DOCUMENT",
+          "detail": "1 business proof document(s); policy needs 2"
+        }
+      ]
+    },
+    {
+      "customer_id": "CU-205",
+      "name": "Tidewater Exports Pvt Ltd",
+      "segment": "private_company",
+      "risk": "high",
+      "status": "blocked",
+      "next_periodic_update": "2027-06-30",
+      "findings": [
+        {
+          "severity": "blocking",
+          "code": "MISSING_DOCUMENT",
+          "detail": "no authority document (any of: board_resolution)"
+        },
+        {
+          "severity": "blocking",
+          "code": "BO_WITHOUT_KYC",
+          "detail": "Elena Varga holds 30% (threshold 10%) with no KYC on file"
+        },
+        {
+          "severity": "action",
+          "code": "OWNERSHIP_INCOMPLETE",
+          "detail": "listed owners hold 93%; confirm who holds the remaining 7%"
+        }
+      ]
+    },
+    {
+      "customer_id": "CU-206",
+      "name": "Priyanka Deshmukh",
+      "segment": "individual",
+      "risk": "medium",
+      "status": "action_needed",
+      "next_periodic_update": "2027-02-15",
+      "findings": [
+        {
+          "severity": "action",
+          "code": "EXPIRING_DOCUMENT",
+          "detail": "passport expires on 2027-02-10"
+        },
+        {
+          "severity": "action",
+          "code": "PERIODIC_UPDATE_DUE",
+          "detail": "update due 2027-02-15"
+        }
+      ]
+    }
+  ]
+}

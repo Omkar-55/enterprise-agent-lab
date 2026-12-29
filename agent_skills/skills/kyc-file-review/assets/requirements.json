@@ -1,0 +1,35 @@
+{
+  "_note": "Indicative document requirements for a first review, modelled on common Indian bank practice. Your institution's KYC policy is the authority; edit this file to match it.",
+  "segments": {
+    "individual": {
+      "required": {
+        "identity": ["aadhaar", "passport", "voter_id", "driving_licence"],
+        "address": ["aadhaar", "passport", "voter_id", "driving_licence", "utility_bill"],
+        "tax_id": ["pan", "form_60"],
+        "photo": ["photograph"]
+      }
+    },
+    "sole_proprietor": {
+      "required": {
+        "identity": ["aadhaar", "passport", "voter_id", "driving_licence"],
+        "tax_id": ["pan"],
+        "business_proof": ["gst_certificate", "udyam_certificate", "shop_establishment_licence"],
+        "photo": ["photograph"]
+      },
+      "business_proof_min": 2
+    },
+    "private_company": {
+      "required": {
+        "incorporation": ["certificate_of_incorporation"],
+        "constitution": ["moa_aoa"],
+        "tax_id": ["pan"],
+        "authority": ["board_resolution"],
+        "beneficial_owners": ["beneficial_owner_declaration"]
+      },
+      "beneficial_owner_threshold_pct": 10
+    }
+  },
+  "periodic_update_years": {"high": 2, "medium": 8, "low": 10},
+  "expiry_warning_days": 60,
+  "name_match_threshold": 0.85
+}
