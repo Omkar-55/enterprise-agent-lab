@@ -1,0 +1,85 @@
+{
+ "about": "Round 3: three new exports, written and pushed before the round 2 fixes.",
+ "cases": [
+  {
+   "id": "amount_crore",
+   "what": "Amount written \u20b91.2 Cr",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/round3/amount_crore/deals.csv",
+    "--quotas",
+    "heldout/round3/amount_crore/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "amount"
+    ]
+   ]
+  },
+  {
+   "id": "next_step_dash",
+   "what": "Next step written as a dash",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/round3/next_step_dash/deals.csv",
+    "--quotas",
+    "heldout/round3/next_step_dash/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "deal_issues[deal_id=D-1].flags",
+     "contains",
+     "NO_NEXT_STEP"
+    ]
+   ]
+  },
+  {
+   "id": "next_step_tbd",
+   "what": "Next step written TBD",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/round3/next_step_tbd/deals.csv",
+    "--quotas",
+    "heldout/round3/next_step_tbd/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "deal_issues[deal_id=D-1].flags",
+     "contains",
+     "NO_NEXT_STEP"
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 3"
+}

@@ -184,5 +184,45 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "summary_footer",
+      "what": "A summary block of totals below the transactions",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: Row 11: Unrecognised date: 'Opening Balance'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%d-%m-%y',..."
+        },
+        {
+          "check": "transactions eq 9",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "page_break_line",
+      "what": "A Page 1 of 2 line in the middle of the transactions",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: Row 6: Unrecognised date: 'Page 1 of 2'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%d-%m-%y', '%d...."
+        },
+        {
+          "check": "transactions eq 9",
+          "ok": false,
+          "got": null
+        }
+      ]
+    }
   ]
 }

@@ -1,0 +1,63 @@
+{
+ "about": "Round 3: three new vendor requests, written and pushed before the round 2 fixes.",
+ "cases": [
+  {
+   "id": "gstin_hyphens",
+   "what": "GSTIN written with hyphens between its parts",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/round3/gstin_hyphens/requests.csv",
+    "--master",
+    "heldout/round3/gstin_hyphens/master.csv",
+    "--watchlist",
+    "heldout/round3/gstin_hyphens/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].status",
+     "eq",
+     "ready"
+    ]
+   ]
+  },
+  {
+   "id": "account_spaces",
+   "what": "Bank account written in groups of four, the same as one on file",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/round3/account_spaces/requests.csv",
+    "--master",
+    "heldout/round3/account_spaces/master.csv",
+    "--watchlist",
+    "heldout/round3/account_spaces/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].findings",
+     "contains",
+     "DUPLICATE_VENDOR"
+    ]
+   ]
+  },
+  {
+   "id": "watchlist_caps_reversed",
+   "what": "Watchlist director written LOKANDE ARVIND",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/round3/watchlist_caps_reversed/requests.csv",
+    "--master",
+    "heldout/round3/watchlist_caps_reversed/master.csv",
+    "--watchlist",
+    "heldout/round3/watchlist_caps_reversed/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].findings",
+     "contains",
+     "WATCHLIST_HIT"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 3"
+}

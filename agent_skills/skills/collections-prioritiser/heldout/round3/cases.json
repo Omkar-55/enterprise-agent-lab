@@ -1,0 +1,68 @@
+{
+ "about": "Round 3: three new exports, written and pushed before the round 2 fixes.",
+ "cases": [
+  {
+   "id": "in_dispute",
+   "what": "Disputed column says In dispute",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/round3/in_dispute/invoices.csv",
+    "--customers",
+    "heldout/round3/in_dispute/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "dispute_queue",
+     "contains",
+     "K-1"
+    ]
+   ]
+  },
+  {
+   "id": "overpaid_2",
+   "what": "Customer paid 30,000 on a 25,000 invoice",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/round3/overpaid_2/invoices.csv",
+    "--customers",
+    "heldout/round3/overpaid_2/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "total_open",
+     "eq",
+     50000
+    ],
+    [
+     "$stdout",
+     "contains",
+     "overpaid"
+    ]
+   ]
+  },
+  {
+   "id": "id_lower_spaces",
+   "what": "Invoice customer id written ' c-22 '",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/round3/id_lower_spaces/invoices.csv",
+    "--customers",
+    "heldout/round3/id_lower_spaces/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "worklist[0].name",
+     "eq",
+     "Oakline Builders"
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 3"
+}

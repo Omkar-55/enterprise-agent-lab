@@ -34,3 +34,15 @@ First run, before any fix: 1 of 4.
 | next_step_na | Next step written N/A on a commit deal | fail: `deal_issues[deal_id=D-2].flags contains "NO_NEXT_STEP"` got `null` |
 
 Two misses on new files after the fixes: an amount written 1.8M is not handled with a clear error, and a next step written N/A counts as a next step.
+
+## Round 3: 0 of 3 pass
+
+Round 3: three new exports, written and pushed before the round 2 fixes.
+
+First run, before any fix: 0 of 3.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| amount_crore | Amount written ₹1.2 Cr | fail: `$stderr contains "amount"` got `"error: could not convert string to float: '\u20b91.2 Cr'\n"` |
+| next_step_dash | Next step written as a dash | fail: `deal_issues[deal_id=D-1].flags contains "NO_NEXT_STEP"` got `null` |
+| next_step_tbd | Next step written TBD | fail: `deal_issues[deal_id=D-1].flags contains "NO_NEXT_STEP"` got `null` |

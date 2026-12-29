@@ -168,5 +168,41 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "duplicate_the_and_dot",
+      "what": "The same hotel night, merchant The Harbour Inn and Harbour Inn.",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[claim_id=Z-2].findings contains \"DUPLICATE\"",
+          "ok": false,
+          "got": [
+            {
+              "severity": "query",
+              "code": "OVER_DAILY_LIMIT",
+              "detail": "hotel on 2026-12-09 totals 13,000 vs daily limit 9,000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grade_hyphen",
+      "what": "Grade written G-2, meal of 2,700 against the 2,500 limit",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[0].findings contains \"OVER_DAILY_LIMIT\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    }
   ]
 }

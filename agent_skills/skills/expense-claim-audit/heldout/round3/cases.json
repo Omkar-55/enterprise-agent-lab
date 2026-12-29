@@ -1,0 +1,36 @@
+{
+ "about": "Round 3: two new claim exports, written and pushed before the round 2 fixes.",
+ "cases": [
+  {
+   "id": "duplicate_the_and_dot",
+   "what": "The same hotel night, merchant The Harbour Inn and Harbour Inn.",
+   "args": [
+    "scripts/audit.py",
+    "heldout/round3/duplicate_the_and_dot/claims.csv"
+   ],
+   "checks": [
+    [
+     "claims[claim_id=Z-2].findings",
+     "contains",
+     "DUPLICATE"
+    ]
+   ]
+  },
+  {
+   "id": "grade_hyphen",
+   "what": "Grade written G-2, meal of 2,700 against the 2,500 limit",
+   "args": [
+    "scripts/audit.py",
+    "heldout/round3/grade_hyphen/claims.csv"
+   ],
+   "checks": [
+    [
+     "claims[0].findings",
+     "contains",
+     "OVER_DAILY_LIMIT"
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 2"
+}

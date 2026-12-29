@@ -1,0 +1,3 @@
+claim_id,employee_id,grade,expense_date,submitted_date,category,amount,merchant,receipt,description,trip_id,attendees,preapproval_id
+Z-1,E501,G2,2026-12-09,2026-12-12,hotel,6500,The Harbour Inn,yes,1 night,T-5,,
+Z-2,E501,G2,2026-12-09,2026-12-15,hotel,6500,Harbour Inn.,yes,1 night,T-5,,

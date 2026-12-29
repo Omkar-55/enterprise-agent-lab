@@ -34,3 +34,14 @@ First run, before any fix: 3 of 4.
 | cheque_return | A cheque returned unpaid | pass |
 
 One miss on new files after the fixes: closing lines below the data (End of statement) stop the run instead of being skipped.
+
+## Round 3: 0 of 2 pass
+
+Round 3: two new statements, written and pushed before the round 2 fix.
+
+First run, before any fix: 0 of 2.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| summary_footer | A summary block of totals below the transactions | fail: `transactions eq 9` got `null` |
+| page_break_line | A Page 1 of 2 line in the middle of the transactions | fail: `transactions eq 9` got `null` |

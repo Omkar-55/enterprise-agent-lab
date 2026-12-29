@@ -34,3 +34,14 @@ First run, before any fix: 2 of 4.
 | category_taxi | Category Taxi, not a policy category | pass |
 
 One miss on new files after the fixes: the same hotel night claimed twice is not caught when the merchant is written Lake View in one and Lakeview in the other.
+
+## Round 3: 0 of 2 pass
+
+Round 3: two new claim exports, written and pushed before the round 2 fixes.
+
+First run, before any fix: 0 of 2.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| duplicate_the_and_dot | The same hotel night, merchant The Harbour Inn and Harbour Inn. | fail: `claims[claim_id=Z-2].findings contains "DUPLICATE"` got `[{"severity": "query", "code": "OVER_DAILY_LIMIT", "detail": "hotel on 2026-12-09 totals 13,000 vs daily limit 9,000"}]` |
+| grade_hyphen | Grade written G-2, meal of 2,700 against the 2,500 limit | fail: `claims[0].findings contains "OVER_DAILY_LIMIT"` got `[]` |

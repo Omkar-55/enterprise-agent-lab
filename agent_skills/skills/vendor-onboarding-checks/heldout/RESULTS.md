@@ -34,3 +34,15 @@ First run, before any fix: 1 of 4.
 | watchlist_surname_first | A watchlist director written surname first: Lokande, Arvind | fail: `vendors[0].findings contains "WATCHLIST_HIT"` got `[]` |
 
 Three misses on new files, none found by round 1: a GSTIN typed in groups with spaces is rejected, a bank account written with dashes is not matched to the same account already on file, and a watchlist name written surname first is not matched. Round 2 is now used for fixes, and round 3 measures them.
+
+## Round 3: 1 of 3 pass
+
+Round 3: three new vendor requests, written and pushed before the round 2 fixes.
+
+First run, before any fix: 1 of 3.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| gstin_hyphens | GSTIN written with hyphens between its parts | fail: `vendors[0].status eq "ready"` got `"needs_review"` |
+| account_spaces | Bank account written in groups of four, the same as one on file | pass |
+| watchlist_caps_reversed | Watchlist director written LOKANDE ARVIND | fail: `vendors[0].findings contains "WATCHLIST_HIT"` got `[]` |

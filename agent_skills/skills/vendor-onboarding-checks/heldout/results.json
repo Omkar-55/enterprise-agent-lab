@@ -156,5 +156,55 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "gstin_hyphens",
+      "what": "GSTIN written with hyphens between its parts",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].status eq \"ready\"",
+          "ok": false,
+          "got": "needs_review"
+        }
+      ]
+    },
+    {
+      "id": "account_spaces",
+      "what": "Bank account written in groups of four, the same as one on file",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].findings contains \"DUPLICATE_VENDOR\"",
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "code": "DUPLICATE_VENDOR",
+              "detail": "Same bank account as existing vendor V-3001 (Larkspur Exports LLP)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "watchlist_caps_reversed",
+      "what": "Watchlist director written LOKANDE ARVIND",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].findings contains \"WATCHLIST_HIT\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    }
   ]
 }

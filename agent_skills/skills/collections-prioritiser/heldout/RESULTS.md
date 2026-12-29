@@ -34,3 +34,15 @@ First run, before any fix: 1 of 4.
 | contact_day_first | Last contact written 27/12/2026, two days ago | pass |
 
 Three misses on new files, none found by round 1. Disputed written as the word Disputed is not read as disputed; an overpaid invoice is not reported; and a customer id in a different case from the customer file is not matched. Round 2 is now used for fixes, and round 3 measures them.
+
+## Round 3: 0 of 3 pass
+
+Round 3: three new exports, written and pushed before the round 2 fixes.
+
+First run, before any fix: 0 of 3.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| in_dispute | Disputed column says In dispute | fail: `dispute_queue contains "K-1"` got `[]` |
+| overpaid_2 | Customer paid 30,000 on a 25,000 invoice | fail: `$stdout contains "overpaid"` got `"{\n  \"as_of\": \"2026-12-29\",\n  \"total_open\": 50000.0,\n  \"aging\": {\n    \"current\": 0.0,\n    \"1-30\": 0.0,\n    \"31-60\": 50000.0,\n    \"61-90\": 0.0,\n    \"90+\": 0.0\n  }..."` |
+| id_lower_spaces | Invoice customer id written ' c-22 ' | fail: `worklist[0].name eq "Oakline Builders"` got `""` |

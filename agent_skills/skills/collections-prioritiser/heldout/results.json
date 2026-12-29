@@ -269,5 +269,54 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "in_dispute",
+      "what": "Disputed column says In dispute",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "dispute_queue contains \"K-1\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "overpaid_2",
+      "what": "Customer paid 30,000 on a 25,000 invoice",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "total_open eq 50000",
+          "ok": true,
+          "got": 50000.0
+        },
+        {
+          "check": "$stdout contains \"overpaid\"",
+          "ok": false,
+          "got": "{\n  \"as_of\": \"2026-12-29\",\n  \"total_open\": 50000.0,\n  \"aging\": {\n    \"current\": 0.0,\n    \"1-30\": 0.0,\n    \"31-60\": 50000.0,\n    \"61-90\": 0.0,\n    \"90+\": 0.0\n  }..."
+        }
+      ]
+    },
+    {
+      "id": "id_lower_spaces",
+      "what": "Invoice customer id written ' c-22 '",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "worklist[0].name eq \"Oakline Builders\"",
+          "ok": false,
+          "got": ""
+        }
+      ]
+    }
   ]
 }

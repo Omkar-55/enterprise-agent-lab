@@ -153,5 +153,59 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "amount_crore",
+      "what": "Amount written \u20b91.2 Cr",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: could not convert string to float: '\u20b91.2 Cr'\n"
+        },
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"amount\"",
+          "ok": false,
+          "got": "error: could not convert string to float: '\u20b91.2 Cr'\n"
+        }
+      ]
+    },
+    {
+      "id": "next_step_dash",
+      "what": "Next step written as a dash",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "deal_issues[deal_id=D-1].flags contains \"NO_NEXT_STEP\"",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "next_step_tbd",
+      "what": "Next step written TBD",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "deal_issues[deal_id=D-1].flags contains \"NO_NEXT_STEP\"",
+          "ok": false,
+          "got": null
+        }
+      ]
+    }
   ]
 }
