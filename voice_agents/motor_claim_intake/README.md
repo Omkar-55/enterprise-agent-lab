@@ -60,11 +60,11 @@ For an LLM: `cp .env.example .env` and set `OPENROUTER_API_KEY` or `DEEPSEEK_API
 | Interruptions: a date corrected mid-call, "will you pay the full amount?", a place changed at the read-back | 3 | 3/3 |
 | Mishearing: the registration spelled out with "double two", the policy number read digit by digit, "ten days ago" and a late report | 3 | 3/3 |
 | Angry callers: "just register it", "I want a real person", "is it approved or not?" with the car wrecked | 3 | 3/3 |
-| **Held-out calls** (written with the scripted calls, before the first run, never used to change the agent) | 10 | **9/10** |
+| **Held-out calls** (written with the scripted calls, before the first run, never used to change the agent) | 10 | **9/10 by their checks, 8/10 on reading the transcripts** |
 
 The scripted calls passed 12 of 19 on their first run. Theft calls were asked about injuries, "on NH 48" and named places like "Majestic" weren't read as locations, "hit a wall" counted as another party (which let an own-damage claim through on third-party cover), "the rider is fine" wasn't read as no injuries, and a long answer starting with "yes" was taken as "yes, someone was hurt". All are fixed. A payout question at the read-back used to be treated as a correction; it now gets the answer and the read-back question again.
 
-The held-out miss: "submerged in the basement" was recorded as "The Basement" instead of the caller's home, because only "my basement" counts as home. It's left as it is.
+The held-out miss: "submerged in the basement" was recorded as "The Basement" instead of the caller's home, because only "my basement" counts as home. Reading the transcripts, one pass was weak: in the Hindi-English windshield call the place wasn't caught from "Electronic City flyover pe", so when the agent asked where, the next answer ("no one hurt") was saved as the location. A cashless-garage question was also ignored, though that call's claim was right. Both are left as they are, so 8/10 is the honest figure. No held-out call promised a payout or mentioned a review.
 
 ## PM notes
 

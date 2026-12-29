@@ -56,7 +56,7 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 | Retailer Voice Ordering | scripted 20/20 | not run yet |
 | Vehicle Service Booking | scripted 19/19 | not run yet |
 | Hotel Guest Services | scripted 24/24 | not run yet |
-| Motor Claim Intake | scripted 19/19 · held-out 9/10 | not run yet |
+| Motor Claim Intake | scripted 19/19 · held-out 9/10 by its checks (8/10 on reading the transcripts) | not run yet |
 | IT Service Desk Voice Line | scripted 19/19 · held-out 9/10 by its checks (6/10 on reading the transcripts) | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
