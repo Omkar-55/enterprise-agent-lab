@@ -122,5 +122,6 @@
    ]
   }
  ],
- "notes": "Three real gaps. A PRD pasted from a doc editor with bold lines for headings scores 0, because sections are found only from markdown headings; that is the most likely way a real draft arrives, so it is the first fix. A metrics table headed KPI, Current, Goal is told it has no baseline or target column. And a User stories heading counts as the users section as well as requirements, so a PRD that never names its user is not told so. No script was changed for these files."
+ "notes": "Three real gaps. A PRD pasted from a doc editor with bold lines for headings scores 0, because sections are found only from markdown headings; that is the most likely way a real draft arrives, so it is the first fix. A metrics table headed KPI, Current, Goal is told it has no baseline or target column. And a User stories heading counts as the users section as well as requirements, so a PRD that never names its user is not told so. No script was changed for these files.",
+ "first_run": "4 of 7"
 }

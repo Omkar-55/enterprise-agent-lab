@@ -117,23 +117,28 @@ def skill_results(name, rnd=None):
     return spec, [run_case(SKILLS / name, c) for c in spec["cases"]]
 
 
-def to_md(name, spec, res):
-    n, ok = len(res), sum(r["passed"] for r in res)
+def to_md(name, by_round):
     L = [f"# Held-out messy inputs: {name}", "",
-         f"**{ok} of {n} passed.** {spec['about']}", "",
-         "The expected results were written before the script was run on these files, and the script was not",
-         "changed afterwards to pass them. Regenerate with `python3 harness/heldout_eval.py --skill " + name + " --write`.", "",
-         "| Case | What is messy about it | Result |", "|---|---|---|"]
-    for r in res:
-        if r["passed"]:
-            verdict = "pass"
-        else:
-            bad = [c for c in r["checks"] if not c["ok"]]
-            verdict = "crash" if r["crashed"] else "fail: " + "; ".join(f"`{c['check']}` got `{json.dumps(c['got'])}`" for c in bad[:2])
-        L.append(f"| {r['id']} | {r['what']} | {verdict} |")
-    if spec.get("notes"):
-        L += ["", "## What the failures mean", "", spec["notes"]]
-    return "\n".join(L) + "\n"
+         "Each round's expected results were written, and committed, before the script was run on its files. A round",
+         "is held out only until a fix is made using it; after that it counts as seen, and the next round is the honest",
+         "number. Regenerate with `python3 harness/heldout_eval.py --skill " + name + " --write`.", ""]
+    for rnd, (spec, res) in by_round.items():
+        n, ok = len(res), sum(r["passed"] for r in res)
+        L += [f"## {rnd.replace('round', 'Round ')}: {ok} of {n} pass", "", spec["about"], ""]
+        if spec.get("first_run"):
+            L += [f"First run, before any fix: {spec['first_run']}.", ""]
+        L += ["| Case | What is messy about it | Result |", "|---|---|---|"]
+        for r in res:
+            if r["passed"]:
+                verdict = "pass"
+            else:
+                bad = [c for c in r["checks"] if not c["ok"]]
+                verdict = "crash" if r["crashed"] else "fail: " + "; ".join(f"`{c['check']}` got `{json.dumps(c['got'])[:200]}`" for c in bad[:2])
+            L.append(f"| {r['id']} | {r['what']} | {verdict} |")
+        if spec.get("notes"):
+            L += ["", spec["notes"]]
+        L.append("")
+    return "\n".join(L)
 
 
 def featured():
@@ -146,17 +151,19 @@ def main(argv=None):
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
     names = [a.skill] if a.skill else featured()
-    total = passed = 0
     summary = {}
+    totals = {}
     for name in names:
-        spec, res = skill_results(name)
-        k = sum(r["passed"] for r in res)
-        total, passed = total + len(res), passed + k
-        summary[name] = {"passed": k, "cases": len(res), "failed": [r["id"] for r in res if not r["passed"]]}
+        by_round = {rnd: skill_results(name, rnd) for rnd, _ in rounds(name)}
+        summary[name] = {}
+        for rnd, (spec, res) in by_round.items():
+            k = sum(r["passed"] for r in res)
+            summary[name][rnd] = {"passed": k, "cases": len(res), "failed": [r["id"] for r in res if not r["passed"]]}
+            t = totals.setdefault(rnd, [0, 0]); t[0] += k; t[1] += len(res)
         if a.write:
-            (SKILLS / name / "heldout" / "RESULTS.md").write_text(to_md(name, spec, res))
-            (SKILLS / name / "heldout" / "results.json").write_text(json.dumps(res, indent=2) + "\n")
-    print(json.dumps({"passed": passed, "cases": total, "skills": summary}, indent=2))
+            (SKILLS / name / "heldout" / "RESULTS.md").write_text(to_md(name, by_round))
+            (SKILLS / name / "heldout" / "results.json").write_text(json.dumps({r: res for r, (_, res) in by_round.items()}, indent=2) + "\n")
+    print(json.dumps({"totals": {r: {"passed": t[0], "cases": t[1]} for r, t in totals.items()}, "skills": summary}, indent=2))
     return 0
 
 

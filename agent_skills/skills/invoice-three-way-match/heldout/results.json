@@ -1,222 +1,331 @@
-[
-  {
-    "id": "rupee_symbols",
-    "what": "Rupee signs and Indian digit grouping in amounts, quoted cells, tax as 18%",
-    "passed": false,
-    "crashed": false,
-    "exit": 2,
-    "checks": [
-      {
-        "check": "$exit eq 0",
-        "ok": false,
-        "got": 2
-      },
-      {
-        "check": "invoices[invoice_id=LC/1042].decision eq \"approve\"",
-        "ok": false,
-        "got": null
-      },
-      {
-        "check": "invoices[invoice_id=LC/1042].issues eq []",
-        "ok": false,
-        "got": null
-      }
-    ]
-  },
-  {
-    "id": "excel_floats",
-    "what": "Excel wrote line numbers and quantities as 1.0 and 200.0; ids padded with spaces",
-    "passed": false,
-    "crashed": false,
-    "exit": 0,
-    "checks": [
-      {
-        "check": "$exit eq 0",
-        "ok": true,
-        "got": 0
-      },
-      {
-        "check": "invoices[0].issues not_contains \"NO_PO\"",
-        "ok": false,
-        "got": [
-          {
-            "code": "NO_PO",
-            "detail": "PO line PO-7001/1.0 not found"
-          }
-        ]
-      },
-      {
-        "check": "invoices[0].issues not_contains \"NO_RECEIPT\"",
-        "ok": true,
-        "got": [
-          {
-            "code": "NO_PO",
-            "detail": "PO line PO-7001/1.0 not found"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "rekeyed_duplicate",
-    "what": "The same invoice keyed twice with a different case, a trailing space and a day apart",
-    "passed": true,
-    "crashed": false,
-    "exit": 0,
-    "checks": [
-      {
-        "check": "invoices[1].decision eq \"hold\"",
-        "ok": true,
-        "got": "hold"
-      },
-      {
-        "check": "invoices[1].issues contains \"DUPLICATE\"",
-        "ok": true,
-        "got": [
-          {
-            "code": "QTY_OVER_RECEIPT",
-            "detail": "billed 200 so far vs 100 received"
-          },
-          {
-            "code": "QTY_OVER_PO",
-            "detail": "billed 200 so far vs 100 ordered"
-          },
-          {
-            "code": "DUPLICATE_NUMBER",
-            "detail": "same number as LC/1044"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "totals_row",
-    "what": "Blank rows and a Total row at the bottom of the export",
-    "passed": false,
-    "crashed": false,
-    "exit": 2,
-    "checks": [
-      {
-        "check": "$exit eq 0",
-        "ok": false,
-        "got": 2
-      },
-      {
-        "check": "invoices[invoice_id=Total] absent",
-        "ok": true,
-        "got": null
-      },
-      {
-        "check": "invoices[invoice_id=LC/1045].decision eq \"approve\"",
-        "ok": false,
-        "got": null
-      }
-    ]
-  },
-  {
-    "id": "partial_out_of_order",
-    "what": "Two partial invoices listed out of date order, day-first dates; the later one bills past the receipt",
-    "passed": true,
-    "crashed": false,
-    "exit": 0,
-    "checks": [
-      {
-        "check": "invoices[invoice_id=LC/1046].decision eq \"approve\"",
-        "ok": true,
-        "got": "approve"
-      },
-      {
-        "check": "invoices[invoice_id=LC/1047].decision eq \"hold\"",
-        "ok": true,
-        "got": "hold"
-      },
-      {
-        "check": "invoices[invoice_id=LC/1047].issues contains \"QTY_OVER_RECEIPT\"",
-        "ok": true,
-        "got": [
-          {
-            "code": "QTY_OVER_RECEIPT",
-            "detail": "billed 140 so far vs 120 received"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "price_rounding",
-    "what": "Vendor rounds 2,449.75 to 2,450 (within tolerance); another line is 5% over the PO price",
-    "passed": true,
-    "crashed": false,
-    "exit": 0,
-    "checks": [
-      {
-        "check": "invoices[invoice_id=LC/1048].issues not_contains \"PRICE_VARIANCE\"",
-        "ok": true,
-        "got": [
-          {
-            "code": "ABOVE_AUTO_APPROVE_LIMIT",
-            "detail": "578,200 needs a second approver"
-          }
-        ]
-      },
-      {
-        "check": "invoices[invoice_id=LC/1049].issues contains \"PRICE_VARIANCE\"",
-        "ok": true,
-        "got": [
-          {
-            "code": "PRICE_VARIANCE",
-            "detail": "billed 399.00/unit vs PO 380.00 (+2,242.00 on this line)"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "other_erp_headers",
-    "what": "Another ERP's column names (Invoice No, Supplier, Rate, GST %)",
-    "passed": true,
-    "crashed": false,
-    "exit": 2,
-    "checks": [
-      {
-        "check": "$exit eq 2",
-        "ok": true,
-        "got": 2
-      },
-      {
-        "check": "$stderr contains \"invoice_id\"",
-        "ok": true,
-        "got": "error: invoices.csv: missing columns ['invoice_id', 'vendor', 'invoice_date', 'po_id', 'qty', 'unit_price', 'tax_rate']\n"
-      },
-      {
-        "check": "$stderr not_contains \"Traceback\"",
-        "ok": true,
-        "got": "error: invoices.csv: missing columns ['invoice_id', 'vendor', 'invoice_date', 'po_id', 'qty', 'unit_price', 'tax_rate']\n"
-      }
-    ]
-  },
-  {
-    "id": "credit_note",
-    "what": "A credit note with a negative quantity against an invoice already billed",
-    "passed": true,
-    "crashed": false,
-    "exit": 0,
-    "checks": [
-      {
-        "check": "$exit ne 2",
-        "ok": true,
-        "got": 0
-      },
-      {
-        "check": "invoices[invoice_id=LC/1051].decision eq \"approve\"",
-        "ok": true,
-        "got": "approve"
-      },
-      {
-        "check": "invoices[invoice_id=LC/CN/1051].issues not_contains \"QTY_OVER_RECEIPT\"",
-        "ok": true,
-        "got": []
-      }
-    ]
-  }
-]
+{
+  "round1": [
+    {
+      "id": "rupee_symbols",
+      "what": "Rupee signs and Indian digit grouping in amounts, quoted cells, tax as 18%",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": false,
+          "got": 2
+        },
+        {
+          "check": "invoices[invoice_id=LC/1042].decision eq \"approve\"",
+          "ok": false,
+          "got": null
+        },
+        {
+          "check": "invoices[invoice_id=LC/1042].issues eq []",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "excel_floats",
+      "what": "Excel wrote line numbers and quantities as 1.0 and 200.0; ids padded with spaces",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "invoices[0].issues not_contains \"NO_PO\"",
+          "ok": false,
+          "got": [
+            {
+              "code": "NO_PO",
+              "detail": "PO line PO-7001/1.0 not found"
+            }
+          ]
+        },
+        {
+          "check": "invoices[0].issues not_contains \"NO_RECEIPT\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "NO_PO",
+              "detail": "PO line PO-7001/1.0 not found"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rekeyed_duplicate",
+      "what": "The same invoice keyed twice with a different case, a trailing space and a day apart",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "invoices[1].decision eq \"hold\"",
+          "ok": true,
+          "got": "hold"
+        },
+        {
+          "check": "invoices[1].issues contains \"DUPLICATE\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "QTY_OVER_RECEIPT",
+              "detail": "billed 200 so far vs 100 received"
+            },
+            {
+              "code": "QTY_OVER_PO",
+              "detail": "billed 200 so far vs 100 ordered"
+            },
+            {
+              "code": "DUPLICATE_NUMBER",
+              "detail": "same number as LC/1044"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "totals_row",
+      "what": "Blank rows and a Total row at the bottom of the export",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": false,
+          "got": 2
+        },
+        {
+          "check": "invoices[invoice_id=Total] absent",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "invoices[invoice_id=LC/1045].decision eq \"approve\"",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "partial_out_of_order",
+      "what": "Two partial invoices listed out of date order, day-first dates; the later one bills past the receipt",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "invoices[invoice_id=LC/1046].decision eq \"approve\"",
+          "ok": true,
+          "got": "approve"
+        },
+        {
+          "check": "invoices[invoice_id=LC/1047].decision eq \"hold\"",
+          "ok": true,
+          "got": "hold"
+        },
+        {
+          "check": "invoices[invoice_id=LC/1047].issues contains \"QTY_OVER_RECEIPT\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "QTY_OVER_RECEIPT",
+              "detail": "billed 140 so far vs 120 received"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "price_rounding",
+      "what": "Vendor rounds 2,449.75 to 2,450 (within tolerance); another line is 5% over the PO price",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "invoices[invoice_id=LC/1048].issues not_contains \"PRICE_VARIANCE\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "ABOVE_AUTO_APPROVE_LIMIT",
+              "detail": "578,200 needs a second approver"
+            }
+          ]
+        },
+        {
+          "check": "invoices[invoice_id=LC/1049].issues contains \"PRICE_VARIANCE\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "PRICE_VARIANCE",
+              "detail": "billed 399.00/unit vs PO 380.00 (+2,242.00 on this line)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other_erp_headers",
+      "what": "Another ERP's column names (Invoice No, Supplier, Rate, GST %)",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"invoice_id\"",
+          "ok": true,
+          "got": "error: invoices.csv: missing columns ['invoice_id', 'vendor', 'invoice_date', 'po_id', 'qty', 'unit_price', 'tax_rate']\n"
+        },
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: invoices.csv: missing columns ['invoice_id', 'vendor', 'invoice_date', 'po_id', 'qty', 'unit_price', 'tax_rate']\n"
+        }
+      ]
+    },
+    {
+      "id": "credit_note",
+      "what": "A credit note with a negative quantity against an invoice already billed",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$exit ne 2",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "invoices[invoice_id=LC/1051].decision eq \"approve\"",
+          "ok": true,
+          "got": "approve"
+        },
+        {
+          "check": "invoices[invoice_id=LC/CN/1051].issues not_contains \"QTY_OVER_RECEIPT\"",
+          "ok": true,
+          "got": []
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "rs_prefix",
+      "what": "Amounts prefixed Rs. and INR, Indian grouping, tax as \"18 %\"",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": false,
+          "got": 2
+        },
+        {
+          "check": "invoices[invoice_id=ST-301].decision eq \"approve\"",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "leading_zero_lines",
+      "what": "Line numbers written 001 and 01 by two systems against PO line 1",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "invoices[0].decision eq \"approve\"",
+          "ok": false,
+          "got": "hold"
+        }
+      ]
+    },
+    {
+      "id": "grand_total_and_page",
+      "what": "A Grand Total row and a Page 1 of 1 row at the bottom",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit eq 0",
+          "ok": false,
+          "got": 2
+        },
+        {
+          "check": "invoices[invoice_id=Grand Total] absent",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "invoices[invoice_id=ST-303].decision eq \"approve\"",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "bracket_credit",
+      "what": "A credit note with the quantity and total in brackets (6) instead of a minus sign",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "invoices[invoice_id=ST-CN-304].issues not_contains \"QTY_OVER_RECEIPT\"",
+          "ok": true,
+          "got": []
+        },
+        {
+          "check": "invoices[invoice_id=ST-304].decision eq \"approve\"",
+          "ok": true,
+          "got": "approve"
+        }
+      ]
+    },
+    {
+      "id": "units_in_qty",
+      "what": "Quantity written with its unit, 60 nos",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: invoice ST-305: not a number: '60 nos'\n"
+        },
+        {
+          "check": "invoices[0].decision ne \"approve\"",
+          "ok": true,
+          "got": null
+        }
+      ]
+    }
+  ]
+}

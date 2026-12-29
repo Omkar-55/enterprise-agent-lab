@@ -1,113 +1,178 @@
-[
-  {
-    "id": "id_case_and_spaces",
-    "what": "Labels use kb-001, the retriever logs ' KB-001#1 ' with spaces",
-    "passed": false,
-    "crashed": false,
-    "exit": 0,
-    "checks": [
-      {
-        "check": "runs.case_run.overall.hit@5 eq 1.0",
-        "ok": false,
-        "got": 0.0
-      },
-      {
-        "check": "runs.case_run.overall.mrr eq 1.0",
-        "ok": false,
-        "got": 0.0
-      }
-    ]
-  },
-  {
-    "id": "rows_out_of_rank_order",
-    "what": "Run rows are not sorted by rank; the relevant chunk is at rank 3",
-    "passed": true,
-    "crashed": false,
-    "exit": 0,
-    "checks": [
-      {
-        "check": "runs.order_run.overall.mrr eq 0.3333",
-        "ok": true,
-        "got": 0.3333
-      }
-    ]
-  },
-  {
-    "id": "repeat_chunks",
-    "what": "Three chunks of the same relevant document fill the top of the list",
-    "passed": true,
-    "crashed": false,
-    "exit": 0,
-    "checks": [
-      {
-        "check": "runs.repeat_run.overall.recall@5 eq 1.0",
-        "ok": true,
-        "got": 1.0
-      },
-      {
-        "check": "runs.repeat_run.overall.repeat_share eq 0.4",
-        "ok": true,
-        "got": 0.4
-      }
-    ]
-  },
-  {
-    "id": "unjudged_query",
-    "what": "The run has a query with no relevance labels",
-    "passed": true,
-    "crashed": false,
-    "exit": 0,
-    "checks": [
-      {
-        "check": "runs.unjudged_run.queries_scored eq 1",
-        "ok": true,
-        "got": 1
-      },
-      {
-        "check": "runs.unjudged_run.unjudged_queries contains \"Q2\"",
-        "ok": true,
-        "got": [
-          "Q2"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "zero_relevance_rows",
-    "what": "Labels include relevance 0 rows (judged not relevant)",
-    "passed": true,
-    "crashed": false,
-    "exit": 0,
-    "checks": [
-      {
-        "check": "runs.zero_run.overall.mrr eq 0.5",
-        "ok": true,
-        "got": 0.5
-      }
-    ]
-  },
-  {
-    "id": "trec_headers",
-    "what": "Labels exported with TREC column names (qid, docno, rel)",
-    "passed": true,
-    "crashed": false,
-    "exit": 2,
-    "checks": [
-      {
-        "check": "$exit eq 2",
-        "ok": true,
-        "got": 2
-      },
-      {
-        "check": "$stderr contains \"query_id\"",
-        "ok": true,
-        "got": "error: heldout/trec_qrels.csv: missing column query_id\n"
-      },
-      {
-        "check": "$stderr not_contains \"Traceback\"",
-        "ok": true,
-        "got": "error: heldout/trec_qrels.csv: missing column query_id\n"
-      }
-    ]
-  }
-]
+{
+  "round1": [
+    {
+      "id": "id_case_and_spaces",
+      "what": "Labels use kb-001, the retriever logs ' KB-001#1 ' with spaces",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "runs.case_run.overall.hit@5 eq 1.0",
+          "ok": false,
+          "got": 0.0
+        },
+        {
+          "check": "runs.case_run.overall.mrr eq 1.0",
+          "ok": false,
+          "got": 0.0
+        }
+      ]
+    },
+    {
+      "id": "rows_out_of_rank_order",
+      "what": "Run rows are not sorted by rank; the relevant chunk is at rank 3",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "runs.order_run.overall.mrr eq 0.3333",
+          "ok": true,
+          "got": 0.3333
+        }
+      ]
+    },
+    {
+      "id": "repeat_chunks",
+      "what": "Three chunks of the same relevant document fill the top of the list",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "runs.repeat_run.overall.recall@5 eq 1.0",
+          "ok": true,
+          "got": 1.0
+        },
+        {
+          "check": "runs.repeat_run.overall.repeat_share eq 0.4",
+          "ok": true,
+          "got": 0.4
+        }
+      ]
+    },
+    {
+      "id": "unjudged_query",
+      "what": "The run has a query with no relevance labels",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "runs.unjudged_run.queries_scored eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "runs.unjudged_run.unjudged_queries contains \"Q2\"",
+          "ok": true,
+          "got": [
+            "Q2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero_relevance_rows",
+      "what": "Labels include relevance 0 rows (judged not relevant)",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "runs.zero_run.overall.mrr eq 0.5",
+          "ok": true,
+          "got": 0.5
+        }
+      ]
+    },
+    {
+      "id": "trec_headers",
+      "what": "Labels exported with TREC column names (qid, docno, rel)",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"query_id\"",
+          "ok": true,
+          "got": "error: heldout/trec_qrels.csv: missing column query_id\n"
+        },
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: heldout/trec_qrels.csv: missing column query_id\n"
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "id_case",
+      "what": "Labels say DOC_12, the retriever logs doc_12#p3",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "runs.case_run.overall.hit@5 eq 1.0",
+          "ok": false,
+          "got": 0.0
+        },
+        {
+          "check": "$stdout contains \"case\"",
+          "ok": true,
+          "got": "{\n  \"k\": 5,\n  \"runs\": {\n    \"case_run\": {\n      \"queries_scored\": 1,\n      \"overall\": {\n        \"hit@5\": 0.0,\n        \"recall@5\": 0.0,\n        \"precision@5\": 0...."
+        }
+      ]
+    },
+    {
+      "id": "other_chunk_separator",
+      "what": "Chunk ids use :: instead of #, so no run id matches a label as given",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stdout contains \"none of the\"",
+          "ok": false,
+          "got": "{\n  \"k\": 5,\n  \"runs\": {\n    \"sep_run\": {\n      \"queries_scored\": 1,\n      \"overall\": {\n        \"hit@5\": 0.0,\n        \"recall@5\": 0.0,\n        \"precision@5\": 0.0..."
+        }
+      ]
+    },
+    {
+      "id": "conflicting_labels",
+      "what": "The same query and document labelled twice, relevance 1 and 3",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stdout contains \"conflict\"",
+          "ok": true,
+          "got": "{\n  \"k\": 5,\n  \"runs\": {\n    \"conflict_run\": {\n      \"queries_scored\": 1,\n      \"overall\": {\n        \"hit@5\": 1.0,\n        \"recall@5\": 1.0,\n        \"precision@5\"..."
+        }
+      ]
+    },
+    {
+      "id": "query_id_spaces",
+      "what": "Query ids padded with spaces on both sides",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "runs.space_run.overall.mrr eq 1.0",
+          "ok": true,
+          "got": 1.0
+        }
+      ]
+    }
+  ]
+}

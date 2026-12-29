@@ -134,5 +134,6 @@
    ]
   }
  ],
- "notes": "Four real gaps, all of which fail safely with a one-line error or a missed warning, never a crash. A case file saved with a byte-order mark is refused, as is the same set written as one JSON array or still wrapped in a ```json fence from a model's answer; all three should be read. And two ids that differ only in case and a trailing space are not reported as duplicates. The byte-order mark is the cheapest fix and the most common on Windows. No script was changed for these files."
+ "notes": "Four real gaps, all of which fail safely with a one-line error or a missed warning, never a crash. A case file saved with a byte-order mark is refused, as is the same set written as one JSON array or still wrapped in a ```json fence from a model's answer; all three should be read. And two ids that differ only in case and a trailing space are not reported as duplicates. The byte-order mark is the cheapest fix and the most common on Windows. No script was changed for these files.",
+ "first_run": "2 of 6"
 }

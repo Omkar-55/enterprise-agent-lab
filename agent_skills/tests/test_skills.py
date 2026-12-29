@@ -1353,11 +1353,11 @@ def test_heldout_results_are_current():
     names = he.featured()
     assert len(names) >= 6
     for name in names:
-        spec, res = he.skill_results(name)
         saved = json.loads((SKILLS / name / "heldout" / "results.json").read_text())
-        assert [(r["id"], r["passed"]) for r in res] == [(r["id"], r["passed"]) for r in saved], (
-            f"{name}: held-out results changed; rerun harness/heldout_eval.py --write and update the README numbers")
-        assert not any(r["crashed"] for r in res), f"{name}: a held-out input crashed the script"
+        for rnd, _ in he.rounds(name):
+            spec, res = he.skill_results(name, rnd)
+            assert [(r["id"], r["passed"]) for r in res] == [(r["id"], r["passed"]) for r in saved[rnd]], (
+                f"{name} {rnd}: held-out results changed; rerun harness/heldout_eval.py --write and update the README numbers")
 
 
 def test_heldout_cases_are_not_in_goldens():

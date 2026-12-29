@@ -139,5 +139,6 @@
    ]
   }
  ],
- "notes": "Three real gaps. A success value of Y is counted as a failure, because only true, 1 and yes are read as success, so the success rate halves and cost per successful call doubles. Two concatenated logs with a repeated header row stop the run with an unclear error (it names the bad timestamp, not the repeated header). And a broken row with more cached tokens than input tokens is priced below its own uncached twin instead of being flagged, which understates cost. The first two fail loudly or visibly; the third is the one that matters, because it is silent. No script was changed for these files."
+ "notes": "Three real gaps. A success value of Y is counted as a failure, because only true, 1 and yes are read as success, so the success rate halves and cost per successful call doubles. Two concatenated logs with a repeated header row stop the run with an unclear error (it names the bad timestamp, not the repeated header). And a broken row with more cached tokens than input tokens is priced below its own uncached twin instead of being flagged, which understates cost. The first two fail loudly or visibly; the third is the one that matters, because it is silent. No script was changed for these files.",
+ "first_run": "3 of 6"
 }
