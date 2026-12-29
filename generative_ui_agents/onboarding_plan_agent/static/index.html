@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Onboarding plan agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Onboarding plan agent</h1>
+      <div class="sub">Tell it who's joining; get every team's tasks worked back from day 1, late ones flagged with fallbacks, as an A2UI v1.0 surface.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Ananya joins as a software engineer in Pune on 6 Jan">Engineer, starts 6 Jan</button>
+          <button data-example="Move the start to 13 Jan">Move to 13 Jan</button>
+          <button data-example="Rohit joins as a store manager in Mysuru on 20 Jan">Store manager, 20 Jan</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="Who's joining, as what, where and when?" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>
