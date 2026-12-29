@@ -11,7 +11,7 @@ from .checks import Finding, QualityReport, check_draft, check_screenshots
 from .evaluate import evaluate
 from .pricing import cost_usd
 from .render import render_html, render_markdown
-from .video import blur_box, frame_difference, grab_frame, probe
+from .video import blur_box, find_patch, frame_difference, grab_frame, probe
 
 MAX_MINUTES = 20  # guardrail: longer recordings should be split by process
 
@@ -48,29 +48,47 @@ def run(video: str | Path, out_dir: str | Path, analyzer: Analyzer,
     shots: dict[int, Path] = {}
     last_box: list[int] | None = None
     last_raw: Path | None = None
+    pii_src: tuple[Path, list[int]] | None = None  # frame + box where the model last flagged PII
+    unsafe_raw: Path | None = None  # screen flagged as sensitive with no box to blur
     redacted: set[int] = set()
     raw_dir = out / ".raw_frames"  # unredacted frames, kept out of the SOP and deleted below
     raw_dir.mkdir(exist_ok=True)
     for n, step in enumerate(draft.steps, 1):
-        if step.sensitive_data and not step.sensitive_box:
-            continue  # unsafe to publish: no box to blur, so no screenshot
         at = min(step.seconds + frame_offset_s, meta.duration_s - 0.1)
         raw = grab_frame(meta.path, at, raw_dir / f"step_{n:02d}.png")
+        if step.sensitive_data and not step.sensitive_box:
+            unsafe_raw = raw  # unsafe to publish: no box to blur, so no screenshot
+            continue
+        if unsafe_raw and not step.sensitive_data and frame_difference(unsafe_raw, raw) < propagate_diff:
+            # Fail closed on the same screen too: the model flagged it once without a box.
+            report.findings.append(Finding(
+                "warn", "PII_NO_BOX_PROPAGATED", "Same screen as a step flagged sensitive with no box; screenshot withheld", n))
+            continue
         png = out / "screenshots" / f"step_{n:02d}.png"
         png.write_bytes(raw.read_bytes())
         if step.sensitive_data:
             blur_box(png, step.sensitive_box)
             last_box = step.sensitive_box
+            pii_src = (raw, step.sensitive_box)
             redacted.add(n)
-        elif last_box and last_raw and frame_difference(last_raw, raw) < propagate_diff:
-            # Sticky redaction: the model often flags PII on the first screen it
-            # appears and forgets it on the next steps of the same screen.
-            blur_box(png, last_box)
-            redacted.add(n)
-            report.findings.append(Finding(
-                "info", "PII_PROPAGATED", "Screen looks like the previous redacted one; applied the same blur", n))
         else:
-            last_box = None
+            # Sticky redaction: the model often flags PII on the first screen it appears and forgets
+            # it on later steps. Look for the flagged pixels again, even if the page scrolled.
+            moved = find_patch(pii_src[0], pii_src[1], raw) if pii_src else None
+            if moved:
+                blur_box(png, moved)
+                last_box = moved
+                redacted.add(n)
+                report.findings.append(Finding(
+                    "info", "PII_PROPAGATED", "Found the redacted data from an earlier step on this screen; applied the same blur", n))
+            elif last_box and last_raw and frame_difference(last_raw, raw) < propagate_diff:
+                # Same screen with part of it covered (e.g. a dialog): blur the old box.
+                blur_box(png, last_box)
+                redacted.add(n)
+                report.findings.append(Finding(
+                    "info", "PII_PROPAGATED", "Screen looks like the previous redacted one; applied the same blur", n))
+            else:
+                last_box = None
         last_raw = raw
         shots[n] = png
     shutil.rmtree(raw_dir, ignore_errors=True)

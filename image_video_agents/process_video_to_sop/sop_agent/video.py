@@ -97,13 +97,14 @@ def shrink_video(src: str | Path, dst: str | Path, height: int = 720, fps: int =
 
 def sample_keyframes(video: str | Path, out_dir: str | Path, every_s: float = 1.0, max_frames: int = 60,
                      min_change: float = 0.4, width: int = 1280,
-                     keep_before_change: bool = True) -> list[tuple[float, Path]]:
+                     keep_before_change: bool = True, rescue_short: bool = True) -> list[tuple[float, Path]]:
     """Pick the frames worth sending to an image-only model.
 
     1. Grab one frame every `every_s` seconds (scaled to `width`).
     2. Drop frames that are near-identical to the last kept one (static screen = no new action),
        but keep the frame right before each change (cursor on the button about to be clicked).
-    3. If still over `max_frames`, keep an even spread, always keeping the first and last.
+    3. Add a frame for any screen shown between two samples (`rescue_short_screens`).
+    4. If still over `max_frames`, keep an even spread, always keeping the first and last.
     Returns [(seconds, png_path)] in time order.
     """
     out_dir = Path(out_dir)
@@ -127,7 +128,103 @@ def sample_keyframes(video: str | Path, out_dir: str | Path, every_s: float = 1.
         prev = (t, p)
     if timed and kept[-1][1] != timed[-1][1]:
         kept.append(timed[-1])  # the end state is always useful
+    if rescue_short:
+        kept = rescue_short_screens(video, kept, out_dir, width=width)
     if len(kept) > max_frames:
         step = (len(kept) - 1) / (max_frames - 1)
         kept = [kept[round(i * step)] for i in range(max_frames)]
     return kept
+
+
+def box_to_px(box_1000: list[int], w: int, h: int) -> tuple[int, int, int, int]:
+    ymin, xmin, ymax, xmax = box_1000
+    return int(xmin / 1000 * w), int(ymin / 1000 * h), int(xmax / 1000 * w), int(ymax / 1000 * h)
+
+
+def px_to_box(px: tuple[int, int, int, int], w: int, h: int) -> list[int]:
+    x0, y0, x1, y1 = px
+    return [max(0, round(y0 / h * 1000)), max(0, round(x0 / w * 1000)),
+            min(1000, round(y1 / h * 1000)), min(1000, round(x1 / w * 1000))]
+
+
+def find_patch(source_png: str | Path, box_1000: list[int], target_png: str | Path,
+               search_px: int = 240, max_diff: float = 14.0) -> list[int] | None:
+    """Find where the region `box_1000` of `source_png` sits in `target_png`.
+
+    Used to keep redacting PII after the page scrolls or the panel moves: the model flagged
+    the account number once, and we look for the same pixels on later screens. Searches
+    +-search_px around the old position at half resolution. Returns the new box, or None
+    if nothing within `max_diff` (mean grey-level difference) is found.
+    """
+    import numpy as np
+
+    src = Image.open(source_png).convert("L")
+    tgt = Image.open(target_png).convert("L")
+    if src.size != tgt.size:
+        return None
+    w, h = src.size
+    x0, y0, x1, y1 = box_to_px(box_1000, w, h)
+    s = 2  # half resolution keeps the search fast in pure numpy
+    a = np.asarray(src.resize((w // s, h // s)), dtype=np.int16)
+    b = np.asarray(tgt.resize((w // s, h // s)), dtype=np.int16)
+    px0, py0, px1, py1 = x0 // s, y0 // s, max(x1 // s, x0 // s + 2), max(y1 // s, y0 // s + 2)
+    patch = a[py0:py1, px0:px1]
+    if patch.size == 0 or patch.std() < 3:  # blank patch: nothing to recognise
+        return None
+    ph, pw = patch.shape
+    r = search_px // s
+    best, best_xy = None, None
+    for dy in range(-r, r + 1):
+        ty = py0 + dy
+        if ty < 0 or ty + ph > b.shape[0]:
+            continue
+        for dx in range(-r // 2, r // 2 + 1, 2):
+            tx = px0 + dx
+            if tx < 0 or tx + pw > b.shape[1]:
+                continue
+            d = np.abs(b[ty:ty + ph, tx:tx + pw] - patch).mean()
+            if best is None or d < best:
+                best, best_xy = d, (tx, ty)
+    if best is None or best > max_diff:
+        return None
+    tx, ty = best_xy
+    pad = 4
+    return px_to_box((tx * s - pad, ty * s - pad, tx * s + (x1 - x0) + pad, ty * s + (y1 - y0) + pad), w, h)
+
+
+def rescue_short_screens(video: str | Path, kept: list[tuple[float, Path]], out_dir: str | Path,
+                         dense_fps: float = 4.0, screen_change: float = 4.0, min_screen_s: float = 0.4,
+                         width: int = 1280) -> list[tuple[float, Path]]:
+    """Add a frame for any screen shown too briefly for the 1-per-second sample to catch.
+
+    A confirm dialog on screen for 0.6 s often falls between two samples. Scan the video at
+    `dense_fps` and low resolution; wherever the picture changes by more than `screen_change`
+    and then holds for at least `min_screen_s`, make sure a kept frame falls inside that span.
+    """
+    out_dir = Path(out_dir) / "dense"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    subprocess.run([_need("ffmpeg"), "-y", "-loglevel", "error", "-i", str(video),
+                    "-vf", f"fps={dense_fps},scale=320:-2", str(out_dir / "d_%05d.png")], check=True)
+    dense = sorted(out_dir.glob("d_*.png"))
+    if not dense:
+        return kept
+    step = 1 / dense_fps
+    spans: list[list[float]] = [[0.0, step]]
+    anchor = dense[0]
+    for i, p in enumerate(dense[1:], 1):
+        if frame_difference(anchor, p) >= screen_change:
+            spans.append([i * step, (i + 1) * step])
+            anchor = p
+        else:
+            spans[-1][1] = (i + 1) * step
+    times = [t for t, _ in kept]
+    added = list(kept)
+    for s0, s1 in spans:
+        if s1 - s0 < min_screen_s or any(s0 - 1e-6 <= t < s1 - 1e-6 for t in times):
+            continue
+        mid = round((s0 + s1) / 2, 2)
+        png = grab_frame(video, mid, Path(out_dir).parent / f"r_{int(mid * 100):06d}.png")
+        if width and Image.open(png).width > width:
+            Image.open(png).resize((width, round(Image.open(png).height * width / Image.open(png).width))).save(png)
+        added.append((mid, png))
+    return sorted(added, key=lambda x: x[0])

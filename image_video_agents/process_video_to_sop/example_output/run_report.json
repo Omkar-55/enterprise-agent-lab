@@ -22,19 +22,19 @@
     {
       "severity": "info",
       "code": "PII_PROPAGATED",
-      "message": "Screen looks like the previous redacted one; applied the same blur",
+      "message": "Found the redacted data from an earlier step on this screen; applied the same blur",
       "step": 4
     },
     {
       "severity": "info",
       "code": "PII_PROPAGATED",
-      "message": "Screen looks like the previous redacted one; applied the same blur",
+      "message": "Found the redacted data from an earlier step on this screen; applied the same blur",
       "step": 5
     },
     {
       "severity": "warn",
       "code": "SAME_SCREEN",
-      "message": "Steps 3 and 4 have near-identical screenshots (diff 0.83); check timestamps",
+      "message": "Steps 3 and 4 have near-identical screenshots (diff 0.91); check timestamps",
       "step": 4
     }
   ],

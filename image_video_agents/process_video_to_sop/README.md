@@ -35,8 +35,9 @@ Design choices worth calling out:
 
 - **The model drafts, code decides.** The model writes the steps as typed JSON (pydantic-validated). Deterministic checks decide whether the SOP is `READY TO PUBLISH` or `NEEDS REVIEW`. No step is trusted because the model sounded sure.
 - **Every step is grounded in a real frame.** Screenshots come from the video at the model's timestamp, so a wrong timestamp shows up as a wrong picture, and the `SAME_SCREEN` check catches it.
-- **Sticky redaction.** Models tend to flag PII on the first screen it appears and forget it on the next steps of the same screen. If a screenshot looks like the previous redacted one, the same blur is applied. On the sample this lifts PII redaction from 0.4 (model flags only) to 0.8.
-- **Fail closed on PII.** If the model says a step shows sensitive data but gives no box, the screenshot is withheld and the run is blocked for review.
+- **Sticky redaction.** Models tend to flag PII on the first screen it appears and forget it on the next steps. The pipeline remembers the pixels it blurred and looks for them on every later screenshot, so the blur follows the data when the page scrolls. If a dialog covers part of it, a screen that looks like the previous redacted one gets the same blur. On the sample this lifts PII redaction from 0.4 (model flags only) to 0.8.
+- **Fail closed on PII.** If the model says a step shows sensitive data but gives no box, the screenshot is withheld, so are later screenshots of the same screen, and the run is blocked for review.
+- **Short screens are not skipped.** A 0.6 s confirm dialog can fall between two one-per-second samples. A low-resolution scan at 4 fps finds any screen that held for 0.4 s with no sampled frame and adds one.
 - **Nothing left behind.** Unredacted frames are deleted after the run. With the Gemini direct backend, the uploaded video is also deleted from the Files API once the response comes back.
 - **Key frames, not every frame.** DeepSeek Flash reads images, not video, so ffmpeg samples one frame a second, drops frames where nothing changed, and keeps the frame just before each change (it shows the cursor on the button about to be clicked). Each frame goes in with its timestamp. The 24-second sample becomes 16 frames, and the frames before the clicks land exactly on the click times. A screen recording is mostly static, so this cuts input tokens a lot without losing actions.
 - **Three live backends, one contract.** DeepSeek direct (default, key frames), OpenRouter (key frames for image models; the video itself for `google/gemini-*` models, shrunk to 720p / 2 fps if over 15 MB), or the Gemini API direct (Files API, best for long recordings). All return the same typed `SOPDraft`.
@@ -77,13 +78,26 @@ The sample is a **synthetic** 24-second recording of an invoice approval in a ma
 ```
 Steps:      6  ·  quality 93/100  ·  needs review
   [info] OPEN_QUESTIONS : 2 open question(s) for the process owner
-  [info] PII_PROPAGATED step 4: Screen looks like the previous redacted one; applied the same blur
-  [info] PII_PROPAGATED step 5: Screen looks like the previous redacted one; applied the same blur
-  [warn] SAME_SCREEN step 4: Steps 3 and 4 have near-identical screenshots (diff 0.83); check timestamps
+  [info] PII_PROPAGATED step 4: Found the redacted data from an earlier step on this screen; applied the same blur
+  [info] PII_PROPAGATED step 5: Found the redacted data from an earlier step on this screen; applied the same blur
+  [warn] SAME_SCREEN step 4: Steps 3 and 4 have near-identical screenshots (diff 0.91); check timestamps
 Eval:       recall 0.833  precision 0.833  ts MAE 0.2s  PII flagged 0.4  PII blurred 0.8
 ```
 
 The saved response is deliberately imperfect (one invented "review" step, PII missed on two steps) so the checks and the eval have something to catch.
+
+## Scenario eval: harder recordings
+
+`python evals/run_evals.py` renders 9 fresh recordings of the same portal and runs the real pipeline on them, with no model call. Five script the model's PII flags the way models really slip, and a pixel check asks whether the account number is still readable in any published screenshot. Four test whether the key-frame sampler keeps every screen without sending a frame for every cursor wiggle. CI runs it after the tests and fails below 85%.
+
+**First run: 5/9.** It found three real problems:
+- When the page scrolled 60 px after the model flagged the account, the blur stayed where the number used to be. Five screenshots showed it.
+- When the model said "sensitive" without a box, that step was withheld but the next five steps on the same screen were published unblurred.
+- A user who clicked through in under a second had their 0.6 s confirm dialog skipped by the one-per-second sampler, so the model would never see the Confirm step.
+
+**Now: 8/9 (89%).** The blur searches for the flagged pixels on each later screen, the no-box rule holds for the whole screen, and a 4 fps scan adds frames for short screens (8 frames on the fast recording, budget 14).
+
+**Known miss.** If the model never flags the account number at all, nothing in code can know it is there, and it is published on 6 steps. This demo has no OCR, so the person who reviews the SOP has to catch it. Adding an OCR pass for account-number patterns is the next fix. Full table: [`evals/results.md`](evals/results.md).
 
 ## PM notes
 

@@ -59,9 +59,9 @@ An accounts payable lead opens a pending vendor invoice, runs the PO match, reco
 | Severity | Check | Step | Detail |
 |---|---|---|---|
 | info | OPEN_QUESTIONS |  | 2 open question(s) for the process owner |
-| info | PII_PROPAGATED | 4 | Screen looks like the previous redacted one; applied the same blur |
-| info | PII_PROPAGATED | 5 | Screen looks like the previous redacted one; applied the same blur |
-| warn | SAME_SCREEN | 4 | Steps 3 and 4 have near-identical screenshots (diff 0.83); check timestamps |
+| info | PII_PROPAGATED | 4 | Found the redacted data from an earlier step on this screen; applied the same blur |
+| info | PII_PROPAGATED | 5 | Found the redacted data from an earlier step on this screen; applied the same blur |
+| warn | SAME_SCREEN | 4 | Steps 3 and 4 have near-identical screenshots (diff 0.91); check timestamps |
 
 ---
 <sub>Tokens in/out: 18,103/648 · est. cost $0.0062 · 0.0s</sub>

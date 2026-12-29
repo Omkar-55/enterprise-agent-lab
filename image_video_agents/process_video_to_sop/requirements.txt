@@ -2,6 +2,7 @@ openai>=1.50        # DeepSeek and OpenRouter (OpenAI-compatible APIs)
 google-genai>=3.12  # optional: Gemini direct backend
 pydantic>=2.7
 Pillow>=10.0
+numpy>=1.24        # frame search for sticky redaction
 python-dotenv>=1.0
 streamlit>=1.40   # optional, only for app.py
 pytest>=8.0       # tests
