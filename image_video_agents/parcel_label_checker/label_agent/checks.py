@@ -39,16 +39,38 @@ def name_key(s: str) -> str:
     return re.sub(r"[^a-z]", "", (s or "").lower())
 
 
-def smudge_score(path) -> float:
-    """Lowest edge sharpness per unit of ink across a grid of tiles that hold text or barcode.
+def same_person(label_name: str, order_name: str) -> bool:
+    """'ANIKA RAO', 'Anika Rao.' and 'A. Rao' all match 'Anika Rao'; 'Anil Rao' and 'B. Rao' don't."""
+    if name_key(label_name) == name_key(order_name):
+        return True
+    a = re.findall(r"[a-z]+", (label_name or "").lower())
+    b = re.findall(r"[a-z]+", (order_name or "").lower())
+    if len(a) < 2 or len(b) < 2 or a[-1] != b[-1]:
+        return False
+    return a[0] == b[0] or (len(a[0]) == 1 and a[0] == b[0][0]) or (len(b[0]) == 1 and b[0] == a[0][0])
 
-    A crisp label scores about 1 or more in every tile; a wet or smudged patch drops close to 0 there,
-    even when the rest of the photo is sharp (so a whole-image blur score would miss it).
+
+def digits(s: str) -> str:
+    return re.sub(r"\D", "", s or "")
+
+
+def smudge_score(path) -> float:
+    """Lowest edge sharpness per unit of ink across the tiles that hold text or barcode (see sharpness_tiles)."""
+    return sharpness_tiles(path)[0]
+
+
+def sharpness_tiles(path) -> tuple[float, float]:
+    """(lowest, median) edge sharpness per unit of ink across a grid of tiles that hold text or barcode.
+
+    A crisp label scores about 1 or more in every tile. A wet or smudged patch drops close to 0 in its tiles
+    while the median stays high; motion blur pulls the median down everywhere. Contrast is stretched first,
+    so a photo taken in dim light isn't mistaken for a blurred one.
     """
-    from PIL import Image, ImageChops, ImageFilter, ImageStat
+    from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageStat
 
     g = Image.open(path).convert("L")
     g.thumbnail((600, 600))
+    g = ImageOps.autocontrast(g, cutoff=1)
     W, H, n = g.width, g.height, 8
     vals = []
     for i in range(n):
@@ -59,4 +81,24 @@ def smudge_score(path) -> float:
                 continue
             edge = ImageStat.Stat(ImageChops.difference(t, t.filter(ImageFilter.GaussianBlur(1.5)))).mean[0]
             vals.append(edge / (ink * 100))
-    return round(min(vals), 3) if vals else 0.0
+    if not vals:
+        return 0.0, 0.0
+    vals.sort()
+    return round(vals[0], 3), round(vals[len(vals) // 2], 3)
+
+
+def barcode_transitions(path) -> int:
+    """Most dark/light changes along any one row: a visible barcode gives well over 100; glare across it
+    or heavy blur leaves far fewer, because the bars run together or wash out."""
+    from PIL import Image, ImageOps
+
+    g = Image.open(path).convert("L")
+    g.thumbnail((800, 800))
+    g = ImageOps.autocontrast(g, cutoff=1)
+    W, H = g.size
+    px = g.tobytes()
+    best = 0
+    for y in range(H):
+        row = px[y * W:(y + 1) * W]
+        best = max(best, sum(1 for x in range(1, W) if (row[x] < 100) != (row[x - 1] < 100)))
+    return best

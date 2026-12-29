@@ -37,7 +37,8 @@ Design choices worth calling out:
 - **The model copies; it never corrects.** The prompt asks for the label exactly as printed, because the misprint is what we're looking for. Every decision is a rule in `label_agent/dispatch.py`.
 - **Tracking numbers are checked with arithmetic.** The sample uses the public UPU S10 format (2 letters, 8 digits, a mod-11 check digit, country code), so a misprint is caught without any lookup. A real deployment swaps in its carrier's format.
 - **Swaps are found across the batch.** If a label's tracking number or name and pincode belong to another parcel on the manifest, both parcels are held and each names its partner.
-- **Two signals on readability.** A per-tile sharpness check on the pixels catches a smudged patch even when the model reads the rest confidently, since the carrier's scanner may not.
+- **Two signals on readability.** A per-tile sharpness check on the pixels catches a smudged patch even when the model reads the rest confidently, since the carrier's scanner may not. The same check spots a photo blurred all over (retake it), and a count of bar edges spots a barcode washed out by glare. Contrast is stretched first, so dim light isn't mistaken for blur.
+- **Names and pincodes as people write them.** "ANIKA RAO", "Anika Rao." and "A. Rao" all match the order for Anika Rao, and "560 034" matches 560034. A different initial or surname doesn't.
 - **Fix at the dock where possible.** Only problems that could send a parcel to the wrong person or carrier are HOLD. Everything else is a one-minute reprint.
 
 ## Run it
@@ -77,6 +78,23 @@ PCL-706  RELABEL   Reprint with 2.85 kg                       label says 1.00 kg
 PCL-707  HOLD      Re-route to a carrier that serves this pincode
 PCL-708  RELABEL   Reprint the label and photograph again     smudged; the pixel check agrees
 Eval: route accuracy 1.0, finding recall 1.0, nothing dispatched in error
+```
+
+## Scenario eval: harder labels
+
+[`evals/run_evals.py`](evals/run_evals.py) generates 29 parcels on every run and checks them as one batch. They include typos, transposed digits and a letter O in tracking numbers, a three-way label swap, a tracking number that belongs to another parcel, names and pincodes written differently, and weights at the edge of tolerance. There are missing handling marks and an unserved pincode. Photos are taken in dim light, at 12° and 35°, slightly soft, with motion blur, with glare across the barcode or only on a corner, and with a smudge. The model's reading is simulated from what was printed, so the eval measures the rules and the pixel checks. It runs in CI and fails the build below 90%.
+
+**Current result: 28/29 pass (97%), and no bad label is cleared for pickup.** The one miss is a false hold. A label that says "Vik Pillai" for an order to Vikram Pillai is held as an address mismatch. Matching shortened names would also match Vikas, so a person checks it. Full table in [`evals/results.md`](evals/results.md).
+
+The first run passed 20 of 26 and found five real gaps, now fixed:
+
+- Dim photos and slightly soft photos were flagged as smudged.
+- Glare that washed out the barcode went unnoticed.
+- "A. Rao" was held as the wrong person.
+- A pincode printed with a space was held as a different address.
+
+```bash
+python evals/run_evals.py     # prints every parcel and writes evals/results.md
 ```
 
 ## PM notes

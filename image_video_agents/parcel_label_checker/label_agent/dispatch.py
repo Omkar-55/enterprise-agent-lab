@@ -13,7 +13,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .checks import name_key, normalise_tracking, smudge_score, tracking_problem, weight_problem
+from .checks import (barcode_transitions, digits, normalise_tracking, same_person, sharpness_tiles, tracking_problem,
+                     weight_problem)
 from .schemas import LabelReading
 from .vision import Vision
 
@@ -73,23 +74,33 @@ def load_rules(path: str | Path) -> dict:
     return json.loads(Path(path).read_text())
 
 
-SMUDGE_MIN = 0.5
+SMUDGE_MIN = 0.2      # lowest tile: a local smudge or wet patch
+BLUR_MEDIAN_MIN = 1.0  # median tile: the whole label is blurred (camera shake)
+BARCODE_MIN_TRANSITIONS = 80
 
 
-def check_parcel(p: Parcel, r: LabelReading, rules: dict, others: list[Parcel], smudge: float = 1.0) -> list[Finding]:
+def check_parcel(p: Parcel, r: LabelReading, rules: dict, others: list[Parcel], smudge: float = 1.0,
+                 blur_median: float = 2.0, bar_transitions: int = 999) -> list[Finding]:
     out: list[Finding] = []
     if not r.readable or r.label_condition != "good":
         return [Finding(RELABEL, "UNREADABLE", f"label is {r.label_condition}; key fields can't be read"
                         + (f" (pixel check agrees: smudge score {smudge})" if smudge < SMUDGE_MIN else ""),
                         "Reprint the label and photograph again", "Label smudged")]
-    if smudge < SMUDGE_MIN:  # the model read it, but part of the label is a blur the carrier's scanner may not read
+    if blur_median < BLUR_MEDIAN_MIN:  # the whole photo is soft: retake it before judging the label
+        out.append(Finding(RELABEL, "PHOTO_BLURRED", f"the whole label is blurred in the photo (sharpness {blur_median})",
+                           "Photograph the label again, holding still", "Photo blurred"))
+    elif smudge < SMUDGE_MIN:  # the model read it, but part of the label is a blur the carrier's scanner may not read
         out.append(Finding(RELABEL, "SMUDGED_REGION", f"part of the label is smudged (smudge score {smudge})",
                            "Reprint the label so the carrier's scanner can read it", "Part of label smudged"))
+    if bar_transitions < BARCODE_MIN_TRANSITIONS and not any(f.code == "PHOTO_BLURRED" for f in out):
+        out.append(Finding(RELABEL, "BARCODE_NOT_VISIBLE", f"the barcode isn't clearly visible ({bar_transitions} bar "
+                                                            "edges on its best row); glare or damage",
+                           "Retake the photo without glare, or reprint if the barcode is damaged", "Barcode not visible"))
 
     printed = normalise_tracking(r.tracking_number)
     # 1) does this label belong to another parcel in the batch? (labels swapped at packing)
     owner = next((o for o in others if o.awb == printed or
-                  (name_key(o.ship_to_name) == name_key(r.ship_to_name) and o.pincode == r.ship_to_pincode)), None)
+                  (same_person(r.ship_to_name, o.ship_to_name) and o.pincode == digits(r.ship_to_pincode))), None)
     if owner:
         out.append(Finding(HOLD, "LABEL_SWAP", f"label is for {owner.parcel_id} ({owner.ship_to_name}, "
                                                f"{owner.pincode}), not this parcel ({p.ship_to_name}, {p.pincode})",
@@ -98,7 +109,7 @@ def check_parcel(p: Parcel, r: LabelReading, rules: dict, others: list[Parcel], 
         return out
 
     # 2) address vs the order
-    if r.ship_to_pincode != p.pincode or name_key(r.ship_to_name) != name_key(p.ship_to_name):
+    if digits(r.ship_to_pincode) != p.pincode or not same_person(r.ship_to_name, p.ship_to_name):
         out.append(Finding(HOLD, "ADDRESS_MISMATCH", f"label shows {r.ship_to_name}, {r.ship_to_pincode}; order is for "
                                                      f"{p.ship_to_name}, {p.pincode}", "Check the order, then reprint", "Address not this order"))
 
@@ -138,7 +149,7 @@ def check_batch(parcels: list[Parcel], photo_dir: str | Path, vision: Vision, ru
     for p in parcels:
         call = vision.assess(photo_dir / p.photo, f"Parcel {p.parcel_id}. Carrier: {rules['carrier']}.")
         findings = check_parcel(p, call.assessment, rules, [o for o in parcels if o.parcel_id != p.parcel_id],
-                                smudge_score(photo_dir / p.photo))
+                                *sharpness_tiles(photo_dir / p.photo), barcode_transitions(photo_dir / p.photo))
         findings.sort(key=lambda f: ROUTES.index(f.route), reverse=True)  # HOLD first
         route = max((f.route for f in findings), key=ROUTES.index, default=DISPATCH)
         out.append(ParcelResult(p, call.assessment, route, findings, call.cost_usd or 0.0))
