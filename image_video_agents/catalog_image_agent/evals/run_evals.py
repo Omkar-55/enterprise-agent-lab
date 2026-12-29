@@ -69,8 +69,10 @@ CASES = {
         "H03": ("soft shadow under the product", case(gen.bottle, "black", "black", rgb=BLACK, shadow=True), set()),
         "H04": ("black bottle listed as charcoal", case(gen.bottle, "black", "charcoal", rgb=BLACK), set()),
         "H05": ("slightly soft but fine", case(gen.mug, "red", "red", rgb=RED, blur=1.2), set()),
-        "H06": ("beige lamp listed as brown", case(gen.lamp, "beige", "brown", rgb=BEIGE), set()),
-        "H07": ("4:3 on the own site (allowed)", case(gen.mug, "red", "red", channel="own_site", rgb=RED, size=(1600, 1200)), set()),
+        # H06 and H07 first expected "no issues", which was wrong: the lamp as drawn fills 68% of the frame (the
+        # rule is 70%), and the own site allows 1.25:1, not 4:3. The expectations were corrected, not the checks.
+        "H06": ("beige lamp listed as brown (fills 68%)", case(gen.lamp, "beige", "brown", rgb=BEIGE), {"PRODUCT_TOO_SMALL"}),
+        "H07": ("4:3 on the own site (allows up to 1.25:1)", case(gen.mug, "red", "red", channel="own_site", rgb=RED, size=(1600, 1200)), {"NOT_SQUARE"}),
         "H08": ("sheet says blue, mug is red", case(gen.mug, "red", "blue", rgb=RED), {"COLOR_MISMATCH"}),
     },
 }

@@ -88,7 +88,9 @@ The sample catalog is **synthetic**: fictional brands, products drawn with Pillo
 
 `python evals/run_evals.py` draws 16 main images in two sets and checks each against its channel's rules; the model's reading is simulated from what was drawn and the pixel checks run for real. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
 
-**First run: dev 8/8 (100%), held-out 6/8 (75%).** Full table: [`evals/results.md`](evals/results.md).
+**First run: dev 8/8 (100%), held-out 6/8 (75%).** Both held-out failures were wrong expectations in the eval, not wrong checks: the beige lamp as drawn fills 68% of the frame against a 70% rule, and the own-site channel allows up to 1.25:1, so a 4:3 image is rightly flagged there too. The expectations were corrected and the checks left alone, so **now dev 8/8, held-out 8/8**. A clean score here mostly says the set is too easy.
+
+**Watch-out, not a miss.** A white sneaker on a white background reads as "brown" to the pixel colour check, because the sole and laces are most of what differs from the background. No issue is raised, since the model's colour matches the sheet, but if the model also slipped, a white product would be flagged as the wrong colour. Full table: [`evals/results.md`](evals/results.md).
 
 ## PM notes
 

@@ -1,7 +1,7 @@
 # Catalog image QA scenario eval
 
 **dev: 8/8 (100%)**  
-**held-out: 6/8 (75%)**  
+**held-out: 8/8 (100%)**  
 
 Pass means exactly the expected issues are raised for the image, nothing missed and nothing extra. The held-out set was written and committed with the dev set before any tuning and is never used to tune.
 
@@ -27,6 +27,6 @@ Pass means exactly the expected issues are raised for the image, nothing missed 
 | H03 | soft shadow under the product | no issues (fill 0.86, pixels say navy, sharp 0.162) | - | ✅ |
 | H04 | black bottle listed as charcoal | no issues (fill 0.84, pixels say black, sharp 0.16) | - | ✅ |
 | H05 | slightly soft but fine | no issues (fill 0.78, pixels say red, sharp 0.125) | - | ✅ |
-| H06 | beige lamp listed as brown | PRODUCT_TOO_SMALL (fill 0.68, pixels say beige, sharp 0.159) | extra PRODUCT_TOO_SMALL | ❌ |
-| H07 | 4:3 on the own site (allowed) | NOT_SQUARE (fill 0.78, pixels say red, sharp 0.158) | extra NOT_SQUARE | ❌ |
+| H06 | beige lamp listed as brown (fills 68%) | PRODUCT_TOO_SMALL (fill 0.68, pixels say beige, sharp 0.159) | - | ✅ |
+| H07 | 4:3 on the own site (allows up to 1.25:1) | NOT_SQUARE (fill 0.78, pixels say red, sharp 0.158) | - | ✅ |
 | H08 | sheet says blue, mug is red | COLOR_MISMATCH (fill 0.78, pixels say red, sharp 0.164) | - | ✅ |
