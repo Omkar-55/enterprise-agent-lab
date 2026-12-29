@@ -19,7 +19,7 @@ THEME = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(THEME / "tools"))
 import standin_vision as sv  # noqa: E402
 
-DEMOS = sorted(p.parents[1].name for p in THEME.glob("*/evals/live.py"))
+DEMOS = sorted(p.parents[1].name for p in THEME.glob("*/evals/run_evals.py") if "--model" in p.read_text())
 
 
 @pytest.fixture(scope="module")

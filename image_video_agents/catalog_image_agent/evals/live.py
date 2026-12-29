@@ -89,6 +89,9 @@ class Meter:
             finally:
                 self.seconds += time.time() - t0
             self.cost += float(getattr(out, "cost_usd", 0) or 0)
+            sent = getattr(out, "frames_sent", None)  # a video reader that reports what it actually sent
+            if isinstance(sent, int):
+                self.images += sent - n
             return out
         return wrapped
 
@@ -96,3 +99,37 @@ class Meter:
 def line(meter: Meter) -> str:
     return (f"model calls {meter.calls} · images sent {meter.images} · failed answers {meter.failed} · "
             f"est. ${meter.cost:.4f} · {meter.seconds:.0f}s waiting")
+
+
+class Mixed:
+    """For batch evals whose checks compare items with each other (reused photos, a whole shift): the real model
+    reads only the sampled items, the simulated readings cover the rest, and scoring looks at the sampled ones.
+    `pick(*args)` returns the item a call belongs to if it is sampled, else None. A failed answer marks that
+    item failed (see `failed_keys`) and the simulated reading stands in so the batch can finish."""
+
+    def __init__(self, meter: Meter, fallback, pick):
+        self.meter, self.fallback, self.pick = meter, fallback, pick
+        self.failed_keys: set = set()
+
+    def __getattr__(self, name):
+        def call(*a, **kw):
+            key = self.pick(*a, **kw)
+            if key is None:
+                return getattr(self.fallback, name)(*a, **kw)
+            try:
+                return getattr(self.meter, name)(*a, **kw)
+            except ModelFailed:
+                self.failed_keys.add(key)
+                return getattr(self.fallback, name)(*a, **kw)
+        return call
+
+
+def spread(keys: list, default: int) -> list:
+    """N keys spread evenly over the list (so a sample covers each group of scenarios); all with --all."""
+    if not MODEL or ALL:
+        return list(keys)
+    n = min(len(keys), int(os.getenv("EVAL_SAMPLE", default)))
+    if n <= 0:
+        return []
+    step = len(keys) / n
+    return [keys[int(i * step)] for i in range(n)]

@@ -7,6 +7,7 @@ flickering hard-hat call. The model's readings are simulated from what was drawn
 measures the sampling, zones, tracking, pixel check and debouncing.
 
     python evals/run_evals.py            # prints the table, writes evals/results.md
+    python evals/run_evals.py --model    # 2 clips read by DeepSeek Flash, one frame a second (see evals/live.py)
 Exit code 1 if the pass rate drops below the floor in this file.
 """
 from __future__ import annotations
@@ -21,13 +22,15 @@ from pathlib import Path
 from PIL import ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_clips as gen  # noqa: E402
 from ppe_agent.safety import CLEAR, COACHING, INCIDENT, check_clip, load_rules  # noqa: E402
-from ppe_agent.vision import MockVision  # noqa: E402
+from ppe_agent.vision import ChatVision, MockVision  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = 0.80
+EVAL_MODEL_CALLS = (40, 40)   # model mode, default sample
 
 
 def P(path, vest=True, hat=True, frm=None, to=None):
@@ -119,10 +122,21 @@ def main() -> int:
         mock[name] = readings(name)
     (work / "mock.json").write_text(json.dumps(mock))
     v = MockVision(work / "mock.json")
+    meter = None
+    if live.MODEL:
+        live.load_env(ROOT)
+        keep = set(live.spread([k for k in SCENARIOS if k not in ("S10", "S12", "S14")], 2))
+        meter = v = live.Meter(ChatVision(live.provider(), live.model_name()), {"read_frame": 1})
     rows = []
     for name, spec in SCENARIOS.items():
-        res = check_clip(name, clips[name], v, rules, work / "frames")
+        if meter is not None and name not in keep:
+            continue
         exp, need, why = spec[3], spec[4], spec[5]
+        try:
+            res = check_clip(name, clips[name], v, rules, work / "frames")
+        except live.ModelFailed as e:
+            rows.append((name, why + " (model answer unusable)", exp, "FAILED", str(e)[:60], False))
+            continue
         found = all(any(i.code == c and abs(i.start_s - s) <= 1 for i in res.incidents) for c, s in need)
         ok = res.verdict == exp and found
         got = "; ".join(f"{i.code} {i.start_s:.0f}-{i.end_s:.0f}s" for i in res.incidents) or "none"
@@ -138,10 +152,19 @@ def main() -> int:
     misses = [r for r in rows if not r[5]]
     if misses:
         lines += ["", "## Known misses", ""] + [f"- {a} ({b}): got {d} ({e}), expected {c}" for a, b, c, d, e, _ in misses]
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
+    if meter:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(meter)} · "
+                        "only the sampled items are scored; failed answers count as misses")
+        (ROOT / "evals" / "results_model.md").write_text("\n".join(lines) + "\n")
+    else:
+        (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
     for a, b, c, d, e, ok in rows:
         print(f"{'PASS' if ok else 'FAIL'}  {a}  {c:<9} {d:<9} {b}  [{e}]")
-    print(f"\n{passed}/{n} pass ({passed / n:.0%}); near misses missed: {len(missed_near)}")
+    print(f"\n{'model: ' if meter else ''}{passed}/{n} scenarios pass ({passed / n:.0%}); near misses missed: {len(missed_near)}")
+    if meter:
+        print(live.line(meter))
+        return 0
     return 0 if passed / n >= PASS_FLOOR else 1
 
 

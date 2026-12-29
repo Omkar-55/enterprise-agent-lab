@@ -7,6 +7,7 @@ treated as fraud. The model's readings are simulated from what the generator dre
 deliberate model slips, so this measures the forensics and routing, not the vision model.
 
     python evals/run_evals.py            # prints the table, writes evals/results.md
+    python evals/run_evals.py --model    # 4 claims read by DeepSeek Flash, the rest simulated (see evals/live.py)
 Exit code 1 if the pass rate drops below the floor in this file (so CI catches regressions).
 """
 from __future__ import annotations
@@ -20,13 +21,15 @@ from pathlib import Path
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_claims as gen  # noqa: E402
 from claim_agent.triage import FAST, REVIEW, SIU, load_claims, load_rules, triage  # noqa: E402
-from claim_agent.vision import MockVision  # noqa: E402
+from claim_agent.vision import ChatVision, MockVision  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = 0.90  # current: see results.md; raise it as the checks improve
+EVAL_MODEL_CALLS = (6, 10)   # model mode: 4 claims, one call per photo
 
 WHITE, GREY, RED, BLUE = (238, 238, 236), (120, 125, 130), (180, 30, 35), (40, 70, 160)
 
@@ -174,12 +177,25 @@ def sheet(work: Path, rows) -> None:
 def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="claim_eval_"))
     expect = build(work)
-    results = triage(load_claims(work / "claims.csv"), work / "photos", MockVision(work / "mock.json"),
+    vision, picked, mixed = MockVision(work / "mock.json"), None, None
+    if live.MODEL:
+        # The reuse checks compare each claim with the whole batch, so the batch stays whole: the real model reads
+        # the sampled claims' photos (not the "model slip" group, which a real model can't be told to make).
+        live.load_env(ROOT)
+        picked = set(live.spread([c for c in expect if c[3] != "6"], 4))
+        meter = live.Meter(ChatVision(live.provider(), live.model_name()), {"assess": 1})
+        mixed = live.Mixed(meter, vision, lambda photo, ctx: next((c for c in picked if Path(photo).name.startswith(c + "_")), None))
+        vision = mixed
+    results = triage(load_claims(work / "claims.csv"), work / "photos", vision,
                      load_rules(ROOT / "rules" / "repair_costs.json"))
     rows, passed = [], 0
     for r in results:
+        if picked is not None and r.claim.claim_id not in picked:
+            continue
         exp, why, must = expect[r.claim.claim_id]
         ok = r.route == exp and (must is None or any(must in x for x in r.reasons))
+        if mixed and r.claim.claim_id in mixed.failed_keys:
+            ok, why = False, why + " (model answer unusable)"
         passed += ok
         rows.append((r.claim.claim_id, why, exp, r.route, ok))
     n = len(rows)
@@ -207,12 +223,20 @@ def main() -> int:
                              "not its original; on its own it would have been fast-tracked")
             else:
                 lines.append(f"- {cid} ({why}): routed {got}, expected {exp}")
-    lines += ["", "![Reused-photo attacks in this eval](attack_examples.png)"]
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
-    sheet(work, rows)
+    if mixed:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(mixed.meter)}")
+        (ROOT / "evals" / "results_model.md").write_text("\n".join(lines) + "\n")
+    else:
+        lines += ["", "![Reused-photo attacks in this eval](attack_examples.png)"]
+        (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
+        sheet(work, rows)
     for cid, why, exp, got, ok in rows:
         print(f"{'PASS' if ok else 'FAIL'}  {cid}  {exp:<15} {got:<15} {why}")
-    print(f"\n{passed}/{n} scenarios pass ({passed / n:.0%}); risky claims fast-tracked: {len(leak)}")
+    print(f"\n{'model: ' if mixed else ''}{passed}/{n} scenarios pass ({passed / n:.0%}); risky claims fast-tracked: {len(leak)}")
+    if mixed:
+        print(live.line(mixed.meter))
+        return 0
     return 0 if passed / n >= PASS_FLOOR else 1
 
 

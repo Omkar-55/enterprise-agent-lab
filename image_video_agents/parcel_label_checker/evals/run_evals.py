@@ -6,6 +6,7 @@ dim light, with motion blur, glare across the barcode, or at an angle. The model
 from what was printed, so this measures the label rules and the pixel check, not the vision model.
 
     python evals/run_evals.py            # prints the table, writes evals/results.md
+    python evals/run_evals.py --model    # 4 labels read by DeepSeek Flash, the rest simulated (see evals/live.py)
 Exit code 1 if the pass rate drops below the floor in this file.
 """
 from __future__ import annotations
@@ -19,14 +20,16 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_labels as gen  # noqa: E402
 from label_agent.checks import s10_check_digit  # noqa: E402
 from label_agent.dispatch import DISPATCH, HOLD, RELABEL, check_batch, load_manifest, load_rules  # noqa: E402
-from label_agent.vision import MockVision  # noqa: E402
+from label_agent.vision import ChatVision, MockVision  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = 0.90
+EVAL_MODEL_CALLS = (4, 4)   # model mode, default sample
 
 FIRST = ["Aarav", "Diya", "Ishaan", "Kavya", "Arjun", "Nisha", "Vikram", "Tara", "Rahul", "Zoya", "Karan", "Leela",
          "Manav", "Pooja", "Samir", "Ritika", "Yash", "Anaya", "Dhruv", "Mira", "Neel", "Sia", "Om", "Jiya", "Veer",
@@ -151,12 +154,25 @@ def build(work: Path):
 def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="label_eval_"))
     expect = build(work)
-    results = check_batch(load_manifest(work / "manifest.csv"), work / "photos", MockVision(work / "mock.json"),
+    vision, picked, mixed = MockVision(work / "mock.json"), None, None
+    if live.MODEL:
+        # Checks here compare items across the batch, so the batch stays whole: the real model reads the
+        # sampled items, the simulated readings cover the rest, and only the sampled items are scored.
+        live.load_env(ROOT)
+        picked = set(live.spread([k for k in expect if not k.startswith('__none__')], 4))
+        meter = live.Meter(ChatVision(live.provider(), live.model_name()), {"assess": 1})
+        mixed = vision = live.Mixed(meter, vision, lambda photo, ctx: next((c for c in picked if Path(photo).stem == c), None))
+    results = check_batch(load_manifest(work / "manifest.csv"), work / "photos", vision,
                           load_rules(ROOT / "rules" / "dispatch_rules.json"))
     rows = []
     for r in results:
+        if picked is not None and r.parcel.parcel_id not in picked:
+            continue
         exp, why = expect[r.parcel.parcel_id]
-        rows.append((r.parcel.parcel_id, why, exp, r.route, r.findings[0].code if r.findings else "", r.route == exp))
+        ok = r.route == exp
+        if mixed and r.parcel.parcel_id in mixed.failed_keys:
+            ok = False
+        rows.append((r.parcel.parcel_id, why, exp, r.route, r.findings[0].code if r.findings else "", ok))
     n, passed = len(rows), sum(x[5] for x in rows)
     leaks = [x for x in rows if x[2] != DISPATCH and x[3] == DISPATCH]
     lines = ["# Parcel label scenario eval", "",
@@ -168,10 +184,19 @@ def main() -> int:
     misses = [x for x in rows if not x[5]]
     if misses:
         lines += ["", "## Known misses", ""] + [f"- {a} ({b}): {d}, expected {c}" for a, b, c, d, e, _ in misses]
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
+    if mixed:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(mixed.meter)} · "
+                        "only the sampled items are scored; failed answers count as misses")
+        (ROOT / "evals" / "results_model.md").write_text("\n".join(lines) + "\n")
+    else:
+        (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
     for a, b, c, d, e, ok in rows:
         print(f"{'PASS' if ok else 'FAIL'}  {a}  {c:<8} {d:<8} {b}  {e}")
-    print(f"\n{passed}/{n} pass ({passed / n:.0%}); bad labels cleared: {len(leaks)}")
+    print(f"\n{'model: ' if mixed else ''}{passed}/{n} scenarios pass ({passed / n:.0%}); bad labels cleared: {len(leaks)}")
+    if mixed:
+        print(live.line(mixed.meter))
+        return 0
     return 0 if passed / n >= PASS_FLOOR else 1
 
 

@@ -7,6 +7,7 @@ aspect ratio or length. The model's reading is simulated from what was drawn in 
 are sampled from the real video, so this measures the key-frame sampler and the compliance rules.
 
     python evals/run_evals.py            # prints the table, writes evals/results.md
+    python evals/run_evals.py --model    # 2 ads read by DeepSeek Flash, at most 16 frames each (see evals/live.py)
 Exit code 1 if the pass rate drops below the floor in this file.
 """
 from __future__ import annotations
@@ -20,14 +21,16 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_ads as gen  # noqa: E402
 from ad_agent.rules import check, load_rules  # noqa: E402
 from ad_agent.video import probe  # noqa: E402
-from ad_agent.vision import MockVision  # noqa: E402
+from ad_agent.vision import ChatVision, MockVision  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = 0.80
+EVAL_MODEL_CALLS = (2, 2)   # model mode, default sample
 D = gen.DISCLAIMER
 NAVY = ((8, 22, 50), (8, 22, 50))
 PLUM = ((90, 20, 110), (200, 60, 90))
@@ -152,10 +155,21 @@ def main() -> int:
         paths[name], mock[f"{name}.mp4"] = render(name, segs, dur, size, work)
     (work / "mock.json").write_text(json.dumps(mock))
     v = MockVision(work / "mock.json")
+    meter = None
+    if live.MODEL:
+        live.load_env(ROOT)
+        keep = set(live.spread([k for k in SCENARIOS if k not in ()], 2))
+        meter = v = live.Meter(ChatVision(live.provider(), live.model_name(), max_frames=int(live.os.getenv("AD_MAX_FRAMES", "16"))), {"read": 16})
     rows = []
     for name, (segs, dur, size, exp, need, why) in SCENARIOS.items():
+        if meter is not None and name not in keep:
+            continue
         meta = probe(paths[name])
-        rep = check(meta, v.read(meta, rules["brand"]).reading, rules, "instagram_reels")
+        try:
+            rep = check(meta, v.read(meta, rules["brand"]).reading, rules, "instagram_reels")
+        except live.ModelFailed as e:
+            rows.append((name, why + " (model answer unusable)", exp, "FAILED", str(e)[:60], False))
+            continue
         got = {i.rule for i in rep.issues if i.severity == "fail"}
         ok = rep.verdict == exp and all(any(c in got for c in alts) for alts in need)
         rows.append((name, why, exp, rep.verdict, ", ".join(sorted(got)) or "none", ok))
@@ -170,10 +184,19 @@ def main() -> int:
     misses = [r for r in rows if not r[5]]
     if misses:
         lines += ["", "## Known misses", ""] + [f"- {a} ({b}): {d} ({e}), expected {c}" for a, b, c, d, e, _ in misses]
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
+    if meter:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(meter)} · "
+                        "only the sampled items are scored; failed answers count as misses")
+        (ROOT / "evals" / "results_model.md").write_text("\n".join(lines) + "\n")
+    else:
+        (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
     for a, b, c, d, e, ok in rows:
         print(f"{'PASS' if ok else 'FAIL'}  {a}  {c:<12} {d:<12} {b}  [{e}]")
-    print(f"\n{passed}/{n} pass ({passed / n:.0%}); non-compliant ads passed: {len(missed)}")
+    print(f"\n{'model: ' if meter else ''}{passed}/{n} scenarios pass ({passed / n:.0%}); non-compliant ads passed: {len(missed)}")
+    if meter:
+        print(live.line(meter))
+        return 0
     return 0 if passed / n >= PASS_FLOOR else 1
 
 

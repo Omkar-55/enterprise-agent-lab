@@ -7,6 +7,7 @@ damage; unusable photos; and model slips. The model's readings are simulated fro
 the slips, so this measures the photo checks and the policy rules.
 
     python evals/run_evals.py            # prints the table, writes evals/results.md
+    python evals/run_evals.py --model    # 4 returns read by DeepSeek Flash, the rest simulated (see evals/live.py)
 Exit code 1 if the pass rate drops below the floor in this file.
 """
 from __future__ import annotations
@@ -20,13 +21,15 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_returns as gen  # noqa: E402
 from returns_agent.grading import AUTO, HOLD, ON_RECEIPT, REVIEW, grade_returns, load_policy, load_products, load_returns  # noqa: E402
-from returns_agent.vision import MockVision  # noqa: E402
+from returns_agent.vision import ChatVision, MockVision  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = 0.80
+EVAL_MODEL_CALLS = (4, 8)   # model mode, default sample
 SEEN = {"HP-ORB-200": "black over-ear headphones", "KT-NOR-150": "steel electric kettle",
         "BP-ALD-30": "navy laptop backpack", "HP-ORB-PRO": "black over-ear headphones"}
 
@@ -194,12 +197,24 @@ def build(work: Path):
 def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="returns_eval_"))
     expect = build(work)
+    vision, picked, mixed = MockVision(work / "mock.json"), None, None
+    if live.MODEL:
+        # Checks here compare items across the batch, so the batch stays whole: the real model reads the
+        # sampled items, the simulated readings cover the rest, and only the sampled items are scored.
+        live.load_env(ROOT)
+        picked = set(live.spread([k for k in expect if not k.startswith('R8')], 4))
+        meter = live.Meter(ChatVision(live.provider(), live.model_name()), {"assess": 1})
+        mixed = vision = live.Mixed(meter, vision, lambda photo, ctx: next((c for c in picked if Path(photo).name.startswith(c + "_")), None))
     results = grade_returns(load_returns(work / "returns.csv"), load_products(work / "products.csv"), work / "photos",
-                            work / "catalog", MockVision(work / "mock.json"), load_policy(ROOT / "rules" / "returns_policy.json"))
+                            work / "catalog", vision, load_policy(ROOT / "rules" / "returns_policy.json"))
     rows = []
     for r in results:
+        if picked is not None and r.ret.return_id not in picked:
+            continue
         exp, grade, why = expect[r.ret.return_id]
         ok = r.decision == exp and (grade is None or r.grade == grade)
+        if mixed and r.ret.return_id in mixed.failed_keys:
+            ok = False
         rows.append((r.ret.return_id, why, f"{exp}" + (f" / {grade}" if grade else ""), f"{r.decision} / {r.grade}",
                      r.refund_inr, ok, exp, r.decision))
     n, passed = len(rows), sum(x[5] for x in rows)
@@ -213,10 +228,19 @@ def main() -> int:
     misses = [x for x in rows if not x[5]]
     if misses:
         lines += ["", "## Known misses", ""] + [f"- {a} ({b}): got {d}, expected {c}" for a, b, c, d, *_ in misses]
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
+    if mixed:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(mixed.meter)} · "
+                        "only the sampled items are scored; failed answers count as misses")
+        (ROOT / "evals" / "results_model.md").write_text("\n".join(lines) + "\n")
+    else:
+        (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
     for a, b, c, d, e, ok, *_ in rows:
         print(f"{'PASS' if ok else 'FAIL'}  {a}  {c:<22} {d:<22} {b}")
-    print(f"\n{passed}/{n} pass ({passed / n:.0%}); doubtful returns auto-refunded: {len(leaks)}")
+    print(f"\n{'model: ' if mixed else ''}{passed}/{n} scenarios pass ({passed / n:.0%}); doubtful returns auto-refunded: {len(leaks)}")
+    if mixed:
+        print(live.line(mixed.meter))
+        return 0
     return 0 if passed / n >= PASS_FLOOR else 1
 
 
