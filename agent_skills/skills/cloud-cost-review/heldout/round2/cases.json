@@ -1,0 +1,81 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "resource_words_percent",
+   "what": "Attached written No, CPU written 2.1%",
+   "args": [
+    "scripts/cost_review.py",
+    "heldout/round2/resource_words_percent/daily_costs.csv",
+    "--as-of",
+    "2026-12-28",
+    "--resources",
+    "heldout/round2/resource_words_percent/resources.csv",
+    "--budgets",
+    "heldout/round2/resource_words_percent/budgets.csv"
+   ],
+   "checks": [
+    [
+     "monthly_waste_total",
+     "eq",
+     5984.0
+    ]
+   ]
+  },
+  {
+   "id": "budget_grouped",
+   "what": "Monthly budgets written 21,500",
+   "args": [
+    "scripts/cost_review.py",
+    "heldout/round2/budget_grouped/daily_costs.csv",
+    "--as-of",
+    "2026-12-28",
+    "--resources",
+    "heldout/round2/budget_grouped/resources.csv",
+    "--budgets",
+    "heldout/round2/budget_grouped/budgets.csv"
+   ],
+   "checks": [
+    [
+     "budgets",
+     "eq",
+     [
+      {
+       "team": "data",
+       "mtd": 12701.92,
+       "projected_month_end": 14292.44,
+       "budget": 14500.0,
+       "projected_vs_budget": -0.014,
+       "status": "at_risk"
+      },
+      {
+       "team": "discovery",
+       "mtd": 16282.89,
+       "projected_month_end": 19019.06,
+       "budget": 17500.0,
+       "projected_vs_budget": 0.087,
+       "status": "over"
+      },
+      {
+       "team": "payments",
+       "mtd": 18363.16,
+       "projected_month_end": 20316.55,
+       "budget": 21500.0,
+       "projected_vs_budget": -0.055,
+       "status": "ok"
+      },
+      {
+       "team": "unallocated",
+       "mtd": 4307.76,
+       "projected_month_end": 5052.83,
+       "budget": 3500.0,
+       "projected_vs_budget": 0.444,
+       "status": "over"
+      }
+     ]
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 2"
+}

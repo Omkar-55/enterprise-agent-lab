@@ -1,0 +1,42 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "double_semicolon",
+   "what": "Correct query ending ;; with blank lines",
+   "args": [
+    "scripts/check_metric.py",
+    "--metric",
+    "completed_revenue",
+    "--sql",
+    "heldout/round2/double_semicolon/candidate.sql"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "id": "lower_case_keywords",
+   "what": "Correct query written in lower case",
+   "args": [
+    "scripts/check_metric.py",
+    "--metric",
+    "completed_revenue",
+    "--sql",
+    "heldout/round2/lower_case_keywords/candidate.sql"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "pass"
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2"
+}

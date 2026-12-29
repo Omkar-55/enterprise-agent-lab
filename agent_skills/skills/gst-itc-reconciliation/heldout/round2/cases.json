@@ -1,0 +1,111 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "gstin_lower_spaced",
+   "what": "Books GSTINs in lower case with a trailing space",
+   "args": [
+    "scripts/itc_recon.py",
+    "heldout/round2/gstin_lower_spaced/purchase_register.csv",
+    "heldout/round2/gstin_lower_spaced/gstr2b.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "summary",
+     "eq",
+     {
+      "itc_in_books": 111050.0,
+      "itc_in_2b": 79550.0,
+      "itc_claimable_now": 32400.0,
+      "itc_at_risk_supplier_action": 25200.0,
+      "itc_needs_review": 37250.0,
+      "itc_window_passed": 16200.0,
+      "counts": {
+       "CLAIM_WINDOW_PASSED": 1,
+       "INVALID_GSTIN": 1,
+       "MATCHED": 2,
+       "MISSING_IN_2B": 1,
+       "NOT_IN_BOOKS": 1,
+       "PROBABLE_MATCH": 1,
+       "TAX_HEAD_MISMATCH": 1,
+       "VALUE_MISMATCH": 1
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "amounts_rupee",
+   "what": "Books amounts written ₹50,000.00",
+   "args": [
+    "scripts/itc_recon.py",
+    "heldout/round2/amounts_rupee/purchase_register.csv",
+    "heldout/round2/amounts_rupee/gstr2b.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "summary",
+     "eq",
+     {
+      "itc_in_books": 111050.0,
+      "itc_in_2b": 79550.0,
+      "itc_claimable_now": 32400.0,
+      "itc_at_risk_supplier_action": 25200.0,
+      "itc_needs_review": 37250.0,
+      "itc_window_passed": 16200.0,
+      "counts": {
+       "CLAIM_WINDOW_PASSED": 1,
+       "INVALID_GSTIN": 1,
+       "MATCHED": 2,
+       "MISSING_IN_2B": 1,
+       "NOT_IN_BOOKS": 1,
+       "PROBABLE_MATCH": 1,
+       "TAX_HEAD_MISMATCH": 1,
+       "VALUE_MISMATCH": 1
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "itc_available_words",
+   "what": "2B ITC available written Yes and No",
+   "args": [
+    "scripts/itc_recon.py",
+    "heldout/round2/itc_available_words/purchase_register.csv",
+    "heldout/round2/itc_available_words/gstr2b.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "summary",
+     "eq",
+     {
+      "itc_in_books": 111050.0,
+      "itc_in_2b": 79550.0,
+      "itc_claimable_now": 32400.0,
+      "itc_at_risk_supplier_action": 25200.0,
+      "itc_needs_review": 37250.0,
+      "itc_window_passed": 16200.0,
+      "counts": {
+       "CLAIM_WINDOW_PASSED": 1,
+       "INVALID_GSTIN": 1,
+       "MATCHED": 2,
+       "MISSING_IN_2B": 1,
+       "NOT_IN_BOOKS": 1,
+       "PROBABLE_MATCH": 1,
+       "TAX_HEAD_MISMATCH": 1,
+       "VALUE_MISMATCH": 1
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "first_run": "3 of 3"
+}

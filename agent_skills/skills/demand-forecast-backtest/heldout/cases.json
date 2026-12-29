@@ -1,0 +1,91 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "forecast_sku_lower",
+   "what": "Forecast file SKUs in lower case (sku-a)",
+   "args": [
+    "scripts/backtest.py",
+    "heldout/forecast_sku_lower/actuals.csv",
+    "heldout/forecast_sku_lower/forecasts.csv",
+    "--items",
+    "heldout/forecast_sku_lower/skus.csv"
+   ],
+   "checks": [
+    [
+     "portfolio",
+     "eq",
+     {
+      "items": 6,
+      "wape_pct": 15.9,
+      "value_weighted_wape_pct": 21.5,
+      "bias_pct": -2.9,
+      "naive_wape_pct": 6.1,
+      "fva_points": -9.8
+     }
+    ],
+    [
+     "focus_order",
+     "eq",
+     [
+      "SKU-C",
+      "SKU-B",
+      "SKU-D",
+      "SKU-E",
+      "SKU-A",
+      "SKU-F"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "weeks_day_first",
+   "what": "Weeks written day first in both files",
+   "args": [
+    "scripts/backtest.py",
+    "heldout/weeks_day_first/actuals.csv",
+    "heldout/weeks_day_first/forecasts.csv",
+    "--items",
+    "heldout/weeks_day_first/skus.csv"
+   ],
+   "checks": [
+    [
+     "portfolio",
+     "eq",
+     {
+      "items": 6,
+      "wape_pct": 15.9,
+      "value_weighted_wape_pct": 21.5,
+      "bias_pct": -2.9,
+      "naive_wape_pct": 6.1,
+      "fva_points": -9.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "actual_na",
+   "what": "One actual written n/a",
+   "args": [
+    "scripts/backtest.py",
+    "heldout/actual_na/actuals.csv",
+    "heldout/actual_na/forecasts.csv",
+    "--items",
+    "heldout/actual_na/skus.csv"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$output",
+     "contains",
+     "n/a"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 3"
+}

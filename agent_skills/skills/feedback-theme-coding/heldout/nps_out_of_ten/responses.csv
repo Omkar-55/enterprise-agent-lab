@@ -1,0 +1,42 @@
+response_id,segment,nps,comment
+R001,SMB,8/10,Onboarding call was great; Reports are missing GST breakdowns.
+R002,SMB,3/10,Reports are missing GST breakdowns.
+R003,SMB,9/10,First invoice in ten minutes.
+R004,SMB,6/10,Mobile app crashes on upload.
+R005,SMB,5/10,Too expensive for a small team.
+R006,SMB,3/10,Plan limits on invoices are tight.
+R007,SMB,3/10,Plan limits on invoices are tight.
+R008,SMB,3/10,The price went up again.
+R009,SMB,4/10,Too expensive for a small team.
+R010,SMB,3/10,Too expensive for a small team.
+R011,SMB,10/10,Good value for what we pay; Support replies within an hour.
+R012,SMB,4/10,Too expensive for a small team.
+R013,SMB,9/10,Onboarding call was great.
+R014,SMB,2/10,Exports to Excel break formatting.
+R015,SMB,8/10,Onboarding call was great.
+R016,SMB,7/10,First invoice in ten minutes; Plan limits on invoices are tight.
+R017,SMB,6/10,Setup took two weeks.
+R018,SMB,2/10,No API for our ERP.
+R019,SMB,6/10,Payment gateway setup failed; Support could not fix my issue.
+R020,SMB,9/10,Support replies within an hour.
+R021,SMB,5/10,Too expensive for a small team.
+R022,SMB,10/10,Love approving on the phone.
+R023,SMB,10/10,Good value for what we pay.
+R024,SMB,9/10,Support replies within an hour.
+R025,Mid-market,3/10,Exports to Excel break formatting.
+R026,Mid-market,4/10,Pages are slow at month end.
+R027,Mid-market,2/10,Sync is delayed by hours.
+R028,Mid-market,3/10,Payment gateway setup failed; Support could not fix my issue.
+R029,Mid-market,2/10,No API for our ERP.
+R030,Mid-market,10/10,Chat support solved it fast.
+R031,Mid-market,3/10,Support could not fix my issue.
+R032,Mid-market,8/10,Support replies within an hour.
+R033,Mid-market,3/10,Too expensive for a small team.
+R034,Mid-market,7/10,Ageing report is very useful; Bank feed disconnects every week.
+R035,Mid-market,2/10,Sync is delayed by hours.
+R036,Mid-market,5/10,Sync is delayed by hours.
+R037,Mid-market,6/10,Plan limits on invoices are tight; No API for our ERP.
+R038,Mid-market,10/10,No outages this year.
+R039,Mid-market,2/10,Sync is delayed by hours.
+R040,Mid-market,6/10,Too expensive for a small team.
+R041,SMB,7/10,Invoices look professional.

@@ -1,0 +1,159 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "doc_type_words",
+   "what": "Document types written Aadhaar Card, PAN Card, Photo",
+   "args": [
+    "scripts/kyc_review.py",
+    "heldout/doc_type_words/customer_files.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "complete": 1,
+      "action_needed": 1,
+      "blocked": 4
+     }
+    ],
+    [
+     "files[customer_id=CU-201].status",
+     "eq",
+     "complete"
+    ],
+    [
+     "files[customer_id=CU-202].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-203].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-204].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-205].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-206].status",
+     "eq",
+     "action_needed"
+    ]
+   ]
+  },
+  {
+   "id": "dates_day_first",
+   "what": "Dates of birth, expiry and last KYC written day first",
+   "args": [
+    "scripts/kyc_review.py",
+    "heldout/dates_day_first/customer_files.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "complete": 1,
+      "action_needed": 1,
+      "blocked": 4
+     }
+    ],
+    [
+     "files[customer_id=CU-201].status",
+     "eq",
+     "complete"
+    ],
+    [
+     "files[customer_id=CU-202].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-203].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-204].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-205].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-206].status",
+     "eq",
+     "action_needed"
+    ]
+   ]
+  },
+  {
+   "id": "verified_words",
+   "what": "Verified written Yes and No",
+   "args": [
+    "scripts/kyc_review.py",
+    "heldout/verified_words/customer_files.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "complete": 1,
+      "action_needed": 1,
+      "blocked": 4
+     }
+    ],
+    [
+     "files[customer_id=CU-201].status",
+     "eq",
+     "complete"
+    ],
+    [
+     "files[customer_id=CU-202].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-203].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-204].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-205].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-206].status",
+     "eq",
+     "action_needed"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 3"
+}

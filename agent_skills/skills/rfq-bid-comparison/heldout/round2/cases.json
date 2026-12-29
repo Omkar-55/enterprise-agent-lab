@@ -1,0 +1,88 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "units_currency_case",
+   "what": "Quote units written Each and BOX, currency in lower case",
+   "args": [
+    "scripts/compare_quotes.py",
+    "heldout/round2/units_currency_case/rfq.csv",
+    "heldout/round2/units_currency_case/quotes.csv",
+    "--fx",
+    "assets/fx.example.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "recommendation",
+     "eq",
+     {
+      "award_to": "Apex Industrial Supply",
+      "effective_cost": 278000.0,
+      "landed_cost": 278000.0
+     }
+    ],
+    [
+     "split_award.landed_cost",
+     "eq",
+     274500.0
+    ]
+   ]
+  },
+  {
+   "id": "prices_grouped",
+   "what": "Prices and freight written ₹310.00 and 6,000",
+   "args": [
+    "scripts/compare_quotes.py",
+    "heldout/round2/prices_grouped/rfq.csv",
+    "heldout/round2/prices_grouped/quotes.csv",
+    "--fx",
+    "assets/fx.example.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "recommendation",
+     "eq",
+     {
+      "award_to": "Apex Industrial Supply",
+      "effective_cost": 278000.0,
+      "landed_cost": 278000.0
+     }
+    ]
+   ]
+  },
+  {
+   "id": "dates_day_first",
+   "what": "Valid-until and required-by dates written day first",
+   "args": [
+    "scripts/compare_quotes.py",
+    "heldout/round2/dates_day_first/rfq.csv",
+    "heldout/round2/dates_day_first/quotes.csv",
+    "--fx",
+    "assets/fx.example.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "recommendation",
+     "eq",
+     {
+      "award_to": "Apex Industrial Supply",
+      "effective_cost": 278000.0,
+      "landed_cost": 278000.0
+     }
+    ],
+    [
+     "split_award.landed_cost",
+     "eq",
+     274500.0
+    ]
+   ]
+  }
+ ],
+ "first_run": "3 of 3"
+}

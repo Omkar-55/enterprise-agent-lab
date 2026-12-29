@@ -146,5 +146,71 @@
         }
       ]
     }
+  ],
+  "round2": [
+    {
+      "id": "units_currency_case",
+      "what": "Quote units written Each and BOX, currency in lower case",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "recommendation eq {\"award_to\": \"Apex Industrial Supply\", \"effective_cost\": 278000.0, \"landed_cost\": 278000.0}",
+          "ok": true,
+          "got": {
+            "award_to": "Apex Industrial Supply",
+            "effective_cost": 278000.0,
+            "landed_cost": 278000.0
+          }
+        },
+        {
+          "check": "split_award.landed_cost eq 274500.0",
+          "ok": true,
+          "got": 274500.0
+        }
+      ]
+    },
+    {
+      "id": "prices_grouped",
+      "what": "Prices and freight written \u20b9310.00 and 6,000",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "recommendation eq {\"award_to\": \"Apex Industrial Supply\", \"effective_cost\": 278000.0, \"landed_cost\": 278000.0}",
+          "ok": true,
+          "got": {
+            "award_to": "Apex Industrial Supply",
+            "effective_cost": 278000.0,
+            "landed_cost": 278000.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "dates_day_first",
+      "what": "Valid-until and required-by dates written day first",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "recommendation eq {\"award_to\": \"Apex Industrial Supply\", \"effective_cost\": 278000.0, \"landed_cost\": 278000.0}",
+          "ok": true,
+          "got": {
+            "award_to": "Apex Industrial Supply",
+            "effective_cost": 278000.0,
+            "landed_cost": 278000.0
+          }
+        },
+        {
+          "check": "split_award.landed_cost eq 274500.0",
+          "ok": true,
+          "got": 274500.0
+        }
+      ]
+    }
   ]
 }

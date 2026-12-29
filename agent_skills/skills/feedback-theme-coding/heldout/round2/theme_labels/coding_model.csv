@@ -1,0 +1,42 @@
+response_id,themes,sentiment
+R001,Setup and onboarding;Reports and dashboards,mixed
+R002,Reports and dashboards,negative
+R003,Setup and onboarding,positive
+R004,Mobile app,negative
+R005,Price and plans,negative
+R006,Price and plans,negative
+R007,Price and plans,negative
+R008,Price and plans,negative
+R009,Price and plans,negative
+R010,Price and plans,negative
+R011,Price and plans;Customer support,positive
+R012,Price and plans,negative
+R013,Setup and onboarding,positive
+R014,Reports and dashboards,negative
+R015,Setup and onboarding,positive
+R016,Setup and onboarding;Price and plans,mixed
+R017,Setup and onboarding,negative
+R018,Integrations,negative
+R019,Integrations;Customer support;Price and plans,negative
+R020,Customer support,positive
+R021,Price and plans,negative
+R022,Mobile app,positive
+R023,Price and plans,positive
+R024,Customer support,positive
+R025,Reports and dashboards,negative
+R026,Reports and dashboards,negative
+R027,Reports and dashboards,negative
+R028,Integrations;Customer support,negative
+R029,Integrations,negative
+R030,Customer support,positive
+R031,Customer support,negative
+R032,Customer support,positive
+R033,Price and plans,negative
+R034,Reports and dashboards;Integrations,mixed
+R035,Reports and dashboards,negative
+R036,Reports and dashboards,negative
+R037,Price and plans;Integrations,negative
+R038,Reports and dashboards,positive
+R039,Reports and dashboards,negative
+R040,Price and plans,negative
+R041,billing,

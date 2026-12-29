@@ -1,0 +1,82 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "response_id_lower",
+   "what": "Coding file response ids in lower case (r001)",
+   "args": [
+    "scripts/themes.py",
+    "heldout/round2/response_id_lower/responses.csv",
+    "--codebook",
+    "heldout/round2/response_id_lower/codebook.json",
+    "--coding",
+    "heldout/round2/response_id_lower/coding_model.csv",
+    "--compare",
+    "heldout/round2/response_id_lower/coding_human_sample.csv",
+    "--segment-col",
+    "segment"
+   ],
+   "checks": [
+    [
+     "overall_nps",
+     "eq",
+     -41.5
+    ],
+    [
+     "coded_pct",
+     "eq",
+     97.6
+    ],
+    [
+     "themes[theme=pricing].responses",
+     "eq",
+     15
+    ],
+    [
+     "themes[theme=reporting].responses",
+     "eq",
+     11
+    ]
+   ]
+  },
+  {
+   "id": "theme_labels",
+   "what": "Coding uses the codebook labels (Price and plans) instead of keys",
+   "args": [
+    "scripts/themes.py",
+    "heldout/round2/theme_labels/responses.csv",
+    "--codebook",
+    "heldout/round2/theme_labels/codebook.json",
+    "--coding",
+    "heldout/round2/theme_labels/coding_model.csv",
+    "--compare",
+    "heldout/round2/theme_labels/coding_human_sample.csv",
+    "--segment-col",
+    "segment"
+   ],
+   "checks": [
+    [
+     "overall_nps",
+     "eq",
+     -41.5
+    ],
+    [
+     "coded_pct",
+     "eq",
+     97.6
+    ],
+    [
+     "themes[theme=pricing].responses",
+     "eq",
+     15
+    ],
+    [
+     "themes[theme=reporting].responses",
+     "eq",
+     11
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 2"
+}

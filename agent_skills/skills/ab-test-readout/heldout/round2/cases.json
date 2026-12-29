@@ -1,0 +1,66 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "direction_words",
+   "what": "Guardrail direction written \"lower is better\"",
+   "args": [
+    "scripts/readout.py",
+    "readout",
+    "heldout/round2/direction_words/experiment.json"
+   ],
+   "checks": [
+    [
+     "decisions",
+     "eq",
+     {
+      "treatment": {
+       "decision": "ship_with_caution",
+       "primary_significant_after_correction": true,
+       "reasons": [
+        "order_conversion +9.4% (95% CI +3.3% to +15.4%)",
+        "guardrail return_rate not yet ruled out: could be up to 17.8% worse"
+       ]
+      }
+     }
+    ],
+    [
+     "srm.mismatch",
+     "eq",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "bom",
+   "what": "File saved with a byte-order mark",
+   "args": [
+    "scripts/readout.py",
+    "readout",
+    "heldout/round2/bom/experiment.json"
+   ],
+   "checks": [
+    [
+     "decisions",
+     "eq",
+     {
+      "treatment": {
+       "decision": "ship_with_caution",
+       "primary_significant_after_correction": true,
+       "reasons": [
+        "order_conversion +9.4% (95% CI +3.3% to +15.4%)",
+        "guardrail return_rate not yet ruled out: could be up to 17.8% worse"
+       ]
+      }
+     }
+    ],
+    [
+     "srm.mismatch",
+     "eq",
+     false
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 2"
+}

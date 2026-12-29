@@ -1,0 +1,82 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "counts_as_text",
+   "what": "User and success counts written as text with commas (\"50,112\")",
+   "args": [
+    "scripts/readout.py",
+    "readout",
+    "heldout/counts_as_text/experiment.json"
+   ],
+   "checks": [
+    [
+     "decisions",
+     "eq",
+     {
+      "treatment": {
+       "decision": "ship_with_caution",
+       "primary_significant_after_correction": true,
+       "reasons": [
+        "order_conversion +9.4% (95% CI +3.3% to +15.4%)",
+        "guardrail return_rate not yet ruled out: could be up to 17.8% worse"
+       ]
+      }
+     }
+    ],
+    [
+     "srm.mismatch",
+     "eq",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "arm_names_capitalised",
+   "what": "Arms written Control and Treatment in the counts",
+   "args": [
+    "scripts/readout.py",
+    "readout",
+    "heldout/arm_names_capitalised/experiment.json"
+   ],
+   "checks": [
+    [
+     "decisions.treatment.decision",
+     "eq",
+     "ship_with_caution"
+    ]
+   ]
+  },
+  {
+   "id": "split_in_percent",
+   "what": "Expected split written 50 and 50",
+   "args": [
+    "scripts/readout.py",
+    "readout",
+    "heldout/split_in_percent/experiment.json"
+   ],
+   "checks": [
+    [
+     "decisions",
+     "eq",
+     {
+      "treatment": {
+       "decision": "ship_with_caution",
+       "primary_significant_after_correction": true,
+       "reasons": [
+        "order_conversion +9.4% (95% CI +3.3% to +15.4%)",
+        "guardrail return_rate not yet ruled out: could be up to 17.8% worse"
+       ]
+      }
+     }
+    ],
+    [
+     "srm.mismatch",
+     "eq",
+     false
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 3"
+}

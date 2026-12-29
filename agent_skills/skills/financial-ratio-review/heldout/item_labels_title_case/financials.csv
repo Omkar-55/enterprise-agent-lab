@@ -1,0 +1,21 @@
+item,FY2024,FY2025,FY2026
+# INR lakh. Synthetic mid-size auto components maker.
+Revenue,18400,21900,25600
+COGS,12700,15400,18600
+Operating Expenses,3150,3700,4300
+Other Income,120,90,60
+depreciation,640,760,910
+Interest Expense,420,690,1080
+tax,420,360,200
+cash,950,610,380
+receivables,3100,4400,6300
+inventory,2600,3400,4500
+Current Assets,7200,9100,11900
+Current Liabilities,4700,6900,9800
+payables,2300,2900,3400
+Total Debt,4200,6800,9900
+Total Equity,6900,7600,8100
+total_assets,13800,17600,22300
+CFO,2100,1150,300
+capex,1300,1900,2200
+principal_repayment,500,700,950

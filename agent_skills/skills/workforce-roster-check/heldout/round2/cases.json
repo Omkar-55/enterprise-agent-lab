@@ -1,0 +1,70 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "skills_words",
+   "what": "Skills written Forklift, First Aid",
+   "args": [
+    "scripts/roster.py",
+    "heldout/round2/skills_words/roster.csv",
+    "--staff",
+    "heldout/round2/skills_words/staff.csv"
+   ],
+   "checks": [
+    [
+     "coverage_gaps",
+     "eq",
+     [
+      {
+       "date": "2027-01-07",
+       "location": "BLR-DC1",
+       "shift": "morning",
+       "on_shift": [
+        "E02",
+        "E03",
+        "E05",
+        "E06"
+       ],
+       "missing": [
+        "4 staff, need 5",
+        "0 with first_aid, need 1"
+       ]
+      },
+      {
+       "date": "2027-01-09",
+       "location": "BLR-DC1",
+       "shift": "evening",
+       "on_shift": [
+        "E08",
+        "E09",
+        "E11"
+       ],
+       "missing": [
+        "3 staff, need 4",
+        "1 with forklift, need 2"
+       ]
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "rate_rupee",
+   "what": "Hourly rate written ₹220",
+   "args": [
+    "scripts/roster.py",
+    "heldout/round2/rate_rupee/roster.csv",
+    "--staff",
+    "heldout/round2/rate_rupee/staff.csv"
+   ],
+   "checks": [
+    [
+     "overtime_cost_total",
+     "eq",
+     6240.0
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 2"
+}

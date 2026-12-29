@@ -131,5 +131,100 @@
         }
       ]
     }
+  ],
+  "round2": [
+    {
+      "id": "gstin_lower_spaced",
+      "what": "Books GSTINs in lower case with a trailing space",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "summary eq {\"itc_in_books\": 111050.0, \"itc_in_2b\": 79550.0, \"itc_claimable_now\": 32400.0, \"itc_at_risk_supplier_action\": 25200.0, \"itc_needs_review\": 37250.0, \"itc_window_passed\": 16200.0, \"counts\": {\"CLAIM_WINDOW_PASSED\": 1, \"INVALID_GSTIN\": 1, \"MATCHED\": 2, \"MISSING_IN_2B\": 1, \"NOT_IN_BOOKS\": 1, \"PROBABLE_MATCH\": 1, \"TAX_HEAD_MISMATCH\": 1, \"VALUE_MISMATCH\": 1}}",
+          "ok": true,
+          "got": {
+            "itc_in_books": 111050.0,
+            "itc_in_2b": 79550.0,
+            "itc_claimable_now": 32400.0,
+            "itc_at_risk_supplier_action": 25200.0,
+            "itc_needs_review": 37250.0,
+            "itc_window_passed": 16200.0,
+            "counts": {
+              "CLAIM_WINDOW_PASSED": 1,
+              "INVALID_GSTIN": 1,
+              "MATCHED": 2,
+              "MISSING_IN_2B": 1,
+              "NOT_IN_BOOKS": 1,
+              "PROBABLE_MATCH": 1,
+              "TAX_HEAD_MISMATCH": 1,
+              "VALUE_MISMATCH": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "amounts_rupee",
+      "what": "Books amounts written \u20b950,000.00",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "summary eq {\"itc_in_books\": 111050.0, \"itc_in_2b\": 79550.0, \"itc_claimable_now\": 32400.0, \"itc_at_risk_supplier_action\": 25200.0, \"itc_needs_review\": 37250.0, \"itc_window_passed\": 16200.0, \"counts\": {\"CLAIM_WINDOW_PASSED\": 1, \"INVALID_GSTIN\": 1, \"MATCHED\": 2, \"MISSING_IN_2B\": 1, \"NOT_IN_BOOKS\": 1, \"PROBABLE_MATCH\": 1, \"TAX_HEAD_MISMATCH\": 1, \"VALUE_MISMATCH\": 1}}",
+          "ok": true,
+          "got": {
+            "itc_in_books": 111050.0,
+            "itc_in_2b": 79550.0,
+            "itc_claimable_now": 32400.0,
+            "itc_at_risk_supplier_action": 25200.0,
+            "itc_needs_review": 37250.0,
+            "itc_window_passed": 16200.0,
+            "counts": {
+              "CLAIM_WINDOW_PASSED": 1,
+              "INVALID_GSTIN": 1,
+              "MATCHED": 2,
+              "MISSING_IN_2B": 1,
+              "NOT_IN_BOOKS": 1,
+              "PROBABLE_MATCH": 1,
+              "TAX_HEAD_MISMATCH": 1,
+              "VALUE_MISMATCH": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "itc_available_words",
+      "what": "2B ITC available written Yes and No",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "summary eq {\"itc_in_books\": 111050.0, \"itc_in_2b\": 79550.0, \"itc_claimable_now\": 32400.0, \"itc_at_risk_supplier_action\": 25200.0, \"itc_needs_review\": 37250.0, \"itc_window_passed\": 16200.0, \"counts\": {\"CLAIM_WINDOW_PASSED\": 1, \"INVALID_GSTIN\": 1, \"MATCHED\": 2, \"MISSING_IN_2B\": 1, \"NOT_IN_BOOKS\": 1, \"PROBABLE_MATCH\": 1, \"TAX_HEAD_MISMATCH\": 1, \"VALUE_MISMATCH\": 1}}",
+          "ok": true,
+          "got": {
+            "itc_in_books": 111050.0,
+            "itc_in_2b": 79550.0,
+            "itc_claimable_now": 32400.0,
+            "itc_at_risk_supplier_action": 25200.0,
+            "itc_needs_review": 37250.0,
+            "itc_window_passed": 16200.0,
+            "counts": {
+              "CLAIM_WINDOW_PASSED": 1,
+              "INVALID_GSTIN": 1,
+              "MATCHED": 2,
+              "MISSING_IN_2B": 1,
+              "NOT_IN_BOOKS": 1,
+              "PROBABLE_MATCH": 1,
+              "TAX_HEAD_MISMATCH": 1,
+              "VALUE_MISMATCH": 1
+            }
+          }
+        }
+      ]
+    }
   ]
 }

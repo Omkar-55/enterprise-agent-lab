@@ -1,0 +1,63 @@
+{
+ "name": "AI product Q&A on product pages",
+ "hypothesis": "Answering shopper questions on the product page with an AI assistant raises order conversion without raising returns.",
+ "control": "control",
+ "expected_split": {
+  "control": 50.0,
+  "treatment": 50.0
+ },
+ "primary": "order_conversion",
+ "target_rel_lift": 0.03,
+ "guardrails": {
+  "return_rate": {
+   "direction": "lower_is_better",
+   "max_relative_harm": 0.1
+  },
+  "page_load_ms": {
+   "direction": "lower_is_better",
+   "max_relative_harm": 0.05
+  }
+ },
+ "variants": {
+  "control": {
+   "users": 50112,
+   "metrics": {
+    "order_conversion": {
+     "type": "proportion",
+     "successes": 2104
+    },
+    "return_rate": {
+     "type": "proportion",
+     "successes": 168,
+     "n": 2104
+    },
+    "page_load_ms": {
+     "type": "mean",
+     "mean": 1840,
+     "sd": 620,
+     "n": 50112
+    }
+   }
+  },
+  "treatment": {
+   "users": 49888,
+   "metrics": {
+    "order_conversion": {
+     "type": "proportion",
+     "successes": 2291
+    },
+    "return_rate": {
+     "type": "proportion",
+     "successes": 179,
+     "n": 2291
+    },
+    "page_load_ms": {
+     "type": "mean",
+     "mean": 1868,
+     "sd": 640,
+     "n": 49888
+    }
+   }
+  }
+ }
+}

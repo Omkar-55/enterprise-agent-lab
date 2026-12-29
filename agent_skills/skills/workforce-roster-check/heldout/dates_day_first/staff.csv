@@ -1,0 +1,15 @@
+employee_id,name,skills,hourly_rate
+E01,Ravi,forklift;first_aid,220
+E02,Sunita,forklift,210
+E03,Imran,,180
+E04,Lakshmi,first_aid,190
+E05,Joseph,forklift,210
+E06,Pooja,,180
+E07,Arjun,forklift,215
+E08,Kavitha,first_aid,195
+E09,Manoj,,180
+E10,Deepa,forklift;first_aid,225
+E11,Salim,forklift,210
+E12,Nisha,forklift;first_aid,215
+E13,Gopal,forklift,210
+E14,Anita,first_aid,190

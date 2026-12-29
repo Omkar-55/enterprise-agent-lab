@@ -1,0 +1,15 @@
+supplier,item_id,unit_price,quote_unit,pack_size,moq,currency,freight,lead_time_days,payment_terms_days,valid_until
+Shieldwell Safety,SAFE-01,310,Each,,,inr,6000,14,45,2027-01-31
+Shieldwell Safety,SAFE-02,950,BOX,100,,inr,,14,45,2027-01-31
+Shieldwell Safety,SAFE-03,180,Each,,,inr,,14,45,2027-01-31
+Shieldwell Safety,CLEAN-01,210,L,,,inr,,14,45,2027-01-31
+Apex Industrial Supply,SAFE-01,295,Each,,,inr,9500,10,30,2027-01-15
+Apex Industrial Supply,SAFE-02,85,DOZEN,,,inr,,10,30,2027-01-15
+Apex Industrial Supply,SAFE-03,165,Each,,,inr,,10,30,2027-01-15
+Apex Industrial Supply,CLEAN-01,4200,DRUM,20,,inr,,10,30,2027-01-15
+GlobalGuard Imports,SAFE-01,3.60,Each,,500,usd,350,35,60,2027-02-28
+GlobalGuard Imports,SAFE-02,9.50,BOX,100,,usd,,35,60,2027-02-28
+GlobalGuard Imports,SAFE-03,2.10,Each,,,usd,,35,60,2027-02-28
+GlobalGuard Imports,CLEAN-01,2.40,L,,,usd,,35,60,2027-02-28
+Metro Hygiene Co,CLEAN-01,185,L,,,inr,1500,5,30,2027-01-31
+Metro Hygiene Co,SAFE-02,8.20,PAIR,,,inr,,5,30,2027-01-31

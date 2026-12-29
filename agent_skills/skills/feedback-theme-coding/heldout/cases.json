@@ -1,0 +1,120 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "themes_comma_separated",
+   "what": "Themes separated by commas (pricing, reporting)",
+   "args": [
+    "scripts/themes.py",
+    "heldout/themes_comma_separated/responses.csv",
+    "--codebook",
+    "heldout/themes_comma_separated/codebook.json",
+    "--coding",
+    "heldout/themes_comma_separated/coding_model.csv",
+    "--compare",
+    "heldout/themes_comma_separated/coding_human_sample.csv",
+    "--segment-col",
+    "segment"
+   ],
+   "checks": [
+    [
+     "overall_nps",
+     "eq",
+     -41.5
+    ],
+    [
+     "coded_pct",
+     "eq",
+     97.6
+    ],
+    [
+     "themes[theme=pricing].responses",
+     "eq",
+     15
+    ],
+    [
+     "themes[theme=reporting].responses",
+     "eq",
+     11
+    ]
+   ]
+  },
+  {
+   "id": "themes_capitalised",
+   "what": "Themes written Pricing;Reporting",
+   "args": [
+    "scripts/themes.py",
+    "heldout/themes_capitalised/responses.csv",
+    "--codebook",
+    "heldout/themes_capitalised/codebook.json",
+    "--coding",
+    "heldout/themes_capitalised/coding_model.csv",
+    "--compare",
+    "heldout/themes_capitalised/coding_human_sample.csv",
+    "--segment-col",
+    "segment"
+   ],
+   "checks": [
+    [
+     "overall_nps",
+     "eq",
+     -41.5
+    ],
+    [
+     "coded_pct",
+     "eq",
+     97.6
+    ],
+    [
+     "themes[theme=pricing].responses",
+     "eq",
+     15
+    ],
+    [
+     "themes[theme=reporting].responses",
+     "eq",
+     11
+    ]
+   ]
+  },
+  {
+   "id": "nps_out_of_ten",
+   "what": "Scores written 9/10",
+   "args": [
+    "scripts/themes.py",
+    "heldout/nps_out_of_ten/responses.csv",
+    "--codebook",
+    "heldout/nps_out_of_ten/codebook.json",
+    "--coding",
+    "heldout/nps_out_of_ten/coding_model.csv",
+    "--compare",
+    "heldout/nps_out_of_ten/coding_human_sample.csv",
+    "--segment-col",
+    "segment"
+   ],
+   "checks": [
+    [
+     "overall_nps",
+     "eq",
+     -41.5
+    ],
+    [
+     "coded_pct",
+     "eq",
+     97.6
+    ],
+    [
+     "themes[theme=pricing].responses",
+     "eq",
+     15
+    ],
+    [
+     "themes[theme=reporting].responses",
+     "eq",
+     11
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 3"
+}

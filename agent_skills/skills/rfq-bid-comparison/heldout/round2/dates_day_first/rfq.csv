@@ -1,0 +1,5 @@
+item_id,description,qty,unit,required_by
+SAFE-01,Safety helmet with chin strap,400,each,25/01/2027
+SAFE-02,Nitrile gloves,6000,each,25/01/2027
+SAFE-03,Hi-vis vest,400,each,25/01/2027
+CLEAN-01,Floor degreaser,200,l,25/01/2027

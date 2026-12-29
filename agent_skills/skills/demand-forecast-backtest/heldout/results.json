@@ -1,0 +1,114 @@
+{
+  "round1": [
+    {
+      "id": "forecast_sku_lower",
+      "what": "Forecast file SKUs in lower case (sku-a)",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "portfolio eq {\"items\": 6, \"wape_pct\": 15.9, \"value_weighted_wape_pct\": 21.5, \"bias_pct\": -2.9, \"naive_wape_pct\": 6.1, \"fva_points\": -9.8}",
+          "ok": false,
+          "got": {
+            "items": 6,
+            "wape_pct": null,
+            "value_weighted_wape_pct": null,
+            "bias_pct": null,
+            "naive_wape_pct": null,
+            "fva_points": null
+          }
+        },
+        {
+          "check": "focus_order eq [\"SKU-C\", \"SKU-B\", \"SKU-D\", \"SKU-E\", \"SKU-A\", \"SKU-F\"]",
+          "ok": false,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "weeks_day_first",
+      "what": "Weeks written day first in both files",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "portfolio eq {\"items\": 6, \"wape_pct\": 15.9, \"value_weighted_wape_pct\": 21.5, \"bias_pct\": -2.9, \"naive_wape_pct\": 6.1, \"fva_points\": -9.8}",
+          "ok": false,
+          "got": {
+            "items": 6,
+            "wape_pct": 15.9,
+            "value_weighted_wape_pct": 21.5,
+            "bias_pct": -2.9,
+            "naive_wape_pct": 12.7,
+            "fva_points": -3.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "actual_na",
+      "what": "One actual written n/a",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: heldout/actual_na/actuals.csv line 21: 'n/a' is not a number\n"
+        },
+        {
+          "check": "$output contains \"n/a\"",
+          "ok": true,
+          "got": "error: heldout/actual_na/actuals.csv line 21: 'n/a' is not a number\n"
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "grouped_numbers",
+      "what": "Actuals and forecasts written 1,021",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "portfolio eq {\"items\": 6, \"wape_pct\": 15.9, \"value_weighted_wape_pct\": 21.5, \"bias_pct\": -2.9, \"naive_wape_pct\": 6.1, \"fva_points\": -9.8}",
+          "ok": true,
+          "got": {
+            "items": 6,
+            "wape_pct": 15.9,
+            "value_weighted_wape_pct": 21.5,
+            "bias_pct": -2.9,
+            "naive_wape_pct": 6.1,
+            "fva_points": -9.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "headers_capitals",
+      "what": "Headers written Week, SKU, Actual, Forecast",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "portfolio eq {\"items\": 6, \"wape_pct\": 15.9, \"value_weighted_wape_pct\": 21.5, \"bias_pct\": -2.9, \"naive_wape_pct\": 6.1, \"fva_points\": -9.8}",
+          "ok": true,
+          "got": {
+            "items": 6,
+            "wape_pct": 15.9,
+            "value_weighted_wape_pct": 21.5,
+            "bias_pct": -2.9,
+            "naive_wape_pct": 6.1,
+            "fva_points": -9.8
+          }
+        }
+      ]
+    }
+  ]
+}

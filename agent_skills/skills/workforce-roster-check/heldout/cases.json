@@ -1,0 +1,204 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "times_am_pm",
+   "what": "Shift times written 6:00 AM and 2:00 PM",
+   "args": [
+    "scripts/roster.py",
+    "heldout/times_am_pm/roster.csv",
+    "--staff",
+    "heldout/times_am_pm/staff.csv"
+   ],
+   "checks": [
+    [
+     "overtime_cost_total",
+     "eq",
+     6240.0
+    ],
+    [
+     "violations",
+     "eq",
+     [
+      {
+       "employee_id": "E03",
+       "name": "Imran",
+       "code": "NO_WEEKLY_OFF",
+       "detail": "7 consecutive working days (max 6)"
+      },
+      {
+       "employee_id": "E03",
+       "name": "Imran",
+       "code": "WEEKLY_HOURS",
+       "detail": "56 h in week 2027-W01 (limit 48)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "DAILY_HOURS",
+       "detail": "16 h on 2027-01-08 (limit 9)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "SHORT_REST",
+       "detail": "8 h rest between 2027-01-08 evening and 2027-01-09 morning (min 11)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "WEEKLY_HOURS",
+       "detail": "56 h in week 2027-W01 (limit 48)"
+      }
+     ]
+    ],
+    [
+     "coverage_gaps",
+     "eq",
+     [
+      {
+       "date": "2027-01-07",
+       "location": "BLR-DC1",
+       "shift": "morning",
+       "on_shift": [
+        "E02",
+        "E03",
+        "E05",
+        "E06"
+       ],
+       "missing": [
+        "4 staff, need 5",
+        "0 with first_aid, need 1"
+       ]
+      },
+      {
+       "date": "2027-01-09",
+       "location": "BLR-DC1",
+       "shift": "evening",
+       "on_shift": [
+        "E08",
+        "E09",
+        "E11"
+       ],
+       "missing": [
+        "3 staff, need 4",
+        "1 with forklift, need 2"
+       ]
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "employee_id_lower",
+   "what": "Roster employee ids in lower case (e01)",
+   "args": [
+    "scripts/roster.py",
+    "heldout/employee_id_lower/roster.csv",
+    "--staff",
+    "heldout/employee_id_lower/staff.csv"
+   ],
+   "checks": [
+    [
+     "unknown_employees",
+     "eq",
+     []
+    ],
+    [
+     "overtime_cost_total",
+     "eq",
+     6240.0
+    ]
+   ]
+  },
+  {
+   "id": "dates_day_first",
+   "what": "Roster dates day first (04/01/2027)",
+   "args": [
+    "scripts/roster.py",
+    "heldout/dates_day_first/roster.csv",
+    "--staff",
+    "heldout/dates_day_first/staff.csv"
+   ],
+   "checks": [
+    [
+     "overtime_cost_total",
+     "eq",
+     6240.0
+    ],
+    [
+     "violations",
+     "eq",
+     [
+      {
+       "employee_id": "E03",
+       "name": "Imran",
+       "code": "NO_WEEKLY_OFF",
+       "detail": "7 consecutive working days (max 6)"
+      },
+      {
+       "employee_id": "E03",
+       "name": "Imran",
+       "code": "WEEKLY_HOURS",
+       "detail": "56 h in week 2027-W01 (limit 48)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "DAILY_HOURS",
+       "detail": "16 h on 2027-01-08 (limit 9)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "SHORT_REST",
+       "detail": "8 h rest between 2027-01-08 evening and 2027-01-09 morning (min 11)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "WEEKLY_HOURS",
+       "detail": "56 h in week 2027-W01 (limit 48)"
+      }
+     ]
+    ],
+    [
+     "coverage_gaps",
+     "eq",
+     [
+      {
+       "date": "2027-01-07",
+       "location": "BLR-DC1",
+       "shift": "morning",
+       "on_shift": [
+        "E02",
+        "E03",
+        "E05",
+        "E06"
+       ],
+       "missing": [
+        "4 staff, need 5",
+        "0 with first_aid, need 1"
+       ]
+      },
+      {
+       "date": "2027-01-09",
+       "location": "BLR-DC1",
+       "shift": "evening",
+       "on_shift": [
+        "E08",
+        "E09",
+        "E11"
+       ],
+       "missing": [
+        "3 staff, need 4",
+        "1 with forklift, need 2"
+       ]
+      }
+     ]
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 3"
+}

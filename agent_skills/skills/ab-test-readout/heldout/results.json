@@ -1,0 +1,114 @@
+{
+  "round1": [
+    {
+      "id": "counts_as_text",
+      "what": "User and success counts written as text with commas (\"50,112\")",
+      "passed": false,
+      "crashed": true,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "decisions eq {\"treatment\": {\"decision\": \"ship_with_caution\", \"primary_significant_after_correction\": true, \"reasons\": [\"order_conversion +9.4% (95% CI +3.3% to +15.4%)\", \"guardrail return_rate not yet ruled out: could be up to 17.8% worse\"]}}",
+          "ok": false,
+          "got": null
+        },
+        {
+          "check": "srm.mismatch eq false",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "arm_names_capitalised",
+      "what": "Arms written Control and Treatment in the counts",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "decisions.treatment.decision eq \"ship_with_caution\"",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "split_in_percent",
+      "what": "Expected split written 50 and 50",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "decisions eq {\"treatment\": {\"decision\": \"ship_with_caution\", \"primary_significant_after_correction\": true, \"reasons\": [\"order_conversion +9.4% (95% CI +3.3% to +15.4%)\", \"guardrail return_rate not yet ruled out: could be up to 17.8% worse\"]}}",
+          "ok": false,
+          "got": {
+            "treatment": {
+              "decision": "invalid",
+              "primary_significant_after_correction": true,
+              "reasons": [
+                "sample ratio mismatch (p=0); fix assignment before reading results",
+                "guardrail return_rate not yet ruled out: could be up to 17.8% worse"
+              ]
+            }
+          }
+        },
+        {
+          "check": "srm.mismatch eq false",
+          "ok": false,
+          "got": true
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "direction_words",
+      "what": "Guardrail direction written \"lower is better\"",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "decisions eq {\"treatment\": {\"decision\": \"ship_with_caution\", \"primary_significant_after_correction\": true, \"reasons\": [\"order_conversion +9.4% (95% CI +3.3% to +15.4%)\", \"guardrail return_rate not yet ruled out: could be up to 17.8% worse\"]}}",
+          "ok": false,
+          "got": {
+            "treatment": {
+              "decision": "ship_with_caution",
+              "primary_significant_after_correction": true,
+              "reasons": [
+                "order_conversion +9.4% (95% CI +3.3% to +15.4%)",
+                "guardrail return_rate not yet ruled out: could be up to 22.1% worse"
+              ]
+            }
+          }
+        },
+        {
+          "check": "srm.mismatch eq false",
+          "ok": true,
+          "got": false
+        }
+      ]
+    },
+    {
+      "id": "bom",
+      "what": "File saved with a byte-order mark",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "decisions eq {\"treatment\": {\"decision\": \"ship_with_caution\", \"primary_significant_after_correction\": true, \"reasons\": [\"order_conversion +9.4% (95% CI +3.3% to +15.4%)\", \"guardrail return_rate not yet ruled out: could be up to 17.8% worse\"]}}",
+          "ok": false,
+          "got": null
+        },
+        {
+          "check": "srm.mismatch eq false",
+          "ok": false,
+          "got": null
+        }
+      ]
+    }
+  ]
+}

@@ -157,5 +157,111 @@
         }
       ]
     }
+  ],
+  "round2": [
+    {
+      "id": "phone_dashes",
+      "what": "Mobiles written +91-90000-00001",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict eq \"do_not_share\"",
+          "ok": true,
+          "got": "do_not_share"
+        },
+        {
+          "check": "summary.phone.high eq 2",
+          "ok": true,
+          "got": 2
+        }
+      ]
+    },
+    {
+      "id": "email_capitals",
+      "what": "Emails written in capitals",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict eq \"do_not_share\"",
+          "ok": true,
+          "got": "do_not_share"
+        },
+        {
+          "check": "summary.email.high eq 3",
+          "ok": true,
+          "got": 3
+        }
+      ]
+    },
+    {
+      "id": "bom_crlf",
+      "what": "Export saved with a byte-order mark and Windows line ends",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict eq \"do_not_share\"",
+          "ok": true,
+          "got": "do_not_share"
+        },
+        {
+          "check": "findings_total eq 9",
+          "ok": true,
+          "got": 9
+        },
+        {
+          "check": "summary eq {\"aadhaar\": {\"high\": 1, \"medium\": 0, \"low\": 1, \"columns\": [\"agent_note\", \"order_id\"]}, \"card\": {\"high\": 1, \"medium\": 0, \"low\": 0, \"columns\": [\"message\"]}, \"email\": {\"high\": 3, \"medium\": 0, \"low\": 0, \"columns\": [\"email\"]}, \"pan\": {\"high\": 1, \"medium\": 0, \"low\": 0, \"columns\": [\"message\"]}, \"phone\": {\"high\": 2, \"medium\": 0, \"low\": 0, \"columns\": [\"mobile\"]}}",
+          "ok": true,
+          "got": {
+            "aadhaar": {
+              "high": 1,
+              "medium": 0,
+              "low": 1,
+              "columns": [
+                "agent_note",
+                "order_id"
+              ]
+            },
+            "card": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "columns": [
+                "message"
+              ]
+            },
+            "email": {
+              "high": 3,
+              "medium": 0,
+              "low": 0,
+              "columns": [
+                "email"
+              ]
+            },
+            "pan": {
+              "high": 1,
+              "medium": 0,
+              "low": 0,
+              "columns": [
+                "message"
+              ]
+            },
+            "phone": {
+              "high": 2,
+              "medium": 0,
+              "low": 0,
+              "columns": [
+                "mobile"
+              ]
+            }
+          }
+        }
+      ]
+    }
   ]
 }

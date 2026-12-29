@@ -1,0 +1,119 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "phone_dashes",
+   "what": "Mobiles written +91-90000-00001",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/round2/phone_dashes/support_export.csv",
+    "--destination",
+    "llm"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "do_not_share"
+    ],
+    [
+     "summary.phone.high",
+     "eq",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "email_capitals",
+   "what": "Emails written in capitals",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/round2/email_capitals/support_export.csv",
+    "--destination",
+    "llm"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "do_not_share"
+    ],
+    [
+     "summary.email.high",
+     "eq",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "bom_crlf",
+   "what": "Export saved with a byte-order mark and Windows line ends",
+   "args": [
+    "scripts/pii_scan.py",
+    "heldout/round2/bom_crlf/support_export.csv",
+    "--destination",
+    "llm"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "do_not_share"
+    ],
+    [
+     "findings_total",
+     "eq",
+     9
+    ],
+    [
+     "summary",
+     "eq",
+     {
+      "aadhaar": {
+       "high": 1,
+       "medium": 0,
+       "low": 1,
+       "columns": [
+        "agent_note",
+        "order_id"
+       ]
+      },
+      "card": {
+       "high": 1,
+       "medium": 0,
+       "low": 0,
+       "columns": [
+        "message"
+       ]
+      },
+      "email": {
+       "high": 3,
+       "medium": 0,
+       "low": 0,
+       "columns": [
+        "email"
+       ]
+      },
+      "pan": {
+       "high": 1,
+       "medium": 0,
+       "low": 0,
+       "columns": [
+        "message"
+       ]
+      },
+      "phone": {
+       "high": 2,
+       "medium": 0,
+       "low": 0,
+       "columns": [
+        "mobile"
+       ]
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 3"
+}

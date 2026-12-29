@@ -1,0 +1,9 @@
+sku,description,location,on_hand,safety_stock,avg_daily_demand,lead_time_days
+SKU-ATTA-5KG,Wheat flour 5kg,BLR-DC1,1100,800,240,10
+SKU-ATTA-5KG,Wheat flour 5kg,HYD-DC2,300,400,110,10
+SKU-OIL-1L,Sunflower oil 1L,BLR-DC1,3200,1500,300,12
+SKU-CHILLI-200G,Chilli powder 200g,BLR-DC1,2200,600,95,15
+SKU-TURMERIC-200G,Turmeric powder 200g,BLR-DC1,700,500,90,15
+SKU-GHEE-500ML,Ghee 500ml,BLR-DC1,900,1000,70,14
+SKU-RICE-10KG,Basmati rice 10kg,BLR-DC1,15000,1500,120,20
+SKU-BOX-M,Shipping carton medium,BLR-DC1,5000,2000,400,7

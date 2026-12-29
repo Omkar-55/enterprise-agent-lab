@@ -1,0 +1,12 @@
+{
+  "_about": "Codebook for a synthetic survey of an invoicing product. Each response can carry several themes.",
+  "themes": {
+    "pricing": {"label": "Price and plans", "definition": "Cost, value for money, plan limits, price changes."},
+    "onboarding": {"label": "Setup and onboarding", "definition": "Getting started, data import, first invoice, training."},
+    "reporting": {"label": "Reports and dashboards", "definition": "Built-in reports, exports, dashboards, missing figures."},
+    "integrations": {"label": "Integrations", "definition": "Bank feeds, accounting software, payment gateways, APIs."},
+    "support": {"label": "Customer support", "definition": "Response time, quality of help, channels."},
+    "performance": {"label": "Speed and reliability", "definition": "Slow pages, timeouts, outages, sync delays."},
+    "mobile": {"label": "Mobile app", "definition": "The phone app: features, crashes, usability."}
+  }
+}

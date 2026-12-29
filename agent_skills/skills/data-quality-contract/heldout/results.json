@@ -1,0 +1,177 @@
+{
+  "round1": [
+    {
+      "id": "bom_crlf",
+      "what": "Extract saved with a byte-order mark and Windows line ends",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "decision eq \"block\"",
+          "ok": true,
+          "got": "block"
+        },
+        {
+          "check": "checks_run eq 27",
+          "ok": true,
+          "got": 27
+        },
+        {
+          "check": "failed[check=primary_key_unique].failed_rows eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "rows eq 180",
+          "ok": true,
+          "got": 180
+        }
+      ]
+    },
+    {
+      "id": "header_spaces",
+      "what": "Header written with a space after each comma",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "decision eq \"block\"",
+          "ok": true,
+          "got": "block"
+        },
+        {
+          "check": "checks_run eq 27",
+          "ok": false,
+          "got": 14
+        },
+        {
+          "check": "failed[check=primary_key_unique].failed_rows eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "rows eq 180",
+          "ok": true,
+          "got": 180
+        }
+      ]
+    },
+    {
+      "id": "timestamps_utc_z",
+      "what": "Disbursal times written in UTC with a Z",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "decision eq \"block\"",
+          "ok": true,
+          "got": "block"
+        },
+        {
+          "check": "checks_run eq 27",
+          "ok": true,
+          "got": 27
+        },
+        {
+          "check": "failed[check=primary_key_unique].failed_rows eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "rows eq 180",
+          "ok": true,
+          "got": 180
+        },
+        {
+          "check": "passed contains \"freshness:disbursed_at\"",
+          "ok": true,
+          "got": [
+            "primary_key_present:loan_id",
+            "required:loan_id",
+            "type:loan_id",
+            "pattern:loan_id",
+            "type:customer_id",
+            "required:amount_inr",
+            "type:amount_inr",
+            "required:tenure_months",
+            "type:tenure_months",
+            "allowed_values:tenure_months",
+            "required:interest_rate_pct",
+            "type:interest_rate_pct",
+            "required:status",
+            "type:status",
+            "required:ifsc",
+            "type:ifsc",
+            "required:disbursed_at",
+            "type:disbursed_at",
+            "freshness:disbursed_at",
+            "row_count:"
+          ]
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "trailing_empty_rows",
+      "what": "Empty rows (just commas) at the end of the extract",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "decision eq \"block\"",
+          "ok": true,
+          "got": "block"
+        },
+        {
+          "check": "checks_run eq 27",
+          "ok": true,
+          "got": 27
+        },
+        {
+          "check": "failed[check=primary_key_unique].failed_rows eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "rows eq 180",
+          "ok": false,
+          "got": 182
+        }
+      ]
+    },
+    {
+      "id": "header_upper_case",
+      "what": "Header written in capitals (LOAN_ID, CUSTOMER_ID)",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "decision eq \"block\"",
+          "ok": true,
+          "got": "block"
+        },
+        {
+          "check": "checks_run eq 27",
+          "ok": false,
+          "got": 12
+        },
+        {
+          "check": "failed[check=primary_key_unique].failed_rows eq 1",
+          "ok": false,
+          "got": null
+        },
+        {
+          "check": "rows eq 180",
+          "ok": true,
+          "got": 180
+        }
+      ]
+    }
+  ]
+}

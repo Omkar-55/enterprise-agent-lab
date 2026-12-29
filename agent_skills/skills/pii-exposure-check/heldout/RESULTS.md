@@ -24,3 +24,15 @@ First run, before any fix: 8 of 8.
 All eight passed on the first run. The same person wrote the script and these files, so this shows it handles the cases it was designed for; it is not a blind test. Known gaps it is not tested on here: names, addresses and health details in free text, landline numbers, and ids from other countries.
 
 After the first run, the Aadhaar-like values in these files were replaced with UIDAI's published test numbers, so that no sample could be a real person's number; the cases and expected results did not change, and all eight still pass.
+
+## Round 2: 3 of 3 pass
+
+Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.
+
+First run, before any fix: 2 of 3.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| phone_dashes | Mobiles written +91-90000-00001 | pass |
+| email_capitals | Emails written in capitals | pass |
+| bom_crlf | Export saved with a byte-order mark and Windows line ends | pass |

@@ -1,0 +1,82 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "qty_grouped",
+   "what": "PO quantities written 4,000",
+   "args": [
+    "scripts/exceptions.py",
+    "--pos",
+    "heldout/round2/qty_grouped/purchase_orders.csv",
+    "--inventory",
+    "heldout/round2/qty_grouped/inventory.csv",
+    "--shipments",
+    "heldout/round2/qty_grouped/shipments.csv",
+    "--as-of",
+    "2026-12-28"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "critical": 2,
+      "high": 2,
+      "medium": 3,
+      "low": 2
+     }
+    ],
+    [
+     "supplier_otif",
+     "eq",
+     {
+      "Coastal Oils": {
+       "lines_due": 1,
+       "otif": 0.0
+      },
+      "Deccan Dairy": {
+       "lines_due": 1,
+       "otif": 0.0
+      },
+      "Himalaya Spices": {
+       "lines_due": 2,
+       "otif": 0.5
+      },
+      "Sunrise Foods": {
+       "lines_due": 3,
+       "otif": 0.667
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "po_headers_title_case",
+   "what": "PO headers written PO Id, Qty Ordered, Promised Date",
+   "args": [
+    "scripts/exceptions.py",
+    "--pos",
+    "heldout/round2/po_headers_title_case/purchase_orders.csv",
+    "--inventory",
+    "heldout/round2/po_headers_title_case/inventory.csv",
+    "--shipments",
+    "heldout/round2/po_headers_title_case/shipments.csv",
+    "--as-of",
+    "2026-12-28"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "critical": 2,
+      "high": 2,
+      "medium": 3,
+      "low": 2
+     }
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2"
+}

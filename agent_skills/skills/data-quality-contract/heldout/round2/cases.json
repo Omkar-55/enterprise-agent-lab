@@ -1,0 +1,80 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "trailing_empty_rows",
+   "what": "Empty rows (just commas) at the end of the extract",
+   "args": [
+    "scripts/dq.py",
+    "check",
+    "heldout/round2/trailing_empty_rows/loan_disbursals.csv",
+    "--contract",
+    "heldout/round2/trailing_empty_rows/loan_disbursals.contract.json",
+    "--previous",
+    "heldout/round2/trailing_empty_rows/previous_run.json",
+    "--as-of",
+    "2026-12-29T09:00:00+05:30"
+   ],
+   "checks": [
+    [
+     "decision",
+     "eq",
+     "block"
+    ],
+    [
+     "checks_run",
+     "eq",
+     27
+    ],
+    [
+     "failed[check=primary_key_unique].failed_rows",
+     "eq",
+     1
+    ],
+    [
+     "rows",
+     "eq",
+     180
+    ]
+   ]
+  },
+  {
+   "id": "header_upper_case",
+   "what": "Header written in capitals (LOAN_ID, CUSTOMER_ID)",
+   "args": [
+    "scripts/dq.py",
+    "check",
+    "heldout/round2/header_upper_case/loan_disbursals.csv",
+    "--contract",
+    "heldout/round2/header_upper_case/loan_disbursals.contract.json",
+    "--previous",
+    "heldout/round2/header_upper_case/previous_run.json",
+    "--as-of",
+    "2026-12-29T09:00:00+05:30"
+   ],
+   "checks": [
+    [
+     "decision",
+     "eq",
+     "block"
+    ],
+    [
+     "checks_run",
+     "eq",
+     27
+    ],
+    [
+     "failed[check=primary_key_unique].failed_rows",
+     "eq",
+     1
+    ],
+    [
+     "rows",
+     "eq",
+     180
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 2"
+}

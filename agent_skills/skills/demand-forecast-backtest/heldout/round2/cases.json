@@ -1,0 +1,56 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "grouped_numbers",
+   "what": "Actuals and forecasts written 1,021",
+   "args": [
+    "scripts/backtest.py",
+    "heldout/round2/grouped_numbers/actuals.csv",
+    "heldout/round2/grouped_numbers/forecasts.csv",
+    "--items",
+    "heldout/round2/grouped_numbers/skus.csv"
+   ],
+   "checks": [
+    [
+     "portfolio",
+     "eq",
+     {
+      "items": 6,
+      "wape_pct": 15.9,
+      "value_weighted_wape_pct": 21.5,
+      "bias_pct": -2.9,
+      "naive_wape_pct": 6.1,
+      "fva_points": -9.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "headers_capitals",
+   "what": "Headers written Week, SKU, Actual, Forecast",
+   "args": [
+    "scripts/backtest.py",
+    "heldout/round2/headers_capitals/actuals.csv",
+    "heldout/round2/headers_capitals/forecasts.csv",
+    "--items",
+    "heldout/round2/headers_capitals/skus.csv"
+   ],
+   "checks": [
+    [
+     "portfolio",
+     "eq",
+     {
+      "items": 6,
+      "wape_pct": 15.9,
+      "value_weighted_wape_pct": 21.5,
+      "bias_pct": -2.9,
+      "naive_wape_pct": 6.1,
+      "fva_points": -9.8
+     }
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2"
+}

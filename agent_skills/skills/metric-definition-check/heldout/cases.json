@@ -1,0 +1,60 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "pasted_in_fences",
+   "what": "Correct query pasted inside ```sql fences",
+   "args": [
+    "scripts/check_metric.py",
+    "--metric",
+    "completed_revenue",
+    "--sql",
+    "heldout/pasted_in_fences/candidate.sql"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "id": "bom_crlf",
+   "what": "Correct query saved with a byte-order mark and Windows line ends",
+   "args": [
+    "scripts/check_metric.py",
+    "--metric",
+    "completed_revenue",
+    "--sql",
+    "heldout/bom_crlf/candidate.sql"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "id": "trailing_comment",
+   "what": "Correct query with a comment after the semicolon",
+   "args": [
+    "scripts/check_metric.py",
+    "--metric",
+    "completed_revenue",
+    "--sql",
+    "heldout/trailing_comment/candidate.sql"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "pass"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 3"
+}

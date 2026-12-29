@@ -1,0 +1,178 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "cost_dollar_mark",
+   "what": "Daily costs written with a currency mark ($390.29)",
+   "args": [
+    "scripts/cost_review.py",
+    "heldout/cost_dollar_mark/daily_costs.csv",
+    "--as-of",
+    "2026-12-28",
+    "--resources",
+    "heldout/cost_dollar_mark/resources.csv",
+    "--budgets",
+    "heldout/cost_dollar_mark/budgets.csv"
+   ],
+   "checks": [
+    [
+     "budgets",
+     "eq",
+     [
+      {
+       "team": "data",
+       "mtd": 12701.92,
+       "projected_month_end": 14292.44,
+       "budget": 14500.0,
+       "projected_vs_budget": -0.014,
+       "status": "at_risk"
+      },
+      {
+       "team": "discovery",
+       "mtd": 16282.89,
+       "projected_month_end": 19019.06,
+       "budget": 17500.0,
+       "projected_vs_budget": 0.087,
+       "status": "over"
+      },
+      {
+       "team": "payments",
+       "mtd": 18363.16,
+       "projected_month_end": 20316.55,
+       "budget": 21500.0,
+       "projected_vs_budget": -0.055,
+       "status": "ok"
+      },
+      {
+       "team": "unallocated",
+       "mtd": 4307.76,
+       "projected_month_end": 5052.83,
+       "budget": 3500.0,
+       "projected_vs_budget": 0.444,
+       "status": "over"
+      }
+     ]
+    ],
+    [
+     "anomalies[0].extra_spend",
+     "eq",
+     3080.88
+    ]
+   ]
+  },
+  {
+   "id": "budget_team_case",
+   "what": "Budget teams written Payments, Discovery",
+   "args": [
+    "scripts/cost_review.py",
+    "heldout/budget_team_case/daily_costs.csv",
+    "--as-of",
+    "2026-12-28",
+    "--resources",
+    "heldout/budget_team_case/resources.csv",
+    "--budgets",
+    "heldout/budget_team_case/budgets.csv"
+   ],
+   "checks": [
+    [
+     "budgets",
+     "eq",
+     [
+      {
+       "team": "data",
+       "mtd": 12701.92,
+       "projected_month_end": 14292.44,
+       "budget": 14500.0,
+       "projected_vs_budget": -0.014,
+       "status": "at_risk"
+      },
+      {
+       "team": "discovery",
+       "mtd": 16282.89,
+       "projected_month_end": 19019.06,
+       "budget": 17500.0,
+       "projected_vs_budget": 0.087,
+       "status": "over"
+      },
+      {
+       "team": "payments",
+       "mtd": 18363.16,
+       "projected_month_end": 20316.55,
+       "budget": 21500.0,
+       "projected_vs_budget": -0.055,
+       "status": "ok"
+      },
+      {
+       "team": "unallocated",
+       "mtd": 4307.76,
+       "projected_month_end": 5052.83,
+       "budget": 3500.0,
+       "projected_vs_budget": 0.444,
+       "status": "over"
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "cost_dates_day_first",
+   "what": "Billing export dates day first",
+   "args": [
+    "scripts/cost_review.py",
+    "heldout/cost_dates_day_first/daily_costs.csv",
+    "--as-of",
+    "2026-12-28",
+    "--resources",
+    "heldout/cost_dates_day_first/resources.csv",
+    "--budgets",
+    "heldout/cost_dates_day_first/budgets.csv"
+   ],
+   "checks": [
+    [
+     "budgets",
+     "eq",
+     [
+      {
+       "team": "data",
+       "mtd": 12701.92,
+       "projected_month_end": 14292.44,
+       "budget": 14500.0,
+       "projected_vs_budget": -0.014,
+       "status": "at_risk"
+      },
+      {
+       "team": "discovery",
+       "mtd": 16282.89,
+       "projected_month_end": 19019.06,
+       "budget": 17500.0,
+       "projected_vs_budget": 0.087,
+       "status": "over"
+      },
+      {
+       "team": "payments",
+       "mtd": 18363.16,
+       "projected_month_end": 20316.55,
+       "budget": 21500.0,
+       "projected_vs_budget": -0.055,
+       "status": "ok"
+      },
+      {
+       "team": "unallocated",
+       "mtd": 4307.76,
+       "projected_month_end": 5052.83,
+       "budget": 3500.0,
+       "projected_vs_budget": 0.444,
+       "status": "over"
+      }
+     ]
+    ],
+    [
+     "anomalies[0].extra_spend",
+     "eq",
+     3080.88
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 3"
+}

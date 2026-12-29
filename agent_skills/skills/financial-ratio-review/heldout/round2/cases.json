@@ -1,0 +1,73 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "rupee_marks",
+   "what": "Figures written with a rupee mark (₹ 25,600)",
+   "args": [
+    "scripts/ratios.py",
+    "heldout/round2/rupee_marks/financials.csv",
+    "--sector",
+    "manufacturing"
+   ],
+   "checks": [
+    [
+     "ratios.FY2026.revenue",
+     "eq",
+     25600.0
+    ],
+    [
+     "review.ratings",
+     "eq",
+     {
+      "gross_margin": "amber",
+      "ebitda_margin": "amber",
+      "pat_margin": "red",
+      "roce": "amber",
+      "current_ratio": "amber",
+      "quick_ratio": "amber",
+      "debt_to_equity": "amber",
+      "net_debt_to_ebitda": "amber",
+      "interest_coverage": "red",
+      "dscr": "amber",
+      "dso_days": "red",
+      "cash_conversion_cycle_days": "red",
+      "cfo_to_ebitda": "red"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "bom_crlf_blank_lines",
+   "what": "Saved from Excel: byte-order mark, Windows line ends, blank lines between blocks",
+   "args": [
+    "scripts/ratios.py",
+    "heldout/round2/bom_crlf_blank_lines/financials.csv",
+    "--sector",
+    "manufacturing"
+   ],
+   "checks": [
+    [
+     "review.ratings",
+     "eq",
+     {
+      "gross_margin": "amber",
+      "ebitda_margin": "amber",
+      "pat_margin": "red",
+      "roce": "amber",
+      "current_ratio": "amber",
+      "quick_ratio": "amber",
+      "debt_to_equity": "amber",
+      "net_debt_to_ebitda": "amber",
+      "interest_coverage": "red",
+      "dscr": "amber",
+      "dso_days": "red",
+      "cash_conversion_cycle_days": "red",
+      "cfo_to_ebitda": "red"
+     }
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 2"
+}

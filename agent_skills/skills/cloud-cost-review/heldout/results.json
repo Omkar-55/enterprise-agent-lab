@@ -1,0 +1,250 @@
+{
+  "round1": [
+    {
+      "id": "cost_dollar_mark",
+      "what": "Daily costs written with a currency mark ($390.29)",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "budgets eq [{\"team\": \"data\", \"mtd\": 12701.92, \"projected_month_end\": 14292.44, \"budget\": 14500.0, \"projected_vs_budget\": -0.014, \"status\": \"at_risk\"}, {\"team\": \"discovery\", \"mtd\": 16282.89, \"projected_month_end\": 19019.06, \"budget\": 17500.0, \"projected_vs_budget\": 0.087, \"status\": \"over\"}, {\"team\": \"payments\", \"mtd\": 18363.16, \"projected_month_end\": 20316.55, \"budget\": 21500.0, \"projected_vs_budget\": -0.055, \"status\": \"ok\"}, {\"team\": \"unallocated\", \"mtd\": 4307.76, \"projected_month_end\": 5052.83, \"budget\": 3500.0, \"projected_vs_budget\": 0.444, \"status\": \"over\"}]",
+          "ok": true,
+          "got": [
+            {
+              "team": "data",
+              "mtd": 12701.92,
+              "projected_month_end": 14292.44,
+              "budget": 14500.0,
+              "projected_vs_budget": -0.014,
+              "status": "at_risk"
+            },
+            {
+              "team": "discovery",
+              "mtd": 16282.89,
+              "projected_month_end": 19019.06,
+              "budget": 17500.0,
+              "projected_vs_budget": 0.087,
+              "status": "over"
+            },
+            {
+              "team": "payments",
+              "mtd": 18363.16,
+              "projected_month_end": 20316.55,
+              "budget": 21500.0,
+              "projected_vs_budget": -0.055,
+              "status": "ok"
+            },
+            {
+              "team": "unallocated",
+              "mtd": 4307.76,
+              "projected_month_end": 5052.83,
+              "budget": 3500.0,
+              "projected_vs_budget": 0.444,
+              "status": "over"
+            }
+          ]
+        },
+        {
+          "check": "anomalies[0].extra_spend eq 3080.88",
+          "ok": true,
+          "got": 3080.88
+        }
+      ]
+    },
+    {
+      "id": "budget_team_case",
+      "what": "Budget teams written Payments, Discovery",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "budgets eq [{\"team\": \"data\", \"mtd\": 12701.92, \"projected_month_end\": 14292.44, \"budget\": 14500.0, \"projected_vs_budget\": -0.014, \"status\": \"at_risk\"}, {\"team\": \"discovery\", \"mtd\": 16282.89, \"projected_month_end\": 19019.06, \"budget\": 17500.0, \"projected_vs_budget\": 0.087, \"status\": \"over\"}, {\"team\": \"payments\", \"mtd\": 18363.16, \"projected_month_end\": 20316.55, \"budget\": 21500.0, \"projected_vs_budget\": -0.055, \"status\": \"ok\"}, {\"team\": \"unallocated\", \"mtd\": 4307.76, \"projected_month_end\": 5052.83, \"budget\": 3500.0, \"projected_vs_budget\": 0.444, \"status\": \"over\"}]",
+          "ok": false,
+          "got": [
+            {
+              "team": "Data",
+              "mtd": 0.0,
+              "projected_month_end": 0.0,
+              "budget": 14500.0,
+              "projected_vs_budget": -1.0,
+              "status": "ok"
+            },
+            {
+              "team": "Discovery",
+              "mtd": 0.0,
+              "projected_month_end": 0.0,
+              "budget": 17500.0,
+              "projected_vs_budget": -1.0,
+              "status": "ok"
+            },
+            {
+              "team": "Payments",
+              "mtd": 0.0,
+              "projected_month_end": 0.0,
+              "budget": 21500.0,
+              "projected_vs_budget": -1.0,
+              "status": "ok"
+            },
+            {
+              "team": "Unallocated",
+              "mtd": 0.0,
+              "projected_month_end": 0.0,
+              "budget": 3500.0,
+              "projected_vs_budget": -1.0,
+              "status": "ok"
+            },
+            {
+              "team": "data",
+              "mtd": 12701.92,
+              "projected_month_end": 14292.44,
+              "budget": null,
+              "projected_vs_budget": null,
+              "status": null
+            },
+            {
+              "team": "discovery",
+              "mtd": 16282.89,
+              "projected_month_end": 19019.06,
+              "budget": null,
+              "projected_vs_budget": null,
+              "status": null
+            },
+            {
+              "team": "payments",
+              "mtd": 18363.16,
+              "projected_month_end": 20316.55,
+              "budget": null,
+              "projected_vs_budget": null,
+              "status": null
+            },
+            {
+              "team": "unallocated",
+              "mtd": 4307.76,
+              "projected_month_end": 5052.83,
+              "budget": null,
+              "projected_vs_budget": null,
+              "status": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cost_dates_day_first",
+      "what": "Billing export dates day first",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "budgets eq [{\"team\": \"data\", \"mtd\": 12701.92, \"projected_month_end\": 14292.44, \"budget\": 14500.0, \"projected_vs_budget\": -0.014, \"status\": \"at_risk\"}, {\"team\": \"discovery\", \"mtd\": 16282.89, \"projected_month_end\": 19019.06, \"budget\": 17500.0, \"projected_vs_budget\": 0.087, \"status\": \"over\"}, {\"team\": \"payments\", \"mtd\": 18363.16, \"projected_month_end\": 20316.55, \"budget\": 21500.0, \"projected_vs_budget\": -0.055, \"status\": \"ok\"}, {\"team\": \"unallocated\", \"mtd\": 4307.76, \"projected_month_end\": 5052.83, \"budget\": 3500.0, \"projected_vs_budget\": 0.444, \"status\": \"over\"}]",
+          "ok": true,
+          "got": [
+            {
+              "team": "data",
+              "mtd": 12701.92,
+              "projected_month_end": 14292.44,
+              "budget": 14500.0,
+              "projected_vs_budget": -0.014,
+              "status": "at_risk"
+            },
+            {
+              "team": "discovery",
+              "mtd": 16282.89,
+              "projected_month_end": 19019.06,
+              "budget": 17500.0,
+              "projected_vs_budget": 0.087,
+              "status": "over"
+            },
+            {
+              "team": "payments",
+              "mtd": 18363.16,
+              "projected_month_end": 20316.55,
+              "budget": 21500.0,
+              "projected_vs_budget": -0.055,
+              "status": "ok"
+            },
+            {
+              "team": "unallocated",
+              "mtd": 4307.76,
+              "projected_month_end": 5052.83,
+              "budget": 3500.0,
+              "projected_vs_budget": 0.444,
+              "status": "over"
+            }
+          ]
+        },
+        {
+          "check": "anomalies[0].extra_spend eq 3080.88",
+          "ok": true,
+          "got": 3080.88
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "resource_words_percent",
+      "what": "Attached written No, CPU written 2.1%",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "monthly_waste_total eq 5984.0",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "budget_grouped",
+      "what": "Monthly budgets written 21,500",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "budgets eq [{\"team\": \"data\", \"mtd\": 12701.92, \"projected_month_end\": 14292.44, \"budget\": 14500.0, \"projected_vs_budget\": -0.014, \"status\": \"at_risk\"}, {\"team\": \"discovery\", \"mtd\": 16282.89, \"projected_month_end\": 19019.06, \"budget\": 17500.0, \"projected_vs_budget\": 0.087, \"status\": \"over\"}, {\"team\": \"payments\", \"mtd\": 18363.16, \"projected_month_end\": 20316.55, \"budget\": 21500.0, \"projected_vs_budget\": -0.055, \"status\": \"ok\"}, {\"team\": \"unallocated\", \"mtd\": 4307.76, \"projected_month_end\": 5052.83, \"budget\": 3500.0, \"projected_vs_budget\": 0.444, \"status\": \"over\"}]",
+          "ok": true,
+          "got": [
+            {
+              "team": "data",
+              "mtd": 12701.92,
+              "projected_month_end": 14292.44,
+              "budget": 14500.0,
+              "projected_vs_budget": -0.014,
+              "status": "at_risk"
+            },
+            {
+              "team": "discovery",
+              "mtd": 16282.89,
+              "projected_month_end": 19019.06,
+              "budget": 17500.0,
+              "projected_vs_budget": 0.087,
+              "status": "over"
+            },
+            {
+              "team": "payments",
+              "mtd": 18363.16,
+              "projected_month_end": 20316.55,
+              "budget": 21500.0,
+              "projected_vs_budget": -0.055,
+              "status": "ok"
+            },
+            {
+              "team": "unallocated",
+              "mtd": 4307.76,
+              "projected_month_end": 5052.83,
+              "budget": 3500.0,
+              "projected_vs_budget": 0.444,
+              "status": "over"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "bom_crlf",
+   "what": "Extract saved with a byte-order mark and Windows line ends",
+   "args": [
+    "scripts/dq.py",
+    "check",
+    "heldout/bom_crlf/loan_disbursals.csv",
+    "--contract",
+    "heldout/bom_crlf/loan_disbursals.contract.json",
+    "--previous",
+    "heldout/bom_crlf/previous_run.json",
+    "--as-of",
+    "2026-12-29T09:00:00+05:30"
+   ],
+   "checks": [
+    [
+     "decision",
+     "eq",
+     "block"
+    ],
+    [
+     "checks_run",
+     "eq",
+     27
+    ],
+    [
+     "failed[check=primary_key_unique].failed_rows",
+     "eq",
+     1
+    ],
+    [
+     "rows",
+     "eq",
+     180
+    ]
+   ]
+  },
+  {
+   "id": "header_spaces",
+   "what": "Header written with a space after each comma",
+   "args": [
+    "scripts/dq.py",
+    "check",
+    "heldout/header_spaces/loan_disbursals.csv",
+    "--contract",
+    "heldout/header_spaces/loan_disbursals.contract.json",
+    "--previous",
+    "heldout/header_spaces/previous_run.json",
+    "--as-of",
+    "2026-12-29T09:00:00+05:30"
+   ],
+   "checks": [
+    [
+     "decision",
+     "eq",
+     "block"
+    ],
+    [
+     "checks_run",
+     "eq",
+     27
+    ],
+    [
+     "failed[check=primary_key_unique].failed_rows",
+     "eq",
+     1
+    ],
+    [
+     "rows",
+     "eq",
+     180
+    ]
+   ]
+  },
+  {
+   "id": "timestamps_utc_z",
+   "what": "Disbursal times written in UTC with a Z",
+   "args": [
+    "scripts/dq.py",
+    "check",
+    "heldout/timestamps_utc_z/loan_disbursals.csv",
+    "--contract",
+    "heldout/timestamps_utc_z/loan_disbursals.contract.json",
+    "--previous",
+    "heldout/timestamps_utc_z/previous_run.json",
+    "--as-of",
+    "2026-12-29T09:00:00+05:30"
+   ],
+   "checks": [
+    [
+     "decision",
+     "eq",
+     "block"
+    ],
+    [
+     "checks_run",
+     "eq",
+     27
+    ],
+    [
+     "failed[check=primary_key_unique].failed_rows",
+     "eq",
+     1
+    ],
+    [
+     "rows",
+     "eq",
+     180
+    ],
+    [
+     "passed",
+     "contains",
+     "freshness:disbursed_at"
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 3"
+}

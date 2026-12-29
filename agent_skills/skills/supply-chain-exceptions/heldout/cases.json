@@ -1,0 +1,109 @@
+{
+ "about": "Messy versions of the clean example, written and pushed before any fix. Each changes how the file is written, not what it says, so the expected answer is the clean run's answer; where a slip makes a value unreadable, the expected answer is that the script says so.",
+ "cases": [
+  {
+   "id": "po_dates_day_first",
+   "what": "PO dates written day first (24/12/2026)",
+   "args": [
+    "scripts/exceptions.py",
+    "--pos",
+    "heldout/po_dates_day_first/purchase_orders.csv",
+    "--inventory",
+    "heldout/po_dates_day_first/inventory.csv",
+    "--shipments",
+    "heldout/po_dates_day_first/shipments.csv",
+    "--as-of",
+    "2026-12-28"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "critical": 2,
+      "high": 2,
+      "medium": 3,
+      "low": 2
+     }
+    ],
+    [
+     "supplier_otif",
+     "eq",
+     {
+      "Coastal Oils": {
+       "lines_due": 1,
+       "otif": 0.0
+      },
+      "Deccan Dairy": {
+       "lines_due": 1,
+       "otif": 0.0
+      },
+      "Himalaya Spices": {
+       "lines_due": 2,
+       "otif": 0.5
+      },
+      "Sunrise Foods": {
+       "lines_due": 3,
+       "otif": 0.667
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "status_title_case",
+   "what": "Shipment status written In Transit and Delivered",
+   "args": [
+    "scripts/exceptions.py",
+    "--pos",
+    "heldout/status_title_case/purchase_orders.csv",
+    "--inventory",
+    "heldout/status_title_case/inventory.csv",
+    "--shipments",
+    "heldout/status_title_case/shipments.csv",
+    "--as-of",
+    "2026-12-28"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "critical": 2,
+      "high": 2,
+      "medium": 3,
+      "low": 2
+     }
+    ]
+   ]
+  },
+  {
+   "id": "sku_case_spaces",
+   "what": "Inventory SKUs in lower case with a trailing space",
+   "args": [
+    "scripts/exceptions.py",
+    "--pos",
+    "heldout/sku_case_spaces/purchase_orders.csv",
+    "--inventory",
+    "heldout/sku_case_spaces/inventory.csv",
+    "--shipments",
+    "heldout/sku_case_spaces/shipments.csv",
+    "--as-of",
+    "2026-12-28"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "critical": 2,
+      "high": 2,
+      "medium": 3,
+      "low": 2
+     }
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 3"
+}

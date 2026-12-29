@@ -1,0 +1,4 @@
+shipment_id,po_id,sku,carrier,origin,destination,planned_eta,current_eta,status,last_scan_at
+SH-501,PO-7004,SKU-OIL-1L,BlueLine Freight,Kakinada,BLR-DC1,2027-01-05,2027-01-09,in_transit,2026-12-27T18:00:00
+SH-502,PO-7008,SKU-GHEE-500ML,RoadRunner Logistics,Guntur,BLR-DC1,2027-01-08,2027-01-08,in_transit,2026-12-24T09:30:00
+SH-503,PO-7009,SKU-RICE-10KG,BlueLine Freight,Karnal,BLR-DC1,2026-12-20,2026-12-20,delivered,2026-12-20T11:00:00

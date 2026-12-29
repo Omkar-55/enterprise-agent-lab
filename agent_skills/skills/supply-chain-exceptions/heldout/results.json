@@ -1,0 +1,144 @@
+{
+  "round1": [
+    {
+      "id": "po_dates_day_first",
+      "what": "PO dates written day first (24/12/2026)",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "counts eq {\"critical\": 2, \"high\": 2, \"medium\": 3, \"low\": 2}",
+          "ok": true,
+          "got": {
+            "critical": 2,
+            "high": 2,
+            "medium": 3,
+            "low": 2
+          }
+        },
+        {
+          "check": "supplier_otif eq {\"Coastal Oils\": {\"lines_due\": 1, \"otif\": 0.0}, \"Deccan Dairy\": {\"lines_due\": 1, \"otif\": 0.0}, \"Himalaya Spices\": {\"lines_due\": 2, \"otif\": 0.5}, \"Sunrise Foods\": {\"lines_due\": 3, \"otif\": 0.667}}",
+          "ok": true,
+          "got": {
+            "Coastal Oils": {
+              "lines_due": 1,
+              "otif": 0.0
+            },
+            "Deccan Dairy": {
+              "lines_due": 1,
+              "otif": 0.0
+            },
+            "Himalaya Spices": {
+              "lines_due": 2,
+              "otif": 0.5
+            },
+            "Sunrise Foods": {
+              "lines_due": 3,
+              "otif": 0.667
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "status_title_case",
+      "what": "Shipment status written In Transit and Delivered",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "counts eq {\"critical\": 2, \"high\": 2, \"medium\": 3, \"low\": 2}",
+          "ok": true,
+          "got": {
+            "critical": 2,
+            "high": 2,
+            "medium": 3,
+            "low": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "sku_case_spaces",
+      "what": "Inventory SKUs in lower case with a trailing space",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "counts eq {\"critical\": 2, \"high\": 2, \"medium\": 3, \"low\": 2}",
+          "ok": false,
+          "got": {
+            "critical": 4,
+            "medium": 6,
+            "low": 1
+          }
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "qty_grouped",
+      "what": "PO quantities written 4,000",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "counts eq {\"critical\": 2, \"high\": 2, \"medium\": 3, \"low\": 2}",
+          "ok": true,
+          "got": {
+            "critical": 2,
+            "high": 2,
+            "medium": 3,
+            "low": 2
+          }
+        },
+        {
+          "check": "supplier_otif eq {\"Coastal Oils\": {\"lines_due\": 1, \"otif\": 0.0}, \"Deccan Dairy\": {\"lines_due\": 1, \"otif\": 0.0}, \"Himalaya Spices\": {\"lines_due\": 2, \"otif\": 0.5}, \"Sunrise Foods\": {\"lines_due\": 3, \"otif\": 0.667}}",
+          "ok": true,
+          "got": {
+            "Coastal Oils": {
+              "lines_due": 1,
+              "otif": 0.0
+            },
+            "Deccan Dairy": {
+              "lines_due": 1,
+              "otif": 0.0
+            },
+            "Himalaya Spices": {
+              "lines_due": 2,
+              "otif": 0.5
+            },
+            "Sunrise Foods": {
+              "lines_due": 3,
+              "otif": 0.667
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "po_headers_title_case",
+      "what": "PO headers written PO Id, Qty Ordered, Promised Date",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "counts eq {\"critical\": 2, \"high\": 2, \"medium\": 3, \"low\": 2}",
+          "ok": true,
+          "got": {
+            "critical": 2,
+            "high": 2,
+            "medium": 3,
+            "low": 2
+          }
+        }
+      ]
+    }
+  ]
+}

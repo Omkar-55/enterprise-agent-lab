@@ -1,0 +1,76 @@
+{
+  "round1": [
+    {
+      "id": "pasted_in_fences",
+      "what": "Correct query pasted inside ```sql fences",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict eq \"pass\"",
+          "ok": false,
+          "got": "fail"
+        }
+      ]
+    },
+    {
+      "id": "bom_crlf",
+      "what": "Correct query saved with a byte-order mark and Windows line ends",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict eq \"pass\"",
+          "ok": false,
+          "got": "fail"
+        }
+      ]
+    },
+    {
+      "id": "trailing_comment",
+      "what": "Correct query with a comment after the semicolon",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "verdict eq \"pass\"",
+          "ok": true,
+          "got": "pass"
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "double_semicolon",
+      "what": "Correct query ending ;; with blank lines",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "verdict eq \"pass\"",
+          "ok": true,
+          "got": "pass"
+        }
+      ]
+    },
+    {
+      "id": "lower_case_keywords",
+      "what": "Correct query written in lower case",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "verdict eq \"pass\"",
+          "ok": true,
+          "got": "pass"
+        }
+      ]
+    }
+  ]
+}
