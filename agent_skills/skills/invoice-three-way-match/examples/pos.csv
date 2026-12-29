@@ -1,0 +1,6 @@
+po_id,po_line,vendor,sku,description,qty,unit_price,tax_rate
+PO-4410,1,Apex Industrial Supplies,BRG-6205,Ball bearing 6205,500,182.00,0.18
+PO-4410,2,Apex Industrial Supplies,BLT-M10,Hex bolt M10 (box of 100),40,640.00,0.18
+PO-4411,1,Kaveri Packaging,CTN-L,Corrugated carton large,3000,38.50,0.12
+PO-4412,1,Nimbus IT Services,LAP-14,Laptop 14in,12,58500.00,0.18
+PO-4413,1,Shakti Lubricants,OIL-HYD-20L,Hydraulic oil 20L,30,4200.00,0.18

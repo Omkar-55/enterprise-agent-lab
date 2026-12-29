@@ -1,0 +1,9 @@
+invoice_id,vendor,invoice_date,po_id,po_line,qty,unit_price,tax_rate,invoice_total
+AIS/2026/1187,Apex Industrial Supplies,2026-12-11,PO-4410,1,500,182.00,0.18,137588.00
+AIS/2026/1187,Apex Industrial Supplies,2026-12-11,PO-4410,2,40,640.00,0.18,137588.00
+KP-5521,Kaveri Packaging,2026-12-13,PO-4411,1,3000,38.50,0.12,129360.00
+NIT-0093,Nimbus IT Services,2026-12-16,PO-4412,1,12,58500.00,0.18,828360.00
+SL-220,Shakti Lubricants,2026-12-19,PO-4413,1,30,4450.00,0.18,157530.00
+AIS-2026-1187,Apex Industrial Supplies,2026-12-20,PO-4410,1,500,182.00,0.18,137588.00
+AIS-2026-1187,Apex Industrial Supplies,2026-12-20,PO-4410,2,40,640.00,0.18,137588.00
+QX-77,Quickfix Traders,2026-12-21,PO-4499,1,10,2500.00,0.18,29500.00

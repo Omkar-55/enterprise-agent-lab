@@ -1,0 +1,9 @@
+{
+  "price_tolerance_pct": 0.01,
+  "price_tolerance_abs": 1.0,
+  "qty_tolerance_pct": 0.0,
+  "total_tolerance_abs": 1.0,
+  "duplicate_window_days": 45,
+  "auto_approve_limit": 500000,
+  "currency": "INR"
+}

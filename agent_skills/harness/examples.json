@@ -110,5 +110,19 @@
       "manufacturing"
     ],
     "exit": 0
+  },
+  {
+    "id": "ap_three_way",
+    "skill": "invoice-three-way-match",
+    "args": [
+      "scripts/match.py",
+      "--pos",
+      "examples/pos.csv",
+      "--grns",
+      "examples/grns.csv",
+      "--invoices",
+      "examples/invoices.csv"
+    ],
+    "exit": 0
   }
 ]

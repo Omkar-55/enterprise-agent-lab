@@ -231,6 +231,9 @@ class MockClient:
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "exceptions.py", "args": [
                     "--pos", "input/purchase_orders.csv", "--inventory", "input/inventory.csv",
                     "--shipments", "input/shipments.csv", "--as-of", "2026-12-28", "--format", "md"]}), {}
+            if c["skill"] == "invoice-three-way-match":
+                return self._call("run_skill_script", {"skill": c["skill"], "script": "match.py", "args": [
+                    "--pos", "input/pos.csv", "--grns", "input/grns.csv", "--invoices", "input/invoices.csv", "--format", "md"]}), {}
             if c["skill"] == "financial-ratio-review":
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "ratios.py", "args": [
                     f"input/{Path(c['input_file']).name}", "--sector", "manufacturing", "--format", "md"]}), {}
@@ -244,6 +247,8 @@ class MockClient:
         if c["skill"] == "support-ticket-triage":
             ref = list(csv.DictReader(open(SKILLS / c["skill"] / "examples/tickets_labelled.csv")))
             text += "\n```csv\nticket_id,category,priority\n" + "\n".join(f"{r['ticket_id']},{r['category']},{r['priority']}" for r in ref) + "\n```\nT-1007 is at risk."
+        if c["id"] == "ap_match_batch":
+            text += "\nAIS-2026-1187 is a duplicate of AIS/2026/1187. NIT-0093 needs a second approver above the limit."
         if c["id"] == "bank_stressed_memo":
             text += "\nRecommendation: refer to credit officer; 2 NACH returns; RTGS credit of INR 450,000."
         return {"role": "assistant", "content": text}, {}

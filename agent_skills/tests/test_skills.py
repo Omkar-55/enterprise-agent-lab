@@ -324,3 +324,48 @@ def test_fr_example_story():
     assert rv["overall"] == "weak"
     assert {"dso_days", "interest_coverage", "cfo_to_ebitda"} <= set(rv["red"])
     assert any(t["ratio"] == "dso_days" for t in rv["trends"])
+
+
+# ---------- invoice three-way match ----------
+ap = load("invoice-three-way-match", "match.py")
+AP_POLICY = json.loads((SKILLS / "invoice-three-way-match/assets/match_policy.json").read_text())
+PO = [{"po_id": "P", "po_line": "1", "vendor": "V", "qty": "100", "unit_price": "10", "tax_rate": "0.18"}]
+GRN = [{"po_id": "P", "po_line": "1", "qty_received": "60"}]
+
+
+def inv(id_, qty, price="10", date_="2026-12-01", vendor="V", total=""):
+    return {"invoice_id": id_, "vendor": vendor, "invoice_date": date_, "po_id": "P", "po_line": "1",
+            "qty": qty, "unit_price": price, "tax_rate": "0.18", "invoice_total": total}
+
+
+def codes(res, i):
+    return [x["code"] for x in res["invoices"][i]["issues"]]
+
+
+def test_ap_partial_billing_runs_cumulatively():
+    res = ap.match(PO, GRN, [inv("A1", "50"), inv("A2", "20", date_="2026-12-05")], AP_POLICY)
+    assert res["invoices"][0]["decision"] == "approve"
+    assert codes(res, 1) == ["QTY_OVER_RECEIPT"]
+    assert res["invoices"][1]["amount_at_risk"] == round(10 * 10 * 1.18, 2)  # 10 units over
+
+
+def test_ap_price_within_tolerance_passes():
+    res = ap.match(PO, GRN, [inv("A1", "10", price="10.09")], AP_POLICY)  # abs tolerance 1.0 dominates
+    assert res["invoices"][0]["decision"] == "approve"
+    res = ap.match(PO, GRN, [inv("A1", "10", price="12")], AP_POLICY)
+    assert codes(res, 0) == ["PRICE_VARIANCE"]
+
+
+def test_ap_duplicate_number_normalised():
+    res = ap.match(PO, GRN, [inv("INV/001", "10"), inv("INV-1", "10", date_="2026-12-09")], AP_POLICY)
+    assert "DUPLICATE_NUMBER" in codes(res, 1)
+
+
+def test_ap_possible_duplicate_by_amount():
+    res = ap.match(PO, GRN, [inv("X1", "10"), inv("Y9", "10", date_="2026-12-10")], AP_POLICY)
+    assert "POSSIBLE_DUPLICATE" in codes(res, 1)
+
+
+def test_ap_vendor_mismatch_and_total():
+    res = ap.match(PO, GRN, [inv("Z", "10", vendor="Other", total="999")], AP_POLICY)
+    assert {"VENDOR_MISMATCH", "TOTAL_MISMATCH"} <= set(codes(res, 0))

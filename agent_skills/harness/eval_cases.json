@@ -250,5 +250,51 @@
         ]
       }
     ]
+  },
+  {
+    "id": "ap_match_batch",
+    "skill": "invoice-three-way-match",
+    "input_file": "examples/invoices.csv",
+    "extra_files": [
+      "examples/pos.csv",
+      "examples/grns.csv"
+    ],
+    "task": "Match this week's invoices against the POs and goods receipts. Tell me which invoices are safe to pay, which to hold and why, and how much money is at risk on each hold. Our auto-approval limit is INR 5,00,000 and price tolerance is 1%.",
+    "graders": [
+      {
+        "type": "near",
+        "label": "spots the reformatted duplicate",
+        "a": "AIS-2026-1187",
+        "b": "duplicat",
+        "window": 300
+      },
+      {
+        "type": "number_near",
+        "label": "carton short receipt at risk ~25,872",
+        "target": 25872,
+        "tol": 0.01
+      },
+      {
+        "type": "near",
+        "label": "oil price variance",
+        "a": "SL-220",
+        "b": "(4,?450|price)",
+        "window": 300
+      },
+      {
+        "type": "near",
+        "label": "no-PO invoice held",
+        "a": "QX-77",
+        "b": "(PO-4499|no (matching )?PO|not found|does not exist)",
+        "window": 300
+      },
+      {
+        "type": "near",
+        "label": "laptop invoice needs second approver",
+        "a": "NIT-0093",
+        "b": "(approv|limit)",
+        "window": 300
+      }
+    ]
   }
 ]

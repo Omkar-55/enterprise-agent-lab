@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Three-way match for accounts payable: purchase order vs goods receipt vs invoice.
+
+For every invoice line, checks that a PO line exists for the same vendor, the
+price matches the PO within tolerance, the tax rate matches, and the quantity
+billed (counting earlier invoices against the same PO line) does not exceed
+what was received or ordered. Also catches duplicate invoices and header totals
+that do not add up. Each invoice gets a decision: approve, or hold with the
+reasons and the amount at risk.
+
+Standard library only.
+
+Usage:
+  match.py --pos pos.csv --grns grns.csv --invoices invoices.csv
+           [--policy match_policy.json] [--format json|md]
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import sys
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+
+DEFAULT_POLICY = Path(__file__).resolve().parent.parent / "assets" / "match_policy.json"
+
+
+class InputError(ValueError):
+    pass
+
+
+def read(path, required):
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        r = csv.DictReader(f)
+        missing = [c for c in required if c not in (r.fieldnames or [])]
+        if missing:
+            raise InputError(f"{Path(path).name}: missing columns {missing}")
+        return [row for row in r if any((v or "").strip() for v in row.values())]
+
+
+def num(v, what):
+    try:
+        return float(str(v).replace(",", "").strip())
+    except ValueError:
+        raise InputError(f"{what}: not a number: {v!r}") from None
+
+
+def norm_inv_no(s):
+    """INV/001, inv-1 and INV 0001 all become INV1."""
+    s = re.sub(r"\d+", lambda m: str(int(m.group())), s.upper())
+    return "".join(ch for ch in s if ch.isalnum())
+
+
+def match(pos, grns, invoices, policy):
+    po_lines = {}
+    for r in pos:
+        key = (r["po_id"].strip(), r["po_line"].strip())
+        po_lines[key] = {"vendor": r["vendor"].strip(), "sku": r.get("sku", ""), "qty": num(r["qty"], f"PO {key}"),
+                         "unit_price": num(r["unit_price"], f"PO {key}"), "tax_rate": num(r["tax_rate"], f"PO {key}")}
+    received = defaultdict(float)
+    for r in grns:
+        received[(r["po_id"].strip(), r["po_line"].strip())] += num(r["qty_received"], f"GRN {r.get('grn_id')}")
+
+    by_inv = defaultdict(list)
+    for r in invoices:
+        by_inv[(r["vendor"].strip(), r["invoice_id"].strip())].append(r)
+
+    billed = defaultdict(float)  # running quantity billed per PO line, in invoice-date order
+    seen_numbers = {}
+    seen_amounts = []
+    results = []
+    order = sorted(by_inv.items(), key=lambda kv: (kv[1][0]["invoice_date"], kv[0][1]))
+    for (vendor, inv_id), lines in order:
+        inv_date = date.fromisoformat(lines[0]["invoice_date"].strip())
+        issues, line_results, line_sum, at_risk = [], [], 0.0, 0.0
+        for r in lines:
+            key = (r["po_id"].strip(), r["po_line"].strip())
+            qty = num(r["qty"], f"invoice {inv_id}")
+            price = num(r["unit_price"], f"invoice {inv_id}")
+            tax = num(r["tax_rate"], f"invoice {inv_id}")
+            amount = round(qty * price * (1 + tax), 2)
+            line_sum += amount
+            li = []
+            line_risk = 0.0
+            po = po_lines.get(key)
+            if po is None:
+                li.append(("NO_PO", f"PO line {key[0]}/{key[1]} not found"))
+                line_risk = amount
+            else:
+                if po["vendor"].lower() != vendor.lower():
+                    li.append(("VENDOR_MISMATCH", f"PO {key[0]} is with {po['vendor']}, invoice is from {vendor}"))
+                    line_risk = amount
+                tol = max(policy["price_tolerance_abs"], po["unit_price"] * policy["price_tolerance_pct"])
+                if abs(price - po["unit_price"]) > tol:
+                    diff = (price - po["unit_price"]) * qty * (1 + tax)
+                    li.append(("PRICE_VARIANCE", f"billed {price:,.2f}/unit vs PO {po['unit_price']:,.2f} ({diff:+,.2f} on this line)"))
+                    line_risk = max(line_risk, abs(diff))
+                if abs(tax - po["tax_rate"]) > 1e-9:
+                    li.append(("TAX_MISMATCH", f"tax {tax:.0%} vs PO {po['tax_rate']:.0%}"))
+                    line_risk = max(line_risk, abs(tax - po["tax_rate"]) * qty * price)
+                rec = received.get(key, 0.0)
+                prior = billed[key]
+                if rec == 0:
+                    li.append(("NO_RECEIPT", "nothing received against this PO line"))
+                    line_risk = amount
+                elif prior + qty > rec * (1 + policy["qty_tolerance_pct"]) + 1e-9:
+                    over = min(qty, prior + qty - rec)
+                    li.append(("QTY_OVER_RECEIPT", f"billed {prior + qty:g} so far vs {rec:g} received"))
+                    line_risk = max(line_risk, over * price * (1 + tax))
+                if prior + qty > po["qty"] + 1e-9:
+                    li.append(("QTY_OVER_PO", f"billed {prior + qty:g} so far vs {po['qty']:g} ordered"))
+                billed[key] += qty
+            at_risk += min(line_risk, amount)
+            issues += li
+            line_results.append({"po_id": key[0], "po_line": key[1], "qty": qty, "unit_price": price, "amount": amount,
+                                 "amount_at_risk": round(min(line_risk, amount), 2), "issues": [c for c, _ in li]})
+        total = num(lines[0].get("invoice_total") or line_sum, f"invoice {inv_id} total")
+        if abs(total - line_sum) > policy["total_tolerance_abs"]:
+            issues.append(("TOTAL_MISMATCH", f"header total {total:,.2f} vs lines {line_sum:,.2f}"))
+            at_risk = total
+        # duplicates: same vendor + same invoice number (normalised), or same vendor + same total within window
+        nk = (vendor.lower(), norm_inv_no(inv_id))
+        if nk in seen_numbers:
+            issues.append(("DUPLICATE_NUMBER", f"same number as {seen_numbers[nk]}"))
+            at_risk = total
+        else:
+            seen_numbers[nk] = inv_id
+        for v, amt, d, other in seen_amounts:
+            if v == vendor.lower() and abs(amt - total) < 0.01 and abs((inv_date - d).days) <= policy["duplicate_window_days"] \
+                    and other != inv_id and not any(c == "DUPLICATE_NUMBER" for c, _ in issues):
+                issues.append(("POSSIBLE_DUPLICATE", f"same amount as {other} on {d.isoformat()}"))
+                at_risk = total
+                break
+        seen_amounts.append((vendor.lower(), total, inv_date, inv_id))
+        if not issues and total > policy["auto_approve_limit"]:
+            issues.append(("ABOVE_AUTO_APPROVE_LIMIT", f"{total:,.0f} needs a second approver"))
+        decision = "approve" if not issues else "hold"
+        results.append({"invoice_id": inv_id, "vendor": vendor, "invoice_date": inv_date.isoformat(), "total": round(total, 2),
+                        "decision": decision, "amount_at_risk": round(min(at_risk, total), 2) if issues else 0.0,
+                        "pay_now_if_partial_release": round(total - min(at_risk, total), 2) if issues else round(total, 2),
+                        "issues": [{"code": c, "detail": d} for c, d in issues], "lines": line_results})
+    summary = {
+        "invoices": len(results),
+        "approve": sum(r["decision"] == "approve" for r in results),
+        "hold": sum(r["decision"] == "hold" for r in results),
+        "approve_value": round(sum(r["total"] for r in results if r["decision"] == "approve"), 2),
+        "hold_value": round(sum(r["total"] for r in results if r["decision"] == "hold"), 2),
+        "issue_counts": {},
+    }
+    for r in results:
+        for i in r["issues"]:
+            summary["issue_counts"][i["code"]] = summary["issue_counts"].get(i["code"], 0) + 1
+    summary["issue_counts"] = dict(sorted(summary["issue_counts"].items()))
+    return {"summary": summary, "invoices": results}
+
+
+def to_markdown(res, cur):
+    s = res["summary"]
+    L = [f"# Three-way match", "",
+         f"**Approve:** {s['approve']} invoices, {cur} {s['approve_value']:,.0f}  **Hold:** {s['hold']} invoices, {cur} {s['hold_value']:,.0f}", "",
+         "| Invoice | Vendor | Total | Decision | At risk | Issues |", "|---|---|---|---|---|---|"]
+    for r in res["invoices"]:
+        iss = "; ".join(f"{i['code']}: {i['detail']}" for i in r["issues"]) or "-"
+        L.append(f"| {r['invoice_id']} | {r['vendor']} | {r['total']:,.2f} | {r['decision']} | {r['amount_at_risk']:,.2f} | {iss} |")
+    return "\n".join(L) + "\n"
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--pos", required=True, type=Path)
+    p.add_argument("--grns", required=True, type=Path)
+    p.add_argument("--invoices", required=True, type=Path)
+    p.add_argument("--policy", type=Path, default=DEFAULT_POLICY)
+    p.add_argument("--format", choices=["json", "md"], default="json")
+    a = p.parse_args(argv)
+    try:
+        policy = json.loads(a.policy.read_text())
+        res = match(read(a.pos, ["po_id", "po_line", "vendor", "qty", "unit_price", "tax_rate"]),
+                    read(a.grns, ["po_id", "po_line", "qty_received"]),
+                    read(a.invoices, ["invoice_id", "vendor", "invoice_date", "po_id", "po_line", "qty", "unit_price", "tax_rate"]),
+                    policy)
+    except (InputError, FileNotFoundError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, indent=2) if a.format == "json" else to_markdown(res, policy.get("currency", "")))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
