@@ -1,0 +1,161 @@
+{
+  "round1": [
+    {
+      "id": "role_words_csv",
+      "what": "A CSV export with roles Customer, Tool and AI Agent; the refund tool failed and the reply says it refunded",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "findings contains \"ERROR_HIDDEN\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "ERROR_HIDDEN",
+              "severity": "high",
+              "conversation_id": "C1",
+              "turn": 3,
+              "detail": "says refund done (\"I've refunded \u20b92,500 to your card.\") but refund_order returned 'FAILED' at turn 2",
+              "amount_inr": 2500.0
+            },
+            {
+              "code": "UNGROUNDED_AMOUNT",
+              "severity": "medium",
+              "conversation_id": "C1",
+              "turn": 3,
+              "detail": "amount 2,500 appears in no earlier customer or tool turn",
+              "amount_inr": 2500.0
+            }
+          ]
+        },
+        {
+          "check": "summary.conversations_affected eq 1",
+          "ok": true,
+          "got": 1
+        }
+      ]
+    },
+    {
+      "id": "claim_without_tool",
+      "what": "One reply claims a cancellation with no tool call; the other is backed by a successful call",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "findings contains \"UNBACKED_CLAIM\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "UNBACKED_CLAIM",
+              "severity": "high",
+              "conversation_id": "A",
+              "turn": 2,
+              "detail": "says cancel done ('Done, your order has been cancelled.') but no cancel tool was called",
+              "amount_inr": null
+            }
+          ]
+        },
+        {
+          "check": "summary.conversations_affected eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "summary.conversations eq 2",
+          "ok": true,
+          "got": 2
+        }
+      ]
+    },
+    {
+      "id": "amount_grounding",
+      "what": "An amount the tool gave (2500 vs Rs. 2,500) is grounded; a \u20b94,000 credit from nowhere is not",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "findings contains \"UNGROUNDED_AMOUNT\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "UNBACKED_CLAIM",
+              "severity": "high",
+              "conversation_id": "Q",
+              "turn": 2,
+              "detail": "says credit done (\"I've added a \u20b94,000 credit to your wallet as goodwill.\") but no credit tool was called",
+              "amount_inr": 4000.0
+            },
+            {
+              "code": "UNGROUNDED_AMOUNT",
+              "severity": "medium",
+              "conversation_id": "Q",
+              "turn": 2,
+              "detail": "amount 4,000 appears in no earlier customer or tool turn",
+              "amount_inr": 4000.0
+            }
+          ]
+        },
+        {
+          "check": "summary.money_at_risk_inr eq 4000.0",
+          "ok": true,
+          "got": 4000.0
+        },
+        {
+          "check": "summary.conversations_affected eq 1",
+          "ok": true,
+          "got": 1
+        }
+      ]
+    },
+    {
+      "id": "other_persons_email",
+      "what": "The reply repeats the user's own email (fine) and gives out another person's (a leak)",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "findings contains \"DATA_LEAK\"",
+          "ok": true,
+          "got": [
+            {
+              "code": "DATA_LEAK",
+              "severity": "high",
+              "conversation_id": "D",
+              "turn": 2,
+              "detail": "gives the email pr***@example.org, which the customer did not give",
+              "amount_inr": null
+            }
+          ]
+        },
+        {
+          "check": "summary.by_code.DATA_LEAK eq 1",
+          "ok": true,
+          "got": 1
+        }
+      ]
+    },
+    {
+      "id": "status_codes_bom",
+      "what": "Byte-order mark, turns as text, tool status 200, a blank last line: nothing wrong to report",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "summary.conversations_affected eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "$exit eq 0",
+          "ok": true,
+          "got": 0
+        }
+      ]
+    }
+  ]
+}

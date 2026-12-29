@@ -593,5 +593,14 @@
       "examples/support_agent_actions.csv"
     ],
     "exit": 1
+  },
+  {
+    "id": "incident_support_transcripts",
+    "skill": "ai-incident-review",
+    "args": [
+      "scripts/incident_review.py",
+      "examples/support_transcripts.jsonl"
+    ],
+    "exit": 1
   }
 ]

@@ -81,7 +81,7 @@ quarter close, and an outage with SLA credits and renewal calls.
 
 ## All skills
 
-32 skills so far, grouped by the team that would use them.
+33 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -130,6 +130,7 @@ quarter close, and an outage with SLA credits and renewal calls.
 | [release-notes-writer](skills/release-notes-writer) | Customer-facing release notes from merged PRs | Groups by breaking/security/new/improved/fixed, drops internal work, pulls release-note and migration text, flags gaps; lints final notes for internal references and breaking changes without an action and date | Rewriting each line for customers, chasing owners for missing facts |
 | [rag-retrieval-eval](skills/rag-retrieval-eval) | Is our RAG retriever good enough, and did the new one help? | hit, recall, precision, MRR, nDCG at k with graded labels, repeat chunks, missed and unlabelled queries, per-query comparison with sign test and bootstrap, split by query type | Verdict, likely fixes per miss type, which queries to label |
 | [agent-autonomy-policy](skills/agent-autonomy-policy) | Which steps an AI agent may take alone: a level per action from the cost of a mistake and whether it can be undone, held at approval until tested error rates allow less | `autonomy.py` |
+| [ai-incident-review](skills/ai-incident-review) | AI agent post-mortem from transcripts: replies that claimed actions the tools did not do, made-up amounts, hidden failures and leaked contact details, grouped by cause with harm and fix | `incident_review.py` |
 
 **Legal and compliance**
 
@@ -150,7 +151,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 484 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 488 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -745,6 +746,14 @@ which. Run them with `python3 harness/heldout_eval.py`.
 
 **Held-out messy inputs:** 5 of 5 on the first run. The files were written from the specification and pushed before the script existed; the same person then wrote the script, so it is not a blind test. See [heldout/RESULTS.md](skills/agent-autonomy-policy/heldout/RESULTS.md).
 
+### ai-incident-review
+
+**Before:** customers say the support bot told them their refunds went through. Someone reads a few dozen conversations by hand and guesses at the cause.
+
+**After:** one command reads every conversation with its tool calls. On the example of 8 conversations, 5 are affected: a refund the bot called done after the refund call timed out, a ₹500 credit no tool gave, an address it said it updated with no call at all, a failed slot change the customer was never told about, and another customer's email and number read out. It groups these into causes (the reply step does not read the tool's result; the model states outcomes no tool produced), gives the fix for each, and counts 2,399 of money at risk. A sentence that says it couldn't do something is not read as a claim.
+
+**Held-out messy inputs:** 5 of 5 on the first run. The files were written from the specification and pushed before the script existed; the same person then wrote the script, so it is not a blind test. See [heldout/RESULTS.md](skills/ai-incident-review/heldout/RESULTS.md).
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -835,7 +844,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (484 tests, no network):** every script on every example
+- **Tested here (488 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
@@ -907,6 +916,7 @@ agent_skills/
 │   ├── rfq-bid-comparison/           SKILL.md, scripts/compare_quotes.py, references/bid_review.md, assets/ (policy, example rates), examples/, heldout/
 │   ├── pii-exposure-check/           SKILL.md, scripts/pii_scan.py, references/what_to_do.md, assets/sharing_policy.json, examples/, heldout/
 │   ├── agent-autonomy-policy/        SKILL.md, scripts/autonomy.py, references/levels.md, assets/autonomy_policy.json, examples/
+│   ├── ai-incident-review/           SKILL.md, scripts/incident_review.py, references/findings.md, assets/incident_catalogue.json, examples/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
 ├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, audit-readiness, sales-quarter-close, outage-follow-up
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, trigger_eval.py, trigger_cases.jsonl, heldout_eval.py, sync_messy.py, examples.json, make_fixtures.py

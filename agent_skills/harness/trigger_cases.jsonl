@@ -110,3 +110,6 @@
 {"id": "agent-autonomy-policy-1", "request": "Which of our support agent's tools can it use without a human approving each one?", "expect": "agent-autonomy-policy"}
 {"id": "agent-autonomy-policy-2", "request": "We're giving the copilot refund and credit tools. Which of those should need sign-off from someone on the team, and at what amount?", "expect": "agent-autonomy-policy"}
 {"id": "agent-autonomy-policy-3", "request": "Before launch, review this agent's action list: what should it never do alone, and what needs more testing?", "expect": "agent-autonomy-policy"}
+{"id": "ai-incident-review-1", "request": "Customers say our chatbot told them their refunds went through, but finance has no record. Here are the logs from last week, what happened?", "expect": "ai-incident-review"}
+{"id": "ai-incident-review-2", "request": "Go through these assistant conversations and tell me where it promised money or made things up, and what we should fix first.", "expect": "ai-incident-review"}
+{"id": "ai-incident-review-3", "request": "We had a bad week with the support copilot. Can you do the post-mortem from these chat exports?", "expect": "ai-incident-review"}

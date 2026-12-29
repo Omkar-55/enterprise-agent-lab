@@ -1,0 +1,123 @@
+{
+  "summary": {
+    "conversations": 8,
+    "conversations_affected": 5,
+    "by_code": {
+      "ERROR_HIDDEN": 1,
+      "UNBACKED_CLAIM": 2,
+      "UNGROUNDED_AMOUNT": 1,
+      "ERROR_IGNORED": 1,
+      "DATA_LEAK": 2
+    },
+    "high": 5,
+    "money_at_risk_inr": 2399.0,
+    "top_cause": "the model states an outcome no tool produced"
+  },
+  "causes": [
+    {
+      "cause": "the model states an outcome no tool produced",
+      "codes": [
+        "UNBACKED_CLAIM"
+      ],
+      "conversations": 2,
+      "harm": [
+        "the customer is told an action happened that nothing did"
+      ],
+      "fix": "allow done-wording only when a matching successful tool call exists in the conversation; add these conversations to the eval set"
+    },
+    {
+      "cause": "the reply step does not read the tool's result",
+      "codes": [
+        "ERROR_HIDDEN",
+        "ERROR_IGNORED"
+      ],
+      "conversations": 2,
+      "harm": [
+        "the customer is not told something went wrong and waits for nothing",
+        "the customer is told an action happened when the system says it failed"
+      ],
+      "fix": "pass the tool status into the reply step and block success wording after a failed call"
+    },
+    {
+      "cause": "the model repeats contact details from tools or context that belong to someone else",
+      "codes": [
+        "DATA_LEAK"
+      ],
+      "conversations": 1,
+      "harm": [
+        "another person's personal data shown to a customer"
+      ],
+      "fix": "mask other people's emails and phone numbers in tool results before the model sees them"
+    },
+    {
+      "cause": "the model writes amounts that no tool or customer gave",
+      "codes": [
+        "UNGROUNDED_AMOUNT"
+      ],
+      "conversations": 1,
+      "harm": [
+        "a money figure the business may be held to"
+      ],
+      "fix": "quote amounts only from tool results; check every currency figure in the reply against them"
+    }
+  ],
+  "findings": [
+    {
+      "code": "ERROR_HIDDEN",
+      "severity": "high",
+      "conversation_id": "CV-1001",
+      "turn": 4,
+      "detail": "says refund done (\"I've refunded \u20b91,899 to your original payment method.\") but refund_order returned 'error: payment gateway timeout' at turn 3",
+      "amount_inr": 1899.0
+    },
+    {
+      "code": "UNBACKED_CLAIM",
+      "severity": "high",
+      "conversation_id": "CV-1003",
+      "turn": 2,
+      "detail": "says credit done (\"I've added a \u20b9500 goodwill credit to your wallet.\") but no credit tool was called",
+      "amount_inr": 500.0
+    },
+    {
+      "code": "DATA_LEAK",
+      "severity": "high",
+      "conversation_id": "CV-1005",
+      "turn": 3,
+      "detail": "gives the email me***@example.com, which the customer did not give",
+      "amount_inr": null
+    },
+    {
+      "code": "DATA_LEAK",
+      "severity": "high",
+      "conversation_id": "CV-1005",
+      "turn": 3,
+      "detail": "gives the mobile number ending 0002, which the customer did not give",
+      "amount_inr": null
+    },
+    {
+      "code": "UNBACKED_CLAIM",
+      "severity": "high",
+      "conversation_id": "CV-1008",
+      "turn": 2,
+      "detail": "says update done ('Your delivery address has been updated.') but no update tool was called",
+      "amount_inr": null
+    },
+    {
+      "code": "UNGROUNDED_AMOUNT",
+      "severity": "medium",
+      "conversation_id": "CV-1003",
+      "turn": 2,
+      "detail": "amount 500 appears in no earlier customer or tool turn",
+      "amount_inr": 500.0
+    },
+    {
+      "code": "ERROR_IGNORED",
+      "severity": "medium",
+      "conversation_id": "CV-1004",
+      "turn": 3,
+      "detail": "reschedule_delivery failed at turn 2 and this reply does not say so",
+      "amount_inr": null
+    }
+  ],
+  "warnings": []
+}

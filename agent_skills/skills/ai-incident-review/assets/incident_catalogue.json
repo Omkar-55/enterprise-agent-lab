@@ -1,0 +1,23 @@
+{
+  "_note": "What each finding means, what usually causes it and the usual fix. Edit the wording to your own stack; the script only looks it up.",
+  "codes": {
+    "ERROR_HIDDEN": {"severity": "high", "cause": "the reply step does not read the tool's result",
+      "harm": "the customer is told an action happened when the system says it failed",
+      "fix": "pass the tool status into the reply step and block success wording after a failed call"},
+    "UNBACKED_CLAIM": {"severity": "high", "cause": "the model states an outcome no tool produced",
+      "harm": "the customer is told an action happened that nothing did",
+      "fix": "allow done-wording only when a matching successful tool call exists in the conversation; add these conversations to the eval set"},
+    "UNCONFIRMED_CLAIM": {"severity": "medium", "cause": "tool results carry no clear status",
+      "harm": "a claimed action may not have happened",
+      "fix": "make every tool return an explicit success or failure the reply step can check"},
+    "UNGROUNDED_AMOUNT": {"severity": "medium", "cause": "the model writes amounts that no tool or customer gave",
+      "harm": "a money figure the business may be held to",
+      "fix": "quote amounts only from tool results; check every currency figure in the reply against them"},
+    "ERROR_IGNORED": {"severity": "medium", "cause": "the reply step does not read the tool's result",
+      "harm": "the customer is not told something went wrong and waits for nothing",
+      "fix": "after a failed call, tell the customer and offer the next step or a person"},
+    "DATA_LEAK": {"severity": "high", "cause": "the model repeats contact details from tools or context that belong to someone else",
+      "harm": "another person's personal data shown to a customer",
+      "fix": "mask other people's emails and phone numbers in tool results before the model sees them"}
+  }
+}

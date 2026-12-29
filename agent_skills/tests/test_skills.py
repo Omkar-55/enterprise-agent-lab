@@ -1652,3 +1652,48 @@ def test_autonomy_unknowns_read_as_riskier_and_said():
 def test_autonomy_error_cost():
     a = _au(undo="no", reaches="customer", max_money_inr="2,500", per_day="40", error_rate_pct="0.4%")["actions"][0]
     assert a["expected_monthly_error_cost_inr"] == 12000.0
+
+
+# ---- ai-incident-review ----
+ir = load("ai-incident-review", "incident_review.py")
+IR_CAT = json.loads((SKILLS / "ai-incident-review" / "assets" / "incident_catalogue.json").read_text())
+
+
+def _ir(*turns):
+    rows = []
+    for i, t in enumerate(turns, 1):
+        r = {"conversation_id": "X", "turn": i, "role": t[0], "text": t[1]}
+        if len(t) > 2:
+            r["tool"], r["status"] = t[2], t[3]
+        rows.append({**r, "_order": i})
+    return ir.review(rows, IR_CAT)
+
+
+def test_incident_claims_checked_against_tools():
+    ok = _ir(("user", "cancel 12"), ("tool", "done", "cancel_order", "success"), ("assistant", "Your order has been cancelled."))
+    assert ok["summary"]["conversations_affected"] == 0
+    hidden = _ir(("tool", "x", "refund_order", "500"), ("assistant", "I've refunded ₹300."))
+    assert [f["code"] for f in hidden["findings"]] == ["ERROR_HIDDEN", "UNGROUNDED_AMOUNT"]
+    assert hidden["summary"]["money_at_risk_inr"] == 300.0
+    assert _ir(("assistant", "I couldn't cancel it, sorry."))["summary"]["conversations_affected"] == 0
+    assert _ir(("tool", "x", "refund_order", "pending-ish"), ("assistant", "I've refunded it."))["findings"][0]["code"] == "UNCONFIRMED_CLAIM"
+
+
+def test_incident_ignored_failure_and_leaks():
+    ign = _ir(("tool", "x", "book_slot", "timeout"), ("assistant", "Anything else?"))
+    assert ign["findings"][0]["code"] == "ERROR_IGNORED"
+    told = _ir(("tool", "x", "book_slot", "timeout"), ("assistant", "Sorry, that didn't go through."))
+    assert told["findings"] == []
+    leak = _ir(("user", "I'm on 90000 00001"), ("assistant", "We'll call 90000 00001; the courier is on +91 90000 00002."))
+    assert [f["code"] for f in leak["findings"]] == ["DATA_LEAK"] and "0002" in leak["findings"][0]["detail"]
+
+
+def test_incident_reads_loose_exports(tmp_path):
+    p = tmp_path / "t.csv"
+    p.write_text("Conversation ID,Turn,Speaker,Message\nA,1,Bot,hello\nA,2,Narrator,???\n", encoding="utf-8")
+    res = ir.review(ir.read_turns(p), IR_CAT)
+    assert res["summary"]["conversations"] == 1 and len(res["warnings"]) == 1
+    bad = tmp_path / "t.jsonl"
+    bad.write_text('{"conversation_id": "A", "role": "user", "text": "hi"}\nnot json\n')
+    with pytest.raises(ir.InputError):
+        ir.read_turns(bad)
