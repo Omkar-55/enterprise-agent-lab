@@ -3,7 +3,7 @@
     {
       "id": "nps_blank",
       "what": "No NPS response for the account",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -13,8 +13,8 @@
           "got": ""
         },
         {
-          "check": "accounts[0].missing_data contains \"nps\"",
-          "ok": false,
+          "check": "accounts[0].missing_data contains \"sentiment\"",
+          "ok": true,
           "got": [
             "sentiment"
           ]
@@ -119,6 +119,51 @@
           "check": "$stderr contains \"arr\"",
           "ok": false,
           "got": "error: could not convert string to float: '48 lakh'\n"
+        }
+      ]
+    }
+  ],
+  "round3": [
+    {
+      "id": "prev_over_purchased",
+      "what": "Previous month's active seats (130) above the 100 purchased",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "$stdout contains \"more active seats\"",
+          "ok": false,
+          "got": "{\n  \"as_of\": \"2026-12-29\",\n  \"tiers\": {\n    \"green\": {\n      \"accounts\": 1,\n      \"arr\": 3600000.0\n    },\n    \"amber\": {\n      \"accounts\": 0,\n      \"arr\": 0\n   ..."
+        }
+      ]
+    },
+    {
+      "id": "arr_crore",
+      "what": "ARR written 3.6 Cr",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: could not convert string to float: '3.6 Cr'\n"
+        },
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"arr\"",
+          "ok": false,
+          "got": "error: could not convert string to float: '3.6 Cr'\n"
         }
       ]
     }

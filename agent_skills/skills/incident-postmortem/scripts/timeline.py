@@ -95,7 +95,11 @@ def parse(ts):
 
 def read(path):
     with open(path, newline="", encoding="utf-8-sig") as f:
-        return [{k: (v or "").strip() for k, v in r.items()} for r in CleanDictReader(f)]
+        rows = [{k: (v or "").strip() for k, v in r.items()} for r in CleanDictReader(f)]
+    for r in rows:
+        if "type" in r:
+            r["type"] = r["type"].lower()  # DEPLOY and deploy are one event type
+    return rows
 
 
 def build(events, metric_rows, slo):

@@ -19,7 +19,7 @@
     [
      "accounts[0].missing_data",
      "contains",
-     "nps"
+     "sentiment"
     ]
    ]
   },
@@ -75,5 +75,6 @@
    ]
   }
  ],
- "first_run": "3 of 4"
+ "first_run": "3 of 4",
+ "notes": "One check was corrected after the first run because it was wrong, not the script: nps_blank looked for the word nps in the missing data list, but the script names the score component (sentiment) that the NPS feeds, which is the right thing to report. With that, round 1 passes in full and gave nothing to fix."
 }

@@ -12,7 +12,7 @@ seen", next to the golden tests the scripts were built against.
 A check is [path, op, value]:
   path   dotted keys into the JSON output; [n] picks an index; [field=value]
          picks the first list item whose field equals value; "$stderr" is the
-         error text; "$exit" is the exit code
+         error text, "$stdout" the output text, "$output" both; "$exit" is the exit code
   op     eq | ne | contains | not_contains | gte | lte | exists | absent
          contains on a list of dicts with "code" checks the codes
 
@@ -92,6 +92,8 @@ def run_case(skill_dir, case):
             v = p.stderr
         elif path == "$stdout":
             v = p.stdout
+        elif path == "$output":
+            v = p.stdout + p.stderr
         else:
             v = walk(out, path)
         ok = check(v, op, want[0] if want else None)

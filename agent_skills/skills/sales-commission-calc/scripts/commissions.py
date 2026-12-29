@@ -67,8 +67,14 @@ def read(path, required=(), what=None):
 
 
 def num(s):
-    s = (s or "").replace(",", "").strip()
-    return float(s) if s else 0.0
+    """Amounts and percentages as exports write them: Rs. 10,00,000, a rupee sign, 50%."""
+    t = re.sub(r"^(?:rs\.?|inr|\u20b9|\$)\s*", "", (s or "").strip(), flags=re.I).replace(",", "").rstrip("%").strip()
+    if not t:
+        return 0.0
+    try:
+        return float(t)
+    except ValueError:
+        raise ValueError(f"{s!r} is not a number") from None
 
 
 def d(s):

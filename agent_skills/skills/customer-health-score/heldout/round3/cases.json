@@ -1,0 +1,55 @@
+{
+ "about": "Round 3: two new account exports, written and pushed before the round 2 fixes.",
+ "cases": [
+  {
+   "id": "prev_over_purchased",
+   "what": "Previous month's active seats (130) above the 100 purchased",
+   "args": [
+    "scripts/health.py",
+    "heldout/round3/prev_over_purchased/accounts.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$stdout",
+     "contains",
+     "more active seats"
+    ]
+   ]
+  },
+  {
+   "id": "arr_crore",
+   "what": "ARR written 3.6 Cr",
+   "args": [
+    "scripts/health.py",
+    "heldout/round3/arr_crore/accounts.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "arr"
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 2"
+}

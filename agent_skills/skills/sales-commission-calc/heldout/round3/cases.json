@@ -1,0 +1,45 @@
+{
+ "about": "Round 3: two new deal exports, written and pushed before the round 2 fixes.",
+ "cases": [
+  {
+   "id": "rep_caps",
+   "what": "Rep written ISHA KAPOOR",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/round3/rep_caps/deals.csv",
+    "--reps",
+    "heldout/round3/rep_caps/reps.csv"
+   ],
+   "checks": [
+    [
+     "reps[0].payout",
+     "eq",
+     80000
+    ]
+   ]
+  },
+  {
+   "id": "type_cross_sell",
+   "what": "Deal type written cross-sell, which the plan does not name",
+   "args": [
+    "scripts/commissions.py",
+    "heldout/round3/type_cross_sell/deals.csv",
+    "--reps",
+    "heldout/round3/type_cross_sell/reps.csv"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "exceptions",
+     "contains",
+     "cross-sell"
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 2"
+}

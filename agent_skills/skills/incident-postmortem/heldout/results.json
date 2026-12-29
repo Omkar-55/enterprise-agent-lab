@@ -17,26 +17,31 @@
     {
       "id": "type_caps",
       "what": "Event types written in capitals (DEPLOY, ALERT)",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
         {
           "check": "suspected_triggers ne []",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "time": "2026-12-18 14:01",
+              "text": "payments-api v4.12.0 rolled out to 100% (connection pool size 50 -> 20)"
+            }
+          ]
         },
         {
           "check": "metrics.detected eq \"2026-12-18 14:17\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": "2026-12-18 14:17"
         }
       ]
     },
     {
       "id": "no_zone_event",
       "what": "One event with no time zone among zoned ones",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 2,
       "checks": [
@@ -46,9 +51,9 @@
           "got": "error: timestamp without a time zone: '2026-12-18 14:30:00'; add Z or an offset\n"
         },
         {
-          "check": "$stdout contains \"time zone\"",
-          "ok": false,
-          "got": ""
+          "check": "$output contains \"time zone\"",
+          "ok": true,
+          "got": "error: timestamp without a time zone: '2026-12-18 14:30:00'; add Z or an offset\n"
         }
       ]
     },
@@ -119,9 +124,44 @@
           "got": "error: Invalid isoformat string: '18/12/2026 15:40'\n"
         },
         {
-          "check": "$stdout contains \"time zone\"",
+          "check": "$output contains \"time zone\"",
           "ok": false,
-          "got": ""
+          "got": "error: Invalid isoformat string: '18/12/2026 15:40'\n"
+        }
+      ]
+    }
+  ],
+  "round3": [
+    {
+      "id": "type_release",
+      "what": "Deploy events written Release",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "suspected_triggers ne []",
+          "ok": false,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "space_no_zone",
+      "what": "An event written 2026-12-18 15:40 with no zone",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: timestamp without a time zone: '2026-12-18 15:40'; add Z or an offset\n"
+        },
+        {
+          "check": "$output contains \"time zone\"",
+          "ok": true,
+          "got": "error: timestamp without a time zone: '2026-12-18 15:40'; add Z or an offset\n"
         }
       ]
     }

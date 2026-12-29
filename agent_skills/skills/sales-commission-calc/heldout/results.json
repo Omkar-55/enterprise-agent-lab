@@ -3,14 +3,14 @@
     {
       "id": "acv_rupees",
       "what": "ACV written \u20b910,00,000",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 0,
       "checks": [
         {
           "check": "reps[0].payout eq 80000",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 80000.0
         }
       ]
     },
@@ -45,19 +45,19 @@
     {
       "id": "split_percent_sign",
       "what": "Split written 50%",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 2,
+      "exit": 1,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: could not convert string to float: '50%'\n"
+          "got": ""
         },
         {
           "check": "reps[0].payout eq 80000",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": 80000.0
         }
       ]
     }
@@ -105,6 +105,41 @@
         },
         {
           "check": "exceptions contains \"upsell\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    }
+  ],
+  "round3": [
+    {
+      "id": "rep_caps",
+      "what": "Rep written ISHA KAPOOR",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "reps[0].payout eq 80000",
+          "ok": false,
+          "got": 0.0
+        }
+      ]
+    },
+    {
+      "id": "type_cross_sell",
+      "what": "Deal type written cross-sell, which the plan does not name",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "exceptions contains \"cross-sell\"",
           "ok": false,
           "got": []
         }

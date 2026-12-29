@@ -24,22 +24,44 @@ import csv
 import json
 import re
 import sys
-from datetime import date
+from datetime import datetime, date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 SEV = {"high": 0, "medium": 1, "low": 2}
 
 
+ID_COLUMNS = ("user_id", "approved_by", "manager_id")
+
+
 def read(path):
     with open(path, newline="", encoding="utf-8-sig") as f:
         r = csv.reader(f)
         header = [re.sub(r"[\s\-]+", "_", h.strip().lower()) for h in next(r, [])]
-        return [dict(zip(header, [c.strip() for c in row])) for row in r if any(c.strip() for c in row)]
+        rows = [dict(zip(header, [c.strip() for c in row])) for row in r if any(c.strip() for c in row)]
+    for row in rows:
+        for col in ID_COLUMNS:  # U2 in one system and u2 in HR are the same person
+            if row.get(col):
+                row[col] = row[col].lower()
+    return rows
+
+
+_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d-%b-%Y", "%d %b %Y")
 
 
 def d(s):
-    return date.fromisoformat(s[:10]) if s else None
+    """ISO dates (with or without a time) or day first (20/12/2026, 20-Dec-2026). Month-first dates are not guessed."""
+    s = (s or "").strip()
+    if not s:
+        return None
+    if len(s) > 10 and s[4:5] == "-":
+        s = s[:10]
+    for fmt in _DATE_FORMATS:
+        try:
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"date {s!r} is not one this script reads; use YYYY-MM-DD or DD/MM/YYYY")
 
 
 def review(ents, hr, pol, as_of):

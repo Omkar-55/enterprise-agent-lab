@@ -1,0 +1,54 @@
+{
+ "about": "Round 3: two new exports, written and pushed before the round 2 fixes.",
+ "cases": [
+  {
+   "id": "status_resigned",
+   "what": "HR status written Resigned",
+   "args": [
+    "scripts/access_review.py",
+    "heldout/round3/status_resigned/entitlements.csv",
+    "--hr",
+    "heldout/round3/status_resigned/hr.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "findings",
+     "contains",
+     "TERMINATED_ACTIVE"
+    ]
+   ]
+  },
+  {
+   "id": "login_na",
+   "what": "Last login written N/A",
+   "args": [
+    "scripts/access_review.py",
+    "heldout/round3/login_na/entitlements.csv",
+    "--hr",
+    "heldout/round3/login_na/hr.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "findings",
+     "contains",
+     "DORMANT"
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 2"
+}

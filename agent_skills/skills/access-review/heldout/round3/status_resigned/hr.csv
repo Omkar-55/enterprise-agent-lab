@@ -1,0 +1,3 @@
+user_id,name,status,termination_date,department,manager_id
+u5,Tara Iyer,Resigned,2026-12-05,Sales,u8
+u8,Om Bhat,active,,Sales,

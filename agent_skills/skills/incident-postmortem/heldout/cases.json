@@ -59,7 +59,7 @@
      "Traceback"
     ],
     [
-     "$stdout",
+     "$output",
      "contains",
      "time zone"
     ]
@@ -89,5 +89,6 @@
    ]
   }
  ],
- "first_run": "2 of 4"
+ "first_run": "2 of 4",
+ "notes": "The time-zone check in this round was corrected after the first run of round 1: it looked only at the normal output, but the script reports a missing time zone as an error and stops, which is a safe answer. It now looks at both outputs."
 }

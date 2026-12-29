@@ -74,5 +74,6 @@
    ]
   }
  ],
- "first_run": "1 of 3"
+ "first_run": "1 of 3",
+ "notes": "Round 1 was used for fixes (user ids matched ignoring case; day-first dates read), so it now counts as seen. Two misses on new files: an HR status of Left is not read as a leaver, and a last login of Never stops the run."
 }

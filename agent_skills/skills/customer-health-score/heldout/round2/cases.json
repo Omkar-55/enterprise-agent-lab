@@ -68,5 +68,6 @@
    ]
   }
  ],
- "first_run": "1 of 3"
+ "first_run": "1 of 3",
+ "notes": "Round 1 passed in full (after its check was corrected), so it gave nothing to fix. Two misses on new files: more active seats than purchased is not reported, and ARR written 48 lakh is not stopped with a clear error."
 }

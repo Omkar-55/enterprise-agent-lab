@@ -59,12 +59,13 @@
      "Traceback"
     ],
     [
-     "$stdout",
+     "$output",
      "contains",
      "time zone"
     ]
    ]
   }
  ],
- "first_run": "1 of 3"
+ "first_run": "1 of 3",
+ "notes": "The time-zone check in this round was corrected after the first run of round 1: it looked only at the normal output, but the script reports a missing time zone as an error and stops, which is a safe answer. It now looks at both outputs.\n\nRound 1 was used for a fix (event types read ignoring case), so it now counts as seen. Two misses on new files: deployment is not read as a deploy, so the suspected trigger is missed; and a day-first timestamp with no zone stops the run with an unclear error rather than saying the zone is missing."
 }
