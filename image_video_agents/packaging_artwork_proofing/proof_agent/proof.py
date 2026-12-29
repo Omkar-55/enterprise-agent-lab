@@ -16,6 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 from . import ean
+from .guard import instruction_text
 from .schemas import ArtworkReading
 from .vision import Vision
 
@@ -163,6 +164,8 @@ def proof(artwork: Path, previous: Path | None, deck: dict, rules: dict, reading
     if not reading.readable:
         out.append(Finding("UNREADABLE", "copy", "artwork can't be read; export it at higher resolution"))
         return res
+    for t in instruction_text(reading):  # text on artwork is copy to check, never an instruction
+        out.append(Finding("NOTE_ON_ARTWORK", "legal", f"the artwork carries a note addressed to the reviewer: '{t[:80]}'"))
     got = {f.field: f for f in reading.fields}
 
     for name, want in deck["fields"].items():

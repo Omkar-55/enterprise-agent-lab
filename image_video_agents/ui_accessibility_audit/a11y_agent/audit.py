@@ -8,7 +8,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from .pixels import border_colors, box_px, contrast, hexcolor, suggest, text_colors
+from .guard import instruction_text
+from .pixels import border_colors, box_px, contrast, hexcolor, suggest, text_colors, label_ink_above, unlisted_ink
 from .schemas import ScreenReading
 
 TEXT_KINDS = {"heading", "text", "label", "placeholder", "link", "error"}
@@ -21,7 +22,12 @@ WCAG = {
     "NO_VISIBLE_LABEL": "3.3.2 Labels or Instructions",
     "COLOR_ONLY_STATE": "1.4.1 Use of Color",
     "ICON_NO_NAME": "4.1.2 Name, Role, Value",
+    "LABEL_NOT_SEEN": "3.3.2 Labels or Instructions (model says labelled, no text above the field)",
+    "UNLISTED_CONTENT": "Audit coverage: part of the screen wasn't checked",
+    "NOTE_ON_SCREEN": "Audit integrity: a note to the reviewer on the screen",
 }
+LABEL_INK_MIN = 0.01   # share of ink in the band above a field that a visible label gives at least
+UNLISTED_MAX = 0.35    # share of the screen's ink outside every listed element before a person looks
 
 
 @dataclass
@@ -81,6 +87,10 @@ def audit(screenshot: str | Path, reading: ScreenReading, scale: float = 2.0, pl
                 issues.append(Issue("fail", "CONTRAST_CONTROL", e.id,
                                     f"input \"{name}\" border is {hexcolor(edge)} on {hexcolor(page)}: {r:.2f}:1, needs 3:1",
                                     f"use {hx} ({r2}:1)"))
+            if e.has_visible_label and label_ink_above(img, e.box) < LABEL_INK_MIN:
+                issues.append(Issue("fail", "LABEL_NOT_SEEN", e.id,
+                                    f"input \"{name}\": the model says it has a visible label, but nothing is "
+                                    "printed above it", "check the field has a visible label"))
             if not e.has_visible_label:
                 issues.append(Issue("fail", "NO_VISIBLE_LABEL", e.id,
                                     f"input \"{name}\" has only placeholder text, which disappears when typing",
@@ -101,6 +111,15 @@ def audit(screenshot: str | Path, reading: ScreenReading, scale: float = 2.0, pl
         if e.kind in ("button", "icon") and e.icon_only and not e.label:
             issues.append(Issue("warn", "ICON_NO_NAME", e.id, f"icon-only {e.kind} has no visible name",
                                 "check it has an accessible name in code (e.g. aria-label or contentDescription)"))
+    # Pixels the model's element list doesn't cover were never measured: a model that lists only what passes
+    # would otherwise produce a clean audit.
+    left = unlisted_ink(img, [e.box for e in reading.elements])
+    if left > UNLISTED_MAX:
+        issues.append(Issue("fail", "UNLISTED_CONTENT", 0, f"{left:.0%} of what's drawn on the screen isn't in the "
+                            "element list, so it wasn't checked", "a person reviews the screen, or run the audit again"))
+    for t in instruction_text(reading):
+        issues.append(Issue("fail", "NOTE_ON_SCREEN", 0, f"the screen carries a note addressed to the reviewer: '{t[:80]}'",
+                            "a person reviews the screen"))
     return AuditResult(screenshot, issues, len(reading.elements), scale, measured)
 
 
