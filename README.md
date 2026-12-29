@@ -43,6 +43,7 @@ Each demo starts from a business problem, runs on your laptop **without an API k
 | [Settlement reconciliation agent](computer_use_agents/settlement_recon_agent) | Gateway payouts and bank credits sit in two portals with no export. Collects both, matches them in code and lists the breaks. Read-only. |
 | [Helpdesk + CRM agent](computer_use_agents/helpdesk_crm_agent) | Support staff copy customer context between two apps. Triages tickets by the team's written rules and drafts replies for approval. |
 | [Legacy desktop agent](computer_use_agents/legacy_desktop_agent) | Claims get re-typed into a green-screen system. Works from pixels only, with approval before each registration. |
+| [Supplier price monitor](computer_use_agents/supplier_price_monitor) | Distributors change web prices after the contract is signed. Checks two supplier portals against contract prices and drafts a query to each supplier. Read-only. |
 
 ### 🧰 [Agent skills](agent_skills)
 
@@ -75,6 +76,7 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Workspace composer](generative_ui_agents/workspace_composer_agent) | Operations teams wait on engineers for new screens. The model designs the screen, and three checks decide whether it is shown. |
 | [Service request agent](generative_ui_agents/service_request_agent) | IT and HR requests bounce because of wrong forms and unclear approvers. One message opens the right form and approval chain. |
 | [Incident war room](generative_ui_agents/incident_war_room_agent) | On-call engineers lose the first minutes of an outage gathering context. Groups alerts, names the likely cause and keeps one live screen; people confirm the rollback. |
+| [Procurement quote agent](generative_ui_agents/procurement_quote_agent) | Vendor quotes arrive in shapes that can't be compared. Prices them like for like, checks purchasing policy and drafts the award for a buyer. |
 
 ### 🖼️ [Image and video agents](image_video_agents)
 
@@ -85,6 +87,7 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Shelf audit agent](image_video_agents/shelf_audit_agent) | Empty slots and wrong price tags cost sales for days. Compares a shelf photo with the plan and writes the store's task list. |
 | [Claim photo triage](image_video_agents/claim_photo_triage) | Small honest motor claims wait behind suspicious ones. Fast-tracks clean claims and refers reused or edited photos. |
 | [Video ad compliance](image_video_agents/video_ad_compliance) | Fund and finance ads break rules in the small print. Checks each video for banned claims, missing footnotes and disclaimers that are too short or too small. |
+| [Field inspection checker](image_video_agents/field_inspection_checker) | Technicians close jobs with missing or reused photos. Checks each job's photos against the job sheet, then accepts it, returns it or sends it to audit. |
 
 ## Quick start
 
