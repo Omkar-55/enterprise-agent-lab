@@ -621,3 +621,37 @@ def test_cc_waste_rules():
     res = cc.waste([{"resource_id": "a", "type": "vm", "avg_cpu_pct_14d": "50", "monthly_cost": "10"},
                     {"resource_id": "b", "type": "disk", "attached": "no", "monthly_cost": "5"}], CC_TH)
     assert [w["resource_id"] for w in res] == ["b"]
+
+
+# ---------- incident postmortem ----------
+ip = load("incident-postmortem", "timeline.py")
+IP_SLO = json.loads((SKILLS / "incident-postmortem/assets/slo.json").read_text())
+
+
+def test_ip_mixed_timezones_sorted():
+    events = [{"timestamp": "2026-12-18T14:21:00+05:30", "source": "pager", "type": "ack", "text": "a"},
+              {"timestamp": "2026-12-18T08:47:30Z", "source": "alerts", "type": "alert", "text": "b"}]
+    metric = [{"timestamp": f"2026-12-18T08:{m:02d}:00Z", "error_rate_pct": "5" if 40 <= m < 50 else "0.1"} for m in range(30, 59)]
+    res = ip.build(events, metric, IP_SLO)
+    assert res["metrics"]["time_to_ack_min"] == 3.5
+    assert [e["type"] for e in res["timeline"] if e["source"] != "metric"] == ["alert", "ack"]
+
+
+def test_ip_recovery_needs_sustained_window():
+    metric = [{"timestamp": f"2026-12-18T09:{m:02d}:00Z", "error_rate_pct": v} for m, v in
+              enumerate(["0.1"] * 5 + ["3"] * 5 + ["0.5"] * 2 + ["3"] * 2 + ["0.5"] * 10)]
+    res = ip.build([], metric, IP_SLO)
+    assert res["metrics"]["impact_start"] == "2026-12-18 14:35" and res["metrics"]["recovered"] == "2026-12-18 14:44"
+
+
+def test_ip_rejects_naive_timestamps():
+    with pytest.raises(ValueError):
+        ip.parse("2026-12-18 14:00")
+
+
+def test_ip_lint():
+    good = ip.lint((SKILLS / "incident-postmortem/examples/postmortem_good.md").read_text())
+    weak = ip.lint((SKILLS / "incident-postmortem/examples/postmortem_weak.md").read_text())
+    assert good["ready"] and good["score"] == 100
+    joined = " ".join(i["issue"] for i in weak["issues"])
+    assert not weak["ready"] and "human error" in joined and "owner" in joined and "due date" in joined

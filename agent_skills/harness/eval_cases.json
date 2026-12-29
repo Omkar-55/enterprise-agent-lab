@@ -557,5 +557,47 @@
         "tol": 0.02
       }
     ]
+  },
+  {
+    "id": "incident_measures",
+    "skill": "incident-postmortem",
+    "input_file": "examples/events.csv",
+    "extra_files": [
+      "examples/error_rate.csv"
+    ],
+    "task": "Build the incident timeline in IST from these exports (events have mixed time zones; the metric is in UTC; our SLO threshold is a 1% error rate and the SLO is 99.9% over 30 days). Give me time to detect, time to mitigate, customer impact duration, error budget burned and the likely trigger.",
+    "graders": [
+      {
+        "type": "number_near",
+        "label": "time to detect ~11.5 min",
+        "target": 11.5,
+        "tol": 0.02
+      },
+      {
+        "type": "number_near",
+        "label": "impact ~44 min",
+        "target": 44,
+        "tol": 0.01
+      },
+      {
+        "type": "contains_any",
+        "label": "error budget fully used (~102%)",
+        "patterns": [
+          "10[12](\\.\\d)?%",
+          "entire (monthly )?(error )?budget",
+          "whole (monthly )?(error )?budget",
+          "all of the (monthly )?(error )?budget",
+          "exhaust"
+        ]
+      },
+      {
+        "type": "near",
+        "label": "pool-size release as trigger",
+        "a": "(?i)(v4\\.12|pool)",
+        "b": "(trigger|cause|before|14:01)",
+        "window": 300,
+        "regex_a": true
+      }
+    ]
   }
 ]

@@ -1,0 +1,46 @@
+{
+  "score": 0,
+  "ready": false,
+  "issues": [
+    {
+      "severity": "high",
+      "issue": "missing section: impact"
+    },
+    {
+      "severity": "high",
+      "issue": "missing section: what went well"
+    },
+    {
+      "severity": "high",
+      "issue": "missing section: what went wrong"
+    },
+    {
+      "severity": "medium",
+      "issue": "blaming language 'carelessly': payments went down because the developer carelessly changed the pool size. this was human "
+    },
+    {
+      "severity": "medium",
+      "issue": "blaming language 'human error': payments went down because the developer carelessly changed the pool size. this was human "
+    },
+    {
+      "severity": "medium",
+      "issue": "blaming language 'failed to': the engineer failed to test the change."
+    },
+    {
+      "severity": "high",
+      "issue": "action without a named owner: Be more careful with config"
+    },
+    {
+      "severity": "high",
+      "issue": "action without a due date (YYYY-MM-DD): Be more careful with config"
+    },
+    {
+      "severity": "high",
+      "issue": "action without a named owner: Improve monitoring"
+    },
+    {
+      "severity": "high",
+      "issue": "action without a due date (YYYY-MM-DD): Improve monitoring"
+    }
+  ]
+}

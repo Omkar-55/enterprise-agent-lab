@@ -1,0 +1,11 @@
+{
+  "service": "payments-api",
+  "metric": "error_rate_pct",
+  "threshold": 1.0,
+  "recovery_minutes": 5,
+  "slo_availability": 0.999,
+  "window_days": 30,
+  "change_lookback_minutes": 120,
+  "targets": {"detect_minutes": 5, "ack_minutes": 5},
+  "display_timezone": "+05:30"
+}

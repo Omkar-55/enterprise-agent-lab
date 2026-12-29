@@ -286,5 +286,37 @@
       "examples/budgets.csv"
     ],
     "exit": 0
+  },
+  {
+    "id": "incident_timeline",
+    "skill": "incident-postmortem",
+    "args": [
+      "scripts/timeline.py",
+      "timeline",
+      "examples/events.csv",
+      "--metric",
+      "examples/error_rate.csv"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "postmortem_lint_good",
+    "skill": "incident-postmortem",
+    "args": [
+      "scripts/timeline.py",
+      "lint",
+      "examples/postmortem_good.md"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "postmortem_lint_weak",
+    "skill": "incident-postmortem",
+    "args": [
+      "scripts/timeline.py",
+      "lint",
+      "examples/postmortem_weak.md"
+    ],
+    "exit": 1
   }
 ]

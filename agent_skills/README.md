@@ -24,6 +24,7 @@ below can be reproduced on a laptop with no API key.
 | [vendor-onboarding-checks](skills/vendor-onboarding-checks) | New Indian vendors: create, review or reject? | PAN and GSTIN structure and check digit, PAN inside GSTIN, holder type, state, IFSC, account holder name, Udyam 45-day rule, duplicates and watchlist (fuzzy) | Explaining each hold and what document to ask for |
 | [pipeline-review](skills/pipeline-review) | Prep for the weekly sales forecast call | Deal hygiene flags (past close dates, early commits, stale, stuck, slipped), per-rep call vs quota, coverage, risk-adjusted call | Mapping CRM stages, the one deal per rep that decides the quarter, questions to ask |
 | [cloud-cost-review](skills/cloud-cost-review) | Weekly FinOps review: what changed and what to switch off | Robust per-series anomaly detection grouped into events, idle and orphaned resources, untagged share, month-end projection vs budget | Linking anomalies to causes and owners, the action list |
+| [incident-postmortem](skills/incident-postmortem) | Timeline, measures and a blameless postmortem after an outage | Merges events across sources and time zones, impact start and recovery from the SLO metric, time to detect/ack/mitigate, error-budget burn, suspected change; lints drafts for blame and ownerless actions | Root-cause narrative and actions, written blamelessly |
 
 More are planned in this folder through early January 2027 (see the roadmap at
 the end).
@@ -35,7 +36,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 93 tests: goldens, statistics and formulas, anomaly detection, checksums, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, lint rules, eval harness
+python3 -m pytest -q tests                       # 100 tests: goldens, statistics and formulas, anomaly detection, checksums, time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -236,6 +237,21 @@ payment terms fails because the contract's text says sixty days.
 | Idle and orphaned resources | 5,984 a month to save |
 | Spend with no team tag | 8.3% |
 
+### incident-postmortem
+
+**Before:** nine events from deploys, alerts, pager and chat (UTC and IST mixed) and a per-minute error-rate series.
+**After:**
+
+| Measure | Value |
+|---|---|
+| Impact | 14:06 to 14:50 IST, 44 minutes |
+| Time to detect | 11.5 minutes (target 5); customers reported it first |
+| Time to mitigate | 36 minutes (rollback) |
+| Error budget | 102% of the month's 43.2 minutes used |
+| Suspected trigger | Release at 14:01 that cut the DB connection pool from 50 to 20 |
+
+The lint passes a blameless draft (100) and fails one that says "human error" with actions owned by "Team", due "soon" (0).
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -318,6 +334,7 @@ agent_skills/
 │   ├── vendor-onboarding-checks/     SKILL.md, scripts/check_vendors.py, references/identifier_rules.md, assets/reference_data.json, examples/
 │   ├── pipeline-review/              SKILL.md, scripts/pipeline.py, references/forecast_hygiene.md, assets/stages.json, examples/
 │   ├── cloud-cost-review/            SKILL.md, scripts/cost_review.py, references/finops_playbook.md, assets/thresholds.json, examples/
+│   ├── incident-postmortem/          SKILL.md, scripts/timeline.py, references/blameless_guide.md, assets/ (SLO, template), examples/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh

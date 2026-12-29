@@ -1,0 +1,110 @@
+{
+  "service": "payments-api",
+  "display_timezone": "+05:30",
+  "metrics": {
+    "impact_start": "2026-12-18 14:06",
+    "detected": "2026-12-18 14:17",
+    "first_customer_report": "2026-12-18 14:12",
+    "acknowledged": "2026-12-18 14:21",
+    "mitigated": "2026-12-18 14:42",
+    "recovered": "2026-12-18 14:50",
+    "resolved": "2026-12-18 15:20",
+    "time_to_detect_min": 11.5,
+    "time_to_ack_min": 3.5,
+    "time_to_mitigate_min": 36.0,
+    "impact_duration_min": 44.0,
+    "minutes_over_threshold": 44.0,
+    "error_budget_minutes": 43.2,
+    "error_budget_burned_pct": 101.9
+  },
+  "suspected_triggers": [
+    {
+      "time": "2026-12-18 14:01",
+      "text": "payments-api v4.12.0 rolled out to 100% (connection pool size 50 -> 20)"
+    }
+  ],
+  "gaps": [
+    "Detection took 11.5 min (target 5).",
+    "Customers reported the problem before monitoring alerted.",
+    "A change went out 5 min before impact; was it watched after rollout?"
+  ],
+  "timeline": [
+    {
+      "time": "2026-12-18 14:01",
+      "source": "deploys",
+      "type": "deploy",
+      "actor": "ci-bot",
+      "text": "payments-api v4.12.0 rolled out to 100% (connection pool size 50 -> 20)"
+    },
+    {
+      "time": "2026-12-18 14:06",
+      "source": "metric",
+      "type": "metric",
+      "actor": "",
+      "text": "impact starts (metric over threshold)"
+    },
+    {
+      "time": "2026-12-18 14:12",
+      "source": "chat",
+      "type": "report",
+      "actor": "support-desk",
+      "text": "Merchants reporting checkout timeouts on UPI"
+    },
+    {
+      "time": "2026-12-18 14:17",
+      "source": "alerts",
+      "type": "alert",
+      "actor": "pager",
+      "text": "P1 payments-api error rate above 2% for 5 minutes"
+    },
+    {
+      "time": "2026-12-18 14:21",
+      "source": "pager",
+      "type": "ack",
+      "actor": "oncall-sre",
+      "text": "Acknowledged P1 page"
+    },
+    {
+      "time": "2026-12-18 14:26",
+      "source": "chat",
+      "type": "note",
+      "actor": "oncall-sre",
+      "text": "DB connections saturated at 20/20; queue growing"
+    },
+    {
+      "time": "2026-12-18 14:38",
+      "source": "chat",
+      "type": "decision",
+      "actor": "incident-lead",
+      "text": "Decision: roll back payments-api to v4.11.3"
+    },
+    {
+      "time": "2026-12-18 14:42",
+      "source": "deploys",
+      "type": "mitigation",
+      "actor": "ci-bot",
+      "text": "payments-api rolled back to v4.11.3"
+    },
+    {
+      "time": "2026-12-18 14:50",
+      "source": "metric",
+      "type": "metric",
+      "actor": "",
+      "text": "metric recovered"
+    },
+    {
+      "time": "2026-12-18 14:58",
+      "source": "chat",
+      "type": "note",
+      "actor": "oncall-sre",
+      "text": "Error rate back under 1%; watching"
+    },
+    {
+      "time": "2026-12-18 15:20",
+      "source": "chat",
+      "type": "resolved",
+      "actor": "incident-lead",
+      "text": "Incident resolved; failed transactions being reconciled"
+    }
+  ]
+}
