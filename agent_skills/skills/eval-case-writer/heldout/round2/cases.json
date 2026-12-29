@@ -1,0 +1,95 @@
+{
+ "about": "Round 2: five new case files, written before any fix from round 1 was made.",
+ "cases": [
+  {
+   "id": "bom_lf",
+   "what": "Byte-order mark with Unix line endings",
+   "args": [
+    "scripts/check_eval_set.py",
+    "heldout/round2/bom_lf.jsonl",
+    "--requirements",
+    "examples/refund_assistant_spec.md"
+   ],
+   "checks": [
+    [
+     "cases",
+     "eq",
+     20
+    ]
+   ]
+  },
+  {
+   "id": "one_line_array",
+   "what": "All cases as a JSON array on one line",
+   "args": [
+    "scripts/check_eval_set.py",
+    "heldout/round2/one_line_array.json",
+    "--requirements",
+    "examples/refund_assistant_spec.md"
+   ],
+   "checks": [
+    [
+     "cases",
+     "eq",
+     20
+    ]
+   ]
+  },
+  {
+   "id": "fence_with_prose",
+   "what": "A model's answer: a sentence, a bare ``` fence around the cases, and a closing sentence",
+   "args": [
+    "scripts/check_eval_set.py",
+    "heldout/round2/fence_with_prose.jsonl",
+    "--requirements",
+    "examples/refund_assistant_spec.md"
+   ],
+   "checks": [
+    [
+     "cases",
+     "eq",
+     20
+    ]
+   ]
+  },
+  {
+   "id": "case_duplicate",
+   "what": "Two ids that differ only in case",
+   "args": [
+    "scripts/check_eval_set.py",
+    "heldout/round2/case_duplicate.jsonl",
+    "--requirements",
+    "examples/refund_assistant_spec.md"
+   ],
+   "checks": [
+    [
+     "errors",
+     "contains",
+     "duplicate"
+    ]
+   ]
+  },
+  {
+   "id": "comma_line5",
+   "what": "A trailing comma on line 5",
+   "args": [
+    "scripts/check_eval_set.py",
+    "heldout/round2/comma_line5.jsonl",
+    "--requirements",
+    "examples/refund_assistant_spec.md"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "contains",
+     "line 5"
+    ],
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ]
+   ]
+  }
+ ]
+}

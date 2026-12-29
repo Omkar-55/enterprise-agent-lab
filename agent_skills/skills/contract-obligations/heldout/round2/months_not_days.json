@@ -1,0 +1,48 @@
+[
+ {
+  "contract_id": "HO-301",
+  "file": "contracts/HO-301_clearpath_payroll.txt",
+  "counterparty": "ClearPath Payroll Services Pvt Ltd",
+  "contract_type": "Payroll services",
+  "start_date": "2026-07-01",
+  "end_date": "2027-06-30",
+  "auto_renew": true,
+  "renewal_term_months": 12,
+  "non_renewal_notice_days": 90,
+  "termination_convenience_notice_days": null,
+  "payment_terms_days": 45,
+  "fee": {
+   "amount": 85,
+   "period": "month",
+   "currency": "INR"
+  },
+  "price_changes": [
+   {
+    "type": "escalation",
+    "pct": 6,
+    "when": {
+     "event": "each renewal"
+    },
+    "quote": "Fees may increase by 6% on each renewal"
+   }
+  ],
+  "slas": [],
+  "obligations": [
+   {
+    "party": "them",
+    "what": "Statutory compliance report",
+    "when": {
+     "recurrence": "monthly",
+     "day": 10
+    },
+    "quote": "deliver the statutory compliance report by the 10th of each month"
+   }
+  ],
+  "evidence": {
+   "end_date": "ends on 30 June 2027",
+   "auto_renew": "this agreement renews for one (1) year unless",
+   "non_renewal_notice_days": "at least three (3) months before the end of the term",
+   "payment_terms_days": "within forty-five (45) days of receipt"
+  }
+ }
+]

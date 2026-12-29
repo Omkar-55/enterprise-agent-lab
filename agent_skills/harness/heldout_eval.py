@@ -55,12 +55,14 @@ def check(value, op, want):
         return value is not MISSING
     if op == "absent":
         return value is MISSING
+    if op == "ne":
+        return value is MISSING or value != want
     if value is MISSING:
         return False
     if op == "eq":
         return value == want or (isinstance(value, (int, float)) and isinstance(want, (int, float)) and abs(value - want) < 1e-6)
     if op == "ne":
-        return value != want
+        return value is MISSING or value != want
     if op in ("contains", "not_contains"):
         if isinstance(value, list):
             items = [x.get("code") if isinstance(x, dict) and "code" in x else (json.dumps(x) if isinstance(x, dict) else x) for x in value]
@@ -88,6 +90,8 @@ def run_case(skill_dir, case):
             v = p.returncode
         elif path == "$stderr":
             v = p.stderr
+        elif path == "$stdout":
+            v = p.stdout
         else:
             v = walk(out, path)
         ok = check(v, op, want[0] if want else None)
@@ -98,10 +102,19 @@ def run_case(skill_dir, case):
             "checks": results}
 
 
-def skill_results(name):
-    d = SKILLS / name
-    spec = json.loads((d / "heldout" / "cases.json").read_text())
-    return spec, [run_case(d, c) for c in spec["cases"]]
+def rounds(name):
+    d = SKILLS / name / "heldout"
+    out = [("round1", d / "cases.json")] if (d / "cases.json").exists() else []
+    out += sorted((p.parent.name, p) for p in d.glob("round*/cases.json"))
+    return out
+
+
+def skill_results(name, rnd=None):
+    """Results for one round (default: the latest)."""
+    rs = dict(rounds(name))
+    key = rnd or list(rs)[-1]
+    spec = json.loads(rs[key].read_text())
+    return spec, [run_case(SKILLS / name, c) for c in spec["cases"]]
 
 
 def to_md(name, spec, res):

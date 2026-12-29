@@ -1,0 +1,3 @@
+query_id,rank,chunk_id,score
+Q7,1,KB-012::3,0.9
+Q7,2,KB-040::1,0.4

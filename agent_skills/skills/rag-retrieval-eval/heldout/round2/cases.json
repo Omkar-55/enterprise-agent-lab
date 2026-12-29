@@ -1,0 +1,82 @@
+{
+ "about": "Round 2: four new label and run pairs, written before any fix from round 1 was made.",
+ "cases": [
+  {
+   "id": "id_case",
+   "what": "Labels say DOC_12, the retriever logs doc_12#p3",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/round2/case_qrels.csv",
+    "heldout/round2/case_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "runs.case_run.overall.hit@5",
+     "eq",
+     1.0
+    ],
+    [
+     "$stdout",
+     "contains",
+     "case"
+    ]
+   ]
+  },
+  {
+   "id": "other_chunk_separator",
+   "what": "Chunk ids use :: instead of #, so no run id matches a label as given",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/round2/sep_qrels.csv",
+    "heldout/round2/sep_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "$stdout",
+     "contains",
+     "none of the"
+    ]
+   ]
+  },
+  {
+   "id": "conflicting_labels",
+   "what": "The same query and document labelled twice, relevance 1 and 3",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/round2/conflict_qrels.csv",
+    "heldout/round2/conflict_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "$stdout",
+     "contains",
+     "conflict"
+    ]
+   ]
+  },
+  {
+   "id": "query_id_spaces",
+   "what": "Query ids padded with spaces on both sides",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/round2/space_qrels.csv",
+    "heldout/round2/space_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "runs.space_run.overall.mrr",
+     "eq",
+     1.0
+    ]
+   ]
+  }
+ ]
+}

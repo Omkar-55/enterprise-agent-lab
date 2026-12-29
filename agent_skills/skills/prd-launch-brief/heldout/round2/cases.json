@@ -1,0 +1,80 @@
+{
+ "about": "Round 2: five new PRD drafts, written before any fix from round 1 was made.",
+ "cases": [
+  {
+   "id": "colon_lines",
+   "what": "The good PRD with headings written as plain lines ending in a colon (Problem:)",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/round2/colon_lines.md"
+   ],
+   "checks": [
+    [
+     "score",
+     "gte",
+     90
+    ]
+   ]
+  },
+  {
+   "id": "setext",
+   "what": "The good PRD with underlined (setext) headings",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/round2/setext.md"
+   ],
+   "checks": [
+    [
+     "score",
+     "gte",
+     90
+    ]
+   ]
+  },
+  {
+   "id": "today_target_source",
+   "what": "Metrics table headed Metric, Today, Target, Source",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/round2/today_target_source.md"
+   ],
+   "checks": [
+    [
+     "issues",
+     "not_contains",
+     "Metrics table has no"
+    ]
+   ]
+  },
+  {
+   "id": "personas",
+   "what": "The users section headed Personas",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/round2/personas.md"
+   ],
+   "checks": [
+    [
+     "sections_found.users",
+     "eq",
+     "Personas"
+    ]
+   ]
+  },
+  {
+   "id": "journeys_only",
+   "what": "A short PRD whose user content is only a User journeys heading",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/round2/journeys_only.md"
+   ],
+   "checks": [
+    [
+     "sections_found.users",
+     "eq",
+     null
+    ]
+   ]
+  }
+ ]
+}

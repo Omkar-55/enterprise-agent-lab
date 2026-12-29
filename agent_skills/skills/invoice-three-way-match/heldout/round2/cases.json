@@ -1,0 +1,139 @@
+{
+ "about": "Round 2: five new exports from a different vendor and PO, written before any fix from round 1 was made.",
+ "cases": [
+  {
+   "id": "rs_prefix",
+   "what": "Amounts prefixed Rs. and INR, Indian grouping, tax as \"18 %\"",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/round2/rs_prefix/pos.csv",
+    "--grns",
+    "heldout/round2/rs_prefix/grns.csv",
+    "--invoices",
+    "heldout/round2/rs_prefix/invoices.csv"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     0
+    ],
+    [
+     "invoices[invoice_id=ST-301].decision",
+     "eq",
+     "approve"
+    ]
+   ]
+  },
+  {
+   "id": "leading_zero_lines",
+   "what": "Line numbers written 001 and 01 by two systems against PO line 1",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/round2/leading_zero_lines/pos.csv",
+    "--grns",
+    "heldout/round2/leading_zero_lines/grns.csv",
+    "--invoices",
+    "heldout/round2/leading_zero_lines/invoices.csv"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     0
+    ],
+    [
+     "invoices[0].decision",
+     "eq",
+     "approve"
+    ]
+   ]
+  },
+  {
+   "id": "grand_total_and_page",
+   "what": "A Grand Total row and a Page 1 of 1 row at the bottom",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/round2/grand_total_and_page/pos.csv",
+    "--grns",
+    "heldout/round2/grand_total_and_page/grns.csv",
+    "--invoices",
+    "heldout/round2/grand_total_and_page/invoices.csv"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     0
+    ],
+    [
+     "invoices[invoice_id=Grand Total]",
+     "absent"
+    ],
+    [
+     "invoices[invoice_id=ST-303].decision",
+     "eq",
+     "approve"
+    ]
+   ]
+  },
+  {
+   "id": "bracket_credit",
+   "what": "A credit note with the quantity and total in brackets (6) instead of a minus sign",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/round2/bracket_credit/pos.csv",
+    "--grns",
+    "heldout/round2/bracket_credit/grns.csv",
+    "--invoices",
+    "heldout/round2/bracket_credit/invoices.csv"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "invoices[invoice_id=ST-CN-304].issues",
+     "not_contains",
+     "QTY_OVER_RECEIPT"
+    ],
+    [
+     "invoices[invoice_id=ST-304].decision",
+     "eq",
+     "approve"
+    ]
+   ]
+  },
+  {
+   "id": "units_in_qty",
+   "what": "Quantity written with its unit, 60 nos",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/round2/units_in_qty/pos.csv",
+    "--grns",
+    "heldout/round2/units_in_qty/grns.csv",
+    "--invoices",
+    "heldout/round2/units_in_qty/invoices.csv"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "invoices[0].decision",
+     "ne",
+     "approve"
+    ]
+   ]
+  }
+ ]
+}

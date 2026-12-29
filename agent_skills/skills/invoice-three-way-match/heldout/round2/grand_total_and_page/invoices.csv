@@ -1,0 +1,4 @@
+invoice_id,vendor,invoice_date,po_id,po_line,qty,unit_price,tax_rate,invoice_total
+ST-303,Shakti Steel Traders,2026-12-15,PO-8001,2,60,980.00,0.18,69384.00
+Grand Total,,,,,60,,,69384.00
+Page 1 of 1,,,,,,,,

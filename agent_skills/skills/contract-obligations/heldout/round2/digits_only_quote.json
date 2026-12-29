@@ -1,0 +1,28 @@
+[
+ {
+  "contract_id": "HO-302",
+  "file": "contracts/HO-302_digits.txt",
+  "counterparty": "ClearPath Payroll Services Pvt Ltd",
+  "contract_type": "Payroll services",
+  "start_date": "2026-07-01",
+  "end_date": "2027-06-30",
+  "auto_renew": false,
+  "renewal_term_months": 12,
+  "non_renewal_notice_days": null,
+  "termination_convenience_notice_days": null,
+  "payment_terms_days": 45,
+  "fee": {
+   "amount": 85,
+   "period": "month",
+   "currency": "INR"
+  },
+  "price_changes": [],
+  "slas": [],
+  "obligations": [],
+  "evidence": {
+   "end_date": "The term ends on 30 June 2027",
+   "auto_renew": "does not renew",
+   "payment_terms_days": "45 days"
+  }
+ }
+]

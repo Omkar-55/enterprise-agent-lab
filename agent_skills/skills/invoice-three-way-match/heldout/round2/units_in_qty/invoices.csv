@@ -1,0 +1,2 @@
+invoice_id,vendor,invoice_date,po_id,po_line,qty,unit_price,tax_rate,invoice_total
+ST-305,Shakti Steel Traders,2026-12-15,PO-8001,2,60 nos,980.00,0.18,69384.00

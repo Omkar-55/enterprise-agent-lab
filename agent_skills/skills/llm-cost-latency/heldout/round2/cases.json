@@ -1,0 +1,115 @@
+{
+ "about": "Round 2: five new log exports, written before any fix from round 1 was made.",
+ "cases": [
+  {
+   "id": "success_words",
+   "what": "success written as Success, OK, FAILED and false",
+   "args": [
+    "scripts/llm_costs.py",
+    "heldout/round2/success_words.csv",
+    "--prices",
+    "assets/prices.example.json"
+   ],
+   "checks": [
+    [
+     "features.claims_bot.success_rate",
+     "eq",
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "cached_over_input",
+   "what": "One row reports 5,000 cached tokens of 4,000 input tokens",
+   "args": [
+    "scripts/llm_costs.py",
+    "heldout/round2/cached_over_input.csv",
+    "--prices",
+    "assets/prices.example.json"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$stdout",
+     "contains",
+     "cached"
+    ],
+    [
+     "features.claims_bot.cost_total",
+     "gte",
+     0.0048
+    ]
+   ]
+  },
+  {
+   "id": "header_case_repeat",
+   "what": "Two logs concatenated; the second header is in Title Case",
+   "args": [
+    "scripts/llm_costs.py",
+    "heldout/round2/header_case_repeat.csv",
+    "--prices",
+    "assets/prices.example.json"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "features.claims_bot.calls",
+     "eq",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "latency_grouped",
+   "what": "Latency exported as 1,250 with a thousands separator",
+   "args": [
+    "scripts/llm_costs.py",
+    "heldout/round2/latency_grouped.csv",
+    "--prices",
+    "assets/prices.example.json"
+   ],
+   "checks": [
+    [
+     "features.claims_bot.latency_p50_ms",
+     "eq",
+     1250
+    ]
+   ]
+  },
+  {
+   "id": "blank_model",
+   "what": "One row has no model name, so it cannot be priced",
+   "args": [
+    "scripts/llm_costs.py",
+    "heldout/round2/blank_model.csv",
+    "--prices",
+    "assets/prices.example.json"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "model"
+    ]
+   ]
+  }
+ ]
+}

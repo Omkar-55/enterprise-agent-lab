@@ -1,0 +1,120 @@
+{
+ "about": "Round 2: five extractions of a new payroll contract, written before any fix from round 1 was made.",
+ "cases": [
+  {
+   "id": "payment_days_contradict",
+   "what": "Quote says forty-five (45) days, the field says 30",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/round2/payment_days_contradict.json",
+    "--as-of",
+    "2027-03-01",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout/round2"
+   ],
+   "checks": [
+    [
+     "issues",
+     "contains",
+     "payment_terms_days"
+    ]
+   ]
+  },
+  {
+   "id": "string_true",
+   "what": "auto_renew given as the string \"true\"",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/round2/string_true.json",
+    "--as-of",
+    "2027-03-01",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout/round2"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "issues",
+     "contains",
+     "auto_renew"
+    ]
+   ]
+  },
+  {
+   "id": "months_not_days",
+   "what": "Notice is three (3) months in the contract; the field says 90 days",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/round2/months_not_days.json",
+    "--as-of",
+    "2027-03-01",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout/round2"
+   ],
+   "checks": [
+    [
+     "issues",
+     "contains",
+     "non_renewal_notice_days"
+    ]
+   ]
+  },
+  {
+   "id": "digits_only_quote",
+   "what": "A contract that writes 45 days in digits only, quoted and extracted correctly",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/round2/digits_only_quote.json",
+    "--as-of",
+    "2027-03-01",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout/round2"
+   ],
+   "checks": [
+    [
+     "issues",
+     "eq",
+     []
+    ]
+   ]
+  },
+  {
+   "id": "impossible_date",
+   "what": "end_date 2027-13-01, a month that does not exist",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/round2/impossible_date.json",
+    "--as-of",
+    "2027-03-01",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout/round2"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "issues",
+     "contains",
+     "end_date"
+    ]
+   ]
+  }
+ ]
+}
