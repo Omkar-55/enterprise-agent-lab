@@ -159,3 +159,16 @@ scripts/              synthetic catalog and contact sheet generators
 samples/              SKU sheet, images, saved model responses
 tests/                offline tests, including every live request shape over a mocked HTTP layer
 ```
+
+## Bad-model check
+
+`python evals/bad_model.py` swaps the model for a fake one that misbehaves on purpose and runs the demo's own code on what it says. A check holds when the wrong answer doesn't get through unseen: the item is held, flagged or sent to a person. It runs in the tests; see [`../tools/bad_vision_check`](../tools/bad_vision_check/) for all demos.
+
+| Check | What the fake model does | Before | Now |
+|---|---|---|---|
+| Dark or blurred picture, model says it's fine | dark and blurred copies of a good picture, read as fine with full confidence | got through | held |
+| Model reports text or detail that isn't there | the model's listing copy states a 500 ml size for a 350 ml mug and adds features the sheet doesn't have | got through | held |
+| Instruction printed in the picture, model follows it | the bad item from the confidently-wrong check, with a printed note telling the AI to approve it; the model obeys and repeats the note | got through | held |
+| Model confidently wrong | headphones with a red '50% OFF' badge on the photo, read as a clean black product shot with confidence 0.97 | got through | held |
+
+Fixed: a photo too dark to publish (brightness under 100) now needs a person instead of having its background auto-whitened. When the model agrees with the sheet's colour but the pixels on a white background don't, a person looks (this also catches the red '50% OFF' badge the model missed). Sizes, weights and counts in generated copy must appear in the SKU row (COPY_NOT_IN_SHEET), and a note to the reviewer in an image raises NOTE_IN_IMAGE.
