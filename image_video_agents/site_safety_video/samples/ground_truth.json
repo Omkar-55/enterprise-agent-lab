@@ -1,0 +1,7 @@
+{
+  "dock_cam_A": {"verdict": "COACHING", "incidents": [{"code": "NO_HIVIS", "start_s": 4, "end_s": 16}]},
+  "dock_cam_B": {"verdict": "INCIDENT", "incidents": [
+    {"code": "PEDESTRIAN_IN_FORKLIFT_LANE", "start_s": 7, "end_s": 9},
+    {"code": "NO_HARD_HAT", "start_s": 0, "end_s": 19}]},
+  "dock_cam_C": {"verdict": "CLEAR", "incidents": []}
+}

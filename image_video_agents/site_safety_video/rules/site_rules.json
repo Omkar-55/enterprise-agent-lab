@@ -1,0 +1,24 @@
+{
+  "_note": "Illustrative warehouse safety rules and camera zones for a fictional site. Your site safety plan decides.",
+  "sample_every_s": 1,
+  "ppe_min_seconds": 2,
+  "track_max_jump": 160,
+  "hivis_rgb": [214, 255, 0],
+  "hivis_tolerance": 60,
+  "cameras": {
+    "dock_cam_A": {"zones": {"floor": [0, 0, 1000, 1000], "forklift_lane": [530, 280, 720, 1000],
+                              "racking": [0, 0, 1000, 280]}},
+    "dock_cam_B": {"zones": {"floor": [0, 0, 1000, 1000], "forklift_lane": [530, 280, 720, 1000],
+                              "racking": [0, 0, 1000, 280]}},
+    "dock_cam_C": {"zones": {"floor": [0, 0, 1000, 1000], "forklift_lane": [530, 280, 720, 1000],
+                              "racking": [0, 0, 1000, 280]}}
+  },
+  "rules": [
+    {"code": "NO_HIVIS", "zone": "floor", "requires": "vest", "severity": "medium",
+     "text": "Hi-vis vest required everywhere on the warehouse floor"},
+    {"code": "NO_HARD_HAT", "zone": "racking", "requires": "hard_hat", "severity": "medium",
+     "text": "Hard hat required in the racking aisles"},
+    {"code": "PEDESTRIAN_IN_FORKLIFT_LANE", "zone": "forklift_lane", "requires": "no_forklift", "severity": "high",
+     "text": "No pedestrians in the forklift lane while a forklift is in it"}
+  ]
+}

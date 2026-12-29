@@ -1,0 +1,1373 @@
+{
+ "dock_cam_A": {
+  "0": {
+   "people": [
+    {
+     "box": [
+      244,
+      522,
+      433,
+      572
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": null
+  },
+  "1": {
+   "people": [
+    {
+     "box": [
+      246,
+      541,
+      435,
+      591
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": null
+  },
+  "2": {
+   "people": [
+    {
+     "box": [
+      247,
+      561,
+      436,
+      611
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": null
+  },
+  "3": {
+   "people": [
+    {
+     "box": [
+      249,
+      580,
+      438,
+      630
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": null
+  },
+  "4": {
+   "people": [
+    {
+     "box": [
+      250,
+      600,
+      439,
+      650
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      744,
+      912,
+      933,
+      962
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "5": {
+   "people": [
+    {
+     "box": [
+      251,
+      620,
+      440,
+      670
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      742,
+      884,
+      931,
+      934
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "6": {
+   "people": [
+    {
+     "box": [
+      253,
+      639,
+      442,
+      689
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      740,
+      855,
+      929,
+      905
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "7": {
+   "people": [
+    {
+     "box": [
+      254,
+      659,
+      443,
+      709
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      738,
+      827,
+      926,
+      877
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "8": {
+   "people": [
+    {
+     "box": [
+      256,
+      678,
+      444,
+      728
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      735,
+      798,
+      924,
+      848
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "9": {
+   "people": [
+    {
+     "box": [
+      257,
+      698,
+      446,
+      748
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      733,
+      769,
+      922,
+      819
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "10": {
+   "people": [
+    {
+     "box": [
+      258,
+      717,
+      447,
+      767
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      731,
+      741,
+      919,
+      791
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "11": {
+   "people": [
+    {
+     "box": [
+      260,
+      737,
+      449,
+      787
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      728,
+      712,
+      917,
+      762
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "12": {
+   "people": [
+    {
+     "box": [
+      261,
+      756,
+      450,
+      806
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      726,
+      683,
+      915,
+      733
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "13": {
+   "people": [
+    {
+     "box": [
+      262,
+      776,
+      451,
+      826
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      724,
+      655,
+      912,
+      705
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "14": {
+   "people": [
+    {
+     "box": [
+      264,
+      795,
+      453,
+      845
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      721,
+      626,
+      910,
+      676
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "15": {
+   "people": [
+    {
+     "box": [
+      265,
+      815,
+      454,
+      865
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      719,
+      597,
+      908,
+      647
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "16": {
+   "people": [
+    {
+     "box": [
+      267,
+      834,
+      456,
+      884
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      717,
+      569,
+      906,
+      619
+     ],
+     "vest": false,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "17": {
+   "people": [
+    {
+     "box": [
+      268,
+      854,
+      457,
+      904
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": null
+  },
+  "18": {
+   "people": [
+    {
+     "box": [
+      269,
+      873,
+      458,
+      923
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": null
+  },
+  "19": {
+   "people": [
+    {
+     "box": [
+      271,
+      893,
+      460,
+      943
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": null
+  }
+ },
+ "dock_cam_B": {
+  "0": {
+   "people": [
+    {
+     "box": [
+      133,
+      116,
+      322,
+      166
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "1": {
+   "people": [
+    {
+     "box": [
+      164,
+      118,
+      353,
+      168
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "2": {
+   "people": [
+    {
+     "box": [
+      194,
+      120,
+      383,
+      170
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "3": {
+   "people": [
+    {
+     "box": [
+      225,
+      123,
+      414,
+      173
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": [
+    558,
+    938,
+    692,
+    1097
+   ]
+  },
+  "4": {
+   "people": [
+    {
+     "box": [
+      256,
+      125,
+      444,
+      175
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": [
+    558,
+    887,
+    692,
+    1047
+   ]
+  },
+  "5": {
+   "people": [
+    {
+     "box": [
+      286,
+      127,
+      475,
+      177
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": [
+    558,
+    837,
+    692,
+    996
+   ]
+  },
+  "6": {
+   "people": [
+    {
+     "box": [
+      317,
+      130,
+      506,
+      180
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": [
+    558,
+    787,
+    692,
+    946
+   ]
+  },
+  "7": {
+   "people": [
+    {
+     "box": [
+      347,
+      132,
+      536,
+      182
+     ],
+     "vest": true,
+     "hard_hat": false
+    },
+    {
+     "box": [
+      356,
+      631,
+      544,
+      681
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": [
+    558,
+    737,
+    692,
+    896
+   ]
+  },
+  "8": {
+   "people": [
+    {
+     "box": [
+      378,
+      134,
+      567,
+      184
+     ],
+     "vest": true,
+     "hard_hat": false
+    },
+    {
+     "box": [
+      439,
+      638,
+      628,
+      688
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": [
+    558,
+    686,
+    692,
+    846
+   ]
+  },
+  "9": {
+   "people": [
+    {
+     "box": [
+      408,
+      137,
+      597,
+      187
+     ],
+     "vest": true,
+     "hard_hat": false
+    },
+    {
+     "box": [
+      522,
+      644,
+      711,
+      694
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": [
+    558,
+    636,
+    692,
+    796
+   ]
+  },
+  "10": {
+   "people": [
+    {
+     "box": [
+      439,
+      139,
+      628,
+      189
+     ],
+     "vest": true,
+     "hard_hat": false
+    },
+    {
+     "box": [
+      606,
+      650,
+      794,
+      700
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": [
+    558,
+    586,
+    692,
+    745
+   ]
+  },
+  "11": {
+   "people": [
+    {
+     "box": [
+      469,
+      141,
+      658,
+      191
+     ],
+     "vest": true,
+     "hard_hat": false
+    },
+    {
+     "box": [
+      689,
+      656,
+      878,
+      706
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": [
+    558,
+    536,
+    692,
+    695
+   ]
+  },
+  "12": {
+   "people": [
+    {
+     "box": [
+      500,
+      144,
+      689,
+      194
+     ],
+     "vest": true,
+     "hard_hat": false
+    },
+    {
+     "box": [
+      772,
+      662,
+      961,
+      712
+     ],
+     "vest": true,
+     "hard_hat": true
+    }
+   ],
+   "forklift": [
+    558,
+    485,
+    692,
+    645
+   ]
+  },
+  "13": {
+   "people": [
+    {
+     "box": [
+      531,
+      146,
+      719,
+      196
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": [
+    558,
+    435,
+    692,
+    595
+   ]
+  },
+  "14": {
+   "people": [
+    {
+     "box": [
+      561,
+      148,
+      750,
+      198
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": [
+    558,
+    385,
+    692,
+    544
+   ]
+  },
+  "15": {
+   "people": [
+    {
+     "box": [
+      592,
+      151,
+      781,
+      201
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": [
+    558,
+    335,
+    692,
+    494
+   ]
+  },
+  "16": {
+   "people": [
+    {
+     "box": [
+      622,
+      153,
+      811,
+      203
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": [
+    558,
+    285,
+    692,
+    444
+   ]
+  },
+  "17": {
+   "people": [
+    {
+     "box": [
+      653,
+      155,
+      842,
+      205
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": [
+    558,
+    234,
+    692,
+    394
+   ]
+  },
+  "18": {
+   "people": [
+    {
+     "box": [
+      683,
+      158,
+      872,
+      208
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "19": {
+   "people": [
+    {
+     "box": [
+      714,
+      160,
+      903,
+      210
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  }
+ },
+ "dock_cam_C": {
+  "0": {
+   "people": [
+    {
+     "box": [
+      189,
+      162,
+      378,
+      212
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      800,
+      850,
+      989,
+      900
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "1": {
+   "people": [
+    {
+     "box": [
+      219,
+      166,
+      408,
+      216
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      772,
+      838,
+      961,
+      888
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "2": {
+   "people": [
+    {
+     "box": [
+      250,
+      169,
+      439,
+      219
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      744,
+      825,
+      933,
+      875
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "3": {
+   "people": [
+    {
+     "box": [
+      281,
+      172,
+      469,
+      222
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      717,
+      812,
+      906,
+      862
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "4": {
+   "people": [
+    {
+     "box": [
+      311,
+      175,
+      500,
+      225
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      689,
+      800,
+      878,
+      850
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "5": {
+   "people": [
+    {
+     "box": [
+      342,
+      178,
+      531,
+      228
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      661,
+      788,
+      850,
+      838
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "6": {
+   "people": [
+    {
+     "box": [
+      372,
+      181,
+      561,
+      231
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      633,
+      775,
+      822,
+      825
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "7": {
+   "people": [
+    {
+     "box": [
+      403,
+      184,
+      592,
+      234
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      606,
+      762,
+      794,
+      812
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "8": {
+   "people": [
+    {
+     "box": [
+      433,
+      188,
+      622,
+      238
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      578,
+      750,
+      767,
+      800
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "9": {
+   "people": [
+    {
+     "box": [
+      464,
+      191,
+      653,
+      241
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      550,
+      738,
+      739,
+      788
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "10": {
+   "people": [
+    {
+     "box": [
+      494,
+      194,
+      683,
+      244
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      522,
+      725,
+      711,
+      775
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "11": {
+   "people": [
+    {
+     "box": [
+      525,
+      197,
+      714,
+      247
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      494,
+      712,
+      683,
+      762
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "12": {
+   "people": [
+    {
+     "box": [
+      556,
+      200,
+      744,
+      250
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      467,
+      700,
+      656,
+      750
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "13": {
+   "people": [
+    {
+     "box": [
+      586,
+      203,
+      775,
+      253
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      439,
+      688,
+      628,
+      738
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "14": {
+   "people": [
+    {
+     "box": [
+      617,
+      206,
+      806,
+      256
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      411,
+      675,
+      600,
+      725
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "15": {
+   "people": [
+    {
+     "box": [
+      647,
+      209,
+      836,
+      259
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      383,
+      662,
+      572,
+      712
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "16": {
+   "people": [
+    {
+     "box": [
+      678,
+      212,
+      867,
+      262
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      356,
+      650,
+      544,
+      700
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "17": {
+   "people": [
+    {
+     "box": [
+      708,
+      216,
+      897,
+      266
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      328,
+      638,
+      517,
+      688
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "18": {
+   "people": [
+    {
+     "box": [
+      739,
+      219,
+      928,
+      269
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      300,
+      625,
+      489,
+      675
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  },
+  "19": {
+   "people": [
+    {
+     "box": [
+      769,
+      222,
+      958,
+      272
+     ],
+     "vest": true,
+     "hard_hat": true
+    },
+    {
+     "box": [
+      272,
+      612,
+      461,
+      662
+     ],
+     "vest": true,
+     "hard_hat": false
+    }
+   ],
+   "forklift": null
+  }
+ }
+}
