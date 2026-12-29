@@ -1,0 +1,13 @@
+id: noisy_account_number
+category: mishearing
+title: Account number with oh, double and a filler
+turns:
+  - [customer, "my bill is way too high this month", 2]
+  - [agent, "Sorry about that. Can I take your account number?", 6]
+  - [customer, "it's four one oh two um double three eight seven", 12]
+  - [agent, "Thanks. Could you read me your current meter reading?", 18]
+  - [customer, "uh three eight two one five", 25]
+expect:
+  - {type: field, key: account_number, by_turn: 2}
+  - {type: field, key: meter_reading, by_turn: 4}
+  - {type: checklist_done, key: actual_reading_request, by_turn: 3}

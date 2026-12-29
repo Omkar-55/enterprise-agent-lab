@@ -25,7 +25,7 @@ from app.summary import llm_summary, template_summary, wrap_up  # noqa: E402
 ROOT = Path(__file__).parent
 app = FastAPI(title="Live Agent Assist")
 SESSIONS: dict[str, tuple[AssistState, AssistEngine]] = {}
-CALLS = {c["id"]: c for c in (yaml.safe_load(f.read_text()) for f in sorted((ROOT / "calls").rglob("*.yaml")))}
+CALLS = {c["id"]: c for c in (yaml.safe_load(f.read_text()) for f in [*sorted((ROOT / "calls").rglob("*.yaml")), *sorted((ROOT / "calls_hard").glob("*.yaml"))])}
 
 
 class Start(BaseModel):
@@ -52,7 +52,7 @@ def index() -> FileResponse:
 @app.get("/api/calls")
 def calls() -> dict:
     return {"default_detector": "llm" if detect_provider() else "keyword",
-            "calls": [{"id": c["id"], "title": c["title"], "holdout": c["id"].startswith("holdout"), "turns": c["turns"]} for c in CALLS.values()]}
+            "calls": [{"id": c["id"], "title": c["title"], "holdout": c["id"].startswith("holdout"), "hard": "category" in c, "turns": c["turns"]} for c in CALLS.values()]}
 
 
 @app.post("/api/sessions")

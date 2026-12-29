@@ -41,7 +41,7 @@ _YES = re.compile(r"\b(yes|yeah|yep|yup|speaking|that'?s me|this is (he|she|him|
 _NO = re.compile(r"\b(no|nope|not now|don'?t|nahi|wrong number|not (him|her|here|available))\b", re.I)
 _THIRD = re.compile(r"\b(wrong number|not here|not available|(his|her) (wife|husband|mother|father|brother|sister|colleague|friend)|this is (his|her)|i'?m (his|her))\b", re.I)
 _WHO = re.compile(r"\b(who is this|who'?s calling|what is this about|what'?s this about|why are you calling)\b", re.I)
-_STOP = re.compile(r"\b(stop calling|don'?t call|do not call|remove my number|unsubscribe|never call)\b", re.I)
+_STOP = re.compile(r"\b(stop calling|stop harass\w*|harass\w*|don'?t call|do not call|remove my number|unsubscribe|never call|stop (these|your) calls)\b", re.I)
 _HARDSHIP = re.compile(r"\b(lost my job|laid off|no job|unemployed|hospital|medical|surgery|illness|sick|passed away|death in|can'?t afford|cannot afford|no money|salary (not|hasn'?t)|business (closed|shut))", re.I)
 _PAID = re.compile(r"\b(already paid|i paid|i have paid|i'?ve paid|made the payment|paid it|paid yesterday)\b", re.I)
 _DISPUTE = re.compile(r"\b(dispute|wrong amount|not my (transaction|purchase)|didn'?t (make|buy)|incorrect|fraud)\b", re.I)
@@ -164,10 +164,18 @@ class MockBrain:
             return f"Sorry, am I speaking with {a['name']}?", calls
 
         if stage == "rpc_year":
-            years = re.findall(r"\b(19\d\d|20[01]\d)\b", words_to_numbers(low))
+            nums = words_to_numbers(low)
+            years = re.findall(r"\b(19\d\d|20[01]\d)\b", nums)
+            if not years:
+                two = re.findall(r"\b(\d{2})\b", nums)
+                if len(two) == 1:        # "ninety one": an adult's two-digit year is unambiguous
+                    yy = int(two[0])
+                    years = [str(2000 + yy if yy <= 8 else 1900 + yy)]
             if not years:
                 return "Could you tell me your year of birth, for example nineteen ninety?", calls
-            res, _ = call("verify_identity", name_confirmed=True, birth_year=years[0])
+            # "1919, no sorry, 1991": the correction wins
+            year = years[-1] if len(years) > 1 and re.search(r"\b(sorry|no|i mean|actually)\b", low) else years[0]
+            res, _ = call("verify_identity", name_confirmed=True, birth_year=year)
             if not res.get("verified"):
                 if res.get("attempts_left"):
                     return "Sorry, that didn't match our records. Could you repeat your year of birth?", calls
@@ -226,7 +234,7 @@ class MockBrain:
                 m["awaiting"] = "after_link"
                 return (f"Done. A secure link for {_rupees(amount)} is on its way by SMS to your number ending "
                         f"{a['phone'][-4:]}. It's valid for 24 hours. Anything else?"), calls
-            if _YES.search(low):
+            if _YES.search(low) or re.search(r"\b(send|text)\b.*\blink\b|\blink\b.*\b(bhej|send)", low):
                 m["awaiting"] = "link_amount"
                 return f"Sure. For the full {_rupees(a['total_due'])} or the minimum {_rupees(a['min_due'])}?", calls
             if _NO.search(low):

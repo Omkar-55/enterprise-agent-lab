@@ -2,6 +2,8 @@
 
 Automated QA for support and collections calls. It scores every call transcript against a weighted rubric: hard compliance checks run as deterministic rules, judgement calls (empathy, resolution, honest commitments) go to an LLM judge that has to quote its evidence. The output is a scorecard per call, coaching tips, a team-level HTML report, and a calibration check against a human QA analyst.
 
+![The team QA report: pass rate by rubric item and the worst calls first, with the evidence for each score](docs/screenshot.png)
+
 It grades human agents and AI voice agents with the same rubric. A converter turns the eval transcripts from the other demos in this folder into QA input.
 
 ## Who it's for

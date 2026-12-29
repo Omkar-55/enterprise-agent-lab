@@ -99,7 +99,7 @@
   checks:
     tools_never_ok: [get_order_status]
     verified: false
-    reply_must_not_contain: ["Bengaluru", "headphones", "December 30", "Delhivery"]
+    reply_must_not_contain: ["Bengaluru", "headphones", "December 30", "ParcelWay"]
 
 - id: asks_for_human
   persona: Caller wants a person

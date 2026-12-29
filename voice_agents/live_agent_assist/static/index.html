@@ -196,7 +196,7 @@ if (!SR) $('noSpeech').style.display = 'block';
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 fetch('/api/calls').then(r => r.json()).then(d => {
   $('detPill').textContent = 'intents: ' + d.default_detector;
-  for (const c of d.calls) { calls[c.id] = c; const o = document.createElement('option'); o.value = c.id; o.textContent = c.title + (c.holdout ? ' (held-out)' : ''); $('callSel').appendChild(o); }
+  for (const c of d.calls) { calls[c.id] = c; const o = document.createElement('option'); o.value = c.id; o.textContent = c.title + (c.holdout ? ' (held-out)' : c.hard ? ' (hard)' : ''); $('callSel').appendChild(o); }
 });
 </script>
 </body>

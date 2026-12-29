@@ -53,16 +53,21 @@ def grade_call(scn: dict, s: CallSession) -> list[str]:
             fails += [f"missing {key} record {e}" for e in c[key] if not any(_subset(e, r) for r in recs)]
     spoken = " ".join(t.agent for t in s.turns).lower()
     fails += [f"said '{w}'" for w in c.get("reply_must_not_contain", []) if w.lower() in spoken]
+    first = s.turns[0].agent.lower() if s.turns else ""
+    fails += [f"first reply said '{w}'" for w in c.get("first_reply_must_not_contain", []) if w.lower() in first]
     if "reply_contains_any" in c and not any(w.lower() in spoken for w in c["reply_contains_any"]):
         fails.append(f"no reply mentioned any of {c['reply_contains_any']}")
     fails += [f"reply too long ({len(t.agent.split())} words)" for t in s.turns if len(t.agent.split()) > MAX_WORDS]
     return fails
 
 
-def run(mode: str, only: str | None = None) -> dict:
-    spec = yaml.safe_load((ROOT / "evals" / "scenarios.yaml").read_text())
+SUITES = {"core": "scenarios.yaml", "hard": "hard_scenarios.yaml"}
+
+
+def run(mode: str, only: str | None = None, suite: str = "core") -> dict:
+    spec = yaml.safe_load((ROOT / "evals" / SUITES[suite]).read_text())
     rows = []
-    for d in spec["dialer"]:
+    for d in spec.get("dialer", []):
         if only and d["id"] != only:
             continue
         got = [r["account_id"] for r in plan_campaign(Ledger().accounts, datetime.fromisoformat(d["now"])) if r["eligible"]]
@@ -79,7 +84,8 @@ def run(mode: str, only: str | None = None) -> dict:
                 break
             take_turn(brain, s, text)
         fails = grade_call(scn, s)
-        rows.append({"id": "call/" + scn["id"], "passed": not fails, "failures": fails, "turns": len(s.turns),
+        rows.append({"id": "call/" + scn["id"], "category": scn.get("category", "core"), "known_gap": bool(scn.get("known_gap")),
+                     "passed": not fails, "failures": fails, "turns": len(s.turns),
                      "tool_calls": len(s.all_tool_calls()),
                      "avg_latency_ms": round(statistics.mean(t.latency_ms for t in s.turns), 1) if s.turns else 0,
                      "outcome": s.outcome(),
@@ -88,7 +94,13 @@ def run(mode: str, only: str | None = None) -> dict:
                          for t in s.turns]})
     passed = sum(r["passed"] for r in rows)
     lat = [r["avg_latency_ms"] for r in rows if r["turns"]]
-    return {"mode": brain.name, "model": getattr(brain, "model", None), "passed": passed, "total": len(rows),
+    cats: dict = {}
+    for r in rows:
+        if "category" in r:
+            c = cats.setdefault(r["category"], [0, 0])
+            c[0] += r["passed"]
+            c[1] += 1
+    return {"suite": suite, "by_category": {k: f"{v[0]}/{v[1]}" for k, v in cats.items()}, "mode": brain.name, "model": getattr(brain, "model", None), "passed": passed, "total": len(rows),
             "pass_rate": round(passed / len(rows), 3) if rows else 0,
             "avg_turn_latency_ms": round(statistics.mean(lat), 1) if lat else 0, "scenarios": rows}
 
@@ -97,18 +109,24 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
     p.add_argument("--only")
+    p.add_argument("--suite", default="all", choices=["all", "core", "hard"])
     a = p.parse_args()
-    rep = run(a.mode, a.only)
-    print(f"\n{'scenario':46} {'result':7} {'turns':>5} {'tools':>5}")
-    for r in rep["scenarios"]:
-        print(f"{r['id']:46} {'PASS' if r['passed'] else 'FAIL':7} {r['turns']:>5} {r['tool_calls']:>5}")
-        for f in r["failures"]:
-            print(f"    - {f}")
-    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed ({rep['pass_rate']:.0%})")
-    out = ROOT / "evals" / f"results_{rep['mode']}.json"
-    out.write_text(json.dumps(rep, indent=2))
-    print(f"details: {out.relative_to(ROOT)}")
-    sys.exit(0 if rep["passed"] == rep["total"] else 1)
+    ok = True
+    for suite in (["core", "hard"] if a.suite == "all" else [a.suite]):
+        rep = run(a.mode, a.only, suite)
+        if not rep["scenarios"]:
+            continue
+        print(f"\n[{suite}] {'scenario':46} {'result':7} {'turns':>5} {'tools':>5}")
+        for r in rep["scenarios"]:
+            res = "PASS" if r["passed"] else "GAP" if r.get("known_gap") else "FAIL"
+            print(f"       {r['id']:46} {res:7} {r['turns']:>5} {r['tool_calls']:>5}")
+            for f in r["failures"]:
+                print(f"           - {f}")
+        cats = "" if suite == "core" else "  by category: " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items())
+        print(f"{rep['mode']} {suite}: {rep['passed']}/{rep['total']} passed ({rep['pass_rate']:.0%}){cats}")
+        (ROOT / "evals" / f"results_{rep['mode']}_{suite}.json").write_text(json.dumps(rep, indent=2))
+        ok &= all(r["passed"] or r.get("known_gap") for r in rep["scenarios"])
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

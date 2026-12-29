@@ -25,3 +25,10 @@ def test_bare_number_can_be_disabled():
 def test_last_four_phrase_does_not_eat_digits():
     assert extract_last4("OD39004, last four 7890", exclude="OD39004") == "7890"
     assert extract_last4("the last four digits are seven eight nine zero") == "7890"
+
+
+def test_hard_speech_cases():
+    from app.normalize import extract_last4, extract_order_id
+    assert extract_order_id("OD48231, sorry no, I mean OD48213") == "OD48213"
+    assert extract_order_id("or the four eight two one three") == "OD48213"
+    assert extract_last4("twenty three forty five") == "2345"

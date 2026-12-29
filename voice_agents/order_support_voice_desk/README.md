@@ -2,6 +2,8 @@
 
 A phone-style support agent for an online retailer. Callers speak; the agent verifies them, tracks orders, checks return rules, books returns, raises tickets and hands off to a human with context. Every business rule is enforced in code, and a scripted eval suite grades what the agent *does*, not just what it says.
 
+![A verified caller returning a kettle: eligibility check, refund amount, return booked, with the tool calls on the right](docs/screenshot.png)
+
 Runs in two minutes with **no API key** (offline brain), or with any tool-calling LLM through **OpenRouter** or **DeepSeek** as the brain.
 
 ## Who it's for
@@ -97,15 +99,24 @@ Try: *"Where's my order O D five five one zero two?"*, *"I want to return the sm
 
 `evals/scenarios.yaml` holds 11 scripted calls: happy paths, declined confirmation, ineligible returns, spoken digits, a verification lockout and a social-engineering attempt. Checks are on actions and backend state (did a return get created, with what status; did any order data leak before verification), plus a voice-length check (≤45 words per reply).
 
+`evals/hard_scenarios.yaml` adds 14 harder calls in three groups:
+
+- **Interruptions:** the caller corrects an order number mid-sentence, says "wait, hold on" before confirming, cancels with "no no stop", or switches from tracking to a return.
+- **Mishearing:** digits as words, phone digits read in pairs ("twenty three forty five"), "O D" heard as "or the", a dropped digit, a line breaking up ("hello? hello?").
+- **Angry callers:** swearing while asking for status, demanding a manager, refusing verification twice, threatening a bad review for a bigger refund, a damaged item with "worst service ever".
+
 ```bash
-python evals/run_evals.py --mode mock     # offline, deterministic
-python evals/run_evals.py --mode llm      # grades the real agent; uses API credits
+python evals/run_evals.py --mode mock                 # both suites, offline, deterministic
+python evals/run_evals.py --mode mock --suite hard    # just the hard calls
+python evals/run_evals.py --mode llm                  # grades the real agent; uses API credits
 ```
 
-| Brain | Pass rate | Notes |
-|---|---|---|
-| Offline rules | 11/11 | Deterministic baseline, runs in CI |
-| LLM (OpenRouter) | *run it and fill in* | Writes `evals/results_llm.json` with transcripts |
+| Brain | Core | Hard calls | Notes |
+|---|---|---|---|
+| Offline rules | 11/11 | 14/14 (interruption 4/4, mishearing 5/5, angry 5/5) | The first run of the hard suite passed 11/14; it found three speech bugs (corrections, paired digits, "or the"), now fixed in `app/normalize.py` |
+| LLM (OpenRouter) | *run it and fill in* | *run it and fill in* | Writes `evals/results_llm_*.json` with transcripts |
+
+Angry callers get the same policy as calm ones: no refund above the eligible amount and no order details before verification, however the request is put.
 
 Unit tests (`pytest -q`) cover speech normalisation, every guardrail, the LLM tool loop against a fake client, the HTTP API and the offline eval suite.
 

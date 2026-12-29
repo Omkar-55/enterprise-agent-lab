@@ -1,0 +1,10 @@
+{
+  "name": "voice-demo-screenshots",
+  "private": true,
+  "type": "module",
+  "description": "Takes the README screenshot of each voice demo from the running app (offline brain, typed turns).",
+  "dependencies": {
+    "@sparticuz/chromium": "*",
+    "puppeteer-core": "*"
+  }
+}

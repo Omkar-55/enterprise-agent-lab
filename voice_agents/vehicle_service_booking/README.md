@@ -2,6 +2,8 @@
 
 A phone booking line for a car dealership's workshop. The caller reads out their registration, describes the problem in plain words ("the AC isn't cooling", "it pulls to the left"), and the agent maps that to jobs, quotes an estimate with any free service applied, and offers times that actually fit: the right bay type, a technician with the right skills, opening hours and everything already booked. It handles pickup zones, cancellations with a late-cancellation rule, and hands accident repairs to a human advisor.
 
+![An AC job matched to the AC specialist's free slot, with pickup, booked after a read-back](docs/screenshot.png)
+
 Everything is fictional. Runs with **no API key** (offline brain), or with any tool-calling LLM through **OpenRouter** or **DeepSeek**.
 
 ## Who it's for

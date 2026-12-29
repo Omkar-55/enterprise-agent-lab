@@ -2,6 +2,8 @@
 
 A hands-free headset assistant for pickers and floor staff in a distribution centre. Workers keep both hands on the stock and talk: get the next pick, confirm it by reading the bin's check digits, look up stock, post a cycle count, or report a spill or an injury. Operational rules (location check, shortage handling, count approval, safety escalation) are enforced in code, and an eval suite grades the actions the assistant takes.
 
+![A picker confirming two picks by check digits, the second one short, which raises a replenishment exception](docs/screenshot.png)
+
 Runs with **no API key** (offline brain), or with any tool-calling LLM through **OpenRouter** or **DeepSeek**. In LLM mode workers can speak Hindi or Hinglish.
 
 ## Who it's for

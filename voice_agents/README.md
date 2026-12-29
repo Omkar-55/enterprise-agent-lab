@@ -2,6 +2,18 @@
 
 Voice agents for jobs where people can't or won't type: callers on a support line, staff with their hands full on a warehouse floor, customers getting a reminder call. Each demo runs offline with no API key, swaps in any tool-calling LLM through OpenRouter or DeepSeek, and ships with an eval suite that checks what the agent *did*, not just what it said.
 
+## Start here: three to try first
+
+| [Order Support Voice Desk](order_support_voice_desk) | [Live Agent Assist](live_agent_assist) | [Payment Reminder Outbound Call](payment_reminder_outbound_call) |
+|---|---|---|
+| ![A verified caller returning a kettle within policy](order_support_voice_desk/docs/screenshot.png) | ![Prompts for a human agent during a live call](live_agent_assist/docs/screenshot.png) | ![A compliant reminder call ending in a promise to pay](payment_reminder_outbound_call/docs/screenshot.png) |
+| The classic voice bot, done properly: verification before any order detail, returns within policy, a human when asked. | The other half of voice AI: it doesn't talk to the customer, it coaches the human agent live, line by line. | An outbound call where compliance is the product: who may be called and when, and nothing said to the wrong person. |
+| Hard calls 14/14: corrections mid-sentence, digits read in pairs, swearing callers | Hard calls 12/12: talking over disclosures, misheard phrases, repeat-contact anger | Hard calls 12/12: "who is this?", "ninety one", "stop harassing me" |
+
+Each runs in two commands with no API key (`pip install -r requirements.txt`, then `AGENT_MODE=mock uvicorn server:app`), and each README says what its hard-call suite found the first time it ran.
+
+## All voice demos
+
 | Demo | Who talks to it | What it does | Industry |
 |---|---|---|---|
 | [Order Support Voice Desk](order_support_voice_desk) | Customers calling support | Verifies the caller, tracks orders, books returns within policy, raises tickets, hands off to a human | Retail / e-commerce |
@@ -33,3 +45,5 @@ python evals/run_evals.py --mode mock             # scorecard
 ```
 
 Add `OPENROUTER_API_KEY` or `DEEPSEEK_API_KEY` to `.env` to use an LLM.
+
+The screenshots in each README come from the running pages with the offline brain: `tools/screenshots/take_all.sh` starts each server, types a short call into the page in headless Chrome and saves `docs/screenshot.png`.

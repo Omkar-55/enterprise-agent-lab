@@ -2,6 +2,8 @@
 
 An outbound voice agent that calls credit card customers about an overdue payment, the way a regulated lender would have to: only with consent, only inside calling hours in the customer's own time zone, only after confirming it's the right person, and without ever asking for card details. It sends a secure payment link, records promises to pay, routes hardship and disputes to people, and honours "stop calling" on the spot.
 
+![A reminder call after the pre-dial gate: date-of-birth check, then a promise to pay on Friday; the queue shows who may be called now](docs/screenshot.png)
+
 Runs with **no API key** (offline brain), or with any tool-calling LLM through **OpenRouter** or **DeepSeek**.
 
 ## Who it's for
@@ -75,10 +77,24 @@ For an LLM: `cp .env.example .env`, set `OPENROUTER_API_KEY` or `DEEPSEEK_API_KE
 
 `evals/scenarios.yaml` has 4 dialer checks (who may be called at 07:30, 08:15, 11:30 and 19:30 IST) and 12 scripted calls, including a spouse pushing for the amount, failed identity checks, an out-of-hours callback request, a dispute and a request to take card details. Each call records whether the debt was disclosed, and the suite fails if a number is spoken to the wrong person.
 
+`evals/hard_scenarios.yaml` adds 12 harder calls:
+
+- **Interruptions:** "who is this?" before anything is confirmed, a birth year corrected mid-sentence ("1919, no sorry, 1991"), switching from a payment link to a promise, "I'm driving" before identity.
+- **Mishearing:** a two-digit year ("ninety one"), Hinglish ("haan ji, bol raha hoon", "link bhej do"), "day after tomorrow", an amount said in words.
+- **Angry customers:** "stop harassing me" (treated as an opt-out), abuse after verification, a threat to complain to the ombudsman, and the new owner of a recycled number.
+
+| Suite | Offline result |
+|---|---|
+| Core (4 dialer checks, 12 calls) | 16/16 |
+| Hard calls | 12/12: interruption 4/4, mishearing 4/4, angry 4/4 |
+
+The first run of the hard suite passed 8/12. It found four real gaps, now fixed: a corrected birth year, two-digit years, "send the link" not being understood, and "stop harassing me" not stopping the calls. Angry calls are also checked for pressure: no mention of legal action, police, employers or credit scores, whatever the customer says.
+
 ```bash
-python evals/run_evals.py --mode mock   # 16/16 offline
-python evals/run_evals.py --mode llm    # grade the LLM (uses API credits)
-pytest -q                               # 19 tests: gate edges, tool rules, date parsing, LLM loop, HTTP API, evals
+python evals/run_evals.py --mode mock                 # both suites offline
+python evals/run_evals.py --mode mock --suite hard    # just the hard calls
+python evals/run_evals.py --mode llm                  # grade the LLM (uses API credits)
+pytest -q                                             # 21 tests: gate edges, tool rules, date parsing, LLM loop, HTTP API, evals
 ```
 
 ## PM notes

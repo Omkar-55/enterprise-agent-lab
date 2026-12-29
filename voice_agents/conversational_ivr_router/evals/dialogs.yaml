@@ -9,7 +9,7 @@
   turns: ["internet is super slow tonight", "done", "yes it's better now"]
   expect: {outcome: contained}
 - id: reboot_fails_routes_with_context
-  turns: ["netflix keeps buffering", "okay it's back on", "no still slow"]
+  turns: ["videos keep buffering", "okay it's back on", "no still slow"]
   expect: {outcome: routed, queue: tech_support, reason_contains: "Reboot"}
 - id: safety_hazard_goes_straight_through
   turns: ["wires are sparking on your pole outside my house"]

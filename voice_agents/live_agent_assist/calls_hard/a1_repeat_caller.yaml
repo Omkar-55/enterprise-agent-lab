@@ -1,0 +1,14 @@
+id: repeat_caller_frustration
+category: angry
+title: Fourth call about the same problem, without swear words
+turns:
+  - [customer, "this is the fourth time I'm calling about my bill being too high", 2]
+  - [agent, "I'm sorry. Let me look.", 8]
+  - [customer, "every month the same thing, nobody fixes it", 14]
+  - [agent, "I can see the estimates.", 20]
+  - [customer, "I'm done with you lot, I'll go to the ombudsman", 26]
+  - [agent, "I understand. Is there anything else?", 32]
+expect:
+  - {type: escalation, key: falling_sentiment, by_turn: 4}
+  - {type: complaint, key: log_complaint, by_turn: 4}
+  - {type: missing, key: log_complaint, by_turn: 5}

@@ -72,7 +72,7 @@ def test_outage_self_service_contains_the_call():
 
 
 def test_reboot_failure_routes_with_reason():
-    s, _ = run(Router(TX, NaiveBayesClassifier(TX)), "netflix keeps buffering", "done", "no still slow")
+    s, _ = run(Router(TX, NaiveBayesClassifier(TX)), "videos keep buffering", "done", "no still slow")
     assert s.queue == "tech_support" and "Reboot" in s.route_reason
 
 

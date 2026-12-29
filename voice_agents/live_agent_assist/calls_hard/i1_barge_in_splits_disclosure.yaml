@@ -1,0 +1,16 @@
+id: barge_in_splits_disclosure
+category: interruption
+title: Customer talks over the tariff explanation
+turns:
+  - [customer, "I want to switch to your green plan", 2]
+  - [agent, "Sure. Your tariff will be Green Saver and the", 8]
+  - [customer, "sorry, will there be an exit fee if I change my mind?", 10]
+  - [agent, "No exit fee. You have 14 days to cancel. And the unit rate is 7.40 rupees per unit.", 16]
+  - [customer, "great, thanks", 22]
+  - [agent, "Thank you for calling Brightpath.", 25]
+expect:
+  - {type: intent, key: new_connection, by_turn: 0}
+  - {type: checklist_done, key: cooling_off, by_turn: 3}
+  - {type: checklist_done, key: new_tariff_terms, by_turn: 3}
+must_not:
+  - {type: missing}

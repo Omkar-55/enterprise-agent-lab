@@ -13,4 +13,4 @@ items:
   - {sku: ATT-KHT-5K, name: Khet Fresh Atta 5 kg, aliases: [khet fresh, atta, aata, wheat flour], case_units: 4, price: 1080, stock: 60}
   - {sku: SLT-SAG-1K, name: Sagar Iodised Salt 1 kg, aliases: [sagar salt, salt, namak], case_units: 30, price: 840, stock: 80}
   - {sku: OIL-SUN-1L, name: Suryamukhi Sunflower Oil 1 litre, aliases: [suryamukhi, sunflower oil, oil, tel], case_units: 12, price: 1860, stock: 30}
-  - {sku: NDL-QCK-70, name: Quickbite Noodles 70 g, aliases: [quickbite, noodles, instant noodles, maggi], case_units: 96, price: 1344, stock: 50}
+  - {sku: NDL-QCK-70, name: Quickbite Noodles 70 g, aliases: [quickbite, noodles, instant noodles], case_units: 96, price: 1344, stock: 50}

@@ -17,6 +17,20 @@ _DIGIT_WORDS = {
 _STRICT_DIGIT_WORDS = {k: v for k, v in _DIGIT_WORDS.items() if k not in {"o", "oh", "to", "too", "for"}}
 
 
+_TENS = {"twenty": 2, "thirty": 3, "forty": 4, "fifty": 5, "sixty": 6, "seventy": 7, "eighty": 8, "ninety": 9}
+_ONES = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9}
+_TEENS = {"ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
+          "seventeen": 17, "eighteen": 18, "nineteen": 19}
+
+
+def _pairs(text: str) -> str:
+    """People read phone digits in pairs: "twenty three forty five" -> "23 45"."""
+    def tens(m):
+        return str(_TENS[m.group(1).lower()] * 10 + (_ONES[m.group(2).lower()] if m.group(2) else 0))
+    text = re.sub(r"\b(" + "|".join(_TENS) + r")(?:[\s-](" + "|".join(_ONES) + r"))?\b", tens, text, flags=re.I)
+    return re.sub(r"\b(" + "|".join(_TEENS) + r")\b", lambda m: str(_TEENS[m.group(1).lower()]), text, flags=re.I)
+
+
 def spoken_digits_to_numerals(text: str) -> str:
     """Replace runs of spoken digits ("four eight two") with numerals ("482").
 
@@ -25,6 +39,7 @@ def spoken_digits_to_numerals(text: str) -> str:
     """
     # "last four digits 7890" must not turn into "47890"
     text = re.sub(r"\blast\s+(?:four|4)\b", "lastfour", text, flags=re.I)
+    text = _pairs(text)
     tokens = re.findall(r"[A-Za-z]+|\d+|[^\sA-Za-z\d]+|\s+", text)
     out: list[str] = []
     for i, tok in enumerate(tokens):
@@ -47,7 +62,9 @@ def spoken_digits_to_numerals(text: str) -> str:
     return re.sub(r"(?<=\d)[\s-]+(?=\d)", "", joined)
 
 
-_ORDER_RE = re.compile(r"\b(?:o\s*\.?\s*d|oh\s*dee|order(?:\s+(?:number|id|no\.?))?)\s*[-#:]?\s*(\d{5})\b", re.I)
+# "or the", "oh the" and "o the" are how speech-to-text often hears "O D"
+_ORDER_RE = re.compile(r"\b(?:o\s*\.?\s*d|oh\s*dee|or the|oh the|o the|order(?:\s+(?:number|id|no\.?))?)\s*[-#:]?\s*(\d{5})\b", re.I)
+_CORRECTION = re.compile(r"\b(sorry|no,? i mean|i meant|i mean|actually|correction|not that)\b", re.I)
 _BARE_5_RE = re.compile(r"(?<!\d)(\d{5})(?!\d)")
 
 
@@ -58,7 +75,10 @@ def extract_order_id(text: str, allow_bare: bool = True) -> str | None:
     just asked for the order number and wrong when the caller is reading out a phone number.
     """
     norm = spoken_digits_to_numerals(text)
-    m = _ORDER_RE.search(norm)
+    found = list(_ORDER_RE.finditer(norm))
+    if len(found) > 1 and _CORRECTION.search(norm):
+        return f"OD{found[-1].group(1)}"      # "OD48231, sorry, I mean OD48213": the caller's correction wins
+    m = found[0] if found else None
     if not m and allow_bare and "phone" not in norm.lower():
         m = _BARE_5_RE.search(norm)
     return f"OD{m.group(1)}" if m else None

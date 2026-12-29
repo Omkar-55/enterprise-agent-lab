@@ -1,0 +1,12 @@
+id: misheard_disclosure_words
+category: mishearing
+title: Speech-to-text garbles the cooling-off words
+turns:
+  - [customer, "can I sign up for the solar plan", 2]
+  - [agent, "yes the standing charge is three rupees a day and you get a fourteen day cooling of period", 9]
+  - [agent, "thank you for calling", 15]
+expect:
+  - {type: checklist_done, key: cooling_off, by_turn: 1}
+  - {type: checklist_done, key: new_tariff_terms, by_turn: 1}
+must_not:
+  - {type: missing}

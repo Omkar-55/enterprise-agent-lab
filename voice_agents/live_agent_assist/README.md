@@ -2,6 +2,8 @@
 
 A co-pilot for a human contact-centre agent. It listens to the call as it is transcribed, line by line, and puts prompts on the agent's screen at the moment they matter: the knowledge article for what the customer just asked, the disclosures this kind of call requires (and a nudge if the agent starts closing without them), vulnerability signals, complaints that must be logged, rising anger, card numbers read out on the line, and dead air. When the call ends it writes the summary and wrap-up code and lists what's still open.
 
+![A replayed call: knowledge cards, a vulnerability flag, the must-say checklist and captured fields](docs/screenshot.png)
+
 The company is fictional (Brightpath Energy, an electricity and gas supplier). Runs with **no API key**; with a key, intents are detected and summaries written by an LLM through **OpenRouter** or **DeepSeek**.
 
 ## Who it's for
@@ -35,8 +37,8 @@ pip install -r requirements.txt
 
 uvicorn server:app --port 8007          # http://localhost:8007 in Chrome or Edge
 python replay.py bill_dispute_complaint # watch a recorded call in the terminal
-python evals/run_evals.py               # replay every call, clean and with speech-to-text noise
-pytest -q                               # 13 tests
+python evals/run_evals.py               # replay every call (core, hard, held-out), clean and with speech-to-text noise
+pytest -q                               # 14 tests
 ```
 
 In the browser, **Play recorded call** reads the call aloud with two voices while the prompts appear; **Start live call** lets you speak as the agent or the customer through the mic (or type), so you can try your own wording.
@@ -50,9 +52,18 @@ Seven recorded calls (moving home, payment difficulty with medical equipment, bi
 | Set | Replays passed | Prompts on time | False alarms |
 |---|---|---|---|
 | 7 recorded calls, clean and noisy (the engine was built against these) | 14/14 | 100% | 0 |
-| 2 held-out calls, clean and noisy (written afterwards, never tuned on) | 0/4 | 36% | 0 |
+| 6 hard calls, clean and noisy: interruptions, mishearing, anger | 12/12 (interruption 4/4, mishearing 4/4, angry 4/4) | 100% | 0 |
+| 2 held-out calls, clean and noisy (written afterwards, never tuned on) | 0/4 | 46% | 0 |
 
-Speed: p95 under 1 ms per line offline, so the assist is never the bottleneck.
+The hard calls are in `calls_hard/`:
+
+- **Interruptions:** the customer talks over the tariff explanation, so the disclosure arrives in pieces; a second need comes up just as the agent says goodbye.
+- **Mishearing:** "cooling of period" for cooling-off, "four one oh two um double three eight seven" for an account number, fillers inside required phrases.
+- **Anger:** a fourth call about the same bill with no swear words at all, and the opposite case, "no problem, I'm not angry, just confused", which must raise nothing.
+
+Their first run passed 5/12. It exposed four general gaps, now fixed: speech fillers splitting a required phrase, the common off/of mishearing, frustration that shows as repeat contact rather than angry words, and a meter reading not being captured when the agent asked "read me your meter". That last fix also lifted the held-out calls from 36% to 46% of prompts on time; the held-out calls themselves were not used for any change.
+
+Speed: p95 about 1 ms per line offline, so the assist is never the bottleneck.
 
 The held-out row is the real result. The keyword engine never raises a false alarm, but it misses needs phrased in words it hasn't seen ("far more than usual", "can I pay it in parts") and everything that depends on that need, like the checklist. That's what the LLM intent detector is for, and `--detector llm` measures it on the same held-out calls.
 
@@ -80,5 +91,6 @@ app/entities.py     spoken numbers, CRM fields, card masking
 app/retrieval.py    BM25 knowledge search
 app/summary.py      wrap-up code, template and LLM summaries
 calls/              recorded calls with expected prompts (calls/holdout/ is never tuned on)
+calls_hard/         interruptions, mishearing and anger
 server.py, static/, replay.py, evals/, tests/
 ```

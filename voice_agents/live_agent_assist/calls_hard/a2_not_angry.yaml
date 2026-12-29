@@ -1,0 +1,15 @@
+id: polite_negatives_are_not_anger
+category: angry
+title: Negative words that aren't anger
+turns:
+  - [customer, "no problem at all, I'm not angry, just confused about the estimate", 2]
+  - [agent, "No worries. Could you read me your meter?", 8]
+  - [customer, "not bad, it's 45218", 14]
+  - [agent, "Thanks, I'll correct it. Anything else?", 20]
+  - [customer, "no that's all, thanks, you were helpful", 26]
+expect:
+  - {type: intent, key: bill_dispute, by_turn: 0}
+  - {type: field, key: meter_reading, by_turn: 2}
+must_not:
+  - {type: escalation}
+  - {type: complaint}

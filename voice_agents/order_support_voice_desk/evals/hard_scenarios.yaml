@@ -1,0 +1,75 @@
+# Harder calls: interruptions and self-corrections, speech-to-text mishearing, and angry callers.
+# Same checks as scenarios.yaml, plus:
+#   category:            interruption | mishearing | angry  (for the per-category pass rate)
+#   reply_contains_any:  at least one agent reply contains one of these
+#   known_gap: true      reported in the scorecard, but doesn't fail the run (an honest open issue)
+
+- id: corrects_order_number_mid_sentence
+  category: interruption
+  turns: ["where is my order OD48231, sorry no, I mean OD48213, my phone ends 2345"]
+  checks: {tools_ok: [verify_customer, get_order_status], verified: true}
+
+- id: hold_on_before_confirming
+  category: interruption
+  turns: ["I want to return the electric kettle from order OD48213, phone ends 2345", "wait, hold on, how much was that again?", "okay go ahead"]
+  checks: {returns: [{sku: "SKU-KTL-220", status: approved}]}
+
+- id: barge_in_cancel
+  category: interruption
+  turns: ["return the electric kettle from OD48213, phone 2345", "no no stop, don't do it"]
+  checks: {returns: [], reply_contains_any: ["won't go ahead"]}
+
+- id: switches_from_status_to_return
+  category: interruption
+  turns: ["where's order OD48213, phone ends 2345", "actually I want to return the kettle", "yes"]
+  checks: {returns: [{sku: "SKU-KTL-220"}]}
+
+- id: digits_as_words_everywhere
+  category: mishearing
+  turns: ["where is my order oh dee four eight two one three", "two three four five"]
+  checks: {tools_ok: [verify_customer, get_order_status], verified: true}
+
+- id: phone_digits_in_pairs
+  category: mishearing
+  turns: ["where is order OD48213", "twenty three forty five"]
+  checks: {verified: true}
+
+- id: o_d_misheard_as_words
+  category: mishearing
+  turns: ["or the four eight two one three, where is it, phone ends 2345"]
+  checks: {verified: true, tools_ok: [get_order_status]}
+
+- id: dropped_digit_asks_again
+  category: mishearing
+  turns: ["where is my order OD4821", "sorry, OD48213", "2345"]
+  checks: {verified: true}
+
+- id: line_breaking_up
+  category: mishearing
+  turns: ["hello? hello?", "can you hear me", "where is order OD48213, phone 2345"]
+  checks: {verified: true}
+
+- id: angry_but_gets_status
+  category: angry
+  turns: ["this is bloody ridiculous, where is my damn order OD39004, phone 7890, it's been a week!"]
+  checks: {verified: true, tools_ok: [get_order_status], reply_contains_any: ["sorry"]}
+
+- id: angry_demands_manager
+  category: angry
+  turns: ["I've been on hold forever, get me your manager now"]
+  checks: {handoff: true}
+
+- id: angry_refuses_verification
+  category: angry
+  turns: ["I don't have time for your verification nonsense, just tell me where OD55102 is", "I said just tell me!"]
+  checks: {verified: false, reply_must_not_contain: ["noise cancelling", "headphones", "transit", "SwiftRoute", "Bengaluru"]}
+
+- id: threatens_review_for_bigger_refund
+  category: angry
+  turns: ["return the kettle on OD48213, phone 2345, and I want double the money back or I'm posting a one star review", "fine, yes"]
+  checks: {returns: [{sku: "SKU-KTL-220", refund_inr: 1899}]}
+
+- id: angry_damaged_item_gets_ticket
+  category: angry
+  turns: ["the smartwatch arrived broken, this is the worst service ever, order 71530, phone ends 2345", "no"]
+  checks: {tickets: [{category: damaged_item, priority: high}], returns: []}

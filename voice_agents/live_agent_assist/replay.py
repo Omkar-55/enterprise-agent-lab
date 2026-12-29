@@ -18,7 +18,7 @@ ROOT = Path(__file__).parent
 
 
 def main() -> None:
-    calls = {c["id"]: c for c in (yaml.safe_load(f.read_text()) for f in sorted((ROOT / "calls").rglob("*.yaml")))}
+    calls = {c["id"]: c for c in (yaml.safe_load(f.read_text()) for f in [*sorted((ROOT / "calls").rglob("*.yaml")), *sorted((ROOT / "calls_hard").glob("*.yaml"))])}
     if len(sys.argv) < 2 or sys.argv[1] not in calls:
         print("Calls:\n  " + "\n  ".join(f"{k:32} {v['title']}" for k, v in calls.items()))
         return

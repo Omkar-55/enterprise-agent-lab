@@ -217,7 +217,7 @@ class Router:
                     s.decisions.append({"heard": text, "action": "self_serve_contained", "self_serve": "router_reboot"})
                     return "Glad that sorted it. If it slows down again, just call back. Thanks for calling."
                 s.decisions.append({"heard": text, "action": "self_serve_failed", "self_serve": "router_reboot"})
-                return "Thanks for trying that. " + self._route(s, "slow_internet", "Reboot didn't fix slow speed")
+                return self._route(s, "slow_internet", "Reboot didn't fix slow speed")
         s.self_serve = None
         return self._route(s, s.intent or "speak_to_agent", "Self-service ended")
 

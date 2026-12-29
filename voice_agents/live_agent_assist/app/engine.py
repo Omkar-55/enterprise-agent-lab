@@ -30,13 +30,26 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAYBOOK = yaml.safe_load((ROOT / "playbook.yaml").read_text())
 _CLOSING = re.compile(r"\b(anything else|is there anything|have a (good|great|nice) (day|evening)|thank you for calling|thanks for calling|goodbye|bye now)\b", re.I)
 _COMPLAINT_LOGGED = re.compile(r"\b(complaint reference|logged (a|your|the) complaint|raised a complaint|cmp-\d{4}-\d{3,4})\b", re.I)
+_FILLER = re.compile(r"\b(um+|uh+|erm*|hmm+|you know)\b", re.I)
+_LIKE_KEEP = {"would", "i'd", "feel", "look", "looks", "sound", "sounds", "smell", "smells", "just", "you'd", "we'd"}
+
+
+def strip_fillers(text: str) -> str:
+    """Speech fillers out before phrase matching: "14 days um to cancel" still counts as said."""
+    words = _FILLER.sub(" ", text).split()
+    out = [w for i, w in enumerate(words) if not (w.lower() == "like" and (i == 0 or words[i - 1].lower() not in _LIKE_KEEP))]
+    return " ".join(out)
 _QUESTION = re.compile(r"\?|^(how|what|when|why|can|will|do|does|is|are)\b", re.I)
+
+
+_GAP = r"\s+(?:(?:um|uh|er|so|like|you know|i mean)\s+)?"   # a speech filler may sit between a phrase's words
 
 
 def _has(text: str, phrases: list[str]) -> str | None:
     t = text.lower().replace("’", "'")
     for p in phrases:
-        if re.search(rf"(?<![\w']){re.escape(p.lower())}(?![\w'])", t):
+        pat = _GAP.join(re.escape(w) for w in p.lower().split())
+        if re.search(rf"(?<![\w']){pat}(?![\w'])", t):
             return p
     return None
 
@@ -143,10 +156,11 @@ class AssistEngine:
             emit("pii", "card_number", f"{who} a card number. It's masked in the record. Don't take card details on this line; send the secure payment link.")
         s.transcript.append({"turn": s.turn, "speaker": speaker, "text": stored, "t": t})
 
+        clean = strip_fillers(stored)
         if speaker == "customer":
-            self._customer(s, stored, emit)
+            self._customer(s, clean, emit)
         else:
-            self._agent(s, stored, emit)
+            self._agent(s, clean, emit)
         return ev
 
     # ---------------------------------------------------------------- customer side
@@ -206,6 +220,7 @@ class AssistEngine:
         joined = " ".join(words)
         neg = sum(1 for w in self.pb["sentiment"]["negative"] if re.search(rf"\b{re.escape(w)}\b", joined))
         pos = sum(1 for w in self.pb["sentiment"]["positive"] if re.search(rf"\b{re.escape(w)}\b", joined))
+        neg += sum(1 for pat in self.pb["sentiment"].get("negative_patterns", []) if re.search(rf"\b{pat}\b", joined))
         return round((pos - neg) / max(1, pos + neg), 2) if pos + neg else 0.0
 
     # ---------------------------------------------------------------- agent side
@@ -218,7 +233,7 @@ class AssistEngine:
             s.complaint = "logged"
             emit("complaint_logged", "log_complaint", "Complaint logged on the call.")
         low = text.lower()
-        s.asked = ("account_number" if "account number" in low else "meter_reading" if re.search(r"\bmeter reading|\breading\b", low)
+        s.asked = ("account_number" if "account number" in low else "meter_reading" if re.search(r"\bmeter\b|\breading\b", low)
                    else "new_pin" if "pin code" in low else "affordable_amount" if "afford" in low else None)
         for k, v in extract(text, s.today).items():   # the agent often repeats identifiers back; prices it quotes are not fields
             if k in ("account_number", "meter_reading", "new_pin", "move_date") and k not in s.fields:

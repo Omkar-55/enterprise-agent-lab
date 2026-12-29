@@ -2,6 +2,8 @@
 
 A phone ordering line for an FMCG distributor's shop-owner customers. A kirana owner calls between customers and says "do peti chai patti aur paanch peti namak, and 30 packets of noodles". The agent splits that into line items, matches nicknames and Hindi words to the catalogue, rounds packets up to cases, asks when a brand name could mean two products, applies schemes, checks stock and credit, reads the order back and places it only on a clear yes.
 
+![A Hinglish order for two cases of tea and five of salt, priced against the cart and placed after a read-back](docs/screenshot.png)
+
 All brands are invented. Runs with **no API key** (offline brain), or with any tool-calling LLM through **OpenRouter** or **DeepSeek**.
 
 ## Who it's for

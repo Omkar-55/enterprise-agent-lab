@@ -1,0 +1,18 @@
+id: new_need_at_closing
+category: interruption
+title: Customer interrupts the goodbye with a second need
+turns:
+  - [customer, "the lights are off in my flat, pin 560066", 2]
+  - [agent, "There's planned work in 560066 until 3 pm. Please stay away from fallen wires if you see any.", 9]
+  - [agent, "Is there anything else", 14]
+  - [customer, "wait, one more thing, I'm moving out on the 20th of January", 15]
+  - [agent, "No problem. Please send us a final meter reading on the day you move.", 22]
+  - [agent, "Anything else I can help with?", 30]
+expect:
+  - {type: intent, key: outage, by_turn: 0}
+  - {type: intent, key: move_home, by_turn: 3}
+  - {type: field, key: move_date, by_turn: 3}
+  - {type: missing, key: new_tariff_terms, by_turn: 5}
+must_not:
+  - {type: missing, key: final_reading}
+  - {type: missing, key: safety_advice}

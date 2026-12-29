@@ -2,6 +2,8 @@
 
 A first-round phone screen for high-volume hiring (delivery associates, warehouse pickers). The agent calls an applicant, asks the same approved questions every applicant for that role gets, understands spoken answers ("one and a half years", "after two weeks", "I stay in Marathahalli"), answers their questions about pay and shifts from the job requisition only, and books an interview with a recruiter if they qualify. A recruiter makes every decision; the agent collects structured answers.
 
+![A candidate moved from delivery to warehouse after a licence knockout; volunteered family details are not recorded](docs/screenshot.png)
+
 Fairness is built into the code, not left to the prompt: the agent can only ask questions from the bank, in order; anything a candidate volunteers about family, pregnancy, religion, caste, health or exact age is dropped before it is stored or scored; and every line the agent is about to say is checked, so a protected question is blocked even if an LLM writes one.
 
 Everything is fictional (Veloxa Logistics, its roles and candidates). Runs with **no API key** (offline brain), or with any tool-calling LLM through **OpenRouter** or **DeepSeek**.

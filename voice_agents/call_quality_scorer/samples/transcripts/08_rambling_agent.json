@@ -21,7 +21,7 @@
     },
     {
       "speaker": "agent",
-      "text": "Thanks Priya, you're verified. So the way our delivery system works is that once a package leaves the warehouse it goes to a regional hub and then to a last mile partner, in your case BlueDart, and they scan it at each step, and the final scan shows the package was delivered on December 24 to your address, and the delivery partner usually leaves it with security if nobody answers, which is what seems to have happened here, so you may want to check with your building security desk."
+      "text": "Thanks Priya, you're verified. So the way our delivery system works is that once a package leaves the warehouse it goes to a regional hub and then to a last mile partner, in your case SwiftRoute, and they scan it at each step, and the final scan shows the package was delivered on December 24 to your address, and the delivery partner usually leaves it with security if nobody answers, which is what seems to have happened here, so you may want to check with your building security desk."
     },
     {
       "speaker": "customer",

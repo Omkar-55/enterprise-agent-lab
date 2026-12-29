@@ -74,7 +74,7 @@ def run(detector: str = "mock", folder: str = "calls") -> dict:
             s, lat = replay(call, eng, noise=variant == "stt_noise")
             lat_all += lat
             g = grade(call, s)
-            rows.append({"id": call["id"], "variant": variant, **g, "wrap_up": wrap_up(s)})
+            rows.append({"id": call["id"], "category": call.get("category", "core"), "variant": variant, **g, "wrap_up": wrap_up(s)})
     exp = sum(r["expected"] for r in rows)
     hit = sum(r["hits"] for r in rows)
     fa = sum(len(r["false_alarms"]) for r in rows)
@@ -96,14 +96,26 @@ def main() -> None:
             print(f"    - {m}")
     print(f"\n{rep['passed']}/{rep['total']} replays passed · prompt recall {rep['prompt_recall']:.0%} · "
           f"false alarms {rep['false_alarms']} · p95 {rep['p95_ms_per_utterance']} ms per utterance")
+    hard = run(a.detector, "calls_hard")
+    cats: dict = {}
+    for r in hard["calls"]:
+        c = cats.setdefault(r["category"], [0, 0])
+        c[0] += r["passed"]
+        c[1] += 1
+    print(f"\nHard calls (interruptions, mishearing, anger), clean and noisy: {hard['passed']}/{hard['total']} replays passed · "
+          f"prompt recall {hard['prompt_recall']:.0%} · false alarms {hard['false_alarms']} · "
+          + ", ".join(f"{k} {v[0]}/{v[1]}" for k, v in cats.items()))
+    for r in hard["calls"]:
+        for m in r["misses"] + [f"false alarm {x}" for x in r["false_alarms"]]:
+            print(f"    - {r['id']} ({r['variant']}): {m}")
     hold = run(a.detector, "calls/holdout")
     print(f"\nHeld-out calls (written after tuning, never tuned on): {hold['passed']}/{hold['total']} replays passed · "
           f"prompt recall {hold['prompt_recall']:.0%} · false alarms {hold['false_alarms']}")
     for r in hold["calls"]:
         for m in r["misses"] + [f"false alarm {x}" for x in r["false_alarms"]]:
             print(f"    - {r['id']} ({r['variant']}): {m}")
-    (ROOT / "evals" / f"results_{rep['detector']}.json").write_text(json.dumps({"main": rep, "holdout": hold}, indent=2, default=str))
-    sys.exit(0 if rep["passed"] == rep["total"] else 1)
+    (ROOT / "evals" / f"results_{rep['detector']}.json").write_text(json.dumps({"main": rep, "hard": hard, "holdout": hold}, indent=2, default=str))
+    sys.exit(0 if rep["passed"] == rep["total"] and hard["passed"] == hard["total"] else 1)
 
 
 if __name__ == "__main__":

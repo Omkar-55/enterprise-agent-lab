@@ -2,6 +2,8 @@
 
 "Press 1 for billing, press 2 for…" replaced by "In a few words, what are you calling about?". The router classifies what the caller says, asks a short either/or question when it isn't sure, finishes simple jobs itself (outage check, router reboot), sends safety reports straight to an emergency team, and gives every human agent a handoff with everything the caller already said.
 
+![A slow-internet call: intent scores, a router reboot that didn't help, and the handoff the human agent sees](docs/screenshot.png)
+
 Built for a fictional broadband and mobile provider, LinkWave. Runs offline with a tiny naive Bayes classifier trained only on the examples in `taxonomy.yaml`, or with an LLM classifier through OpenRouter or DeepSeek.
 
 ## Who it's for

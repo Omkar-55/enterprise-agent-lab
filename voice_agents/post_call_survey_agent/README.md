@@ -2,6 +2,8 @@
 
 An outbound feedback call after an appliance repair visit, and the analysis that turns a month of those calls into actions. The agent checks it's talking to the right person, asks three questions, understands spoken answers ("eight out of ten", "aath", "seven or eight", "partly"), codes the customer's reason, and offers a callback from the team that owns the problem. A gas smell or sparks skips the survey and opens an urgent safety ticket.
 
+![A detractor survey: spoken scores, reason codes, and a high-priority callback to the field service supervisor](docs/screenshot.png)
+
 Everything is fictional (Fixwell Appliance Care, its customers and technicians). Runs with **no API key** (offline brain), or with any tool-calling LLM through **OpenRouter** or **DeepSeek**.
 
 ## Who it's for

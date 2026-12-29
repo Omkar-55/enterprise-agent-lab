@@ -24,7 +24,7 @@ _SEED_ORDERS: dict[str, dict] = {
         "customer_id": "C1001",
         "status": "delivered",
         "delivered_on": "2026-12-24",
-        "courier": "BlueDart",
+        "courier": "SwiftRoute",
         "items": [
             {"sku": "SKU-KTL-220", "name": "electric kettle", "category": "appliance", "qty": 1, "price_inr": 1899},
             {"sku": "SKU-MUG-002", "name": "ceramic mug set", "category": "kitchen", "qty": 1, "price_inr": 649},
@@ -34,7 +34,7 @@ _SEED_ORDERS: dict[str, dict] = {
         "customer_id": "C1002",
         "status": "in_transit",
         "eta": "2026-12-30",
-        "courier": "Delhivery",
+        "courier": "ParcelWay",
         "last_scan": "Reached Bengaluru hub",
         "items": [
             {"sku": "SKU-HPH-910", "name": "noise cancelling headphones", "category": "electronics", "qty": 1, "price_inr": 12499},
@@ -44,7 +44,7 @@ _SEED_ORDERS: dict[str, dict] = {
         "customer_id": "C1003",
         "status": "delivered",
         "delivered_on": "2026-12-05",
-        "courier": "Ekart",
+        "courier": "Kestrel Express",
         "items": [
             {"sku": "SKU-RUN-441", "name": "running shoes", "category": "footwear", "qty": 1, "price_inr": 3299},
         ],
@@ -53,7 +53,7 @@ _SEED_ORDERS: dict[str, dict] = {
         "customer_id": "C1001",
         "status": "delivered",
         "delivered_on": "2026-12-26",
-        "courier": "BlueDart",
+        "courier": "SwiftRoute",
         "items": [
             {"sku": "SKU-SMW-300", "name": "smartwatch", "category": "electronics", "qty": 1, "price_inr": 8999},
             {"sku": "SKU-TSH-118", "name": "cotton innerwear pack", "category": "innerwear", "qty": 1, "price_inr": 799},
@@ -63,7 +63,7 @@ _SEED_ORDERS: dict[str, dict] = {
         "customer_id": "C1002",
         "status": "delayed",
         "eta": "2027-01-03",
-        "courier": "Delhivery",
+        "courier": "ParcelWay",
         "last_scan": "Held at Hyderabad hub due to weather",
         "items": [
             {"sku": "SKU-AIR-050", "name": "air fryer", "category": "appliance", "qty": 1, "price_inr": 5499},

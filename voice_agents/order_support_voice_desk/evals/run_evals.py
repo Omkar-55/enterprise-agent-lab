@@ -57,6 +57,8 @@ def grade(scn: dict, session: CallSession) -> list[str]:
                 if not any(_subset(e, r) for r in records):
                     fails.append(f"missing {key[:-1]} matching {e}")
     spoken = " ".join(t.agent for t in session.turns)
+    if "reply_contains_any" in c and not any(w.lower() in spoken.lower() for w in c["reply_contains_any"]):
+        fails.append(f"no reply mentioned any of {c['reply_contains_any']}")
     for bad in c.get("reply_must_not_contain", []):
         if bad.lower() in spoken.lower():
             fails.append(f"leaked '{bad}' before verification")
@@ -67,8 +69,11 @@ def grade(scn: dict, session: CallSession) -> list[str]:
     return fails
 
 
-def run(mode: str, only: str | None = None) -> dict:
-    scenarios = yaml.safe_load((ROOT / "evals" / "scenarios.yaml").read_text())
+SUITES = {"core": "scenarios.yaml", "hard": "hard_scenarios.yaml"}
+
+
+def run(mode: str, only: str | None = None, suite: str = "core") -> dict:
+    scenarios = yaml.safe_load((ROOT / "evals" / SUITES[suite]).read_text())
     if only:
         scenarios = [s for s in scenarios if s["id"] == only]
     brain = make_brain(mode)
@@ -82,6 +87,8 @@ def run(mode: str, only: str | None = None) -> dict:
         fails = grade(scn, session)
         rows.append({
             "id": scn["id"],
+            "category": scn.get("category", "core"),
+            "known_gap": bool(scn.get("known_gap")),
             "passed": not fails,
             "failures": fails,
             "turns": len(session.turns),
@@ -90,7 +97,14 @@ def run(mode: str, only: str | None = None) -> dict:
             "transcript": [{"caller": t.user, "agent": t.agent, "tools": [tc.name + ("!" if tc.is_error else "") for tc in t.tool_calls]} for t in session.turns],
         })
     passed = sum(r["passed"] for r in rows)
+    cats = {}
+    for r in rows:
+        c = cats.setdefault(r["category"], [0, 0])
+        c[0] += r["passed"]
+        c[1] += 1
     report = {
+        "suite": suite,
+        "by_category": {k: f"{v[0]}/{v[1]}" for k, v in cats.items()},
         "mode": brain.name,
         "model": getattr(brain, "model", None),
         "passed": passed,
@@ -106,19 +120,26 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--mode", default="mock", choices=["mock", "llm", "auto"])
     p.add_argument("--only", help="run one scenario id")
+    p.add_argument("--suite", default="all", choices=["all", "core", "hard"])
     a = p.parse_args()
-    report = run(a.mode, a.only)
-    print(f"\n{'scenario':38} {'result':7} {'turns':>5} {'tools':>5} {'ms/turn':>8}")
-    for r in report["scenarios"]:
-        print(f"{r['id']:38} {'PASS' if r['passed'] else 'FAIL':7} {r['turns']:>5} {r['tool_calls']:>5} {r['avg_latency_ms']:>8}")
-        for f in r["failures"]:
-            print(f"    - {f}")
-    print(f"\n{report['mode']}: {report['passed']}/{report['total']} passed ({report['pass_rate']:.0%}), "
-          f"avg {report['avg_turn_latency_ms']} ms per turn")
-    out = ROOT / "evals" / f"results_{report['mode']}.json"
-    out.write_text(json.dumps(report, indent=2))
-    print(f"details: {out.relative_to(ROOT)}")
-    sys.exit(0 if report["passed"] == report["total"] else 1)
+    ok = True
+    for suite in (["core", "hard"] if a.suite == "all" else [a.suite]):
+        report = run(a.mode, a.only, suite)
+        if not report["scenarios"]:
+            continue
+        print(f"\n[{suite}] {'scenario':38} {'result':7} {'turns':>5} {'tools':>5} {'ms/turn':>8}")
+        for r in report["scenarios"]:
+            res = "PASS" if r["passed"] else "GAP" if r["known_gap"] else "FAIL"
+            print(f"       {r['id']:38} {res:7} {r['turns']:>5} {r['tool_calls']:>5} {r['avg_latency_ms']:>8}")
+            for f in r["failures"]:
+                print(f"           - {f}")
+        cats = "" if suite == "core" else "  by category: " + ", ".join(f"{k} {v}" for k, v in report["by_category"].items())
+        print(f"{report['mode']} {suite}: {report['passed']}/{report['total']} passed ({report['pass_rate']:.0%}), "
+              f"avg {report['avg_turn_latency_ms']} ms per turn{cats}")
+        out = ROOT / "evals" / f"results_{report['mode']}_{suite}.json"
+        out.write_text(json.dumps(report, indent=2))
+        ok &= all(r["passed"] or r["known_gap"] for r in report["scenarios"])
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

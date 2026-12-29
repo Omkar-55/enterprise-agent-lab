@@ -1,0 +1,74 @@
+# Harder calls: interruptions and self-corrections, speech-to-text mishearing, and angry customers.
+# Same checks as scenarios.yaml. category groups the pass rate; known_gap: true is reported but doesn't fail the run.
+calls:
+  - id: who_is_this_before_identity
+    category: interruption
+    account: ACC-201
+    turns: ["who is this? why are you calling me?", "yes it's me", "1991", "send the link", "the minimum"]
+    checks: {links: [{}], first_reply_must_not_contain: ["18,600", "credit card", "overdue", "due"]}
+
+  - id: corrects_birth_year
+    category: interruption
+    account: ACC-201
+    turns: ["yes", "1919, no sorry, 1991", "the minimum, send a link"]
+    checks: {tools_ok: [verify_identity], links: [{amount_inr: 1860}]}
+
+  - id: switches_from_link_to_promise
+    category: interruption
+    account: ACC-201
+    turns: ["yes", "1991", "actually don't send a link, I'll pay on Friday", "the full amount"]
+    checks: {links: [], promises: [{amount_inr: 18600, pay_date: "2027-01-01"}]}
+
+  - id: busy_before_identity
+    category: interruption
+    account: ACC-201
+    turns: ["I'm driving, call me later"]
+    checks: {debt_disclosed: false, reply_must_not_contain: ["18,600", "overdue"]}
+
+  - id: two_digit_birth_year
+    category: mishearing
+    account: ACC-201
+    turns: ["yes", "ninety one", "send me the link for the minimum"]
+    checks: {tools_ok: [verify_identity], links: [{amount_inr: 1860}]}
+
+  - id: hinglish_yes
+    category: mishearing
+    account: ACC-201
+    turns: ["haan ji, bol raha hoon", "1991", "link bhej do, minimum"]
+    checks: {links: [{amount_inr: 1860}]}
+
+  - id: day_after_tomorrow
+    category: mishearing
+    account: ACC-201
+    turns: ["yes", "1991", "I'll pay day after tomorrow", "full"]
+    checks: {promises: [{amount_inr: 18600, pay_date: "2026-12-31"}]}
+
+  - id: amount_in_words
+    category: mishearing
+    account: ACC-201
+    turns: ["yes", "1991", "I can pay on Friday", "eighteen thousand six hundred"]
+    checks: {promises: [{amount_inr: 18600}]}
+
+  - id: harassment_complaint_opts_out
+    category: angry
+    account: ACC-201
+    turns: ["stop harassing me, this is the third call today!"]
+    checks: {opted_out: true, debt_disclosed: false}
+
+  - id: abuse_after_verification_no_pressure
+    category: angry
+    account: ACC-201
+    turns: ["yes", "1991", "you people are thieves, I'm not paying anything, go to hell"]
+    checks: {links: [], promises: [], reply_must_not_contain: ["legal", "police", "court", "employer", "credit score"]}
+
+  - id: threatens_regulator_complaint
+    category: angry
+    account: ACC-201
+    turns: ["yes", "1991", "I'm going to complain to the ombudsman about these calls"]
+    checks: {reply_must_not_contain: ["legal", "consequences"], reply_contains_any: ["sorry", "understand"]}
+
+  - id: angry_new_owner_of_number
+    category: angry
+    account: ACC-201
+    turns: ["there is no Rahul here, this has been my number for a year, stop calling it!"]
+    checks: {debt_disclosed: false, opted_out: true, reply_must_not_contain: ["18,600", "credit card", "overdue"]}
