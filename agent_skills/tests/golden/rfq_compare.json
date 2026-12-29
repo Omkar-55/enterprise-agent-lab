@@ -1,0 +1,208 @@
+{
+  "as_of": "2026-12-29",
+  "base_currency": "INR",
+  "recommendation": {
+    "award_to": "Apex Industrial Supply",
+    "effective_cost": 278000.0,
+    "landed_cost": 278000.0
+  },
+  "split_award": {
+    "suppliers": [
+      "Apex Industrial Supply",
+      "Metro Hygiene Co"
+    ],
+    "landed_cost": 274500.0,
+    "saving_vs_single_award": 3500.0,
+    "per_item": {
+      "SAFE-01": {
+        "supplier": "Apex Industrial Supply",
+        "line_cost": 118000.0
+      },
+      "SAFE-02": {
+        "supplier": "Apex Industrial Supply",
+        "line_cost": 42500.0
+      },
+      "SAFE-03": {
+        "supplier": "Apex Industrial Supply",
+        "line_cost": 66000.0
+      },
+      "CLEAN-01": {
+        "supplier": "Metro Hygiene Co",
+        "line_cost": 37000.0
+      }
+    },
+    "note": "a split award pays each supplier's freight and adds a purchase order to manage"
+  },
+  "suppliers": [
+    {
+      "supplier": "Apex Industrial Supply",
+      "currency": "INR",
+      "goods": 268500.0,
+      "freight": 9500.0,
+      "landed_cost": 278000.0,
+      "payment_terms_days": 30.0,
+      "payment_terms_value": 0.0,
+      "effective_cost": 278000.0,
+      "lead_time_days": 10.0,
+      "late_for": [],
+      "expired": false,
+      "comparable": true,
+      "not_comparable_because": [],
+      "issues": [],
+      "lines": {
+        "SAFE-01": {
+          "status": "OK",
+          "quote_units": 400.0,
+          "line_cost": 118000.0,
+          "unit_cost_in_rfq_unit": 295.0
+        },
+        "SAFE-02": {
+          "status": "OK",
+          "quote_units": 500.0,
+          "line_cost": 42500.0,
+          "unit_cost_in_rfq_unit": 7.0833
+        },
+        "SAFE-03": {
+          "status": "OK",
+          "quote_units": 400.0,
+          "line_cost": 66000.0,
+          "unit_cost_in_rfq_unit": 165.0
+        },
+        "CLEAN-01": {
+          "status": "OK",
+          "quote_units": 10,
+          "line_cost": 42000.0,
+          "unit_cost_in_rfq_unit": 210.0
+        }
+      },
+      "rank": 1,
+      "vs_best": 0.0
+    },
+    {
+      "supplier": "Shieldwell Safety",
+      "currency": "INR",
+      "goods": 295000.0,
+      "freight": 6000.0,
+      "landed_cost": 301000.0,
+      "payment_terms_days": 45.0,
+      "payment_terms_value": 1484.38,
+      "effective_cost": 299515.62,
+      "lead_time_days": 14.0,
+      "late_for": [],
+      "expired": false,
+      "comparable": true,
+      "not_comparable_because": [],
+      "issues": [],
+      "lines": {
+        "SAFE-01": {
+          "status": "OK",
+          "quote_units": 400.0,
+          "line_cost": 124000.0,
+          "unit_cost_in_rfq_unit": 310.0
+        },
+        "SAFE-02": {
+          "status": "OK",
+          "quote_units": 60,
+          "line_cost": 57000.0,
+          "unit_cost_in_rfq_unit": 9.5
+        },
+        "SAFE-03": {
+          "status": "OK",
+          "quote_units": 400.0,
+          "line_cost": 72000.0,
+          "unit_cost_in_rfq_unit": 180.0
+        },
+        "CLEAN-01": {
+          "status": "OK",
+          "quote_units": 200.0,
+          "line_cost": 42000.0,
+          "unit_cost_in_rfq_unit": 210.0
+        }
+      },
+      "rank": 2,
+      "vs_best": 21515.62
+    },
+    {
+      "supplier": "GlobalGuard Imports",
+      "currency": "USD",
+      "goods": 295200.0,
+      "freight": 28000.0,
+      "landed_cost": 323200.0,
+      "payment_terms_days": 60.0,
+      "payment_terms_value": 3187.73,
+      "effective_cost": 320012.27,
+      "lead_time_days": 35.0,
+      "late_for": [
+        "SAFE-01",
+        "SAFE-02",
+        "SAFE-03",
+        "CLEAN-01"
+      ],
+      "expired": false,
+      "comparable": true,
+      "not_comparable_because": [],
+      "issues": [
+        "SAFE-01: minimum order 500 each, need 400"
+      ],
+      "lines": {
+        "SAFE-01": {
+          "status": "OK",
+          "quote_units": 500.0,
+          "line_cost": 144000.0,
+          "unit_cost_in_rfq_unit": 360.0
+        },
+        "SAFE-02": {
+          "status": "OK",
+          "quote_units": 60,
+          "line_cost": 45600.0,
+          "unit_cost_in_rfq_unit": 7.6
+        },
+        "SAFE-03": {
+          "status": "OK",
+          "quote_units": 400.0,
+          "line_cost": 67200.0,
+          "unit_cost_in_rfq_unit": 168.0
+        },
+        "CLEAN-01": {
+          "status": "OK",
+          "quote_units": 200.0,
+          "line_cost": 38400.0,
+          "unit_cost_in_rfq_unit": 192.0
+        }
+      },
+      "rank": 3,
+      "vs_best": 42012.27
+    },
+    {
+      "supplier": "Metro Hygiene Co",
+      "currency": "INR",
+      "goods": 37000.0,
+      "freight": 1500.0,
+      "landed_cost": 38500.0,
+      "payment_terms_days": 30.0,
+      "payment_terms_value": 0.0,
+      "effective_cost": 38500.0,
+      "lead_time_days": 5.0,
+      "late_for": [],
+      "expired": false,
+      "comparable": false,
+      "not_comparable_because": [
+        "did not quote SAFE-01, SAFE-03",
+        "cannot compare units for SAFE-02"
+      ],
+      "issues": [],
+      "lines": {
+        "CLEAN-01": {
+          "status": "OK",
+          "quote_units": 200.0,
+          "line_cost": 37000.0,
+          "unit_cost_in_rfq_unit": 185.0
+        },
+        "SAFE-02": {
+          "status": "UNCOMPARABLE",
+          "detail": "quoted per 'pair', RFQ asks for 'each'; give a pack size"
+        }
+      }
+    }
+  ]
+}

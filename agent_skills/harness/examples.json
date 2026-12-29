@@ -548,5 +548,19 @@
       "2026-12-29"
     ],
     "exit": 1
+  },
+  {
+    "id": "rfq_compare",
+    "skill": "rfq-bid-comparison",
+    "args": [
+      "scripts/compare_quotes.py",
+      "examples/rfq.csv",
+      "examples/quotes.csv",
+      "--fx",
+      "assets/fx.example.json",
+      "--as-of",
+      "2026-12-29"
+    ],
+    "exit": 0
   }
 ]

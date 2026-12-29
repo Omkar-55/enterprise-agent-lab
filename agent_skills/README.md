@@ -81,7 +81,7 @@ quarter close, and an outage with SLA credits and renewal calls.
 
 ## All skills
 
-35 skills so far, grouped by the team that would use them.
+36 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -95,6 +95,7 @@ quarter close, and an outage with SLA credits and renewal calls.
 | [expense-claim-audit](skills/expense-claim-audit) | Which expense claims to pay, query or reject | Daily limits by grade, per-attendee caps, receipts, non-reimbursable items, pre-approval, late and weekend claims, duplicates and split claims, amount to hold | Wording queries to colleagues, spotting patterns for the controller |
 | [collections-prioritiser](skills/collections-prioritiser) | Who to chase for payment today, and how | Aging buckets, priority by amount x age x risk, broken promises, credit-limit breaches, dispute queue, do-not-contact window, next dunning action | Drafting courteous, factual messages; resolving disputes |
 | [gst-itc-reconciliation](skills/gst-itc-reconciliation) | Input tax credit safe to claim, and suppliers to chase | Match books to GSTR-2B by GSTIN and normalised invoice number, tax-head and value mismatches, GSTIN check digit, claim-window dates | Supplier notes, judging probable matches, when to ask a tax adviser |
+| [rfq-bid-comparison](skills/rfq-bid-comparison) | Which supplier's quote really costs least | Unit and pack conversion, minimum orders, freight, currency, payment-terms value, lead time against need date, quote expiry, split award | Questions to suppliers, whether a split award is worth it, the recommendation |
 
 **Customer and revenue**
 
@@ -147,7 +148,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 445 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 452 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -619,6 +620,14 @@ which. Run them with `python3 harness/heldout_eval.py`.
 
 **Held-out messy inputs:** 7 of 7 on the first run, written before the script was run on them; the same person wrote both, so it is not a blind test. See [heldout/RESULTS.md](skills/gst-itc-reconciliation/heldout/RESULTS.md).
 
+### rfq-bid-comparison
+
+**Before:** four suppliers quote safety gear per piece, per box of 100, per dozen, per pair and in dollars. The buyer picks the lowest number on the sheet.
+
+**After:** every quote is turned into the quantity asked for, with freight, minimum orders and payment terms. On the example, Apex Industrial Supply is cheapest at INR 2,78,000 landed. GlobalGuard looks cheap per piece but misses the need date and lifts helmets to a 500-piece minimum. Metro Hygiene quoted gloves per pair, which the script will not convert without a pack size, so it is listed with the question to ask rather than ranked.
+
+**Held-out messy inputs:** 8 of 8 on the first run, written before the script was run on them; the same person wrote both, so it is not a blind test. See [heldout/RESULTS.md](skills/rfq-bid-comparison/heldout/RESULTS.md).
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -709,7 +718,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (445 tests, no network):** every script on every example
+- **Tested here (452 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
@@ -757,6 +766,7 @@ agent_skills/
 │   ├── feedback-theme-coding/        SKILL.md, scripts/themes.py, references/coding_guide.md, examples/
 │   ├── eval-case-writer/             SKILL.md, scripts/check_eval_set.py, scripts/score_outputs.py, references/, examples/, heldout/
 │   ├── gst-itc-reconciliation/       SKILL.md, scripts/itc_recon.py, references/reading_the_recon.md, assets/recon_policy.json, examples/, heldout/
+│   ├── rfq-bid-comparison/           SKILL.md, scripts/compare_quotes.py, references/bid_review.md, assets/ (policy, example rates), examples/, heldout/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
 ├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, audit-readiness, sales-quarter-close, outage-follow-up
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, trigger_eval.py, trigger_cases.jsonl, heldout_eval.py, examples.json, make_fixtures.py

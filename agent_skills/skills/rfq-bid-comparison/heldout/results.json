@@ -1,0 +1,150 @@
+{
+  "round1": [
+    {
+      "id": "grams_vs_kg",
+      "what": "One supplier quotes per gram, the other per kg",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "recommendation.award_to eq \"Alpha Traders\"",
+          "ok": true,
+          "got": "Alpha Traders"
+        },
+        {
+          "check": "suppliers[supplier=Alpha Traders].landed_cost eq 15000",
+          "ok": true,
+          "got": 15000.0
+        }
+      ]
+    },
+    {
+      "id": "per_pair",
+      "what": "Gloves asked for each, quoted per pair with no pack size",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "suppliers[0].comparable eq false",
+          "ok": true,
+          "got": false
+        },
+        {
+          "check": "recommendation eq null",
+          "ok": true,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "expired",
+      "what": "The cheaper quote expired before the as-of date",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "recommendation.award_to eq \"Fresh Quote Co\"",
+          "ok": true,
+          "got": "Fresh Quote Co"
+        },
+        {
+          "check": "suppliers[supplier=Old Quote Co].not_comparable_because contains \"expired\"",
+          "ok": true,
+          "got": [
+            "quote expired on 2026-12-20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing_rate",
+      "what": "A quote in GBP with no GBP rate in the rates file",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"GBP\"",
+          "ok": true,
+          "got": "error: London Wire Ltd: no exchange rate for GBP in the rates file\n"
+        }
+      ]
+    },
+    {
+      "id": "pack_rounding",
+      "what": "250 bolts needed, sold in boxes of 100",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "suppliers[0].landed_cost eq 3000",
+          "ok": true,
+          "got": 3000.0
+        }
+      ]
+    },
+    {
+      "id": "rupee_text",
+      "what": "Price and freight written with a rupee sign and Rs.",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "suppliers[0].landed_cost eq 14500",
+          "ok": true,
+          "got": 14500.0
+        }
+      ]
+    },
+    {
+      "id": "all_late",
+      "what": "The only supplier's lead time misses the required-by date",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "recommendation.caution contains \"late\"",
+          "ok": true,
+          "got": "every comparable supplier is late for PMP-1"
+        }
+      ]
+    },
+    {
+      "id": "extra_item",
+      "what": "A supplier also quotes an item the RFQ did not ask for",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "suppliers[0].issues contains \"not in the RFQ\"",
+          "ok": true,
+          "got": [
+            "quoted NUT-9, which is not in the RFQ"
+          ]
+        },
+        {
+          "check": "suppliers[0].landed_cost eq 900",
+          "ok": true,
+          "got": 900.0
+        }
+      ]
+    }
+  ]
+}

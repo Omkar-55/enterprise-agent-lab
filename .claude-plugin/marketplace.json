@@ -23,7 +23,8 @@
         "./kyc-file-review",
         "./expense-claim-audit",
         "./collections-prioritiser",
-        "./gst-itc-reconciliation"
+        "./gst-itc-reconciliation",
+        "./rfq-bid-comparison"
       ]
     },
     {
@@ -102,7 +103,7 @@
     {
       "name": "enterprise-skills-all",
       "source": "./agent_skills/skills",
-      "description": "All 29 skills in one plugin",
+      "description": "All 30 skills in one plugin",
       "version": "0.1.0",
       "license": "MIT",
       "keywords": [
@@ -133,6 +134,7 @@
         "./prd-launch-brief",
         "./rag-retrieval-eval",
         "./release-notes-writer",
+        "./rfq-bid-comparison",
         "./sales-commission-calc",
         "./soc2-evidence-check",
         "./supply-chain-exceptions",

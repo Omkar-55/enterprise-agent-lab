@@ -1,0 +1,4 @@
+{
+  "_note": "EXAMPLE RATES ONLY. These are placeholders, not current exchange rates. Replace them with your treasury's rates for the day before using the numbers.",
+  "rates": {"INR": 1, "USD": 80, "EUR": 90}
+}

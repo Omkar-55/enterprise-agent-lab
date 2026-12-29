@@ -101,3 +101,6 @@
 {"id": "gst-itc-reconciliation-1", "request": "Our books show 11 lakh of input credit for November but the portal statement only has 8 lakh. Which vendors haven't filed?", "expect": "gst-itc-reconciliation"}
 {"id": "gst-itc-reconciliation-2", "request": "Can you match this purchase register against the 2B download and tell me what credit is safe to take this month?", "expect": "gst-itc-reconciliation"}
 {"id": "gst-itc-reconciliation-3", "request": "A supplier charged IGST but we booked CGST and SGST. How many more invoices like that are in this month's GST data?", "expect": "gst-itc-reconciliation"}
+{"id": "rfq-bid-comparison-1", "request": "Three vendors sent prices for our safety gear tender, one per box, one per dozen and one in dollars. Who is actually cheapest?", "expect": "rfq-bid-comparison"}
+{"id": "rfq-bid-comparison-2", "request": "Build me a bid tab from these supplier quotations and recommend who we should award the order to.", "expect": "rfq-bid-comparison"}
+{"id": "rfq-bid-comparison-3", "request": "The lowest bidder needs 35 days to deliver but the site needs the material by the 25th. Does a split order across two suppliers make sense?", "expect": "rfq-bid-comparison"}

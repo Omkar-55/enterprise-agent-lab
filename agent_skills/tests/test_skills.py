@@ -1454,3 +1454,29 @@ def test_gst_probable_match_is_never_claimable():
     rows = json.loads(subprocess.run([sys.executable, "scripts/itc_recon.py", "examples/purchase_register.csv", "examples/gstr2b.csv",
                                       "--as-of", "2026-12-29"], cwd=SKILLS / "gst-itc-reconciliation", capture_output=True, text=True).stdout)["rows"]
     assert all(r["itc_claimable_now"] == 0 for r in rows if r["status"] in ("PROBABLE_MATCH", "INVALID_GSTIN", "ITC_NOT_AVAILABLE"))
+
+
+# ---- rfq-bid-comparison ----
+rfq = load("rfq-bid-comparison", "compare_quotes.py")
+
+
+def test_rfq_unit_conversion():
+    assert rfq.quantity_in_quote_units(50, "kg", "g", 0) == 50000
+    assert rfq.quantity_in_quote_units(6000, "each", "dozen", 0) == 500
+    assert rfq.quantity_in_quote_units(200, "l", "drum", 20) == 10
+    assert rfq.quantity_in_quote_units(1000, "each", "pair", 0) is None  # never guessed
+
+
+def test_rfq_example_ranking_and_reasons():
+    r = subprocess.run([sys.executable, "scripts/compare_quotes.py", "examples/rfq.csv", "examples/quotes.csv", "--fx",
+                        "assets/fx.example.json", "--as-of", "2026-12-29"], cwd=SKILLS / "rfq-bid-comparison", capture_output=True, text=True)
+    res = json.loads(r.stdout)
+    assert res["recommendation"]["award_to"] == "Apex Industrial Supply" and res["recommendation"]["landed_cost"] == 278000
+    by = {s["supplier"]: s for s in res["suppliers"]}
+    assert by["GlobalGuard Imports"]["late_for"] and not by["Metro Hygiene Co"]["comparable"]
+    assert by["Shieldwell Safety"]["payment_terms_value"] > 0
+
+
+def test_rfq_example_rates_are_marked_as_placeholders():
+    fx = json.loads((SKILLS / "rfq-bid-comparison/assets/fx.example.json").read_text())
+    assert "placeholder" in fx["_note"].lower()

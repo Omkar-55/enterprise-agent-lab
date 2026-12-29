@@ -1,0 +1,6 @@
+{
+  "_about": "Sourcing settings. cost_of_capital_pct_per_year values payment terms: each day of credit beyond the default is worth this rate on the landed cost.",
+  "base_currency": "INR",
+  "default_payment_terms_days": 30,
+  "cost_of_capital_pct_per_year": 12
+}
