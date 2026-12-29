@@ -1,0 +1,7 @@
+dashboard_id,route,findings,period_shown,model_cost_usd
+DSH-01,SEND,,15-21 Dec 2026,0.00069
+DSH-02,BLOCK,"STALE_PERIOD: Shows period '8-14 Dec 2026', expected '15-21 Dec 2026' (Data refreshed 15 Dec 2026, 06:00) | KPI_MISMATCH: Revenue shows ₹ 4.66 Cr, source says 4.82 Cr; matches last period's figure, so the refresh likely failed | KPI_MISMATCH: Orders shows 59,600, source says 61,240; matches last period's figure, so the refresh likely failed | KPI_MISMATCH: Return rate shows 6.2%, source says 6.1%; matches last period's figure, so the refresh likely failed | BAR_LABEL_MISMATCH: 4 of 4 bar labels differ from the source (North labelled 1.25, source says 1.32, …)",8-14 Dec 2026,0.00069
+DSH-03,FIX,"AXIS_TRUNCATED: Bar chart y axis starts at 0.8, not 0, so differences look bigger than they are",15-21 Dec 2026,0.00069
+DSH-04,BLOCK,BAR_HEIGHT_MISMATCH: North bar is drawn 30% shorter than its label 1.32 (label may be typed over),15-21 Dec 2026,0.00069
+DSH-05,BLOCK,"CATEGORY_MISSING: West missing from 'Revenue by region (₹ Cr)' (a filter left on?) | KPI_MISMATCH: Revenue shows ₹ 3.65 Cr, source says 4.82 Cr | KPI_MISMATCH: Orders shows 46,800, source says 61,240",15-21 Dec 2026,0.00069
+DSH-06,BLOCK,"KPI_MISMATCH: Return rate shows 0.6%, source says 6.1%; off by a power of ten, likely a number-format error",15-21 Dec 2026,0.00069

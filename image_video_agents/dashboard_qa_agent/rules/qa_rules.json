@@ -1,0 +1,13 @@
+{
+  "_note": "Illustrative QA rules for a weekly sales dashboard. Tolerances are examples; set them with the report owner.",
+  "kpi_tolerance_pct": 0.5,
+  "bar_label_tolerance_pct": 0.5,
+  "bar_height_tolerance_pct": 8,
+  "template": {"bar_rgb": [37, 99, 235], "rgb_tolerance": 40},
+  "kpis": {
+    "Revenue": {"source": "revenue_cr", "agg": "sum", "unit": "Cr"},
+    "Orders": {"source": "orders", "agg": "sum", "unit": ""},
+    "Return rate": {"source": "return_rate", "agg": "ratio:returns/orders", "unit": "%"}
+  },
+  "chart": {"title_contains": "Revenue by region", "series": "revenue_cr", "category": "region"}
+}

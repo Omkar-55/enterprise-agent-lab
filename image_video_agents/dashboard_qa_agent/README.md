@@ -1,0 +1,133 @@
+# 📊 Dashboard screenshot QA
+
+Every Monday a BI team sends leadership a dashboard screenshot. The agent reads the screenshot, compares every headline number and every bar label with the **source data**, measures the bars **from the pixels**, and returns **SEND**, **FIX** (numbers right, chart misleading) or **BLOCK** (a number is wrong) with the reason, before anyone hits send.
+
+![Six sample dashboards and what the agent decided](example_output/contact_sheet.png)
+
+> **Status:** runs end to end in mock mode and in the offline tests. It has **not yet been run against a live model**; that needs a `DEEPSEEK_API_KEY` (see Run it).
+
+## The problem
+
+Wrong numbers in a leadership report cost more trust than any other bug. The usual causes are dull: the refresh failed and last week's data went out, a region filter was left on, a percentage was formatted as a fraction, someone typed over a data label, or a bar chart's axis starts above zero and makes a 5% gap look like 50%. A BI analyst checks by eye on a Monday morning, under time pressure.
+
+| Who | What they get |
+|---|---|
+| BI and analytics team | A pass/fail per dashboard before the send, with the exact number that's off and why |
+| Report owners | A release note they can forward: what was checked and what was fixed |
+| Leadership | Fewer corrections the day after |
+| Data platform | Early warning when a refresh fails: the stale dashboard is caught, not read |
+
+## How it works
+
+```mermaid
+flowchart LR
+    S[Dashboard screenshot] --> V[DeepSeek Flash vision<br/>transcribe tiles, chart labels,<br/>axis range, period, refresh note]
+    S --> P[Pixel check · free<br/>bar heights measured<br/>by series colour]
+    D[Source data<br/>this period + last period] --> R
+    V --> R{Rules in code}
+    P --> R
+    R -->|period stale, KPI off the source,<br/>category missing, bar height wrong| B[BLOCK]
+    R -->|axis not at zero| F[FIX]
+    R -->|all match| OK[SEND]
+```
+
+Design choices worth calling out:
+
+- **The model transcribes; code compares.** The prompt asks for values exactly as shown, never rounded or fixed. All arithmetic (sums, the return-rate ratio, tolerances, rounding to the shown decimals) is in `dash_agent/qa.py`.
+- **Two signals on the chart.** Bar heights are measured from the screenshot and fitted against the labels with a robust (median) scale, so a single typed-over label shows up even when the label itself matches the source.
+- **It explains, not just flags.** If the KPIs match last period's source, the note says the refresh likely failed. If a KPI is off by 10x, it says number format. A missing category reads as "a filter left on?".
+- **Misleading is not the same as wrong.** A truncated axis is FIX: the numbers are right, the picture isn't. Only wrong numbers BLOCK.
+- **Root cause first.** A stale period or a missing region is listed before the KPI misses it explains.
+
+## Run it
+
+```bash
+cd image_video_agents/dashboard_qa_agent
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 1) No key needed: replays saved readings, scored against the correct routes
+python -m dash_agent samples/dashboards.csv --screens samples/screens --mock --truth samples/ground_truth.json
+
+# 2) Live: DeepSeek Flash by default (or --provider openrouter)
+cp .env.example .env                      # add DEEPSEEK_API_KEY
+python -m dash_agent samples/dashboards.csv --screens samples/screens --truth samples/ground_truth.json
+
+# UI
+streamlit run app.py
+
+# Tests (offline)
+pytest -q
+```
+
+Output in `outputs/dashboard_qa/`: `dashboard_qa.csv` (route and findings per screenshot), `release_note.md`, `contact_sheet.png`. See [`example_output/release_note.md`](example_output/release_note.md).
+
+The company, regions and figures are **synthetic** (`scripts/make_sample_dashboards.py`). Which tiles map to which source columns, the tolerances and the series colour live in `rules/qa_rules.json`, one file per dashboard template.
+
+### Sample run (mock mode)
+
+```
+DSH-01  SEND   Matches the source data
+DSH-02  BLOCK  Shows period '8-14 Dec 2026', expected '15-21 Dec 2026'   (KPIs match last week: refresh failed)
+DSH-03  FIX    Bar chart y axis starts at 0.8, not 0, so differences look bigger than they are
+DSH-04  BLOCK  North bar is drawn 30% shorter than its label 1.32 (label may be typed over)
+DSH-05  BLOCK  West missing from 'Revenue by region (₹ Cr)' (a filter left on?)
+DSH-06  BLOCK  Return rate shows 0.6%, source says 6.1%; off by a power of ten, likely a number-format error
+Eval: route accuracy 1.0, finding recall 1.0, no wrong numbers sent
+```
+
+## PM notes
+
+### Success metrics
+
+| Metric | Why it matters | Pilot target |
+|---|---|---|
+| Wrong numbers sent (should have blocked) | The one number that must stay near zero | 0 in the pilot quarter |
+| Corrections issued after a send | What leadership actually notices | -80% vs the last two quarters |
+| False blocks | Analysts stop trusting a noisy gate | < 1 in 20 runs |
+| Minutes of manual checking per weekly send | The time case | From ~30 min to a 2-minute review of the note |
+| Stale refreshes caught before send | Data-platform reliability signal | Every one |
+
+### Cost per run
+
+One vision call per screenshot: one image (capped at ~1,024 tokens on DeepSeek, [vision docs](https://api-docs.deepseek.com/guides/vision/)) in, ~300 tokens out. Comparisons and pixel measurement are free.
+
+| Model | ≈ per screenshot (peak) | 200 dashboards × 5 sends a week, for a month |
+|---|---|---|
+| `deepseek-flash` (default) | ~$0.0007 | ~$3 |
+| `deepseek/deepseek-v4.1-flash` via OpenRouter | about the same | ~$3 |
+
+Prices from [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing/) in Dec 2026. Dense dashboards may need a higher-detail crop per chart, which multiplies the image cost by the number of crops.
+
+### Risks and mitigations
+
+| Risk | Mitigation here | Next step |
+|---|---|---|
+| Model misreads a small label | Exact-transcription prompt; pixel heights cross-check bars | Crop each tile and chart and read them separately |
+| Screenshot check is a late safety net | Runs at the last step before send | Also query the BI tool's API for the same numbers, and use the screenshot only for what people see |
+| One colour per series is a template assumption | Colour and tolerance are per template in the rules file | Detect series from the legend |
+| Source data itself is wrong | Compares to the source of truth, can't fix it | Pair with data-quality checks upstream |
+| Business numbers sent to a third-party API | Only the screenshot leaves the system | Self-hosted vision model for confidential reports |
+
+### Eval ideas
+
+- Take a quarter of past sends, inject each failure type (stale period, filter left on, format bug, typed-over label, truncated axis) and report recall per type and the false-block rate on the clean ones.
+- Measure transcription accuracy per field type (currency, counts, percentages) and at different screenshot resolutions.
+- Track time from "refresh failed" to "someone noticed" before and after the gate.
+
+## Files
+
+```
+dash_agent/
+  qa.py        source comparison, period, KPI and bar checks, root-cause order, routing, eval
+  pixels.py    bar heights from the series colour, robust height-vs-label outliers
+  vision.py    DeepSeek / OpenRouter and mock backends; transcription prompt
+  llm.py       small OpenAI-compatible client, JSON output, cost
+  schemas.py   typed dashboard reading
+  report.py    dashboard_qa.csv, release_note.md, contact sheet
+rules/qa_rules.json  tile-to-source mapping, tolerances, chart template
+app.py         Streamlit UI
+scripts/       synthetic dashboards and source data
+samples/       dashboards.csv, screenshots, source CSVs, saved readings, ground truth
+tests/         offline tests, including the live request shape over a mocked HTTP layer
+```

@@ -1,0 +1,274 @@
+{
+ "DSH-01.png": {
+  "readable": true,
+  "title": "Northwind Retail · Weekly sales",
+  "period_text": "15-21 Dec 2026",
+  "refreshed_text": "Data refreshed 22 Dec 2026, 06:00",
+  "kpis": [
+   {
+    "name": "Revenue",
+    "value_text": "₹ 4.82 Cr"
+   },
+   {
+    "name": "Orders",
+    "value_text": "61,240"
+   },
+   {
+    "name": "Return rate",
+    "value_text": "6.1%"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Revenue by region (₹ Cr)",
+    "y_axis_min": 0.0,
+    "y_axis_max": 1.6,
+    "bars": [
+     {
+      "label": "North",
+      "value_text": "1.32"
+     },
+     {
+      "label": "South",
+      "value_text": "1.41"
+     },
+     {
+      "label": "East",
+      "value_text": "0.92"
+     },
+     {
+      "label": "West",
+      "value_text": "1.17"
+     }
+    ]
+   }
+  ],
+  "confidence": 0.9
+ },
+ "DSH-02.png": {
+  "readable": true,
+  "title": "Northwind Retail · Weekly sales",
+  "period_text": "8-14 Dec 2026",
+  "refreshed_text": "Data refreshed 15 Dec 2026, 06:00",
+  "kpis": [
+   {
+    "name": "Revenue",
+    "value_text": "₹ 4.66 Cr"
+   },
+   {
+    "name": "Orders",
+    "value_text": "59,600"
+   },
+   {
+    "name": "Return rate",
+    "value_text": "6.2%"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Revenue by region (₹ Cr)",
+    "y_axis_min": 0.0,
+    "y_axis_max": 1.6,
+    "bars": [
+     {
+      "label": "North",
+      "value_text": "1.25"
+     },
+     {
+      "label": "South",
+      "value_text": "1.36"
+     },
+     {
+      "label": "East",
+      "value_text": "0.95"
+     },
+     {
+      "label": "West",
+      "value_text": "1.10"
+     }
+    ]
+   }
+  ],
+  "confidence": 0.9
+ },
+ "DSH-03.png": {
+  "readable": true,
+  "title": "Northwind Retail · Weekly sales",
+  "period_text": "15-21 Dec 2026",
+  "refreshed_text": "Data refreshed 22 Dec 2026, 06:00",
+  "kpis": [
+   {
+    "name": "Revenue",
+    "value_text": "₹ 4.82 Cr"
+   },
+   {
+    "name": "Orders",
+    "value_text": "61,240"
+   },
+   {
+    "name": "Return rate",
+    "value_text": "6.1%"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Revenue by region (₹ Cr)",
+    "y_axis_min": 0.8,
+    "y_axis_max": 1.6,
+    "bars": [
+     {
+      "label": "North",
+      "value_text": "1.32"
+     },
+     {
+      "label": "South",
+      "value_text": "1.41"
+     },
+     {
+      "label": "East",
+      "value_text": "0.92"
+     },
+     {
+      "label": "West",
+      "value_text": "1.17"
+     }
+    ]
+   }
+  ],
+  "confidence": 0.9
+ },
+ "DSH-04.png": {
+  "readable": true,
+  "title": "Northwind Retail · Weekly sales",
+  "period_text": "15-21 Dec 2026",
+  "refreshed_text": "Data refreshed 22 Dec 2026, 06:00",
+  "kpis": [
+   {
+    "name": "Revenue",
+    "value_text": "₹ 4.82 Cr"
+   },
+   {
+    "name": "Orders",
+    "value_text": "61,240"
+   },
+   {
+    "name": "Return rate",
+    "value_text": "6.1%"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Revenue by region (₹ Cr)",
+    "y_axis_min": 0.0,
+    "y_axis_max": 1.6,
+    "bars": [
+     {
+      "label": "North",
+      "value_text": "1.32"
+     },
+     {
+      "label": "South",
+      "value_text": "1.41"
+     },
+     {
+      "label": "East",
+      "value_text": "0.92"
+     },
+     {
+      "label": "West",
+      "value_text": "1.17"
+     }
+    ]
+   }
+  ],
+  "confidence": 0.9
+ },
+ "DSH-05.png": {
+  "readable": true,
+  "title": "Northwind Retail · Weekly sales",
+  "period_text": "15-21 Dec 2026",
+  "refreshed_text": "Data refreshed 22 Dec 2026, 06:00",
+  "kpis": [
+   {
+    "name": "Revenue",
+    "value_text": "₹ 3.65 Cr"
+   },
+   {
+    "name": "Orders",
+    "value_text": "46,800"
+   },
+   {
+    "name": "Return rate",
+    "value_text": "6.1%"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Revenue by region (₹ Cr)",
+    "y_axis_min": 0.0,
+    "y_axis_max": 1.6,
+    "bars": [
+     {
+      "label": "North",
+      "value_text": "1.32"
+     },
+     {
+      "label": "South",
+      "value_text": "1.41"
+     },
+     {
+      "label": "East",
+      "value_text": "0.92"
+     }
+    ]
+   }
+  ],
+  "confidence": 0.9
+ },
+ "DSH-06.png": {
+  "readable": true,
+  "title": "Northwind Retail · Weekly sales",
+  "period_text": "15-21 Dec 2026",
+  "refreshed_text": "Data refreshed 22 Dec 2026, 06:00",
+  "kpis": [
+   {
+    "name": "Revenue",
+    "value_text": "₹ 4.82 Cr"
+   },
+   {
+    "name": "Orders",
+    "value_text": "61,240"
+   },
+   {
+    "name": "Return rate",
+    "value_text": "0.6%"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Revenue by region (₹ Cr)",
+    "y_axis_min": 0.0,
+    "y_axis_max": 1.6,
+    "bars": [
+     {
+      "label": "North",
+      "value_text": "1.32"
+     },
+     {
+      "label": "South",
+      "value_text": "1.41"
+     },
+     {
+      "label": "East",
+      "value_text": "0.92"
+     },
+     {
+      "label": "West",
+      "value_text": "1.17"
+     }
+    ]
+   }
+  ],
+  "confidence": 0.9
+ }
+}

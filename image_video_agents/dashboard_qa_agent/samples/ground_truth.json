@@ -1,0 +1,37 @@
+{
+ "DSH-01": {
+  "route": "SEND"
+ },
+ "DSH-02": {
+  "route": "BLOCK",
+  "codes": [
+   "STALE_PERIOD",
+   "KPI_MISMATCH"
+  ]
+ },
+ "DSH-03": {
+  "route": "FIX",
+  "codes": [
+   "AXIS_TRUNCATED"
+  ]
+ },
+ "DSH-04": {
+  "route": "BLOCK",
+  "codes": [
+   "BAR_HEIGHT_MISMATCH"
+  ]
+ },
+ "DSH-05": {
+  "route": "BLOCK",
+  "codes": [
+   "CATEGORY_MISSING",
+   "KPI_MISMATCH"
+  ]
+ },
+ "DSH-06": {
+  "route": "BLOCK",
+  "codes": [
+   "KPI_MISMATCH"
+  ]
+ }
+}
