@@ -271,5 +271,20 @@
       "2026-12-31"
     ],
     "exit": 0
+  },
+  {
+    "id": "cloud_cost_week",
+    "skill": "cloud-cost-review",
+    "args": [
+      "scripts/cost_review.py",
+      "examples/daily_costs.csv",
+      "--as-of",
+      "2026-12-28",
+      "--resources",
+      "examples/resources.csv",
+      "--budgets",
+      "examples/budgets.csv"
+    ],
+    "exit": 0
   }
 ]

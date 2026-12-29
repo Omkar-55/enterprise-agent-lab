@@ -1,0 +1,10 @@
+{
+  "baseline_days": 14,
+  "anomaly_min_ratio": 1.5,
+  "anomaly_min_abs": 50,
+  "robust_z": 4.0,
+  "idle_cpu_pct": 5,
+  "snapshot_max_age_days": 90,
+  "untagged_warn_share": 0.05,
+  "currency": "USD"
+}

@@ -515,5 +515,47 @@
         ]
       }
     ]
+  },
+  {
+    "id": "cloud_cost_why_up",
+    "skill": "cloud-cost-review",
+    "input_file": "examples/daily_costs.csv",
+    "extra_files": [
+      "examples/resources.csv",
+      "examples/budgets.csv"
+    ],
+    "task": "Our cloud bill is up this month. Using these exports (as of 28 Dec 2026), tell me what changed, what is still burning money, which teams will go over budget and what we can switch off.",
+    "graders": [
+      {
+        "type": "near",
+        "label": "AI inference step-up from 22 Dec",
+        "a": "(?i)inference",
+        "b": "(22 Dec|2026-12-22|Dec(ember)? 22|3x|tripl|602)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "sandbox GPU still running",
+        "a": "(?i)sandbox",
+        "b": "(gpu|5,?400|running|idle)",
+        "window": 300,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "discovery over budget",
+        "a": "(?i)discovery",
+        "b": "(over|exceed|8\\.7|19,0)",
+        "window": 250,
+        "regex_a": true
+      },
+      {
+        "type": "number_near",
+        "label": "monthly waste ~5,984",
+        "target": 5984,
+        "tol": 0.02
+      }
+    ]
   }
 ]

@@ -1,0 +1,124 @@
+{
+  "as_of": "2026-12-28",
+  "anomalies": [
+    {
+      "project": "search-prod",
+      "service": "ai-inference",
+      "team": "discovery",
+      "start": "2026-12-22",
+      "end": "2026-12-28",
+      "days": 7,
+      "ongoing": true,
+      "baseline_per_day": 180.91,
+      "latest_per_day": 601.67,
+      "extra_spend": 3080.88,
+      "extra_per_day_if_continues": 420.76
+    },
+    {
+      "project": "sandbox",
+      "service": "compute",
+      "team": "unallocated",
+      "start": "2026-12-20",
+      "end": "2026-12-28",
+      "days": 9,
+      "ongoing": true,
+      "baseline_per_day": 40.11,
+      "latest_per_day": 180.0,
+      "extra_spend": 1259.05,
+      "extra_per_day_if_continues": 139.89
+    },
+    {
+      "project": "data-platform",
+      "service": "warehouse",
+      "team": "data",
+      "start": "2026-12-26",
+      "end": "2026-12-26",
+      "days": 1,
+      "ongoing": false,
+      "baseline_per_day": 325.95,
+      "latest_per_day": 910.0,
+      "extra_spend": 584.05,
+      "extra_per_day_if_continues": 0.0
+    }
+  ],
+  "waste": [
+    {
+      "resource_id": "gpu-sandbox-01",
+      "project": "sandbox",
+      "type": "vm",
+      "reason": "average CPU 0.8% over 14 days",
+      "monthly_saving": 5400.0
+    },
+    {
+      "resource_id": "vm-search-batch-07",
+      "project": "search-prod",
+      "type": "vm",
+      "reason": "average CPU 2.1% over 14 days",
+      "monthly_saving": 412.0
+    },
+    {
+      "resource_id": "disk-old-etl-3",
+      "project": "data-platform",
+      "type": "disk",
+      "reason": "disk not attached to any machine",
+      "monthly_saving": 86.0
+    },
+    {
+      "resource_id": "snap-checkout-2025-08",
+      "project": "checkout-prod",
+      "type": "snapshot",
+      "reason": "snapshot is 380 days old",
+      "monthly_saving": 64.0
+    },
+    {
+      "resource_id": "lb-legacy-promo",
+      "project": "shared",
+      "type": "load_balancer",
+      "reason": "no requests in 14 days",
+      "monthly_saving": 22.0
+    }
+  ],
+  "monthly_waste_total": 5984.0,
+  "tagging": {
+    "untagged_share": 0.083,
+    "warn": true,
+    "by_project": {
+      "sandbox": 2357.83,
+      "shared": 1949.93
+    }
+  },
+  "budgets": [
+    {
+      "team": "data",
+      "mtd": 12701.92,
+      "projected_month_end": 14292.44,
+      "budget": 14500.0,
+      "projected_vs_budget": -0.014,
+      "status": "at_risk"
+    },
+    {
+      "team": "discovery",
+      "mtd": 16282.89,
+      "projected_month_end": 19019.06,
+      "budget": 17500.0,
+      "projected_vs_budget": 0.087,
+      "status": "over"
+    },
+    {
+      "team": "payments",
+      "mtd": 18363.16,
+      "projected_month_end": 20316.55,
+      "budget": 21500.0,
+      "projected_vs_budget": -0.055,
+      "status": "ok"
+    },
+    {
+      "team": "unallocated",
+      "mtd": 4307.76,
+      "projected_month_end": 5052.83,
+      "budget": 3500.0,
+      "projected_vs_budget": 0.444,
+      "status": "over"
+    }
+  ]
+}

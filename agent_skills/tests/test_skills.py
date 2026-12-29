@@ -577,3 +577,47 @@ def test_pr_closed_won_and_coverage():
 def test_pr_unknown_stage_errors():
     with pytest.raises(pr.InputError):
         _pr([_deal(stage="verbal")])
+
+
+# ---------- cloud cost review ----------
+cc = load("cloud-cost-review", "cost_review.py")
+CC_TH = json.loads((SKILLS / "cloud-cost-review/assets/thresholds.json").read_text())
+
+
+def _series(values, start="2026-12-01", proj="p", svc="s", team="t"):
+    from datetime import date, timedelta
+    d0 = date.fromisoformat(start)
+    return [{"date": (d0 + timedelta(days=i)).isoformat(), "project": proj, "service": svc, "team": team, "cost": str(v)}
+            for i, v in enumerate(values)]
+
+
+def test_cc_flat_noise_no_anomaly():
+    from datetime import date
+    rows = _series([100, 104, 97, 101, 99, 103, 98, 100, 102, 96, 101, 99, 105, 100])
+    assert cc.anomalies(rows, date(2026, 12, 14), CC_TH) == []
+
+
+def test_cc_step_up_is_one_ongoing_event():
+    from datetime import date
+    rows = _series([100, 102, 98, 101, 99, 100, 103, 97, 100] + [300] * 5)
+    ev = cc.anomalies(rows, date(2026, 12, 14), CC_TH)
+    assert len(ev) == 1 and ev[0]["days"] == 5 and ev[0]["ongoing"] and abs(ev[0]["extra_spend"] - 1000) < 20
+
+
+def test_cc_small_absolute_change_ignored():
+    from datetime import date
+    rows = _series([10, 10, 11, 10, 9, 10, 10, 10, 30])  # 3x but only +20 < min_abs 50
+    assert cc.anomalies(rows, date(2026, 12, 9), CC_TH) == []
+
+
+def test_cc_budget_projection():
+    from datetime import date
+    rows = _series([100] * 28)
+    b = cc.budget(rows, [{"team": "t", "monthly_budget": "3000"}], date(2026, 12, 28))[0]
+    assert b["mtd"] == 2800 and b["projected_month_end"] == 3100 and b["status"] == "over"
+
+
+def test_cc_waste_rules():
+    res = cc.waste([{"resource_id": "a", "type": "vm", "avg_cpu_pct_14d": "50", "monthly_cost": "10"},
+                    {"resource_id": "b", "type": "disk", "attached": "no", "monthly_cost": "5"}], CC_TH)
+    assert [w["resource_id"] for w in res] == ["b"]
