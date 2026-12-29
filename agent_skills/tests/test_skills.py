@@ -989,3 +989,52 @@ def test_golden_compare_tolerates_float_noise_only():
     assert re_.first_diff({"p": 0.3651438775298441}, {"p": 0.3651438775298442}) is None
     assert "p" in re_.first_diff({"p": 0.36}, {"p": 0.37})
     assert re_.first_diff({"ok": True}, {"ok": 1}) is not None
+
+
+# ---------- SOC 2 evidence check ----------
+soc = load("soc2-evidence-check", "evidence_check.py")
+from datetime import date as _date
+
+
+def _cfg(freq="monthly", appr=True):
+    return {"grace_days_after_period": 15, "deprovision_max_days": 1, "deprovision_systems": ["sso", "aws"],
+            "controls": [{"id": "C1", "title": "t", "frequency": freq, "requires_approval": appr}]}
+
+
+def _ev(period, coll, owner="A", approver="B", approved="yes"):
+    return {"control_id": "C1", "period": period, "collected_date": coll, "owner": owner, "approver": approver, "approved": approved}
+
+
+def test_soc2_periods_quarter_and_month_bounds():
+    q = soc.periods("quarterly", _date(2026, 11, 15), _date(2027, 2, 1))
+    assert [x[0] for x in q] == ["2026-Q4", "2027-Q1"] and q[0][2] == _date(2026, 12, 31)
+    m = soc.periods("monthly", _date(2026, 12, 1), _date(2027, 1, 31))
+    assert [x[0] for x in m] == ["2026-12", "2027-01"]
+
+
+def test_soc2_missing_vs_not_yet_due():
+    r = soc.check([], _cfg(), _date(2026, 11, 1), _date(2026, 12, 31), as_of=_date(2027, 1, 5))
+    assert [p["status"] for p in r["controls"][0]["periods"]] == ["missing", "not yet due"]
+
+
+def test_soc2_self_approval_and_unapproved():
+    r = soc.check([_ev("2026-11", "2026-12-02", owner="Sam", approver="sam "), _ev("2026-12", "2027-01-02", approved="no")],
+                  _cfg(), _date(2026, 11, 1), _date(2026, 12, 31), as_of=_date(2027, 2, 1))
+    issues = {f["period"]: f["issue"] for f in r["findings"]}
+    assert "segregation" in issues["2026-11"] and "not marked approved" in issues["2026-12"]
+
+
+def test_soc2_evidence_before_period_and_late():
+    r = soc.check([_ev("2026-11", "2026-10-20"), _ev("2026-12", "2027-02-01")], _cfg(), _date(2026, 11, 1),
+                  _date(2026, 12, 31), as_of=_date(2027, 3, 1))
+    txt = " ".join(f["issue"] for f in r["findings"])
+    assert "before the period" in txt and "after period end" in txt
+
+
+def test_soc2_deprovisioning_window_and_missing():
+    t = [{"employee": "X", "termination_date": "2026-11-10"}, {"employee": "Y", "termination_date": "2026-05-01"}]
+    rem = [{"employee": "x", "system": "SSO", "removed_date": "2026-11-11"}]
+    r = soc.check([], _cfg("annual", False), _date(2026, 7, 1), _date(2026, 12, 31), as_of=_date(2026, 12, 1),
+                  terminations=t, removals=rem)
+    dep = [f for f in r["findings"] if f["control"] == "deprovisioning"]
+    assert r["deprovisioning"]["leavers_in_window"] == 1 and len(dep) == 1 and "aws" in dep[0]["issue"]

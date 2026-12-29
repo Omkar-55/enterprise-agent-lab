@@ -14,7 +14,7 @@ The skills have not yet been run end to end with a live model; the
 with/without-skill comparison below is ready to run but has no published
 results yet.
 
-22 skills so far, grouped by the team that would use them.
+23 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -57,11 +57,12 @@ results yet.
 | [llm-cost-latency](skills/llm-cost-latency) | What do our AI features cost, and how to cut it safely | Cost per successful call, monthly run-rate, share of spend, cache share, latency p50/p95/p99; re-prices scenarios (smaller model, caching, output cap, scale) with caveats | Choosing which lever to test and with which eval |
 | [release-notes-writer](skills/release-notes-writer) | Customer-facing release notes from merged PRs | Groups by breaking/security/new/improved/fixed, drops internal work, pulls release-note and migration text, flags gaps; lints final notes for internal references and breaking changes without an action and date | Rewriting each line for customers, chasing owners for missing facts |
 
-**Legal**
+**Legal and compliance**
 
 | Skill | Job it does | Deterministic part | Judgement part |
 |---|---|---|---|
 | [contract-obligations](skills/contract-obligations) | Renewal deadlines and obligations across vendor contracts | Notice deadlines (including already-missed ones that roll to the next term), escalations, recurring deliverables; every key value checked against a verbatim quote from the contract | Reading the clauses into the schema, flagging unclear terms for legal |
+| [soc2-evidence-check](skills/soc2-evidence-check) | Are we ready for the SOC 2 auditor? | Expected periods per control, missing or late evidence, evidence dated before its period, missing or self approval, leavers with access not removed in time | Fixes per finding, exceptions worded honestly, never backdating |
 
 More are planned in this folder through early January 2027 (see the roadmap at
 the end).
@@ -73,7 +74,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 149 tests: goldens, statistics and formulas, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 155 tests: goldens, statistics and formulas, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -389,6 +390,16 @@ The lint passes the finished notes and fails a draft with "PAY-1182, #821", "Ref
 | hold | Cobalt Mining | Contacted two days ago; 75,000 in dispute goes to the dispute queue |
 | 4 | Lotus Clinics | 4 days late: reminder email |
 
+### soc2-evidence-check
+
+**Before:** an evidence tracker for seven controls over Jul to Dec 2026, plus three leavers and their access removals (synthetic).
+**After** (as of 15 Jan 2027): 14 of 20 control periods clean, 7 high findings.
+
+- **Gaps:** September MFA report missing; Q4 backup restore test missing.
+- **Approvals:** September vulnerability scan approved by its own owner; December scan not approved; Q3 restore test has no approver.
+- **Leavers:** li.wei still has AWS access; maria.gomez lost GitHub access 6 days after leaving.
+- **Question:** a risk register is filed against a control that isn't in the matrix.
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -447,7 +458,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (149 tests, no network):** every script on every example
+- **Tested here (155 tests, no network):** every script on every example
   against saved output; edge cases per skill (SLA clocks across weekends and
   holidays, stock-out projection, cumulative invoice billing, GSTIN check
   digits, statistics against textbook values, anomaly baselines, time zones in
@@ -455,7 +466,7 @@ Design choices that matter for enterprise use:
   that it rejects a bad skill; and the eval harness end to end with a mock model.
 - **Not yet run with a live model:** the model's own part (labelling tickets,
   writing memos and PRDs, extracting contract terms, writing eval cases and
-  SQL). `harness/skill_eval.py` has 24 cases ready for any OpenAI-compatible
+  SQL). `harness/skill_eval.py` has 25 cases ready for any OpenAI-compatible
   API; results will be published here once run.
 - All data in `examples/` is synthetic. Names, companies and amounts are made up.
 
@@ -484,6 +495,7 @@ agent_skills/
 │   ├── kyc-file-review/              SKILL.md, scripts/kyc_review.py, references/kyc_notes.md, assets/requirements.json, examples/
 │   ├── expense-claim-audit/          SKILL.md, scripts/audit.py, references/audit_guide.md, assets/expense_policy.json, examples/
 │   ├── collections-prioritiser/      SKILL.md, scripts/ar_worklist.py, references/collections_playbook.md, assets/collections_policy.json, examples/
+│   ├── soc2-evidence-check/          SKILL.md, scripts/evidence_check.py, references/auditor_expectations.md, assets/controls.json, examples/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh

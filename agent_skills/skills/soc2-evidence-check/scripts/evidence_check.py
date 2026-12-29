@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Check a SOC 2 evidence index against a control set for an audit window.
+
+Finds missing periods, late evidence, missing or self approvals (segregation of
+duties), unapproved items, and leavers whose access was removed late or not at all.
+
+Usage:
+  evidence_check.py evidence.csv --start 2026-07-01 --end 2026-12-31 \
+      [--controls assets/controls.json] [--terminations t.csv --removals r.csv] [--format json|md]
+
+evidence.csv columns: control_id, period, collected_date, owner, approver, approved, file
+  period: 2026-Q3, 2026-10 (month) or 2026 (year)
+terminations.csv: employee, termination_date
+removals.csv: employee, system, removed_date
+Exit code 1 when any high-severity finding exists.
+"""
+import argparse
+import csv
+import json
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+
+
+def d(s):
+    return date.fromisoformat(s.strip()[:10]) if s and s.strip() else None
+
+
+def norm(s):
+    return (s or "").strip().lower()
+
+
+def periods(freq, start, end):
+    """(label, period_start, period_end) for every period overlapping the window."""
+    out = []
+    if freq == "monthly":
+        y, m = start.year, start.month
+        while date(y, m, 1) <= end:
+            ps = date(y, m, 1)
+            pe = (date(y + (m == 12), m % 12 + 1, 1)) - timedelta(days=1)
+            out.append((f"{y}-{m:02d}", ps, pe))
+            y, m = y + (m == 12), m % 12 + 1
+    elif freq == "quarterly":
+        y, q = start.year, (start.month - 1) // 3 + 1
+        while date(y, 3 * q - 2, 1) <= end:
+            ps = date(y, 3 * q - 2, 1)
+            pe = date(y + (q == 4), (3 * q) % 12 + 1, 1) - timedelta(days=1)
+            out.append((f"{y}-Q{q}", ps, pe))
+            y, q = y + (q == 4), q % 4 + 1
+    elif freq == "annual":
+        for y in range(start.year, end.year + 1):
+            out.append((str(y), date(y, 1, 1), date(y, 12, 31)))
+    else:
+        raise ValueError(f"unknown frequency {freq!r}")
+    return out
+
+
+def check(evidence, cfg, start, end, as_of=None, terminations=None, removals=None):
+    as_of = as_of or end
+    grace = cfg.get("grace_days_after_period", 15)
+    by_ctrl = {}
+    findings = []
+    known = {c["id"] for c in cfg["controls"]}
+    for r in evidence:
+        cid = (r.get("control_id") or "").strip()
+        if cid not in known:
+            findings.append({"severity": "low", "control": cid or "?", "issue": "evidence for a control not in the control set",
+                             "detail": r.get("file", "")})
+            continue
+        by_ctrl.setdefault(cid, {}).setdefault((r.get("period") or "").strip(), []).append(r)
+
+    controls_out = []
+    for c in cfg["controls"]:
+        exp = periods(c["frequency"], start, end)
+        status = []
+        for label, ps, pe in exp:
+            due = pe + timedelta(days=grace)
+            rows = by_ctrl.get(c["id"], {}).get(label, [])
+            if not rows:
+                if due >= as_of:
+                    status.append({"period": label, "status": "not yet due", "due": due.isoformat()})
+                    continue
+                findings.append({"severity": "high", "control": c["id"], "period": label,
+                                 "issue": "no evidence for this period", "detail": f"{c['title']}, due {due}"})
+                status.append({"period": label, "status": "missing"})
+                continue
+            st = "ok"
+            for r in rows:
+                coll = d(r.get("collected_date"))
+                owner, appr = norm(r.get("owner")), norm(r.get("approver"))
+                if coll and coll > due:
+                    findings.append({"severity": "medium", "control": c["id"], "period": label,
+                                     "issue": f"collected {(coll - pe).days} days after period end (grace {grace})",
+                                     "detail": r.get("file", "")})
+                    st = "late"
+                if coll and coll < ps:
+                    findings.append({"severity": "medium", "control": c["id"], "period": label,
+                                     "issue": "collected before the period started, so it cannot cover it",
+                                     "detail": r.get("file", "")})
+                    st = "issue"
+                if c.get("requires_approval"):
+                    if not appr:
+                        findings.append({"severity": "high", "control": c["id"], "period": label,
+                                         "issue": "no approver recorded", "detail": r.get("file", "")})
+                        st = "issue"
+                    elif appr == owner:
+                        findings.append({"severity": "high", "control": c["id"], "period": label,
+                                         "issue": "approver is the control owner (segregation of duties)",
+                                         "detail": f"{r.get('owner')} approved own evidence"})
+                        st = "issue"
+                    elif norm(r.get("approved")) not in ("yes", "y", "true", "1"):
+                        findings.append({"severity": "high", "control": c["id"], "period": label,
+                                         "issue": "evidence not marked approved", "detail": r.get("file", "")})
+                        st = "issue"
+            status.append({"period": label, "status": st})
+        controls_out.append({"id": c["id"], "title": c["title"], "frequency": c["frequency"], "periods": status})
+
+    deprov = None
+    if terminations is not None:
+        max_days = cfg.get("deprovision_max_days", 1)
+        systems = [norm(s) for s in cfg.get("deprovision_systems", [])]
+        rem = {}
+        for r in removals or []:
+            rem[(norm(r.get("employee")), norm(r.get("system")))] = d(r.get("removed_date"))
+        leavers = 0
+        for t in terminations:
+            td = d(t.get("termination_date"))
+            if not td or td < start or td > end:
+                continue
+            leavers += 1
+            emp = norm(t.get("employee"))
+            for sname in systems:
+                rd = rem.get((emp, sname))
+                if rd is None:
+                    findings.append({"severity": "high", "control": "deprovisioning", "issue": f"{sname} access never removed",
+                                     "detail": f"{t.get('employee')} left {td}"})
+                elif (rd - td).days > max_days:
+                    findings.append({"severity": "high", "control": "deprovisioning",
+                                     "issue": f"{sname} access removed {(rd - td).days} days after leaving (limit {max_days})",
+                                     "detail": f"{t.get('employee')} left {td}, removed {rd}"})
+        deprov = {"leavers_in_window": leavers, "systems_checked": systems}
+
+    sev_rank = {"high": 0, "medium": 1, "low": 2}
+    findings.sort(key=lambda f: (sev_rank[f["severity"]], f["control"], f.get("period", "")))
+    due_periods = [p for c in controls_out for p in c["periods"] if p["status"] != "not yet due"]
+    clean = sum(p["status"] == "ok" for p in due_periods)
+    return {
+        "window": {"start": start.isoformat(), "end": end.isoformat(), "as_of": as_of.isoformat()},
+        "summary": {"periods_due": len(due_periods), "periods_clean": clean,
+                    "readiness_pct": round(100 * clean / len(due_periods), 1) if due_periods else None,
+                    "high": sum(f["severity"] == "high" for f in findings),
+                    "medium": sum(f["severity"] == "medium" for f in findings),
+                    "low": sum(f["severity"] == "low" for f in findings)},
+        "controls": controls_out,
+        "deprovisioning": deprov,
+        "findings": findings,
+    }
+
+
+def read_csv(p):
+    with open(p, newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
+def to_md(res):
+    s = res["summary"]
+    lines = [f"# SOC 2 evidence check, {res['window']['start']} to {res['window']['end']}", "",
+             f"Readiness: {s['periods_clean']}/{s['periods_due']} control periods clean ({s['readiness_pct']}%). "
+             f"Findings: {s['high']} high, {s['medium']} medium, {s['low']} low.", "",
+             "| Severity | Control | Period | Issue | Detail |", "|---|---|---|---|---|"]
+    for f in res["findings"]:
+        lines.append(f"| {f['severity']} | {f['control']} | {f.get('period', '')} | {f['issue']} | {f['detail']} |")
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("evidence")
+    ap.add_argument("--start", required=True)
+    ap.add_argument("--end", required=True)
+    ap.add_argument("--as-of", help="date the check is run (default: end); periods not yet due are skipped")
+    ap.add_argument("--controls", default=str(HERE / "assets" / "controls.json"))
+    ap.add_argument("--terminations")
+    ap.add_argument("--removals")
+    ap.add_argument("--format", choices=["json", "md"], default="json")
+    a = ap.parse_args(argv)
+    if bool(a.terminations) != bool(a.removals):
+        ap.error("--terminations and --removals go together")
+    cfg = json.loads(Path(a.controls).read_text())
+    res = check(read_csv(a.evidence), cfg, d(a.start), d(a.end), d(a.as_of) if a.as_of else None,
+                read_csv(a.terminations) if a.terminations else None, read_csv(a.removals) if a.removals else None)
+    print(json.dumps(res, indent=2) if a.format == "json" else to_md(res))
+    return 1 if res["summary"]["high"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

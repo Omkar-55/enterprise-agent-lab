@@ -448,5 +448,24 @@
       "2026-12-29"
     ],
     "exit": 0
+  },
+  {
+    "id": "soc2_h2",
+    "skill": "soc2-evidence-check",
+    "args": [
+      "scripts/evidence_check.py",
+      "examples/evidence.csv",
+      "--start",
+      "2026-07-01",
+      "--end",
+      "2026-12-31",
+      "--as-of",
+      "2027-01-15",
+      "--terminations",
+      "examples/terminations.csv",
+      "--removals",
+      "examples/removals.csv"
+    ],
+    "exit": 1
   }
 ]

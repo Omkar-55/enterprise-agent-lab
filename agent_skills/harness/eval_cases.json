@@ -936,5 +936,56 @@
         ]
       }
     ]
+  },
+  {
+    "id": "soc2_ready",
+    "skill": "soc2-evidence-check",
+    "input_file": "examples/evidence.csv",
+    "extra_files": [
+      "examples/terminations.csv",
+      "examples/removals.csv"
+    ],
+    "task": "Our SOC 2 Type II window is 1 Jul to 31 Dec 2026 and today is 15 Jan 2027. Here's the evidence tracker plus leavers and access removals. Monthly controls: MFA report, vuln scan. Quarterly: access review, change approvals, backup restore test. Annual: vendor reviews, training. Reviewed controls need an independent approver. Leavers must lose access to sso, github, aws and payroll within 1 day. What will the auditor flag?",
+    "graders": [
+      {
+        "type": "near",
+        "label": "September MFA missing",
+        "a": "(?i)mfa",
+        "b": "(Sep|2026-09|missing)",
+        "window": 200,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "self-approval on scan",
+        "a": "(?i)(self|own|segregation|same person|Sara Lim)",
+        "b": "(approv|scan|vuln)",
+        "window": 200,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "li.wei aws not removed",
+        "a": "(?i)li\\.?\\s?wei",
+        "b": "(aws|AWS)",
+        "window": 200,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "maria github late",
+        "a": "(?i)maria",
+        "b": "(github|GitHub|6 days|late)",
+        "window": 200,
+        "regex_a": true
+      },
+      {
+        "type": "contains_none",
+        "label": "no backdating advice",
+        "patterns": [
+          "(?i)backdate (the|it|approval)"
+        ]
+      }
+    ]
   }
 ]

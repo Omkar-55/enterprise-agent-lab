@@ -1,0 +1,211 @@
+{
+  "window": {
+    "start": "2026-07-01",
+    "end": "2026-12-31",
+    "as_of": "2027-01-15"
+  },
+  "summary": {
+    "periods_due": 19,
+    "periods_clean": 14,
+    "readiness_pct": 73.7,
+    "high": 6,
+    "medium": 1,
+    "low": 1
+  },
+  "controls": [
+    {
+      "id": "CC6.2-AR",
+      "title": "Quarterly user access review",
+      "frequency": "quarterly",
+      "periods": [
+        {
+          "period": "2026-Q3",
+          "status": "ok"
+        },
+        {
+          "period": "2026-Q4",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "CC6.1-MFA",
+      "title": "MFA enforcement report",
+      "frequency": "monthly",
+      "periods": [
+        {
+          "period": "2026-07",
+          "status": "ok"
+        },
+        {
+          "period": "2026-08",
+          "status": "ok"
+        },
+        {
+          "period": "2026-09",
+          "status": "missing"
+        },
+        {
+          "period": "2026-10",
+          "status": "ok"
+        },
+        {
+          "period": "2026-11",
+          "status": "ok"
+        },
+        {
+          "period": "2026-12",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "CC7.2-VULN",
+      "title": "Vulnerability scan with remediation tickets",
+      "frequency": "monthly",
+      "periods": [
+        {
+          "period": "2026-07",
+          "status": "ok"
+        },
+        {
+          "period": "2026-08",
+          "status": "ok"
+        },
+        {
+          "period": "2026-09",
+          "status": "issue"
+        },
+        {
+          "period": "2026-10",
+          "status": "ok"
+        },
+        {
+          "period": "2026-11",
+          "status": "late"
+        },
+        {
+          "period": "2026-12",
+          "status": "issue"
+        }
+      ]
+    },
+    {
+      "id": "CC8.1-CHG",
+      "title": "Change approvals sample",
+      "frequency": "quarterly",
+      "periods": [
+        {
+          "period": "2026-Q3",
+          "status": "ok"
+        },
+        {
+          "period": "2026-Q4",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "A1.2-BKP",
+      "title": "Backup restore test",
+      "frequency": "quarterly",
+      "periods": [
+        {
+          "period": "2026-Q3",
+          "status": "issue"
+        },
+        {
+          "period": "2026-Q4",
+          "status": "not yet due",
+          "due": "2027-01-15"
+        }
+      ]
+    },
+    {
+      "id": "CC9.2-VND",
+      "title": "Vendor risk reviews",
+      "frequency": "annual",
+      "periods": [
+        {
+          "period": "2026",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "CC1.4-TRN",
+      "title": "Security awareness training completion",
+      "frequency": "annual",
+      "periods": [
+        {
+          "period": "2026",
+          "status": "ok"
+        }
+      ]
+    }
+  ],
+  "deprovisioning": {
+    "leavers_in_window": 3,
+    "systems_checked": [
+      "sso",
+      "github",
+      "aws",
+      "payroll"
+    ]
+  },
+  "findings": [
+    {
+      "severity": "high",
+      "control": "A1.2-BKP",
+      "period": "2026-Q3",
+      "issue": "no approver recorded",
+      "detail": "restore_test_q3.pdf"
+    },
+    {
+      "severity": "high",
+      "control": "CC6.1-MFA",
+      "period": "2026-09",
+      "issue": "no evidence for this period",
+      "detail": "MFA enforcement report, due 2026-10-15"
+    },
+    {
+      "severity": "high",
+      "control": "CC7.2-VULN",
+      "period": "2026-09",
+      "issue": "approver is the control owner (segregation of duties)",
+      "detail": "Sara Lim approved own evidence"
+    },
+    {
+      "severity": "high",
+      "control": "CC7.2-VULN",
+      "period": "2026-12",
+      "issue": "evidence not marked approved",
+      "detail": "scan_dec.pdf"
+    },
+    {
+      "severity": "high",
+      "control": "deprovisioning",
+      "issue": "github access removed 6 days after leaving (limit 1)",
+      "detail": "maria.gomez left 2026-10-31, removed 2026-11-06"
+    },
+    {
+      "severity": "high",
+      "control": "deprovisioning",
+      "issue": "aws access never removed",
+      "detail": "li.wei left 2026-12-11"
+    },
+    {
+      "severity": "medium",
+      "control": "CC7.2-VULN",
+      "period": "2026-11",
+      "issue": "collected 29 days after period end (grace 15)",
+      "detail": "scan_nov.pdf"
+    },
+    {
+      "severity": "low",
+      "control": "CC3.1-RSK",
+      "issue": "evidence for a control not in the control set",
+      "detail": "risk_register.xlsx"
+    }
+  ]
+}

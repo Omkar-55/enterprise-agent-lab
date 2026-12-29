@@ -243,6 +243,10 @@ class MockClient:
                 for e in ex:
                     e["file"] = Path(e["file"]).name
                 return self._call("write_file", {"path": "extractions.json", "content": json.dumps(ex)}), {}
+            if c["skill"] == "soc2-evidence-check":
+                return self._call("run_skill_script", {"skill": c["skill"], "script": "evidence_check.py", "args": [
+                    "input/evidence.csv", "--start", "2026-07-01", "--end", "2026-12-31", "--as-of", "2027-01-15",
+                    "--terminations", "input/terminations.csv", "--removals", "input/removals.csv", "--format", "md"]}), {}
             if c["skill"] == "collections-prioritiser":
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "ar_worklist.py", "args": [
                     "input/invoices.csv", "--customers", "input/customers.csv", "--as-of", "2026-12-29", "--format", "md"]}), {}
