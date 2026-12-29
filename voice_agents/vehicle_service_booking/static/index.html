@@ -107,20 +107,8 @@ function addTool(tc) {
   d.innerHTML = `<summary><code>${esc(tc.name)}</code> <span class="muted">${tc.is_error ? 'refused' : 'ok'} · ${tc.ms} ms</span></summary><pre>args: ${esc(JSON.stringify(tc.args))}\nresult: ${esc(JSON.stringify(tc.result, null, 1)).slice(0, 1500)}</pre>`;
   $('trace').appendChild(d); $('trace').scrollTop = 1e9;
 }
-function showCart(c, order) { return; }
 function showSummary(sm) {
   $('cart').innerHTML = '<pre>' + esc(JSON.stringify(sm, null, 2)) + '</pre>';
-}
-function _unused(c, order) {
-  if (!c.lines.length && !order) { $('cart').innerHTML = '<div class="muted">Appears when the call ends.</div>'; return; }
-  const src = order || c;
-  let h = '<table><tr><th>Item</th><th>Cases</th><th>Amount</th></tr>' + src.lines.map(l =>
-    `<tr><td>${esc(l.name)}${l.backorder ? `<br><span class="muted">${l.ships_now} now, ${l.backorder} back-ordered</span>` : ''}${l.free_cases ? `<br><span class="muted">+${l.free_cases} free</span>` : ''}</td><td>${l.cases}</td><td>${rs(l.amount)}</td></tr>`).join('') + '</table>';
-  h += `<p>${src.discount ? 'Discount ' + rs(src.discount) + ' · ' : ''}<b>Total ${rs(src.total)}</b> · credit headroom ${rs(src.credit_headroom)}</p>`;
-  if (order) h = `<p class="ok"><b>Placed ${esc(order.order_id)}</b> · delivery ${esc(order.delivery)}</p>` + h;
-  else if (c.credit_hold) h += '<p class="blocked">Account on credit hold</p>';
-  else if (!c.within_credit) h += '<p class="blocked">Over available credit</p>';
-  $('cart').innerHTML = h;
 }
 function speak(text) {
   return new Promise((resolve) => {
