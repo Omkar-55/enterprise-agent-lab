@@ -239,6 +239,11 @@ class MockClient:
                 for e in ex:
                     e["file"] = Path(e["file"]).name
                 return self._call("write_file", {"path": "extractions.json", "content": json.dumps(ex)}), {}
+            if c["skill"] == "metric-definition-check":
+                fixed = ("SELECT COUNT(DISTINCT o.user_id) FROM orders o JOIN users u ON u.user_id = o.user_id "
+                         "WHERE u.is_test = 0 AND o.status = 'completed' AND datetime(o.created_at, '+330 minutes') >= :start "
+                         "AND datetime(o.created_at, '+330 minutes') < :end")
+                return {"role": "assistant", "content": f"The query counts orders, not distinct users.\n```sql\n{fixed}\n```"}, {}
             if c["skill"] == "invoice-three-way-match":
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "match.py", "args": [
                     "--pos", "input/pos.csv", "--grns", "input/grns.csv", "--invoices", "input/invoices.csv", "--format", "md"]}), {}
@@ -408,6 +413,16 @@ def grade(case, answer):
             res = mod.check(cases, reqs) if cases else {"valid": False, "errors": ["no cases"], "warnings": []}
             ok = res["valid"] and len(res["warnings"]) <= g.get("max_warnings", 3)
             detail = f"{len(cases)} cases, {len(res['errors'])} errors, {len(res['warnings'])} warnings"
+        elif t == "metric_check":
+            mod = _load_script("metric-definition-check", "check_metric.py")
+            blocks = re.findall(r"```sql\n(.*?)```", answer, re.S | re.I)
+            if not blocks:
+                ok, detail = False, "no ```sql block"
+            else:
+                metrics = json.loads((SKILLS / "metric-definition-check/assets/metrics.json").read_text())
+                con = mod.load_fixture(SKILLS / "metric-definition-check/examples/fixture")
+                res = mod.check(g["metric"], blocks[-1], metrics, con)
+                ok, detail = res["verdict"] == "pass", f"verdict {res['verdict']} {res['likely_bug']}"
         elif t == "prd_lint":
             md = re.sub(r"^```(?:markdown|md)?\n|```\s*$", "", answer.strip())
             score = _load_prd_lint()(md)["score"]

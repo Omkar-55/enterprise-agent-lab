@@ -1,0 +1,37 @@
+{
+  "_about": "Metric definitions for the sample marketplace. Periods are [start, end) in IST (UTC+05:30); timestamps in the tables are UTC. Each metric has a reference query and 'variants' that reproduce common mistakes, used to name the bug when a candidate query disagrees.",
+  "metrics": {
+    "completed_revenue": {
+      "definition": "Sum of amount_inr for orders with status 'completed' placed in the period (IST), excluding test users.",
+      "requires": {"filters": ["is_test", "status"], "timezone": true, "distinct": false, "ratio": false},
+      "reference_sql": "SELECT ROUND(COALESCE(SUM(o.amount_inr),0),2) FROM orders o JOIN users u ON u.user_id=o.user_id WHERE u.is_test=0 AND o.status='completed' AND datetime(o.created_at,'+330 minutes') >= :start AND datetime(o.created_at,'+330 minutes') < :end",
+      "variants": {
+        "includes test users": "SELECT ROUND(COALESCE(SUM(o.amount_inr),0),2) FROM orders o WHERE o.status='completed' AND datetime(o.created_at,'+330 minutes') >= :start AND datetime(o.created_at,'+330 minutes') < :end",
+        "counts cancelled and refunded orders": "SELECT ROUND(COALESCE(SUM(o.amount_inr),0),2) FROM orders o JOIN users u ON u.user_id=o.user_id WHERE u.is_test=0 AND datetime(o.created_at,'+330 minutes') >= :start AND datetime(o.created_at,'+330 minutes') < :end",
+        "uses UTC days instead of IST": "SELECT ROUND(COALESCE(SUM(o.amount_inr),0),2) FROM orders o JOIN users u ON u.user_id=o.user_id WHERE u.is_test=0 AND o.status='completed' AND o.created_at >= :start AND o.created_at < :end",
+        "includes test users and uses UTC days": "SELECT ROUND(COALESCE(SUM(o.amount_inr),0),2) FROM orders o WHERE o.status='completed' AND o.created_at >= :start AND o.created_at < :end"
+      }
+    },
+    "active_buyers": {
+      "definition": "Number of distinct non-test users with at least one completed order placed in the period (IST).",
+      "requires": {"filters": ["is_test", "status"], "timezone": true, "distinct": true, "ratio": false},
+      "reference_sql": "SELECT COUNT(DISTINCT o.user_id) FROM orders o JOIN users u ON u.user_id=o.user_id WHERE u.is_test=0 AND o.status='completed' AND datetime(o.created_at,'+330 minutes') >= :start AND datetime(o.created_at,'+330 minutes') < :end",
+      "variants": {
+        "counts orders, not distinct users": "SELECT COUNT(*) FROM orders o JOIN users u ON u.user_id=o.user_id WHERE u.is_test=0 AND o.status='completed' AND datetime(o.created_at,'+330 minutes') >= :start AND datetime(o.created_at,'+330 minutes') < :end",
+        "includes test users": "SELECT COUNT(DISTINCT o.user_id) FROM orders o WHERE o.status='completed' AND datetime(o.created_at,'+330 minutes') >= :start AND datetime(o.created_at,'+330 minutes') < :end",
+        "counts buyers of any status": "SELECT COUNT(DISTINCT o.user_id) FROM orders o JOIN users u ON u.user_id=o.user_id WHERE u.is_test=0 AND datetime(o.created_at,'+330 minutes') >= :start AND datetime(o.created_at,'+330 minutes') < :end",
+        "uses UTC days instead of IST": "SELECT COUNT(DISTINCT o.user_id) FROM orders o JOIN users u ON u.user_id=o.user_id WHERE u.is_test=0 AND o.status='completed' AND o.created_at >= :start AND o.created_at < :end"
+      }
+    },
+    "refund_rate": {
+      "definition": "Refunded orders divided by orders that were completed or refunded, placed in the period (IST), excluding test users. Cancelled orders are not in the denominator. Returns NULL when there are no such orders.",
+      "requires": {"filters": ["is_test", "status"], "timezone": true, "distinct": false, "ratio": true},
+      "reference_sql": "SELECT ROUND(1.0*SUM(o.status='refunded')/NULLIF(SUM(o.status IN ('completed','refunded')),0),4) FROM orders o JOIN users u ON u.user_id=o.user_id WHERE u.is_test=0 AND datetime(o.created_at,'+330 minutes') >= :start AND datetime(o.created_at,'+330 minutes') < :end",
+      "variants": {
+        "cancelled orders in the denominator": "SELECT ROUND(1.0*SUM(o.status='refunded')/NULLIF(COUNT(*),0),4) FROM orders o JOIN users u ON u.user_id=o.user_id WHERE u.is_test=0 AND datetime(o.created_at,'+330 minutes') >= :start AND datetime(o.created_at,'+330 minutes') < :end",
+        "includes test users": "SELECT ROUND(1.0*SUM(o.status='refunded')/NULLIF(SUM(o.status IN ('completed','refunded')),0),4) FROM orders o WHERE datetime(o.created_at,'+330 minutes') >= :start AND datetime(o.created_at,'+330 minutes') < :end",
+        "integer division (always 0)": "SELECT 0"
+      }
+    }
+  }
+}

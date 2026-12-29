@@ -1,0 +1,41 @@
+{
+  "metric": "completed_revenue",
+  "definition": "Sum of amount_inr for orders with status 'completed' placed in the period (IST), excluding test users.",
+  "verdict": "fail",
+  "periods": [
+    {
+      "period": "day 2026-12-05",
+      "candidate": 16037.94,
+      "reference": 9873.11,
+      "match": false,
+      "error": null
+    },
+    {
+      "period": "week of 2026-12-07",
+      "candidate": 241996.87,
+      "reference": 123866.5,
+      "match": false,
+      "error": null
+    },
+    {
+      "period": "month 2026-12",
+      "candidate": 702270.99,
+      "reference": 477050.35,
+      "match": false,
+      "error": null
+    }
+  ],
+  "likely_bug": [
+    "includes test users and uses UTC days"
+  ],
+  "lint": [
+    {
+      "level": "warn",
+      "message": "No filter on 'is_test', which the definition requires."
+    },
+    {
+      "level": "warn",
+      "message": "No time-zone conversion; the definition uses IST days but the data is in UTC."
+    }
+  ]
+}

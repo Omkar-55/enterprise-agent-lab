@@ -414,3 +414,38 @@ def test_co_whitespace_and_case_ignored_in_quotes():
     ok["evidence"]["end_date"] = "CONTINUES   until 14 June\n2027"
     res = _co([ok], cdir=SKILLS / "contract-obligations/examples")
     assert res["register"][0]["unsupported_fields"] == []
+
+
+# ---------- metric definition check ----------
+mc = load("metric-definition-check", "check_metric.py")
+MC_METRICS = json.loads((SKILLS / "metric-definition-check/assets/metrics.json").read_text())
+MC_CON = mc.load_fixture(SKILLS / "metric-definition-check/examples/fixture")
+
+
+def test_mc_reference_queries_pass_themselves():
+    for name, m in MC_METRICS["metrics"].items():
+        assert mc.check(name, m["reference_sql"], MC_METRICS, MC_CON)["verdict"] == "pass", name
+
+
+def test_mc_each_variant_is_caught_and_named():
+    for name, m in MC_METRICS["metrics"].items():
+        for bug, vsql in m["variants"].items():
+            res = mc.check(name, vsql, MC_METRICS, MC_CON)
+            assert res["verdict"] == "fail", (name, bug)
+            assert bug in res["likely_bug"], (name, bug, res["likely_bug"])
+
+
+def test_mc_refuses_writes():
+    res = mc.check("active_buyers", "DELETE FROM orders", MC_METRICS, MC_CON)
+    assert res["verdict"] == "fail" and any(x["level"] == "error" for x in res["lint"]) and not res["periods"]
+
+
+def test_mc_fixture_has_the_traps():
+    late_utc = MC_CON.execute("SELECT COUNT(*) FROM orders WHERE time(created_at) >= '18:30:00'").fetchone()[0]
+    test_orders = MC_CON.execute("SELECT COUNT(*) FROM orders o JOIN users u USING(user_id) WHERE u.is_test=1").fetchone()[0]
+    assert late_utc > 10 and test_orders > 3
+
+
+def test_mc_sql_error_reported():
+    res = mc.check("active_buyers", "SELECT COUNT(DISTINCT nope) FROM orders", MC_METRICS, MC_CON)
+    assert res["verdict"] == "fail" and res["periods"][0]["error"]

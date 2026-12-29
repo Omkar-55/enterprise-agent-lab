@@ -1,0 +1,37 @@
+{
+  "metric": "refund_rate",
+  "definition": "Refunded orders divided by orders that were completed or refunded, placed in the period (IST), excluding test users. Cancelled orders are not in the denominator. Returns NULL when there are no such orders.",
+  "verdict": "fail",
+  "periods": [
+    {
+      "period": "day 2026-12-05",
+      "candidate": 0.0,
+      "reference": 0.0,
+      "match": true,
+      "error": null
+    },
+    {
+      "period": "week of 2026-12-07",
+      "candidate": 0.0526,
+      "reference": 0.0566,
+      "match": false,
+      "error": null
+    },
+    {
+      "period": "month 2026-12",
+      "candidate": 0.0705,
+      "reference": 0.078,
+      "match": false,
+      "error": null
+    }
+  ],
+  "likely_bug": [
+    "cancelled orders in the denominator"
+  ],
+  "lint": [
+    {
+      "level": "warn",
+      "message": "Division is not guarded against a zero denominator (use NULLIF)."
+    }
+  ]
+}

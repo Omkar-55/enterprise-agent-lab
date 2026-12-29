@@ -349,5 +349,25 @@
         ]
       }
     ]
+  },
+  {
+    "id": "metric_sql_active_buyers",
+    "skill": "metric-definition-check",
+    "input_file": "examples/active_buyers_buggy.sql",
+    "task": "Our dashboard's 'active buyers' number looks too high. Definition: number of distinct non-test users with at least one completed order placed in the period, where periods are IST days but timestamps are stored in UTC. Tables: users(user_id, is_test, signup_at) and orders(order_id, user_id, created_at, status, amount_inr), SQLite. The period comes in as :start and :end (IST, half-open). Here is the current query. Find the bug and give me corrected SQL in a ```sql block.",
+    "graders": [
+      {
+        "type": "metric_check",
+        "label": "corrected SQL passes the behavioural check",
+        "metric": "active_buyers"
+      },
+      {
+        "type": "contains_any",
+        "label": "names the bug (rows vs distinct users)",
+        "patterns": [
+          "distinct"
+        ]
+      }
+    ]
   }
 ]

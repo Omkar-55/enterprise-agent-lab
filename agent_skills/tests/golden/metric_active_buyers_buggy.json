@@ -1,0 +1,37 @@
+{
+  "metric": "active_buyers",
+  "definition": "Number of distinct non-test users with at least one completed order placed in the period (IST).",
+  "verdict": "fail",
+  "periods": [
+    {
+      "period": "day 2026-12-05",
+      "candidate": 4,
+      "reference": 4,
+      "match": true,
+      "error": null
+    },
+    {
+      "period": "week of 2026-12-07",
+      "candidate": 50,
+      "reference": 34,
+      "match": false,
+      "error": null
+    },
+    {
+      "period": "month 2026-12",
+      "candidate": 189,
+      "reference": 54,
+      "match": false,
+      "error": null
+    }
+  ],
+  "likely_bug": [
+    "counts orders, not distinct users"
+  ],
+  "lint": [
+    {
+      "level": "warn",
+      "message": "Definition counts distinct users but the query has no COUNT(DISTINCT ...)."
+    }
+  ]
+}

@@ -19,6 +19,7 @@ below can be reproduced on a laptop with no API key.
 | [prd-launch-brief](skills/prd-launch-brief) | Write or review a PRD for an AI feature, then a launch brief | Lint score: missing sections, placeholders, metrics without baseline/target, eval plan without size or pass bar, no kill switch | The draft itself, and a reviewer's read of substance |
 | [invoice-three-way-match](skills/invoice-three-way-match) | Accounts payable: which invoices are safe to pay | PO vs receipt vs invoice per line, cumulative billing, price/tax tolerance, duplicate numbers in any format, amount at risk | Explaining holds, spotting fraud patterns, vendor queries |
 | [contract-obligations](skills/contract-obligations) | Renewal deadlines and obligations across vendor contracts | Notice deadlines (including already-missed ones that roll to the next term), escalations, recurring deliverables; every key value checked against a verbatim quote from the contract | Reading the clauses into the schema, flagging unclear terms for legal |
+| [metric-definition-check](skills/metric-definition-check) | Does this dashboard SQL match the metric's definition? | Static checks (filters, time zone, DISTINCT, safe division, read-only); runs the query vs a reference on trap-filled fixture data over 3 periods and names the likely bug | Writing the definition, porting SQL to the fixture and back to the team's warehouse |
 
 More are planned in this folder through early January 2027 (see the roadmap at
 the end).
@@ -30,7 +31,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 57 tests: goldens, formulas, date and SLA clock edge cases, matching and quote checks, eval-set rules, lint rules, eval harness
+python3 -m pytest -q tests                       # 66 tests: goldens, formulas, date and SLA clock edge cases, matching and quote checks, metric bug detection, eval-set rules, lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -174,6 +175,18 @@ and 75% happy paths.
 The quote check also catches a made-up value: an extraction that says 30-day
 payment terms fails because the contract's text says sixty days.
 
+### metric-definition-check
+
+**Before:** a definition ("completed revenue, IST days, no test users") and a dashboard query.
+**After:**
+
+| Query | Verdict | Named bug |
+|---|---|---|
+| revenue draft | fail: December 7,02,271 vs 4,77,050 | includes test users and uses UTC days |
+| active buyers | fail: right for one day, 189 vs 54 for the month | counts orders, not distinct users |
+| refund rate | fail: 7.05% vs 7.80% | cancelled orders in the denominator |
+| corrected revenue | pass on a day, a week and a month | - |
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -251,6 +264,7 @@ agent_skills/
 │   └── prd-launch-brief/             SKILL.md, scripts/prd_lint.py, assets/ templates, references/, examples/
 │   ├── invoice-three-way-match/      SKILL.md, scripts/match.py, references/exception_codes.md, assets/match_policy.json, examples/
 │   ├── contract-obligations/         SKILL.md, scripts/obligations.py, references/extraction_schema.md, examples/contracts/
+│   ├── metric-definition-check/      SKILL.md, scripts/check_metric.py, references/metric_pitfalls.md, assets/metrics.json, examples/fixture/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh
@@ -260,7 +274,6 @@ agent_skills/
 
 ## Roadmap
 
-- `metric-definition-check`: check a SQL metric against its written definition (filters, grain, time zone) before it goes on a dashboard.
 - Publish with/without-skill results for two or three models in this README.
 
 ## License

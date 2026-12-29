@@ -150,5 +150,53 @@
       "examples"
     ],
     "exit": 1
+  },
+  {
+    "id": "metric_revenue_good",
+    "skill": "metric-definition-check",
+    "args": [
+      "scripts/check_metric.py",
+      "--metric",
+      "completed_revenue",
+      "--sql",
+      "examples/revenue_good.sql"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "metric_revenue_buggy",
+    "skill": "metric-definition-check",
+    "args": [
+      "scripts/check_metric.py",
+      "--metric",
+      "completed_revenue",
+      "--sql",
+      "examples/revenue_buggy.sql"
+    ],
+    "exit": 1
+  },
+  {
+    "id": "metric_active_buyers_buggy",
+    "skill": "metric-definition-check",
+    "args": [
+      "scripts/check_metric.py",
+      "--metric",
+      "active_buyers",
+      "--sql",
+      "examples/active_buyers_buggy.sql"
+    ],
+    "exit": 1
+  },
+  {
+    "id": "metric_refund_rate_buggy",
+    "skill": "metric-definition-check",
+    "args": [
+      "scripts/check_metric.py",
+      "--metric",
+      "refund_rate",
+      "--sql",
+      "examples/refund_rate_buggy.sql"
+    ],
+    "exit": 1
   }
 ]

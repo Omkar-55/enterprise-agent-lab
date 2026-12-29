@@ -1,0 +1,30 @@
+{
+  "metric": "completed_revenue",
+  "definition": "Sum of amount_inr for orders with status 'completed' placed in the period (IST), excluding test users.",
+  "verdict": "pass",
+  "periods": [
+    {
+      "period": "day 2026-12-05",
+      "candidate": 9873.11,
+      "reference": 9873.11,
+      "match": true,
+      "error": null
+    },
+    {
+      "period": "week of 2026-12-07",
+      "candidate": 123866.5,
+      "reference": 123866.5,
+      "match": true,
+      "error": null
+    },
+    {
+      "period": "month 2026-12",
+      "candidate": 477050.35,
+      "reference": 477050.35,
+      "match": true,
+      "error": null
+    }
+  ],
+  "likely_bug": [],
+  "lint": []
+}
