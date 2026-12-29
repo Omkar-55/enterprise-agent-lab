@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: offline-tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   PYTHON_VERSION: "3.13"
@@ -59,7 +59,7 @@ jobs:
       - run: python -m pip install -q -r requirements.txt pytest httpx
       - run: python -m pytest -q
       - name: Scripted eval scenarios
-        if: startsWith(matrix.demo, 'voice_agents/')
+        if: startsWith(matrix.demo, 'voice_agents/') && hashFiles(format('{0}/evals/run_evals.py', matrix.demo)) != ''
         run: python evals/run_evals.py --mode mock
 
   generative-ui-renderer:

@@ -31,6 +31,7 @@ Each demo starts from a business problem, runs on your laptop **without an API k
 | [Order support voice desk](voice_agents/order_support_voice_desk) | "Where is my order?" and return calls fill the support queue. Verifies the caller, tracks orders, books returns within policy and hands over to a person with context. |
 | [Warehouse floor voice assistant](voice_agents/warehouse_floor_voice_assistant) | Pickers have their hands full. Gives the next pick, confirms the bin by check digits, takes cycle counts and logs safety incidents by voice. |
 | [Payment reminder outbound call](voice_agents/payment_reminder_outbound_call) | Overdue-payment calls carry compliance risk. Checks consent and local calling hours, confirms the right person, then takes a promise to pay or routes hardship and disputes. |
+| [Call quality scorer](voice_agents/call_quality_scorer) | Quality teams hear only a sample of calls. Scores every transcript for compliance and service, with coaching tips and a check against a human reviewer. |
 
 ### 🖥️ [Computer use agents](computer_use_agents)
 
@@ -50,6 +51,8 @@ Folders in the open [Agent Skills](https://agentskills.io/specification) format 
 |---|---|
 | [Bank statement underwriting](agent_skills/skills/bank-statement-underwriting) | Turns a raw statement into a credit memo: income, obligations, bounces and the largest new instalment within policy. |
 | [Financial ratio review](agent_skills/skills/financial-ratio-review) | Turns three years of financials into a credit or supplier-risk note, rated against sector bands. |
+| [Invoice three-way match](agent_skills/skills/invoice-three-way-match) | Compares invoices with orders and goods receipts, then holds overbilled, duplicate or unordered ones before payment. |
+| [Contract obligations](agent_skills/skills/contract-obligations) | Pulls renewal dates, notice periods and penalties out of vendor contracts into a tracker, with a quote behind each one. |
 | [Support ticket triage](agent_skills/skills/support-ticket-triage) | Puts raw tickets in a queue ordered by what will breach its service deadline first. |
 | [Supply chain exceptions](agent_skills/skills/supply-chain-exceptions) | Finds late orders, stuck shipments and coming stock-outs for the daily planning call. |
 | [Eval case writer](agent_skills/skills/eval-case-writer) | Turns a product spec into a checked evaluation set, then scores a model's outputs against it. |
@@ -80,7 +83,7 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 
 ## Quick start
 
-You need Python 3.10 or newer. This demo opens in your browser and needs no key:
+You need Python 3.11 or newer. This demo opens in your browser and needs no key:
 
 ```bash
 git clone https://github.com/Omkar-55/enterprise-agent-lab.git
@@ -120,6 +123,7 @@ The `computer_use_agents` demos also need `--planner deepseek` or `--planner ope
 - **No demo has been run on a live model yet.** The model code is tested against stand-in models and mocked responses only. Offline mode uses rules, scripts or canned responses.
 - **Offline scores measure the code around the model, not the model.** Quality, speed and cost with a real model are still to be measured. Cost figures in the READMEs are estimates from published prices.
 - **Voice quality is untested.** The tests use text. Accents, background noise and interruptions need real calls.
+- **Known issue:** the offline mode of the invoice entry agent misreads its sample PDFs with pypdf 7. Until it is fixed, run `pip install "pypdf<7"` after its install step.
 - **All data is synthetic**, and the business systems are mock apps. Targets in the "PM notes" are proposals, not results.
 
 These are demos to learn from and build on, not production systems.
