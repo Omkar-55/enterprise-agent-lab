@@ -69,6 +69,22 @@ uvicorn app:app --port 8103
 
 Open http://localhost:8103 and click **Show the queue**. Try TCK-9104: change the resolution to Full refund and the amount to 18999, and watch Approve switch off and point you to Escalate.
 
+### Scenario eval
+
+```bash
+python eval_triage.py            # rules, no key needed
+python eval_triage.py --model    # the model reader from your .env, with its checks
+```
+
+Measures reading customer messages (order id, issue, pieces affected, what they want). `eval/cases.jsonl` is the development set (the demo inbox plus one), so the rules pass it by construction. `eval/heldout.jsonl` was written afterwards and never used to change the rules, so its number is the honest one.
+
+| Reader | Development set | Held-out set |
+|---|---|---|
+| Rules | 6 of 6 (the demo inbox plus one) | 2 of 8 messages fully correct, 66% of fields |
+| Model + checks | Not run yet | Not run yet |
+
+Messages that say *chipped*, *split*, *broke*, *hasn't arrived* or *instead of* fall through to "other", so the case lands in the wrong queue. That's what the model reader is for, and the eval is how to show it before trusting it.
+
 ### Tests
 
 ```bash
@@ -76,7 +92,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-9 tests: triage rules on every seeded ticket (including "one of the four chairs" counting as one), policy recommendations, the templated queue, approve with audit, the limit and override-note rules, the server-side order-total check, pasted tickets and stale cards, and the LLM paths with a scripted model. Two renderer tests in `../a2ui_kit/web/tests` check the list template and the Approve limit in jsdom.
+10 tests: the scenario eval (development set must pass, held-out floor), triage rules on every seeded ticket (including "one of the four chairs" counting as one), policy recommendations, the templated queue, approve with audit, the limit and override-note rules, the server-side order-total check, pasted tickets and stale cards, and the LLM paths with a scripted model. Two renderer tests in `../a2ui_kit/web/tests` check the list template and the Approve limit in jsdom.
 
 ## PM notes
 

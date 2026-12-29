@@ -14,6 +14,23 @@ Short on time? Open these three first. Each shows a different side of generative
 
 Every demo folder has a screenshot at the top of its README, taken from the running app. These three also have a short GIF of the demo in use.
 
+## Evals
+
+Eight demos carry a scenario eval you can run with no key. Development sets are what the rules were written against; held-out sets were written afterwards and never used to change the rules, so the held-out column is the honest one. None of these has been run with a model yet; each eval takes `--model` to do that with your key.
+
+| Demo | What's measured | Development | Held out |
+|---|---|---|---|
+| [Workspace composer](./workspace_composer_agent) | Guardrails stop bad model-written screens | 25 of 25 bad drafts caught, 0 of 11 good rejected | 4 known gaps listed |
+| [Incident war room](./incident_war_room_agent) | Alert grouping and the suspect service | 12 of 12 | 6 of 6 |
+| [Procurement quote comparison](./procurement_quote_agent) | Reading vendor quotes | 12 of 12 | 1 of 6 quotes, 87% of fields |
+| [Fraud case review](./fraud_case_review_agent) | Scorecard action against an analyst's | 5 of 5 | 6 of 10 (all four misses too lenient) |
+| [Claims intake](./claims_intake_agent) | Claim type and pre-filled fields | 4 of 4 | 5 of 8 messages, 92% of fields |
+| [Deal desk](./deal_desk_agent) | Reading a deal request | 3 of 3 | 3 of 6 requests, 90% of fields |
+| [Refund approval](./refund_approval_agent) | Reading customer messages | 6 of 6 | 2 of 8 messages, 66% of fields |
+| [Contract review](./contract_review_agent) | Reading playbook terms from clauses | 10 of 10 | 7 of 15 clauses, 50% of fields |
+
+The low held-out numbers are the point: regular expressions only know the wording they were written for, which is why every demo has a model path with checks, and why it should be measured on the held-out set before anyone relies on it.
+
 ## All demos
 
 | Demo | Enterprise use case | What the agent renders | Port |
@@ -77,7 +94,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 146 Python tests across the nineteen demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all nineteen servers started and answered real HTTP requests.
+- **Tested in a sandbox:** 151 Python tests across the nineteen demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all nineteen servers started and answered real HTTP requests.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

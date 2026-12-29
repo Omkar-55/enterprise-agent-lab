@@ -158,3 +158,12 @@ def test_llm_failure_falls_back():
     turn = agent.handle(s, FakeLLM(LLMError("timeout")), "OD-58213 plates cracked", None, None)
     assert any("used rules instead" in n for n in turn.notes)
     assert s.validator.check(turn.messages) == []
+
+
+def test_scenario_eval_dev_set_and_heldout_floor():
+    import eval_triage as ev
+    from a2ui_kit import evals
+    dev = evals.run(evals.load(ev.HERE / "eval" / "cases.jsonl"), ev.rules)
+    assert dev["passed"] == dev["n"], dev["misses"]
+    held = evals.run(evals.load(ev.HERE / "eval" / "heldout.jsonl"), ev.rules)
+    assert held["fields"] >= 0.6  # the rules only generalise so far; see the README

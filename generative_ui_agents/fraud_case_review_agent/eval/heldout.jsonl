@@ -1,0 +1,10 @@
+{"id": "h01", "name": "Takeover in the daytime: new device, foreign IP, three payments, 12 times usual", "flags": {"new_device": true, "foreign_ip": true, "velocity": 3, "amount_x": 12}, "expect": {"action": "block"}}
+{"id": "h02", "name": "Slightly larger grocery order", "flags": {"amount_x": 1.5}, "expect": {"action": "release"}}
+{"id": "h03", "name": "Card testing then two payments, normal size", "flags": {"card_testing": true, "velocity": 2}, "expect": {"action": "block"}}
+{"id": "h04", "name": "New payee, three times usual, customer confirmed", "flags": {"new_beneficiary": true, "amount_x": 3, "customer_confirmed": true}, "expect": {"action": "release"}}
+{"id": "h05", "name": "New account, 12 small credits, sent on", "flags": {"new_account": true, "many_small_in": 12, "pass_through": true}, "expect": {"action": "sar"}}
+{"id": "h06", "name": "One payment at 3 AM, six times usual, known device", "flags": {"night": true, "amount_x": 6}, "expect": {"action": "hold"}}
+{"id": "h07", "name": "New phone at night, normal amount", "flags": {"new_device": true, "night": true, "amount_x": 2}, "expect": {"action": "release"}}
+{"id": "h08", "name": "New account with 15 small credits, nothing sent on yet", "flags": {"new_account": true, "many_small_in": 15}, "expect": {"action": "hold"}}
+{"id": "h09", "name": "Abroad on holiday, new device, customer confirmed", "flags": {"foreign_ip": true, "new_device": true, "customer_confirmed": true}, "expect": {"action": "release"}}
+{"id": "h10", "name": "Money in and straight out to a new payee, eight times usual", "flags": {"pass_through": true, "new_beneficiary": true, "amount_x": 8}, "expect": {"action": "hold"}}

@@ -72,6 +72,22 @@ Open http://localhost:8101 and click one of the example prompts.
 - **With a key:** leave `LLM_PROVIDER` empty and set `OPENROUTER_API_KEY` (or `DEEPSEEK_API_KEY`). Change the model with `LLM_MODEL`.
 - **Try freeform:** set `UI_MODE=freeform` and watch the inspector for "accepted on attempt N" or the fallback.
 
+### Scenario eval
+
+```bash
+python eval_intake.py            # rules, no key needed
+python eval_intake.py --model    # the model reader from your .env, with its checks
+```
+
+Measures reading a first claim message: the claim type and the fields it pre-fills (date, policy, vehicle, injuries, peril, hospital and so on). `eval/cases.jsonl` is the development set (the four demo messages), so the rules pass it by construction. `eval/heldout.jsonl` was written afterwards and never used to change the rules, so its number is the honest one.
+
+| Reader | Development set | Held-out set |
+|---|---|---|
+| Rules | 4 of 4 (the four demo messages) | 5 of 8 messages fully correct, 92% of fields |
+| Model + checks | Not run yet | Not run yet |
+
+The claim type was right every time. The misses: *broke my wrist* and *both of us are fine* aren't read as injuries yes and no, and "Apollo Hospitals" is cut to "Apollo Hospital". Every pre-filled field is shown to the customer to confirm, so a miss means one more question, not a wrong claim.
+
 ### Tests
 
 ```bash
@@ -79,7 +95,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-11 tests: the rule planner, the full motor flow (form → review → filed), the injury follow-up, adjuster triage and the edit round-trip, stale-card protection, future-date rejection, filtering of hallucinated LLM fields, and the freeform repair and fallback loop with a scripted model. Renderer tests (jsdom) are in [`../a2ui_kit/web/tests`](../a2ui_kit/web/tests).
+12 tests: the scenario eval (development set must pass, held-out floor), the rule planner, the full motor flow (form → review → filed), the injury follow-up, adjuster triage and the edit round-trip, stale-card protection, future-date rejection, filtering of hallucinated LLM fields, and the freeform repair and fallback loop with a scripted model. Renderer tests (jsdom) are in [`../a2ui_kit/web/tests`](../a2ui_kit/web/tests).
 
 ## PM notes
 

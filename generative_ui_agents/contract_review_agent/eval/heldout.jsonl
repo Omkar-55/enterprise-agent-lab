@@ -1,0 +1,15 @@
+{"id": "h01", "clause": "fees", "text": "Invoices are payable net 45 days from receipt.", "expect": {"payment_days": 45}}
+{"id": "h02", "clause": "fees", "text": "Customer will pay each invoice within thirty (30) days after receiving it.", "expect": {"payment_days": 30}}
+{"id": "h03", "clause": "term", "text": "The subscription renews automatically each year unless a party gives notice at least 60 days before renewal.", "expect": {"renewal_notice_days": 60}}
+{"id": "h04", "clause": "term", "text": "Either party may opt out of renewal by giving sixty (60) days' prior written notice; otherwise the term renews automatically.", "expect": {"renewal_notice_days": 60}}
+{"id": "h05", "clause": "termination", "text": "Customer may terminate for convenience upon ninety (90) days' notice.", "expect": {"convenience_days": 90}}
+{"id": "h06", "clause": "liability", "text": "Liability is capped at the amounts paid in the twelve (12) months before the event giving rise to the claim.", "expect": {"cap_months": 12}}
+{"id": "h07", "clause": "liability", "text": "Neither party's aggregate liability will exceed fees paid over the prior 6 months.", "expect": {"cap_months": 6}}
+{"id": "h08", "clause": "data", "text": "Vendor will notify Customer of any security breach affecting Customer data within 72 hours.", "expect": {"breach_notice_hours": 72}}
+{"id": "h09", "clause": "data", "text": "Vendor shall inform the Customer within forty-eight (48) hours of discovering a breach.", "expect": {"breach_notice_hours": 48}}
+{"id": "h10", "clause": "confidentiality", "text": "Confidentiality obligations continue for five (5) years following termination.", "expect": {"survival_years": 5}}
+{"id": "h11", "clause": "law", "text": "This Agreement shall be governed by the laws of England and Wales.", "expect": {"governing_law": "England and Wales"}}
+{"id": "h12", "clause": "law", "text": "Governed by the laws of India, with courts at Bengaluru having jurisdiction.", "expect": {"governing_law": "India"}}
+{"id": "h13", "clause": "assignment", "text": "Neither party may assign this Agreement without the other's prior written consent.", "expect": {"vendor_free_assignment": false}}
+{"id": "h14", "clause": "indemnity", "text": "Vendor will indemnify Customer for third-party claims that the Service infringes a patent, copyright or trademark.", "expect": {"ip_indemnity": true}}
+{"id": "h15", "clause": "sla", "text": "Uptime commitment: 99.9% monthly. Credits are the Customer's exclusive remedy for downtime.", "expect": {"availability_pct": 99.9, "credits_sole_remedy": true}}

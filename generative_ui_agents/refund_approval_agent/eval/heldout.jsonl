@@ -1,0 +1,8 @@
+{"id": "h01", "text": "Order no. od-58213 - 4 plates came chipped. Please send replacements.", "expect": {"order_id": "OD-58213", "issue": "damaged", "affected_pieces": 4, "wants": "replacement"}}
+{"id": "h02", "text": "It's been 18 days and OD-58190 hasn't arrived. Courier isn't picking up calls. Refund or resend, either is fine.", "expect": {"order_id": "OD-58190", "issue": "not_delivered", "affected_pieces": 0, "wants": "either"}}
+{"id": "h03", "text": "Got a single bedsheet instead of the king size ones I paid for (OD-57944). Need the right ones.", "expect": {"order_id": "OD-57944", "issue": "wrong_item", "affected_pieces": 0, "wants": "replacement"}}
+{"id": "h04", "text": "OD-58260 two chairs arrived with scratches all over and one has a split seat. I want my money back for those.", "expect": {"order_id": "OD-58260", "issue": "damaged", "affected_pieces": 3, "wants": "refund"}}
+{"id": "h05", "text": "The colour has faded after one wash. OD-58277. Not happy.", "expect": {"order_id": "OD-58277", "issue": "quality", "affected_pieces": 0, "wants": "refund"}}
+{"id": "h06", "text": "Hey, I ordered handmade soaps on OD-58301 but changed my mind, please cancel and refund.", "expect": {"order_id": "OD-58301", "issue": "changed_mind", "affected_pieces": 0, "wants": "refund"}}
+{"id": "h07", "text": "Where is my parcel?? Tracking says delivered but nothing came. OD-58301", "expect": {"order_id": "OD-58301", "issue": "not_delivered", "affected_pieces": 0, "wants": "refund"}}
+{"id": "h08", "text": "Hello, one cup and two bowls of my dinner set from OD-58213 broke in transit. Happy with whichever you can do quickly.", "expect": {"order_id": "OD-58213", "issue": "damaged", "affected_pieces": 3, "wants": "either"}}

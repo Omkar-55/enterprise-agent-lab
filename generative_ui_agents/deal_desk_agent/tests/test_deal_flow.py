@@ -133,3 +133,12 @@ def test_llm_failure_falls_back():
     agent, s = DealDeskAgent(), Session(id="f")
     turn = agent.handle(s, FakeLLM(LLMError("timeout")), NORTHWIND, None, None)
     assert any("rules instead" in n for n in turn.notes) and s.validator.check(turn.messages) == []
+
+
+def test_scenario_eval_dev_set_and_heldout_floor():
+    import eval_intake as ev
+    from a2ui_kit import evals
+    dev = evals.run(evals.load(ev.HERE / "eval" / "cases.jsonl"), ev.rules)
+    assert dev["passed"] == dev["n"], dev["misses"]
+    held = evals.run(evals.load(ev.HERE / "eval" / "heldout.jsonl"), ev.rules)
+    assert held["fields"] >= 0.85  # the rules only generalise so far; see the README

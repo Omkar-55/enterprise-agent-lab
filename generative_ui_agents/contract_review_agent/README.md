@@ -82,6 +82,22 @@ Open http://localhost:8112 and click **Review the contract**. Set the liability 
 
 Without a key, clauses are read with rules written for this contract. With a key, the model reads them and the evidence check runs; any clause the model fails on is read with the rules instead.
 
+### Scenario eval
+
+```bash
+python eval_clauses.py            # rules, no key needed
+python eval_clauses.py --model    # the model reader from your .env, with its checks
+```
+
+Measures reading playbook terms from clauses (payment days, notice periods, liability cap, breach notice, governing law and so on). `eval/cases.jsonl` is the development set (this demo's contract), so the rules pass it by construction. `eval/heldout.jsonl` was written afterwards and never used to change the rules, so its number is the honest one.
+
+| Reader | Development set | Held-out set |
+|---|---|---|
+| Rules | 10 of 10 (this demo's contract) | 7 of 15 clauses fully correct, 50% of fields |
+| Model + checks | Not run yet | Not run yet |
+
+The rules know this contract's wording only: *net 45*, *upon ninety days*, *over the prior 6 months*, *continue for five years* and *patent, copyright or trademark* all slip through, and "England and Wales" is cut to "England". Each clause the rules can't read is graded as if it didn't say, so it's flagged for a lawyer rather than passed.
+
 ### Tests
 
 ```bash
@@ -89,7 +105,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-7 tests: the rule reader on every clause, grading at each boundary, the review surface's counts and default decisions, the pack rules (red needs legal, amber needs a note) and the pack's priority order and cover note, refusing wording for a green clause, the evidence check on model output (wrong value, quote not in the clause, days to hours), and per-clause fallback when the model fails.
+8 tests: the scenario eval (development set must pass, held-out floor), the rule reader on every clause, grading at each boundary, the review surface's counts and default decisions, the pack rules (red needs legal, amber needs a note) and the pack's priority order and cover note, refusing wording for a green clause, the evidence check on model output (wrong value, quote not in the clause, days to hours), and per-clause fallback when the model fails.
 
 **Not tested:** this hasn't run against a live model yet, so how well the model reads real contracts with different wording is unmeasured. The rules only know this example contract, and the playbook is a short invented one, not real legal positions.
 

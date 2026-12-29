@@ -77,6 +77,22 @@ Open http://localhost:8111 and click **Northwind, 25% off**. Open **Options** an
 
 Without a key, messages are read with rules. With a key, the model reads them, and any number the message doesn't contain is dropped.
 
+### Scenario eval
+
+```bash
+python eval_intake.py            # rules, no key needed
+python eval_intake.py --model    # the model reader from your .env, with its checks
+```
+
+Measures reading a deal request: customer, sites, users, add-ons, term, payment, asked discount and competitor. `eval/cases.jsonl` is the development set (the three demo requests), so the rules pass it by construction. `eval/heldout.jsonl` was written afterwards and never used to change the rules, so its number is the honest one.
+
+| Reader | Development set | Held-out set |
+|---|---|---|
+| Rules | 3 of 3 (the three demo requests) | 3 of 6 requests fully correct, 90% of fields |
+| Model + checks | Not run yet | Not run yet |
+
+The misses are wording: *two-year* in words, *30 percent discount* and *five warehouses* aren't read, and *competitor is Stackly* isn't caught. A missed discount means the desk prices list until the rep says what was asked.
+
 ### Tests
 
 ```bash
@@ -84,7 +100,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-8 tests: the rule reader, pricing policy (authority tiers, margin floor, services cap, payment and term effects), option search reaching the ask with less approval, the quote surface and the Use this button, Recalculate with the services cap, the CFO case and bad input, Submit needing a reason and building the chain, the grounding check on model output, and fallback when the model fails.
+9 tests: the scenario eval (development set must pass, held-out floor), the rule reader, pricing policy (authority tiers, margin floor, services cap, payment and term effects), option search reaching the ask with less approval, the quote surface and the Use this button, Recalculate with the services cap, the CFO case and bad input, Submit needing a reason and building the chain, the grounding check on model output, and fallback when the model fails.
 
 **Not tested:** this hasn't run against a live model yet, so reading real rep messages (ranges like "150 to 200 users", "same as last year") is unmeasured. Price book and policy are made up and much simpler than a real CPQ.
 

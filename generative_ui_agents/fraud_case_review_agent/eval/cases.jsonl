@@ -1,0 +1,5 @@
+{"id": "FA-7101", "name": "Takeover: new device, foreign IP, two big payments at night", "flags": {"new_device": true, "foreign_ip": true, "night": true, "velocity": 2, "amount_x": 20}, "expect": {"action": "block"}}
+{"id": "FA-7102", "name": "A flight, a little above usual", "flags": {"amount_x": 1.2}, "expect": {"action": "release"}}
+{"id": "FA-7103", "name": "Mule: many small credits sent straight on", "flags": {"new_account": true, "many_small_in": 14, "pass_through": true, "new_beneficiary": true}, "expect": {"action": "sar"}}
+{"id": "FA-7104", "name": "New payee, confirmed by the customer on a call", "flags": {"new_beneficiary": true, "amount_x": 6, "customer_confirmed": true}, "expect": {"action": "release"}}
+{"id": "FA-7105", "name": "Card testing then gift cards", "flags": {"card_testing": true, "amount_x": 5.7, "velocity": 3}, "expect": {"action": "block"}}

@@ -79,6 +79,21 @@ uvicorn app:app --port 8116
 
 Open http://localhost:8116 and click **Show the alert queue**. Review FA-7101 and try to release it without a second reviewer, then block it with a reason and watch the queue update. Review FA-7103 (the mule pattern) and escalate it to see the report draft.
 
+### Scenario eval
+
+```bash
+python eval_scorecard.py
+```
+
+Measures the scorecard's recommended action (release, hold, block, or a suspicious activity report) against what an experienced analyst would do. `eval/cases.jsonl` is the development set (the five demo alerts), so the rules pass it by construction. `eval/heldout.jsonl` was written afterwards and never used to change the rules, so its number is the honest one.
+
+| Set | Result |
+|---|---|
+| Development (5, the five demo alerts) | 5 of 5 |
+| Held out (10) | 6 of 10 alerts get the analyst's action |
+
+The four misses all lean lenient: a daytime account takeover and card testing with normal-size payments score Medium (hold) where an analyst blocks, and a 3 AM payment six times usual or a new account collecting 15 small credits score Low (release) where an analyst holds. That's a finding for the risk team, not something to quietly tune here: raising card testing to 50 points and adding a takeover combination rule would fix three of them, and the held-out set would then need fresh cases.
+
 ### Tests
 
 ```bash
@@ -86,7 +101,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-6 tests: scorecard scores and recommendations (including the customer confirmation pulling a score to zero), the decision rules (four-eyes, block reason, report pattern), the queue and case flow with in-place queue updates, the report draft for the mule case, refusing to reopen a decided case, and the narrative grounding check with a scripted model.
+7 tests: the scenario eval (development set must pass, held-out floor), scorecard scores and recommendations (including the customer confirmation pulling a score to zero), the decision rules (four-eyes, block reason, report pattern), the queue and case flow with in-place queue updates, the report draft for the mule case, refusing to reopen a decided case, and the narrative grounding check with a scripted model.
 
 **Not tested:** this hasn't run against a live model yet, so report narratives written by a model are unmeasured. The scorecard weights are invented and untuned; a real team calibrates them on labelled fraud and false-positive history.
 

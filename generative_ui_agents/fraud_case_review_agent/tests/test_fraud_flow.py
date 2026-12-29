@@ -124,3 +124,12 @@ def test_narrative_numbers_must_come_from_the_case():
     text, src = narrative(FakeLLM({"narrative": bad}), a)
     assert src.startswith("rules") and "5,00,000" not in text
     assert "failed" in narrative(FakeLLM(LLMError("timeout")), a)[1]
+
+
+def test_scenario_eval_dev_set_and_heldout_floor():
+    import eval_scorecard as ev
+    from a2ui_kit import evals
+    dev = evals.run(evals.load(ev.HERE / "eval" / "cases.jsonl"), ev.predict)
+    assert dev["passed"] == dev["n"], dev["misses"]
+    held = evals.run(evals.load(ev.HERE / "eval" / "heldout.jsonl"), ev.predict)
+    assert held["passed"] >= 6  # four known misses, all lenient; see the README
