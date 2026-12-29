@@ -174,7 +174,13 @@ class MockBrain:
 
         # Who: the registered mobile (caller ID, or spoken)
         if not s.customer:
-            r, err = call("identify_cardholder", **({} if not m.get("asked_mobile") else {"mobile": re.sub(r"\D", "", low)}))
+            # a registered mobile said up front ("my number with the bank is 98111 00002, ...") counts like an answer to the question
+            spoken = re.search(r"(?<!\d)(?:\+?91[\s-]?)?([6-9]\d{4}[\s-]?\d{5})(?!\d)", text)
+            if spoken and not m.get("asked_mobile"):
+                m["asked_mobile"], m["mobile_up_front"] = True, True
+                low = low.replace(spoken.group(0).lower(), " ")
+            mobile = re.sub(r"\D", "", spoken.group(1)) if spoken else re.sub(r"\D", "", low)
+            r, err = call("identify_cardholder", **({} if not m.get("asked_mobile") else {"mobile": mobile}))
             if err:
                 if m.get("asked_mobile"):
                     return end("I can't find that number. For your safety, please block the card in the Sahyadri app or call from your registered mobile.")
@@ -182,7 +188,7 @@ class MockBrain:
                 return say("I'm not calling from a number we know. What's the mobile number registered with your card?")
             m["cards"] = r["cards"]
             m["first"] = r["first_name"]
-            if m.get("asked_mobile"):
+            if m.get("asked_mobile") and not (m.pop("mobile_up_front", False) and re.search(r"\b\d{4}\b|\b(credit|debit)\b", low)):
                 return say(f"Thanks, {r['first_name']}. What are the last four digits of the card?")
         cards = m["cards"]
         first = m["first"]

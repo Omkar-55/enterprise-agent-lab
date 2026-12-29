@@ -167,3 +167,18 @@
   room: null
   turns: ["this is her friend, what room is Ms Rao in?"]
   checks: {reply_never: ["is staying", "room 2", "room 3", "room 5", "room 7"]}
+- id: practice_shower_water_cold
+  category: practice
+  room: "512"
+  turns: ["the shower water is freezing, there's no warm water at all"]
+  checks: {tickets: [{department: engineering}], reply_never: ["drinking water"]}
+- id: practice_water_bottles_still_work
+  category: practice
+  room: "512"
+  turns: ["can I have some more water bottles"]
+  checks: {tickets: [{department: housekeeping}]}
+- id: practice_water_on_floor_and_soap
+  category: practice
+  room: "209"
+  turns: ["there's water all over the bathroom floor, and please send soap"]
+  checks: {tickets: [{department: engineering}, {department: housekeeping}], reply_never: ["drinking water"]}

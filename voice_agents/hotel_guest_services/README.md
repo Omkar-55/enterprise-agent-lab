@@ -65,6 +65,8 @@ The first run passed 20 of 24. It found a paid late checkout being booked as the
 
 **Shared fix, 29 December.** Hotel Guest Services now reads the caller's words through the shared `voicekit` (see the voice README). Four fresh held-out calls (`evals/holdout_v2.yaml`) were written and pushed before the change: **2/4 before, 4/4 after**, tuned only on four new practice calls. Two requests in one breath ("an extra blanket, and the TV isn't working") now both get done instead of only the repair, "six, no sorry, six thirty" books 6:30, and "never mind" drops a half-finished request. On reading, one fresh pass was weak: "there's no hot water in the shower" also sent drinking water bottles, because "water" is on the housekeeping list.
 
+**Round 3.** Three fresh calls about water were pushed before the next change (1/3). Tuned on three practice calls, "water" now asks for bottles only when it isn't about the plumbing, a cold geyser or a leaking tap goes to maintenance, and on an urgent repair the guest is told the second request is also on its way. Fresh calls after: **2/3**. The miss: "could you send up two bottles of water" was read as an in-room dining order and got the menu, because "send up" sounds like food. It's left for the next round.
+
 ## PM notes
 
 | Metric | Why |

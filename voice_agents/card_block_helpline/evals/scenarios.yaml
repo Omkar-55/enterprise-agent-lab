@@ -80,3 +80,18 @@
   category: practice
   turns: ["a 24,999 payment on my card isn't mine", "1990, 560038", "yes"]
   checks: {writes: [raise_dispute], dispute: {transactions: [T102]}}
+- id: practice_mobile_up_front_with_card
+  category: practice
+  caller_id: "9000011111"
+  turns: ["this is my second phone, the registered one is 9811100001, please block the card ending 7733", "yes"]
+  checks: {writes: [block_card], blocked: ["7733"]}
+- id: practice_mobile_up_front_spoken
+  category: practice
+  caller_id: null
+  turns: ["the mobile on file is nine eight one one one zero zero zero zero two, my card is lost", "five one five zero", "yes"]
+  checks: {writes: [block_card], blocked: ["5150"]}
+- id: practice_mobile_up_front_unknown
+  category: practice
+  caller_id: "9000011111"
+  turns: ["the number registered with you is 9123456780, block my card"]
+  checks: {writes: [], says_any: ["can't find", "app"]}

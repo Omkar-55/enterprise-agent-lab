@@ -257,9 +257,11 @@ class MockBrain:
         if items or _ORDER.search(low):
             return self._order(s, call, text, items, calls)
 
-        hk = [v for k, v in H["housekeeping_items"].items() if re.search(rf"\b{re.escape(k)}\b", low)]
+        # "water" asks for bottles only when it isn't about the plumbing ("no hot water", "tap leaking water", "water is cold")
+        plumbing = re.search(r"\b(hot|cold|warm|freezing|ice cold|running|leak\w*|tap|shower|geyser|heater|bathroom|flush|drain)\b.{0,25}\bwater\b|\bwater\b.{0,25}\b(hot|cold|warm|freezing|leak\w*|everywhere|floor|tap|shower|geyser|pressure)\b", low)
+        hk = [v for k, v in H["housekeeping_items"].items() if re.search(rf"\b{re.escape(k)}\b", low) and not (k == "water" and plumbing)]
         faults = [w for w in H["faults"]["urgent"] + H["faults"]["normal"] if re.search(rf"\b{re.escape(w)}\b", low)]
-        if faults and re.search(r"\b(not|isn'?t|won'?t|doesn'?t|broken|stopped|leak\w*|no |problem|issue|spark\w*|smoke|smell|noise from)", low):
+        if faults and re.search(r"\b(not|isn'?t|won'?t|doesn'?t|broken|stopped|leak\w*|no |problem|issue|spark\w*|smoke|smell|noise from|all over|everywhere|wet|cold|freezing)", low):
             res, _ = call("report_fault", description=text)
             also = ""
             if hk:      # two requests in one breath: don't drop the second
@@ -271,8 +273,8 @@ class MockBrain:
                 if res["offer_room_move"]:
                     m["stage"] = "move_offer"
                     return done(f"I've marked that urgent; maintenance will be there within {res['sla_min']} minutes. "
-                                "Please keep away from it. Would you like us to move you to another room?")
-                return done(f"I've marked that urgent; maintenance will be there within {res['sla_min']} minutes.")
+                                f"Please keep away from it.{also} Would you like us to move you to another room?")
+                return done(f"I've marked that urgent; maintenance will be there within {res['sla_min']} minutes.{also}")
             return done(f"Sorry about that. Maintenance will be with you within {res['sla_min']} minutes.")
         if hk:
             res, _ = call("request_housekeeping", items=list(dict.fromkeys(hk)))

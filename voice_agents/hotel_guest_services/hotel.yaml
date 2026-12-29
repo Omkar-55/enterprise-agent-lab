@@ -25,11 +25,11 @@ departments:
   duty_manager: {label: duty manager, sla_min: 3}
   front_desk: {label: front desk, sla_min: 15}
 housekeeping_items: {towels: "fresh towels", towel: "fresh towels", pillow: "extra pillows", pillows: "extra pillows", blanket: "an extra blanket",
-                     toiletries: "toiletries", toothbrush: "a dental kit", cleaning: "room cleaning", clean: "room cleaning",
+                     toiletries: "toiletries", soap: "toiletries", shampoo: "toiletries", toothbrush: "a dental kit", cleaning: "room cleaning", clean: "room cleaning",
                      "turn down": "turn-down service", iron: "an iron and board", water: "drinking water bottles"}
 faults:
-  urgent: [leak, leaking, flooding, water on the floor, no water, sparking, sparks, burning smell, smoke from, door won't lock, door doesn't lock, lock is broken]
-  normal: [ac, air conditioning, not cooling, tv, television, wifi, wi-fi, internet, light, bulb, shower, hot water, kettle, fridge, safe, curtain, noise from the ac]
+  urgent: [leak, leaking, flooding, water on the floor, water all over, floor is wet, no water, sparking, sparks, burning smell, smoke from, door won't lock, door doesn't lock, lock is broken]
+  normal: [ac, air conditioning, not cooling, tv, television, wifi, wi-fi, internet, light, bulb, shower, hot water, cold water, geyser, water heater, tap, kettle, fridge, safe, curtain, noise from the ac]
 menu:
   day:   # 06:30 to 23:00
     masala dosa: {price: 320, allergens: []}

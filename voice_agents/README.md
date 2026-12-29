@@ -80,7 +80,7 @@ It was tuned only on 30 new practice calls (marked `practice` in each demo's scr
 | Courier Pickups | 0/4 → 4/4 | 6/10 → 8/10 |
 | **All seven** | **12/28 → 24/28** | **42/70 → 62/70** |
 
-**Second round, same day.** The card block helpline (where a wrong or late block costs money) went from **2/6 to 5/6** on fresh calls pushed before its fix, and Hotel Guest Services from **2/4 to 4/4** (3/4 on reading: "no hot water" also sent drinking water bottles). Retailer Ordering and Vehicle Service scored 4/4 on their fresh calls before any change, so they stay on their own speech cleanup rather than risk a regression. Warehouse, IVR routing, the phone screen, the survey, Live Agent Assist and the QA scorer aren't on voicekit yet.
+**Second round, same day.** The card block helpline (where a wrong or late block costs money) went from **2/6 to 5/6** on fresh calls pushed before its fix, and Hotel Guest Services from **2/4 to 4/4** (3/4 on reading: "no hot water" also sent drinking water bottles). Retailer Ordering and Vehicle Service scored 4/4 on their fresh calls before any change, so they stay on their own speech cleanup rather than risk a regression. A third round went after the two misses found by reading, again with fresh calls pushed first: the card helpline now uses a registered mobile said in the first sentence (**0/3 to 3/3**), and the hotel no longer sends drinking water for a plumbing problem (**1/3 to 2/3**; "send up two bottles of water" still gets the menu). Warehouse, IVR routing, the phone screen, the survey, Live Agent Assist and the QA scorer aren't on voicekit yet.
 
 Reading the fresh transcripts changes two calls in opposite directions. The brother who answered Rahul's phone wasn't told anything, so the check passed, but the agent asked him "Is that you?" after he'd said who he was. And the payment callback "in the evening around 7" failed its check because 7 pm is the edge of the calling window and the agent asked for an earlier time, which is the rule working; the check was mine and too strict. The four misses by the checks: "the headphones haven't come yet" wasn't read as a status question, "a bike scraped my door" wasn't read as a collision (and the agent kept asking what happened), "it can be driven" wasn't read as drivable, and the 7 pm callback above. Each is a word the rules don't know, which is the honest limit of rules and the case for the LLM brain.
 
@@ -104,12 +104,12 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 | Conversational IVR Router | scripted 19/19 · held-out accuracy 96% | not run yet |
 | Retailer Voice Ordering | scripted 20/20 · fresh held-out 4/4 (before any change; left on its own speech cleanup) | not run yet |
 | Vehicle Service Booking | scripted 19/19 · fresh held-out 4/4 (before any change; left on its own speech cleanup) | not run yet |
-| Hotel Guest Services | scripted 28/28 · fresh held-out 4/4 (2/4 before voicekit; 3/4 on reading) | not run yet |
+| Hotel Guest Services | scripted 31/31 · fresh held-out 4/4 (2/4 before voicekit; 3/4 on reading) · round 3 2/3 (1/3 before) | not run yet |
 | Motor Claim Intake | scripted 22/22 · fresh held-out 2/4 · first held-out 8/10 | not run yet |
 | IT Service Desk Voice Line | scripted 24/24 · fresh held-out 4/4 · first held-out 10/10 | not run yet |
 | Clinic Appointment Line | scripted 24/24 · fresh held-out 4/4 · first held-out 9/10 | not run yet |
 | Courier Pickup Line | scripted 23/23 · fresh held-out 4/4 · first held-out 8/10 | not run yet |
-| Card Block Helpline | scripted 21/21 · fresh held-out 5/6 (2/6 before its fix) · first held-out 9/10 | not run yet |
+| Card Block Helpline | scripted 24/24 · fresh held-out 5/6 (2/6 before its fix) · round 3 3/3 (0/3 before) · first held-out 9/10 | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
 | Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |
