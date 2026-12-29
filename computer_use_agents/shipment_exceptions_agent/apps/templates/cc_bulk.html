@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bulk tracking - Coastal Cargo</title>
+<style>body{font-family:Verdana,sans-serif;margin:0;background:#ecfeff;color:#083344}header{background:#155e75;color:#fff;padding:12px 24px}main{max-width:1000px;margin:20px auto;background:#fff;border-radius:8px;padding:18px 24px}
+textarea{width:320px;height:90px}button{padding:7px 12px;background:#155e75;color:#fff;border:0;border-radius:6px}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}td,th{padding:7px;border-bottom:1px solid #cffafe;text-align:left}</style></head>
+<body><header>Coastal Cargo &middot; Shipper portal</header><main><h1 style="font-size:18px">Bulk tracking</h1>
+<form method="get" action="/bulk"><label for="numbers">Consignment numbers (one per line)</label><br><textarea id="numbers" name="numbers">{{ numbers }}</textarea><br><button type="submit">Track all</button></form>
+{% if rows %}<table id="results"><tr><th>Consignment</th><th>Status</th><th>Last update</th><th>Location</th><th>Expected delivery</th><th>Delivered on</th><th>Remarks</th></tr>
+{% for n, s in rows %}{% if s %}<tr><td>{{ n }}</td><td>{{ s.status }}</td><td>{{ s.last }}</td><td>{{ s.where }}</td><td>{{ s.eta or '-' }}</td><td>{{ s.delivered or '-' }}</td><td>{{ s.remark }}</td></tr>
+{% else %}<tr><td>{{ n }}</td><td>No information found</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Consignment not yet received by Coastal Cargo</td></tr>{% endif %}{% endfor %}</table>{% endif %}
+</main></body></html>

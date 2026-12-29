@@ -41,6 +41,8 @@ Done and verified in the consoles: 7/7
   today, so left unchanged for the access review.
 ```
 
+![The agent reading HR, then inviting, changing roles and removing access in both consoles (scripted run)](docs/run.gif)
+
 ## What's in the box
 
 | Part | File | What it does |

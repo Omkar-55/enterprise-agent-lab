@@ -35,6 +35,8 @@ Approve? [y/N] y
   > INV-BP-4380 ... rejected_by_portal  E201 Duplicate invoice: already posted as AP-26-000117.
 ```
 
+![The agent keying an invoice into the AP portal and stopping at the review page for approval (scripted run, sped up)](docs/run.gif)
+
 ## What's in the box
 
 | Part | File | What it does |

@@ -26,6 +26,8 @@ aggregators; controllers who sign off daily or weekly settlement recon.
 | unexplained credit | -      | +12,500.00 | Ask the bank for remitter details. Keep it in suspense. |
 ```
 
+![The agent filtering and paging through the gateway dashboard and the bank statement (scripted run)](docs/run.gif)
+
 ## What's in the box
 
 | Part | File | What it does |

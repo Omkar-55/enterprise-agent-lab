@@ -40,6 +40,8 @@ Accounts before: 14 | after: 11
 - ACC-1007 / ACC-1014: Same name "Delta Polymers" / "DELTA POLYMERS PVT LTD" but different GSTINs: not merged
 ```
 
+![The agent opening each planned pair in the CRM's merge screen and picking the planned values (scripted run)](docs/run.gif)
+
 ## What's in the box
 
 | Part | File | What it does |

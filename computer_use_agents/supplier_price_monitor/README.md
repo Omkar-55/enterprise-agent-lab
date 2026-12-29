@@ -39,6 +39,8 @@ consumables and components from a handful of distributors under annual rate cont
 
 The report also has a "Since last run" column, so a weekly run shows what moved.
 
+![The agent searching both supplier catalogs and reading price breaks and stock (scripted run)](docs/run.gif)
+
 ## What's in the box
 
 | Part | File | What it does |

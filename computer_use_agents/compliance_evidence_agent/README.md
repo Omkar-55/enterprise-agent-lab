@@ -36,6 +36,8 @@ Controls: 7 | Passed: 1 | Failed: 6 | Not evidenced: 0
 
 ![Evidence screenshot captured by the agent](docs/evidence_screenshot.png)
 
+![The agent reading the security settings and user lists it captures as evidence (scripted run)](docs/run.gif)
+
 ## What's in the box
 
 | Part | File | What it does |

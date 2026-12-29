@@ -26,6 +26,8 @@ Approve? [y/N] y
 Correct by the rules: 4/4
 ```
 
+![The agent triaging a ticket with the CRM open in a second tab (scripted run)](docs/run.gif)
+
 ## What's in the box
 
 | Part | File | What it does |

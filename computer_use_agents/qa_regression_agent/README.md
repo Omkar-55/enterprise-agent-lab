@@ -26,6 +26,8 @@ managers who want a go/no-go signal on a release candidate without waiting for a
 **Release gate: NO-GO**
 ```
 
+![The agent running the checklist on the release candidate and filing a bug with repro steps (scripted run)](docs/run.gif)
+
 ## What's in the box
 
 | Part | File | What it does |

@@ -16,6 +16,8 @@ Design choices worth noting for reviewers:
 from __future__ import annotations
 
 import base64
+import io
+import os
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -126,6 +128,8 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         self._active = self._open_tab()
         self._target: str | None = None  # the tab the current call names, if any
         self.closed = False
+        self._record_to = os.environ.get("CUA_RECORD") or None
+        self._frames: list[bytes] = []
 
     # ------------------------------------------------------------------ plumbing
 
@@ -273,7 +277,34 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
             url = self._page.url
             self._target = None
         self.audit.call(call_id, name, logged, ok=True, ms=_ms(started), url=url)
+        if self._record_to and name in self._RECORDED:
+            self._frame()
         return result
+
+    # Set CUA_RECORD=path.gif to save a short GIF of a run (one frame after each step that changes the page).
+    _RECORDED = {"navigate", "left_click", "double_click", "form_input", "type", "key", "switch_tab", "new_tab", "scroll_to"}
+
+    def _frame(self) -> None:
+        if len(self._frames) < 80:
+            try:
+                self._frames.append(self._page.screenshot(type="png"))
+            except Exception:
+                pass
+
+    def save_gif(self, path: str | Path, width: int = 760, ms_per_frame: int = 900) -> Path | None:
+        from PIL import Image
+
+        if not self._frames:
+            return None
+        imgs = []
+        for raw in self._frames:
+            im = Image.open(io.BytesIO(raw)).convert("RGB")
+            im = im.resize((width, int(im.height * width / im.width)), Image.LANCZOS)
+            imgs.append(im.quantize(colors=96, method=Image.Quantize.MEDIANCUT))
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        imgs[0].save(path, save_all=True, append_images=imgs[1:], duration=ms_per_frame, loop=0, optimize=True)
+        return path
 
     def _browser_state(self, context: BetaToolsetCallContext) -> BetaBrowserState:
         changes, self._changes = self._changes, []
@@ -452,6 +483,8 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
 
     def close(self) -> None:
         super().close()
+        if self._record_to and not self.closed and self._frames:
+            self.save_gif(self._record_to)
         if not self.closed:
             self.closed = True
             try:

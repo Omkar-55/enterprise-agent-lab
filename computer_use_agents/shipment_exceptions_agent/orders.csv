@@ -1,0 +1,9 @@
+order_id,customer,email,awb,carrier,promised,tier
+ORD-501,Greenleaf Pharmacy,orders@greenleaf.example,SW1001,swiftline,2026-12-28,Standard
+ORD-502,Tulsi Home Stores,ops@tulsihome.example,SW1002,swiftline,2026-12-30,Gold
+ORD-503,Metro Bike Works,hello@metrobike.example,SW1003,swiftline,2026-12-30,Standard
+ORD-504,Riverside Clinics,supply@riverside.example,SW1004,swiftline,2026-12-29,Gold
+ORD-505,Lotus Cafe Chain,purchase@lotuscafe.example,CC77001,coastal,2026-12-27,Gold
+ORD-506,Blue Pine Hotels,stores@bluepine.example,CC77002,coastal,2027-01-03,Standard
+ORD-507,Kiran Electronics,orders@kiranelec.example,CC77003,coastal,2026-12-29,Standard
+ORD-508,Nilgiri Tea Traders,dispatch@nilgiritea.example,CC77004,coastal,2026-12-31,Standard
