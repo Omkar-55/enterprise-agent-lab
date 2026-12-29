@@ -108,6 +108,9 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         executable_path: str | None = None,
         slow_mo_ms: int = 0,
         relogin: dict[str, Callable[[], dict[str, Any]]] | None = None,
+        downloads_dir: str | Path | None = None,
+        download_types: tuple[str, ...] = (".pdf",),
+        max_download_bytes: int = 5_000_000,
         **options: Any,
     ) -> None:
         super().__init__(**options)
@@ -122,7 +125,13 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         self._browser = self._pw.chromium.launch(
             headless=headless, executable_path=executable_path, args=launch_args, slow_mo=slow_mo_ms
         )
-        self._context = self._browser.new_context(viewport=VIEWPORT, accept_downloads=False)
+        # Downloads are off unless a folder is given. Then a click on a download link saves the file there, only
+        # for the allowed file types and under the size cap, and records it in `downloads` with its sha256.
+        self.downloads_dir = Path(downloads_dir) if downloads_dir else None
+        self.download_types = tuple(t.lower() for t in download_types)
+        self.max_download_bytes = max_download_bytes
+        self.downloads: list[dict[str, Any]] = []
+        self._context = self._browser.new_context(viewport=VIEWPORT, accept_downloads=self.downloads_dir is not None)
         if cookies:
             self._context.add_cookies(cookies)
         self._context.route("**/*", self._guard_request)
@@ -386,6 +395,10 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
     def left_click(self, context, input) -> str | None:
         loc = self._locate(input.target)
         modifiers = [_playwright_key(m) for m in (input.modifiers or "").split("+") if m] or None
+        if loc is not None and self.downloads_dir is not None:
+            info = loc.evaluate("e => ({tag: e.tagName.toLowerCase(), href: e.href || '', dl: e.hasAttribute('download')})")
+            if info["tag"] == "a" and (info["dl"] or re.search(r"download|\.(pdf|csv|zip|exe|xlsx?)(\?|$)", info["href"], re.I)):
+                return self._download(loc, info["href"])
         if loc is not None:
             loc.click(modifiers=modifiers, timeout=5000)
         else:
@@ -473,6 +486,56 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
             raise ToolError("file_upload needs the ref of a file input (read_page shows them as role file).")
         loc.set_input_files(list(input.paths or []), timeout=5000)
         return f"Attached {', '.join(Path(p).name for p in input.paths or [])} to {input.target.ref}."
+
+    def _download(self, loc: Any, href: str) -> str:
+        """Click a download link and keep the file, once more after a lost session (a GET changes nothing)."""
+        from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+        for attempt in (1, 2):
+            try:
+                with self._page.expect_download(timeout=15_000) as got:
+                    if attempt == 1:
+                        loc.click(timeout=5000)
+                    else:  # the page was reloaded, so the old element is gone: follow the same link again
+                        self._page.evaluate("h => { const a = document.createElement('a'); a.href = h; a.download = '';"
+                                            " document.body.appendChild(a); a.click(); a.remove(); }", href)
+                return self._keep(got.value, href)
+            except PlaywrightTimeout:
+                if attempt == 1 and self._session_expired() and self._renew_session():
+                    self._page.go_back(wait_until="domcontentloaded")
+                    continue
+                self._settle()
+                head = ""
+                try:
+                    head = self._page.locator("body").inner_text(timeout=1000)[:160].strip()
+                except Exception:
+                    pass
+                raise ToolError(f"No file came from that link. The page now shows: {head or '(nothing)'}")
+        raise ToolError("No file came from that link.")
+
+    def _keep(self, download: Any, href: str) -> str:
+        import hashlib
+
+        name = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(download.suggested_filename or "download").name).strip("._") or "download"
+        if not name.lower().endswith(self.download_types):
+            download.cancel()
+            self.audit.event("download_refused", url=href, name=name, why="file type")
+            raise ToolError(f"Refused {name}: this harness only keeps {', '.join(self.download_types)} files.")
+        self.downloads_dir.mkdir(parents=True, exist_ok=True)
+        dest, n = self.downloads_dir / name, 1
+        while dest.exists():
+            n += 1
+            dest = self.downloads_dir / f"{Path(name).stem}_{n}{Path(name).suffix}"
+        download.save_as(str(dest))
+        size = dest.stat().st_size
+        if size > self.max_download_bytes:
+            dest.unlink()
+            self.audit.event("download_refused", url=href, name=name, why="too large", bytes=size)
+            raise ToolError(f"Refused {name}: {size:,} bytes is over the {self.max_download_bytes:,} byte limit.")
+        digest = hashlib.sha256(dest.read_bytes()).hexdigest()
+        self.downloads.append({"name": dest.name, "path": str(dest), "bytes": size, "sha256": digest, "url": href})
+        self.audit.event("download", url=href, name=dest.name, bytes=size, sha256=digest)
+        return f"Downloaded {dest.name} ({max(1, size // 1024)} KB). The harness keeps it; you don't need to open it."
 
     @property
     def uploads_enabled(self) -> bool:

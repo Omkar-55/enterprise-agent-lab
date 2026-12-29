@@ -53,7 +53,7 @@ python -m invoice_entry_agent.fault_eval          # the failure-injection run
 The recovery numbers are for the scripted planner and the shared harness; the model planners have not been measured
 under these faults yet. What failed is listed in each report: renamed fields are not guessed, so those runs stop safely.
 
-Every demo has since been run under its own set of injected failures: 133 of 147 recovered across 14 demos, in the
+Every demo has since been run under its own set of injected failures: 143 of 158 recovered across 15 demos, in the
 offline mode. [What broke when we broke the page](WHAT_BROKE.md) sums up the failure types, the duplicate-submission
 finding, the fixes and what still fails.
 
@@ -75,6 +75,7 @@ finding, the fixes and what still fails.
 | [supplier_certificate_agent](supplier_certificate_agent) | Uploads renewed ISO, insurance and REACH certificates to two customers' supplier portals, holds a renewal for the wrong legal entity and chases a missing one | Each submission only after the portal's review page matches the plan and a person approves; the file on record is checked byte for byte; uploads confined to the planned files; recovered 11 of 12 injected failures | Working |
 | [marketplace_sync_agent](marketplace_sync_agent) | Keeps price, stock and status on two marketplace seller portals in step with the ERP export: an inline grid on one, edit pages on the other | Every save checked against the plan; moves over 15% and delistings need a person's yes; a price below the floor is held as a data error; recovered 11 of 12 injected failures | Working |
 | [payer_claims_agent](payer_claims_agent) | Checks every claim on a clinic's worklist on two health insurers' provider portals, turns status and reason codes into next steps, and sends the treatment notes a payer asked for | Each records send needs a person's yes and only the planned file can be attached; appeals and disputes are drafts; recovered 11 of 12 injected failures | Working |
+| [utility_bill_agent](utility_bill_agent) | Downloads every store's monthly electricity and broadband bills from two provider portals, reads each PDF and batches the clean ones for accounts payable | Never pays: a read-only gate refuses Pay now and autopay; files matched to accounts by what they say; spikes, estimated reads and arrears go to a person; recovered 10 of 11 injected failures | Working |
 
 Every web demo's README shows a GIF recorded from its scripted run. Set `CUA_RECORD=run.gif` on any run to record your own.
 
@@ -89,7 +90,7 @@ The web demos drive a real browser through one small harness built on Anthropic'
 
 | Module | Purpose |
 |---|---|
-| `driver.py` | Playwright driver: reads pages as an outline with element refs, clicks, fills forms, screenshots, multiple tabs, request interception, file uploads confined by a file policy, renewing an expired session for the model, and `form_of` so a confirm hook can see what a submit would send |
+| `driver.py` | Playwright driver: reads pages as an outline with element refs, clicks, fills forms, screenshots, multiple tabs, request interception, file uploads confined by a file policy, downloads limited by type and size with a sha256 each, renewing an expired session for the model, and `form_of` so a confirm hook can see what a submit would send |
 | `approval.py` | Approval gate that recognises consequential clicks by what the element is, shows the approver a review packet |
 | `policies.py` | URL allow-list checked before every navigation |
 | `audit.py` | Append-only JSONL log of every action, approval and blocked request |

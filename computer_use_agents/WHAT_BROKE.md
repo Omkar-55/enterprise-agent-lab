@@ -45,7 +45,8 @@ is the same as in the clean run.
 | [Shipment exceptions](shipment_exceptions_agent/docs/fault_report.md) | 9 of 10 | Waybill field renamed on Swiftline |
 | [QA regression](qa_regression_agent/docs/fault_report.md) | 7 of 8 | Order ID field renamed |
 | [Claims terminal (green screen)](legacy_desktop_agent/docs/fault_report.md) | 5 of 6 | Claim screen redesigned: cause code first in the tab order |
-| **All 14 demos** | **133 of 147 (90%)** | |
+| [Utility bill downloads](utility_bill_agent/docs/fault_report.md) | 10 of 11 | Skyfibre account field renamed (Customer reference) |
+| **All 15 demos** | **143 of 158 (91%)** | |
 
 Every demo misses one scenario on purpose: a field renamed beyond recognition ("Expiry" for "Valid until",
 "Subscriber number" for "Member ID"). The agent stops there and the report says so. It doesn't guess, and nothing

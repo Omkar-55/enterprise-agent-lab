@@ -1,0 +1,8 @@
+site,provider,account,service,avg_3m
+Store 01 Indiranagar,voltline,VL-4410023,electricity,48200
+Store 02 Koramangala,voltline,VL-4410057,electricity,51000
+Store 03 Whitefield,voltline,VL-4410311,electricity,39500
+Store 04 HSR Layout,voltline,VL-4410498,electricity,37600
+Store 01 Indiranagar,skyfibre,SF-77120,broadband,4720
+Store 02 Koramangala,skyfibre,SF-77134,broadband,4720
+Store 05 Jayanagar,skyfibre,SF-77188,broadband,3540
