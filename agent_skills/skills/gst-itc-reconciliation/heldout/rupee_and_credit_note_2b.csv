@@ -1,0 +1,3 @@
+supplier_gstin,supplier_name,invoice_no,invoice_date,taxable_value,igst,cgst,sgst,filing_period,itc_available
+29AAZPK0003C1ZX,Kiran Electricals,KE/201,03/11/2026,50000,0,4500,4500,2026-11,Y
+29AAZPK0003C1ZX,Kiran Electricals,KE/CN/201,20/11/2026,-10000,0,-900,-900,2026-11,Y

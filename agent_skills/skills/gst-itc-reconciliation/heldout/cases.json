@@ -1,0 +1,161 @@
+{
+ "about": "Seven reconciliations written the way books and portal downloads really differ, written before the script was run on them.",
+ "cases": [
+  {
+   "id": "number_formats",
+   "what": "Books INV/26-27/0007, 2B inv 26-27 7 for the same invoice",
+   "args": [
+    "scripts/itc_recon.py",
+    "heldout/number_formats_books.csv",
+    "heldout/number_formats_2b.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "rows[0].status",
+     "eq",
+     "MATCHED"
+    ],
+    [
+     "summary.itc_claimable_now",
+     "eq",
+     1800
+    ]
+   ]
+  },
+  {
+   "id": "portal_headers",
+   "what": "The 2B saved with the portal's own column names (GSTIN of supplier, Integrated Tax)",
+   "args": [
+    "scripts/itc_recon.py",
+    "heldout/portal_headers_books.csv",
+    "heldout/portal_headers_2b.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "supplier_gstin"
+    ],
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ]
+   ]
+  },
+  {
+   "id": "lowercase_gstin",
+   "what": "GSTIN in the books in lower case with spaces around it",
+   "args": [
+    "scripts/itc_recon.py",
+    "heldout/lowercase_gstin_books.csv",
+    "heldout/lowercase_gstin_2b.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "rows[0].status",
+     "eq",
+     "MATCHED"
+    ]
+   ]
+  },
+  {
+   "id": "rupee_and_credit_note",
+   "what": "Rupee signs, grouping and a credit note in brackets in the books; minus signs and day-first dates in 2B",
+   "args": [
+    "scripts/itc_recon.py",
+    "heldout/rupee_and_credit_note_books.csv",
+    "heldout/rupee_and_credit_note_2b.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "summary.counts.MATCHED",
+     "eq",
+     2
+    ],
+    [
+     "summary.itc_claimable_now",
+     "eq",
+     7200
+    ]
+   ]
+  },
+  {
+   "id": "paise_rounding",
+   "what": "Tax differs by 80 paise between books and 2B",
+   "args": [
+    "scripts/itc_recon.py",
+    "heldout/paise_rounding_books.csv",
+    "heldout/paise_rounding_2b.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "rows[0].status",
+     "eq",
+     "MATCHED"
+    ]
+   ]
+  },
+  {
+   "id": "booked_twice",
+   "what": "The same invoice booked twice, once as OL-9002 and once as OL/9002",
+   "args": [
+    "scripts/itc_recon.py",
+    "heldout/booked_twice_books.csv",
+    "heldout/booked_twice_2b.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "notes",
+     "contains",
+     "booked 2 times"
+    ],
+    [
+     "summary.itc_claimable_now",
+     "eq",
+     1800
+    ]
+   ]
+  },
+  {
+   "id": "transposed_number",
+   "what": "Books KE/181 dated 12/10/2026, 2B KE/118 dated 10 Oct, same tax",
+   "args": [
+    "scripts/itc_recon.py",
+    "heldout/transposed_number_books.csv",
+    "heldout/transposed_number_2b.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "rows[status=PROBABLE_MATCH].invoice_no",
+     "eq",
+     "KE/181"
+    ],
+    [
+     "summary.itc_claimable_now",
+     "eq",
+     0
+    ]
+   ]
+  }
+ ]
+}
