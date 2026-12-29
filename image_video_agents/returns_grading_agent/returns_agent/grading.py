@@ -12,7 +12,9 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from .photo_checks import catalog_match, dhash, photo_facts, quality_issues
+from PIL import Image
+
+from .photo_checks import catalog_entry, catalog_match, photo_facts, quality_issues
 from .schemas import ReturnAssessment
 from .vision import Vision
 
@@ -105,7 +107,8 @@ def grade_from_defects(a: ReturnAssessment) -> str:
 def decide(ret: Return, product: Product, a: ReturnAssessment | None, policy: dict,
            photo_flags: list[str], cost: float = 0.0) -> ReturnResult:
     reasons: list[str] = []
-    seller_fault = ret.reason in policy["seller_fault_reasons"]
+    reason = policy.get("reason_aliases", {}).get(ret.reason, ret.reason)  # how customers type it -> policy reason
+    seller_fault = reason in policy["seller_fault_reasons"]
     age = (ret.return_date - ret.order_date).days
     in_window = age <= policy["return_window_days"]
 
@@ -143,7 +146,7 @@ def decide(ret: Return, product: Product, a: ReturnAssessment | None, policy: di
         else:
             decision = AUTO
             reasons.append(f"Seller fault ('{ret.reason}'): full refund, no restocking fee")
-        if ret.reason == "damaged in transit":
+        if reason == "damaged in transit":
             reasons.append("Raise a carrier damage claim for this shipment")
     else:
         fee = g["restocking_fee"] if g else 0.0
@@ -156,7 +159,7 @@ def decide(ret: Return, product: Product, a: ReturnAssessment | None, policy: di
             decision = REVIEW
             reasons.append(f"Change of mind but grade {grade}: proposed {fee:.0%} deduction needs a person to agree it")
 
-    headline = disposition[0].upper() + disposition[1:] + (" · carrier claim" if ret.reason == "damaged in transit" else "")
+    headline = disposition[0].upper() + disposition[1:] + (" · carrier claim" if reason == "damaged in transit" else "")
     if decision == REVIEW:
         headline = f"Grade {grade} on a change of mind"
     if not in_window:
@@ -176,7 +179,8 @@ def decide(ret: Return, product: Product, a: ReturnAssessment | None, policy: di
 def grade_returns(returns: list[Return], products: dict[str, Product], photo_dir: str | Path,
                   catalog_dir: str | Path, vision: Vision, policy: dict) -> list[ReturnResult]:
     photo_dir, catalog_dir = Path(photo_dir), Path(catalog_dir)
-    catalog_hashes = {p.stem: dhash(p) for p in sorted(catalog_dir.glob("*.jpg")) + sorted(catalog_dir.glob("*.png"))}
+    catalog_hashes = {p.stem: catalog_entry(Image.open(p)) for p in sorted(catalog_dir.glob("*.jpg")) +
+                      sorted(catalog_dir.glob("*.png"))}
     out = []
     for ret in returns:
         product = products[ret.sku]

@@ -37,7 +37,8 @@ flowchart LR
 Design choices worth calling out:
 
 - **The model describes; rules decide.** The model reports what the item is and which defects it can see. Grade, restocking fee, refund amount and disposition all come from `rules/returns_policy.json`, which a returns manager can read and change.
-- **Our own catalog image is caught without a model.** Every return photo is hashed (difference hash, survives resizing and recompression) against the catalog images. A downloaded product shot comes back at distance 0, while a real photo of the same product is far away.
+- **Our own catalog image is caught without a model.** Every return photo is hashed against the catalog images, also as centre crops, mirrored and slightly rotated, so a downloaded product shot comes back at distance 0 even after cropping or flipping. The colours must match as well, so an honest photo of a big product that fills the frame like the studio shot isn't mistaken for a copy.
+- **Reasons as customers type them.** "arrived broken", "not working" and "wrong item" map to the policy's seller-fault reasons in `rules/returns_policy.json`, so they get the full refund they're owed.
 - **Seller fault costs the customer nothing.** "Damaged in transit", "defective", "wrong item sent" and "not as described" get a full refund with no fee, and transit damage also raises a carrier claim.
 - **Claimed fault with nothing visible waits for the warehouse.** "Defective" with a clean photo is refunded on receipt, after inspection, not refused.
 - **No automatic no.** Out of window, a big deduction on a change of mind, or a refund above the auto-refund limit go to a person with a proposed amount. Doubtful photos go on HOLD with a specific ask.
@@ -77,6 +78,24 @@ RET-504  HOLD               grade -  Wrong item in the photo            headphon
 RET-505  HOLD               grade -  Catalog image, not the item        our own product shot, hash distance 0
 RET-506  HUMAN_REVIEW       grade D  Outside the 30-day window          ear cup missing, 64 days after the order
 Eval: decision accuracy 1.0, grade accuracy 1.0, no doubtful return auto-refunded
+```
+
+## Scenario eval: harder returns
+
+[`evals/run_evals.py`](evals/run_evals.py) generates 28 returns on every run. Our catalog image comes back cropped, mirrored, recompressed, inside a screenshot of the product page, or cut out and pasted on a floor. Honest photos include some taken on a white table. Other cases cover return-window edges, reasons typed the way customers type them, a refund above the auto-refund limit, two photos where only the second shows the damage, photos that can't be used, and model slips. The model's readings are simulated, so the eval measures the photo checks and policy rules. It runs in CI and fails the build below 80%.
+
+**Current result: 24/28 pass (86%), and no doubtful return is auto-refunded.** The misses:
+
+- **Cut-out on a floor:** our image with its background removed, pasted on a floor, changes both the structure and the colours, so the pixel check can't see it.
+- **Unflagged page screenshot:** when the model doesn't flag a screenshot of our product page as a screenshot, nothing else does. Searching for our image inside a larger picture matched honest photos too often to keep.
+- **Model slips:** when the model misses a scratch or invents one, the grade is one step off. The rules can't see what the model didn't report, so warehouse inspection still decides.
+
+Full table in [`evals/results.md`](evals/results.md).
+
+The first run passed 20 of 27. It found that a 15% crop of the catalog image went through, and that "arrived broken", "not working" and "wrong item" were treated as a change of mind and sent to a person instead of a full refund. Both are fixed.
+
+```bash
+python evals/run_evals.py     # prints every return and writes evals/results.md
 ```
 
 ## PM notes
