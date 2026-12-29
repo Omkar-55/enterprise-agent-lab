@@ -82,31 +82,54 @@ def frames(meta: FlightMeta):
     proc.wait()
 
 
-def shift(a: np.ndarray, b: np.ndarray, near: tuple[int, int] | None = None, radius: int = 6,
-          clip_c: float = 55.0) -> tuple[int, int]:
-    """How far the scene moved from frame b to frame a (dx, dy), by phase correlation.
+def _glare_mask(t: np.ndarray, glare_c: float, grow: int = 4) -> np.ndarray:
+    """Near-saturated blobs plus a ring around them (video compression smears their edge)."""
+    m = t > glare_c
+    if not m.any():
+        return m
+    g = m.copy()
+    for dy in range(-grow, grow + 1):
+        for dx in range(-grow, grow + 1):
+            g |= np.roll(np.roll(m, dy, 0), dx, 1)
+    return g
 
-    Very hot pixels are clipped first: sun glare sits still on screen and would otherwise pull the match
-    to "no movement". With `near` (the last shift), only peaks within `radius` px of it count, because a
-    drone doesn't change speed much in a tenth of a second and panel rows repeat every pitch.
+
+def _best_offset(pa: np.ndarray, pb: np.ndarray, lo: int, hi: int) -> int:
+    """s minimising mean |pa[i] - pb[i - s]| over the overlap, ignoring NaN."""
+    best, best_s = None, 0
+    n = len(pa)
+    for s in range(lo, hi + 1):
+        a = pa[max(0, s):n + min(0, s)]
+        b = pb[max(0, -s):n - max(0, s)]
+        ok = ~(np.isnan(a) | np.isnan(b))
+        if ok.sum() < n // 3:
+            continue
+        d = float(np.abs(a[ok] - b[ok]).mean())
+        if best is None or d < best:
+            best, best_s = d, s
+    return best_s
+
+
+def shift(a: np.ndarray, b: np.ndarray, near: tuple[int, int] | None = None, radius: int = 6,
+          glare_c: float = 66.0, max_px: int = 30) -> tuple[int, int]:
+    """How far the scene moved from frame b to frame a (dx, dy): a(x, y) ~ b(x - dx, y - dy).
+
+    Matches column and row temperature profiles, leaving out sun glare. Glare sits still on screen, so
+    anything that compares whole frames locks onto "no movement" while it is visible. With `near` (the last
+    shift), only offsets within `radius` px of it are tried, because a drone can't change speed much in a
+    tenth of a second and panel rows repeat every pitch.
     """
-    a = np.minimum(a, clip_c)
-    b = np.minimum(b, clip_c)
-    fa, fb = np.fft.fft2(a - a.mean()), np.fft.fft2(b - b.mean())
-    r = fa * np.conj(fb)
-    r /= np.abs(r) + 1e-9
-    c = np.abs(np.fft.ifft2(r))
-    h, w = a.shape
-    if near is not None:
-        ys = (np.arange(h) + h // 2) % h - h // 2
-        xs = (np.arange(w) + w // 2) % w - w // 2
-        keep = (np.abs(ys[:, None] - near[1]) <= radius) & (np.abs(xs[None, :] - near[0]) <= radius)
-        c = np.where(keep, c, 0)
-    dy, dx = np.unravel_index(int(c.argmax()), c.shape)
-    if dy > h // 2:
-        dy -= h
-    if dx > w // 2:
-        dx -= w
+    a = np.where(_glare_mask(a, glare_c), np.nan, a)
+    b = np.where(_glare_mask(b, glare_c), np.nan, b)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        lo_x, hi_x = (near[0] - radius, near[0] + radius) if near else (-max_px, max_px)
+        dx = _best_offset(np.nanmean(a, axis=0), np.nanmean(b, axis=0), lo_x, hi_x)
+        n = a.shape[1]   # rows: compare after removing the x shift so the panels line up
+        a2 = a[:, max(0, dx):n + min(0, dx)]
+        b2 = b[:, max(0, -dx):n - max(0, dx)]
+        lo_y, hi_y = (near[1] - radius, near[1] + radius) if near else (-max_px, max_px)
+        dy = _best_offset(np.nanmean(a2, axis=1), np.nanmean(b2, axis=1), lo_y, hi_y)
     return int(dx), int(dy)
 
 

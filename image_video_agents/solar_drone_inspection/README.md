@@ -76,7 +76,13 @@ The three flights are **synthetic** (`scripts/make_sample_flights.py` renders th
 
 `python evals/run_evals.py` renders 17 flights in two sets. The **held-out set was written and pushed together with the dev set before any tuning** and is never used to tune; its score is the honest one.
 
-**First run, before any fixes: dev 8/9 (89%), held-out 6/8 (75%).** Full table: [`evals/results.md`](evals/results.md).
+**First run, before any fixes: dev 8/9 (89%), held-out 6/8 (75%).** That run is in the repo history.
+
+The dev miss was real: with sun glare on screen from the first frame, the motion estimate locked onto "not moving", so the whole flight stitched into one frame and no panels were found. Glare stays put on screen while the ground moves, and whole-frame matching followed the glare. Motion now comes from column and row temperature profiles with the glare masked out.
+
+**Now: dev 9/9 (100%), held-out 7/8 (88%).** The same fix also cleared the held-out glare case, which was not looked at while fixing.
+
+**Known miss (held-out).** When a cloud shadow's edge cuts through a row, the first panels outside the shadow look warmer than their shaded neighbours, so two healthy panels are called "offline". The model's second opinion sees nothing there, so both go to review, but they still appear as findings. Comparing each panel with the ground next to it, as well as with its neighbours, should fix this; it is left unfixed here so the held-out score stays honest. Full table: [`evals/results.md`](evals/results.md).
 
 ## Files
 
