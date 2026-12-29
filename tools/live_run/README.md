@@ -36,8 +36,8 @@ The key is never printed: the check only says which provider's key it found.
 ```bash
 cp tools/live_run/.env.example tools/live_run/.env     # put OPENROUTER_API_KEY (or DEEPSEEK_API_KEY) in it
 python tools/live_run/live_run.py --estimate           # the plan and the cost range; makes no model calls
-python tools/live_run/live_run.py                      # voice, generative UI and skills; asks first; stops before $7
-python tools/live_run/live_run.py --with-computer-use --cap 14   # adds computer use (needs Playwright)
+python tools/live_run/live_run.py                      # voice, generative UI, skills, image and video; asks first; stops before $8
+python tools/live_run/live_run.py --with-computer-use --cap 15   # adds computer use (needs Playwright)
 python tools/live_run/live_run.py --resume latest      # carries on after a failure or a stop at the cap
 ```
 
@@ -55,16 +55,17 @@ It reads what to run from each theme's own eval lists and calls each theme's own
 | Generative UI | `<demo>/eval_*.py` | `<demo>/eval_*.py --model` | the `run` lines in `generative_ui_agents/run_evals.sh` |
 | Agent skills | `harness/skill_eval.py` and `harness/trigger_eval.py --provider mock` | `--provider openrouter` (or `deepseek`) | `agent_skills/harness` |
 | Computer use (with `--with-computer-use`) | `python -m <demo>.fault_eval` | `... --planner openrouter` | the three featured demos (`--all-demos` for all) |
-| Image and video | `evals/run_evals.py` | `evals/run_evals.py --model` | any demo whose scenario eval takes `--model` (none yet) |
+| Image and video | `evals/run_evals.py` | `evals/run_evals.py --model` | every demo whose scenario eval takes `--model` (all 17) |
 
 Before the evals, it makes one tiny **smoke call** per theme with that theme's model (an image call for the two vision
 themes), so a wrong key or a model that can't see images is found for a fraction of a cent, not halfway through.
 
-**Not covered yet: image and video.** Their scenario evals simulate the vision model's readings from what the generator
-drew, so they measure the forensics and routing code, not the model. The theme is adding a model mode; the runner picks up
-any demo whose `evals/run_evals.py` accepts `--model`, passes the key and `LLM_PROVIDER` in its environment, reads its
-`N/M scenarios pass` lines, and uses `EVAL_MODEL_CALLS = (low, high)` from that file for the estimate if it's there (30 to
-90 calls if not). Until then the theme gets only its smoke call.
+**Image and video** joined the default run on Dec 29, once all 17 demos' scenario evals took `--model`. The runner picks
+up any `evals/run_evals.py` that accepts `--model`, passes the key and `LLM_PROVIDER` in its environment, reads its
+`N/M scenarios pass` lines, and takes the number of calls from `EVAL_MODEL_CALLS = (low, high)` in that file (30 to 90 if
+it's missing). Images are counted from `EVAL_MODEL_IMAGES = n` where a demo gives it, otherwise one per call, at an
+assumed 1,100 input tokens each. At the default sample it's about 150 to 190 calls and under $0.20, so it's in the
+default run rather than behind a flag.
 
 **Also not in the model column:** evals whose logic is plain code have no model path (the generative UI guardrail,
 incident and fraud scorecard evals, and the Hindi-English language layer in voice); the report shows their rules
@@ -72,17 +73,17 @@ result and "no model mode".
 
 ## Cost
 
-The estimate is printed before anything runs, per theme and in total, and the runner asks before starting (or pass `--yes`). It counts the scenarios as they are on the day, so it grows as demos are added; the table below is from Dec 29, 2026.
+The estimate is printed before anything runs, per theme and in total, and the runner asks before starting (or pass `--yes`). `--estimate` works before any key is added: it prices the plan at the listed DeepSeek Flash price, with no network call. It counts the scenarios as they are on the day, so it grows as demos are added; the table below is from Dec 29, 2026.
 
 | Theme | Model calls | How the calls are counted | Tokens per call (in / out) | Cost at DeepSeek Flash prices |
 |---|---|---|---|---|
-| Voice | 2,150 to 4,306 | about 1,435 caller turns in the scenario files (30 assumed for each of the two demos that replay transcripts), 1.5 to 3 model calls per turn (tool calls, then the reply) | 3,000 / 150 | $2.32 to $4.65 |
-| Generative UI | 171 to 685 | eval cases in the model-mode evals, from half of them (some cases are code-only) to two calls each | 900 / 150 | $0.08 to $0.31 |
+| Voice | 2,468 to 4,944 | about 1,560 caller turns in the scenario files of the 20 demos with a model mode (30 assumed where a demo replays transcripts), 1.5 to 3 model calls per turn (tool calls, then the reply) | 3,000 / 150 | $2.67 to $5.34 |
+| Generative UI | 182 to 732 | eval cases in the model-mode evals, from half of them (some cases are code-only) to two calls each | 900 / 150 | $0.08 to $0.33 |
 | Agent skills | 259 to 608 | 30 skill-eval cases at 5 to 13 calls (baseline, then the tool loop), plus 109 triggering requests at 1 to 2 | 4,000 / 500 and 3,500 / 40 | $0.39 to $0.94 |
 | Computer use | 1,241 to 3,721 | 31 injected-failure scenarios across the three featured demos, 40 to 120 browser steps each | 5,000 / 200 | $2.16 to $6.47 |
-| Image and video | 1 | smoke call only | small | under $0.01 |
-| **Default run (voice, generative UI, skills)** | | | | **$2.79 to $5.90** |
-| **With computer use** | | | | **$4.95 to $12.37** |
+| Image and video | 152 to 192 | each of the 17 demos' own `EVAL_MODEL_CALLS` at its default sample (2 to 40 calls), one image a call unless the demo says more | 800 plus 1,100 a picture / 300 | $0.14 to $0.18 |
+| **Default run (voice, generative UI, skills, image and video)** | | | | **$3.28 to $6.79** |
+| **With computer use** | | | | **$5.44 to $13.26** |
 
 Prices: $0.30 per 1M input tokens on a cache miss and $1.20 per 1M output (DeepSeek's price list, Dec 2026, as the image
 and video READMEs quote it). With an OpenRouter key the runner reads the model's live price from OpenRouter instead.
@@ -95,7 +96,7 @@ what the estimate's range allows for.
 
 ## The spending cap
 
-`--cap` (default $7, just above the default run's high estimate) is a hard stop. Between steps the runner reads what the key has actually spent from the provider
+`--cap` (default $8, just above the default run's high estimate of $6.79) is a hard stop. Between steps the runner reads what the key has actually spent from the provider
 (OpenRouter's key endpoint, or DeepSeek's balance), and it doesn't start a step whose high estimate would take the total
 past the cap. If the provider doesn't report spend, it counts the high estimate of every step that ran instead. A step
 that has started finishes, so set the cap with the largest step in mind (a computer use demo, about $2 at the high end).
@@ -132,7 +133,7 @@ writes them (for example `voice_agents/tools/results/` and `computer_use_agents/
 ## Tests
 
 ```bash
-python -m pytest -q tools/live_run/tests                              # 20 tests, under a minute, no key, no network
+python -m pytest -q tools/live_run/tests                              # 21 tests, under a minute, no key, no network
 LIVE_RUN_INTEGRATION=1 python -m pytest -q tools/live_run/tests -k real   # the real generative UI and skills evals against the stand-in
 python tools/live_run/standin.py --port 8790                          # the stand-in on its own
 ```
@@ -151,7 +152,7 @@ step in order; a full setup is called ready and the key never appears; a refused
 (counted as not checked, not as a problem); Python 3.9 (stops before any package advice); a Python that refuses pip
 installs (a virtual environment first); computer use's extra packages; running from another folder; the runner and the
 check still parse on Python 3.8, so an old Python gets the plain message and not a syntax error; and the requirements
-file covering every module the default themes need.
+file covering every module the default themes need; and `--estimate` working before any key is added, with no network call.
 
 The sample report is a full default run against the stand-in: all 17 voice demos' model mode, 9 generative UI model
 evals and both skills evals finished, each called through its own command.

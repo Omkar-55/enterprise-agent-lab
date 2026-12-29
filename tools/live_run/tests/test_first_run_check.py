@@ -121,3 +121,14 @@ def test_check_flag_end_to_end_without_a_key(tmp_path):
     p = subprocess.run([sys.executable, str(HERE / "live_run.py"), "--yes", "--env", str(tmp_path / ".env")],
                        capture_output=True, text=True, env=env, timeout=60)
     assert p.returncode == 1 and p.stdout.startswith("Before the run can start")
+
+
+def test_estimate_works_before_any_key_is_added(tmp_path):
+    env = {k: v for k, v in os.environ.items() if k not in ("OPENROUTER_API_KEY", "DEEPSEEK_API_KEY")}
+    env["no_proxy"] = env["NO_PROXY"] = ""
+    env["HTTPS_PROXY"] = env["https_proxy"] = "http://127.0.0.1:9"   # any network call would fail loudly
+    p = subprocess.run([sys.executable, str(HERE / "live_run.py"), "--estimate", "--env", str(tmp_path / ".env")],
+                       capture_output=True, text=True, env=env, timeout=60)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "no key yet" in p.stdout and "| **all** |" in p.stdout and "image_video" in p.stdout
+    assert "listed price" in p.stdout and "--check says how" in p.stdout

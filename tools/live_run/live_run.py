@@ -15,7 +15,7 @@ What it runs is read from each theme's own eval lists, not copied:
   generative_ui_agents  <demo>/eval_*.py [--model]                                (the run lines in run_evals.sh)
   agent_skills          harness/skill_eval.py and harness/trigger_eval.py --provider mock|<provider>
   computer_use_agents   python -m <demo>.fault_eval [--planner <provider>]        (featured demos; --all-demos for all)
-  image_video_agents    not covered: their scenario evals simulate the vision model, so there is no model mode
+  image_video_agents    <demo>/evals/run_evals.py [--model]                       (every demo whose eval takes --model)
 
 Spending: before starting it prints a cost range per theme and asks to go ahead (or --yes). It reads what the
 key has spent from the provider (OpenRouter's key endpoint, DeepSeek's balance) between steps, and stops before
@@ -181,9 +181,12 @@ def cua_steps(provider: str, model_flags: dict, all_demos: bool) -> list[Step]:
     return out
 
 
+IMAGE_TOKENS = 1100   # input tokens per image, assumed (a vision model's count for a ~1 MP picture is about 800 to 1,500)
+
+
 def image_steps(provider: str, model_flags: dict) -> list[Step]:
-    """Image and video demos join the run once their scenario eval takes --model (the theme is adding one).
-    Until then the theme gets its smoke call and is listed as not covered."""
+    """Every image and video demo whose scenario eval takes --model. Calls come from the demo's own
+    EVAL_MODEL_CALLS = (low, high), and images from EVAL_MODEL_IMAGES = n where it gives one (else one per call)."""
     root = REPO / "image_video_agents"
     out = []
     for f in sorted(root.glob("*/evals/run_evals.py")):
@@ -193,12 +196,15 @@ def image_steps(provider: str, model_flags: dict) -> list[Step]:
         demo = f.parents[1].name
         m = re.search(r"^EVAL_MODEL_CALLS\s*=\s*\((\d+),\s*(\d+)\)", src, re.M)   # the demo's own estimate, if it gives one
         calls = (int(m.group(1)), int(m.group(2))) if m else (30, 90)
+        mi = re.search(r"^EVAL_MODEL_IMAGES\s*=\s*(\d+)", src, re.M)
+        images = int(mi.group(1)) if mi else calls[1]
+        per_call_in = 800 + round(IMAGE_TOKENS * images / max(1, calls[1]))
         base = dict(theme="image_video", demo=demo, check="scenario eval", cwd=f"image_video_agents/{demo}",
                     needs=["PIL"], timeout=2400, vision=True)
         out.append(Step(id=f"image_video/{demo}/rules", mode="rules", argv=["evals/run_evals.py"], **base))
         out.append(Step(id=f"image_video/{demo}/model", mode="model", argv=["evals/run_evals.py", "--model"],
                         env={"LLM_PROVIDER": provider, **model_flags.get("image_video", {})},
-                        calls=calls, tokens=(1500, 300), **base))
+                        calls=calls, tokens=(per_call_in, 300), **base))
     return out
 
 
@@ -238,10 +244,8 @@ def build_plan(provider: str, model: str | None, themes: list[str], all_demos: b
 
 
 NOT_COVERED_WHY = {
-    "image_video": "Its scenario evals simulate the vision model's readings from what the generator drew, so they "
-                   "measure the forensics and routing, not the model; there is no model mode to compare yet (the theme "
-                   "is adding one, and this runner picks it up when a demo's evals/run_evals.py takes --model). The "
-                   "smoke call checks the vision model answers.",
+    "image_video": "None of the image and video demos in this copy has an eval that takes --model, so only the smoke "
+                   "call runs. (Update the repository: all 17 have one now.)",
 }
 
 
@@ -504,10 +508,28 @@ def key_problem(provider: str, key: str) -> str | None:
 
 def first_run(args, online: bool) -> first_run_check.Report:
     with_evals = {s.theme for s in build_plan(args.provider or "openrouter", args.model, args.themes, args.all_demos, None)
-                  if s.mode != "smoke"}   # image and video has only its smoke call until a demo's eval takes --model
+                  if s.mode != "smoke"}   # a theme with no model-mode evals needs only the smoke call
     return first_run_check.check(REPO, HERE, Path(args.env), args.themes, args.provider,
                                  packages=not args.no_preflight, package_themes=sorted(with_evals),
                                  online=key_problem if online else None)
+
+
+def estimate_only(args) -> int:
+    """--estimate before any key is added: the plan and the cost at the listed price. No network, no key."""
+    provider = args.provider or "deepseek"
+    steps = build_plan(provider, args.model, args.themes, args.all_demos, None)
+    if args.only:
+        steps = [s for s in steps if s.mode == "smoke" or any(o in s.id for o in args.only)]
+    table, lo, hi = estimate_table(steps, DEFAULT_PRICE, "DeepSeek's listed price for DeepSeek Flash, Dec 2026; with an "
+                                                          "OpenRouter key the runner reads OpenRouter's live price instead")
+    print(f"Estimate (no key yet, so no prices were looked up): {len(steps)} steps. Cap: ${args.cap:.2f}.\n")
+    print(table)
+    if hi > args.cap:
+        print(f"\nThe high end is above the ${args.cap:.2f} cap, so the run may stop before the end; raise --cap to finish in one go.")
+    for t, why in not_covered(args.themes, steps).items():
+        print(f"\nNot covered: {t}. {why}")
+    print("\nTo run it, add a key: python tools/live_run/live_run.py --check says how.")
+    return 0
 
 
 def run(args) -> int:
@@ -518,6 +540,8 @@ def run(args) -> int:
         print(rep.text())
         return 0 if rep.ready else 1
     rep = first_run(args, online=False)
+    if args.estimate and not rep.key:
+        return estimate_only(args)
     if rep.blocked:
         print(rep.text("Before the run can start"))
         return 1
@@ -844,7 +868,7 @@ def write_report(state: dict, steps: list[Step], estimate: str, run_dir: Path) -
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--cap", type=float, default=7.0, help="stop before going past this many US dollars (default 7, "
+    ap.add_argument("--cap", type=float, default=8.0, help="stop before going past this many US dollars (default 8, "
                     "above the default run's high estimate; add about 7 with --with-computer-use)")
     ap.add_argument("--check", action="store_true", help="first-run check: what's missing (Python, packages, key) and "
                     "what to type; installs nothing, makes no model call")

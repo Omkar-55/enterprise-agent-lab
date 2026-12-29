@@ -216,7 +216,7 @@ def test_real_generative_ui_and_skills_evals_against_the_stand_in(model):
 def test_defaults_leave_computer_use_out_and_metrics_read_each_format(tmp_path, model):
     base, state = model
     r = live(fake_repo(tmp_path), base, "--estimate")
-    assert "computer_use" not in r.stdout and "| voice |" in r.stdout and "Cap: $7.00" in r.stdout
+    assert "computer_use" not in r.stdout and "| voice |" in r.stdout and "Cap: $8.00" in r.stdout
     import live_run as L
     gen = L.Step(id="g", theme="generative_ui", demo="d", check="", mode="model")
     out = ("[model (x)] cases.jsonl: right 10 of 14 (71%) · to a person 1 · wrong and unreviewed 4 (29%)\n"
