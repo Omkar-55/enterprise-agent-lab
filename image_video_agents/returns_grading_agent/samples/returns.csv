@@ -1,0 +1,7 @@
+return_id,order_id,sku,order_date,reason,return_date,photos
+RET-501,ORD-9001,BP-ALD-30,2026-12-10,changed my mind,2026-12-20,RET-501_1.jpg
+RET-502,ORD-9002,HP-ORB-200,2026-12-05,changed my mind,2026-12-19,RET-502_1.jpg
+RET-503,ORD-9003,KT-NOR-150,2026-12-12,damaged in transit,2026-12-14,RET-503_1.jpg
+RET-504,ORD-9004,HP-ORB-200,2026-12-08,defective,2026-12-21,RET-504_1.jpg
+RET-505,ORD-9005,HP-ORB-200,2026-12-11,defective,2026-12-22,RET-505_1.jpg
+RET-506,ORD-9006,HP-ORB-200,2026-10-20,changed my mind,2026-12-23,RET-506_1.jpg

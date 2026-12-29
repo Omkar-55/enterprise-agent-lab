@@ -1,0 +1,12 @@
+{
+  "_note": "Illustrative returns policy for a fictional electronics and home retailer. Real policy and consumer law decide; check them before relying on these.",
+  "return_window_days": 30,
+  "seller_fault_reasons": ["defective", "damaged in transit", "wrong item sent", "not as described"],
+  "grades": {
+    "A": {"label": "Like new", "disposition": "restock", "recovery": 0.95, "restocking_fee": 0.0},
+    "B": {"label": "Open box, minor wear", "disposition": "restock as open-box", "recovery": 0.75, "restocking_fee": 0.10},
+    "C": {"label": "Visible damage", "disposition": "refurbish / outlet", "recovery": 0.40, "restocking_fee": 0.25},
+    "D": {"label": "Broken or incomplete", "disposition": "liquidate or recycle", "recovery": 0.10, "restocking_fee": 0.50}
+  },
+  "auto_refund_max_inr": 15000
+}

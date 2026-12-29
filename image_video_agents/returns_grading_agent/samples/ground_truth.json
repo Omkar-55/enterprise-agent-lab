@@ -1,0 +1,8 @@
+{
+  "RET-501": {"decision": "AUTO_REFUND", "grade": "A", "refund_inr": 3299},
+  "RET-502": {"decision": "AUTO_REFUND", "grade": "B", "refund_inr": 7199.1},
+  "RET-503": {"decision": "AUTO_REFUND", "grade": "C", "refund_inr": 2499},
+  "RET-504": {"decision": "HOLD"},
+  "RET-505": {"decision": "HOLD"},
+  "RET-506": {"decision": "HUMAN_REVIEW", "grade": "D"}
+}

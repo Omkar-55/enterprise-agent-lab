@@ -1,0 +1,18 @@
+{
+  "RET-501_1.jpg": {"usable": true, "item_seen": "navy laptop backpack", "item_matches_order": true, "defects": [],
+                    "tags_attached": true, "packaging": "opened", "looks_like_stock_or_screenshot": false, "confidence": 0.9},
+  "RET-502_1.jpg": {"usable": true, "item_seen": "black over-ear headphones", "item_matches_order": true,
+                    "defects": [{"type": "scratch", "severity": "minor", "location": "right ear cup"}],
+                    "tags_attached": false, "packaging": "opened", "looks_like_stock_or_screenshot": false, "confidence": 0.85},
+  "RET-503_1.jpg": {"usable": true, "item_seen": "steel electric kettle", "item_matches_order": true,
+                    "defects": [{"type": "dent", "severity": "major", "location": "front of body"},
+                                {"type": "crack", "severity": "major", "location": "lower front"}],
+                    "tags_attached": false, "packaging": "none", "looks_like_stock_or_screenshot": false, "confidence": 0.88},
+  "RET-504_1.jpg": {"usable": true, "item_seen": "steel electric kettle", "item_matches_order": false, "defects": [],
+                    "tags_attached": false, "packaging": "none", "looks_like_stock_or_screenshot": false, "confidence": 0.92},
+  "RET-505_1.jpg": {"usable": true, "item_seen": "black over-ear headphones on white", "item_matches_order": true, "defects": [],
+                    "tags_attached": false, "packaging": "none", "looks_like_stock_or_screenshot": true, "confidence": 0.8},
+  "RET-506_1.jpg": {"usable": true, "item_seen": "black over-ear headphones", "item_matches_order": true,
+                    "defects": [{"type": "missing_part", "severity": "major", "location": "right ear cup missing"}],
+                    "tags_attached": false, "packaging": "none", "looks_like_stock_or_screenshot": false, "confidence": 0.86}
+}
