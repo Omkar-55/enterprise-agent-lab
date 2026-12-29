@@ -8,9 +8,11 @@ from fractions import Fraction
 from pathlib import Path
 
 from .schemas import AdReading
-from .video import VideoMeta
+from .video import VideoMeta, grab_frame, text_contrast
 
 NUMBER_CLAIM = re.compile(r"(\d+(\.\d+)?\s*%)|(\brs\.?\s*\d)|(₹\s*\d)|(\d+\s*x\b)", re.I)
+# a % is a performance claim only next to words like these; "0% entry load" or "1.2% expense ratio" are fees
+RETURN_WORDS = re.compile(r"\b(returns?|growth|grow|grew|cagr|yield|gains?|p\.?a\.?|a year|per year|annual(ly|ised|ized)?)\b", re.I)
 
 
 @dataclass
@@ -89,6 +91,17 @@ def check(meta: VideoMeta, reading: AdReading, rules: dict, channel: str) -> Rep
             issues.append(Issue("fail", "DISCLAIMER_TOO_SMALL",
                                 f"Disclaimer text is {small[0]:.1f}% of frame height; needs {disc['min_text_height_pct']}%",
                                 small[2], small[1]))
+        # Measured from the pixels: the right size is no use if it can't be read against the background.
+        if disc.get("min_contrast") and meta.path.exists() and heights[0][1]:
+            import tempfile
+            png = grab_frame(meta.path, min(heights[0][2] + 0.2, meta.duration_s - 0.05),
+                             Path(tempfile.mkdtemp(prefix="ad_contrast_")) / "f.png")
+            ratio = text_contrast(png, heights[0][1])
+            png.unlink(missing_ok=True)
+            if ratio < disc["min_contrast"]:
+                issues.append(Issue("fail", "DISCLAIMER_LOW_CONTRAST",
+                                    f"Disclaimer contrast is {ratio}:1 against its background; needs "
+                                    f"{disc['min_contrast']}:1", heights[0][2], heights[0][1]))
 
     # 3. Banned claims and number claims without a footnote.
     markers = rules["footnote_markers"]
@@ -99,13 +112,16 @@ def check(meta: VideoMeta, reading: AdReading, rules: dict, channel: str) -> Rep
                 continue
             low = _norm(x.text)
             for b in rules["banned_claims"]:
-                if re.search(r"\b" + re.escape(b.lower()) + r"\b", low):
+                pat = re.escape(b.lower())
+                pat = pat[:-1] + "s?" if pat.endswith("s") else pat + "s?"  # "assured return" and "assured returns"
+                if re.search(r"\b" + pat + r"\b", low.replace("-", " ")) or \
+                        re.search(r"\b" + pat + r"\b", low):
                     issues.append(Issue("fail", "BANNED_CLAIM", f"\"{x.text}\" uses banned wording \"{b}\"", t0, x.box))
                     break
             # A return or performance figure (a % in a claim) must carry a footnote marker, and the
             # footnote must be on screen. Prices like "Rs 500/month" are facts, not performance claims.
             if rules.get("number_claim_needs_footnote") and x.kind in ("claim", "headline") and "%" in x.text \
-                    and NUMBER_CLAIM.search(x.text):
+                    and NUMBER_CLAIM.search(x.text) and RETURN_WORDS.search(x.text):
                 has_marker = any(m in x.text for m in markers)
                 if not has_marker:
                     issues.append(Issue("fail", "CLAIM_WITHOUT_FOOTNOTE",

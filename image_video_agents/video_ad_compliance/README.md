@@ -33,8 +33,9 @@ Design choices worth calling out:
 - **The model transcribes; code decides.** The model's job is only to read every piece of on-screen text exactly, with its box and line height. Whether that text breaks a rule is decided in code from `rules/fund_ad_rules.json`, so the same ad always gets the same verdict and a reviewer can see why.
 - **Small print survives frame sampling.** Other demos here drop frames that barely change to save tokens. A tiny disclaimer changes very few pixels, so this agent keeps any change (on the sample, the 1.5-second disclaimer would otherwise be skipped).
 - **Time on screen is measured, not guessed.** Each key frame stands for the time until the next one, so "disclaimer on screen ~1.5 s, needs 4 s" comes from the frame timestamps.
-- **Legibility is a number.** The model reports one line's height on a 0-1000 grid; the rule needs at least 3% of the frame height.
-- **Prices are not return claims.** "SIP from Rs 500/month" is a fact; "Up to 12% returns" is a performance claim that needs a footnote marker and a footnote on screen.
+- **Legibility is a number.** The model reports one line's height on a 0-1000 grid; the rule needs at least 3% of the frame height. Contrast is measured from the frame's pixels, and needs 4.5:1, because a disclaimer of the right size in dark blue on navy can't be read.
+- **Prices and fees are not return claims.** "SIP from Rs 500/month" and "0% entry load" are facts; "Up to 12% returns" or "grow 15% a year" are performance claims that need a footnote marker and a footnote on screen.
+- **Banned wording in any spelling.** "GUARANTEED", "risk free", "risk-free" and "assured return" (singular) all match the banned list, and a footnote doesn't make a banned claim allowed.
 
 ## Run it
 
@@ -73,6 +74,22 @@ ad_A.mp4: FIX_REQUIRED  (4 issue(s), 10 frames)
    [fail] BANNED_CLAIM @ 4.0s: "Risk-free growth for your family" uses banned wording "risk free"
 ad_B.mp4: PASS  (0 issue(s), 10 frames)
 Eval: precision 1.0, recall 1.0
+```
+
+## Scenario eval: harder ads
+
+[`evals/run_evals.py`](evals/run_evals.py) renders 20 ads on every run and samples key frames from the real video. Disclaimers are shown just under and over the time and size limits, in two parts, flashed for 0.3 s, and in low contrast. Banned claims come in capitals, without the hyphen, in the singular, and in other words. Return figures have a footnote missing or on a later screen, and some percentages are fees. There are also end cards, a 16:9 cut and a 32-second cut. The model's reading is simulated from what was drawn, so the eval measures the sampler and the rules. It runs in CI and fails the build below 80%.
+
+**Current result: 19/20 pass (95%).** The miss is "Zero risk, steady growth". It means the same as "no risk", but it isn't on the banned list, so it passes. A word list only catches what compliance wrote down. The next step is having the model tag each claim's meaning (a risk promise, a return promise) and checking that against the list. Full table in [`evals/results.md`](evals/results.md).
+
+The first run passed 15 of 20 (with one scenario written wrong, since corrected). It found three real gaps, now fixed:
+
+- A disclaimer of the right size but unreadable contrast passed.
+- "Assured return" in the singular passed.
+- "0% entry load" was treated as a return claim that needed a footnote.
+
+```bash
+python evals/run_evals.py     # renders the ads (about 30 s), prints every case and writes evals/results.md
 ```
 
 ## PM notes

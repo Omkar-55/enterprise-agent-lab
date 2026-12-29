@@ -62,6 +62,28 @@ def grab_frame(video: str | Path, at_seconds: float, out_png: str | Path) -> Pat
     return out_png
 
 
+def _lum(v: int) -> float:
+    c = v / 255
+    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def text_contrast(png: str | Path, box_1000: list[int]) -> float:
+    """WCAG contrast ratio between the text and its background inside a box: the lightest and darkest 2% of
+    pixels stand for the two, so anti-aliased edges don't drag the figure down."""
+    img = Image.open(png).convert("RGB")
+    w, h = img.size
+    ymin, xmin, ymax, xmax = box_1000
+    crop = img.crop((int(xmin / 1000 * w), int(ymin / 1000 * h), int(xmax / 1000 * w), int(ymax / 1000 * h)))
+    raw = crop.tobytes()
+    lum = sorted(0.2126 * _lum(raw[i]) + 0.7152 * _lum(raw[i + 1]) + 0.0722 * _lum(raw[i + 2])
+                 for i in range(0, len(raw), 3))
+    if not lum:
+        return 21.0
+    k = max(1, len(lum) // 50)
+    dark, light = sum(lum[:k]) / k, sum(lum[-k:]) / k
+    return round((light + 0.05) / (dark + 0.05), 2)
+
+
 def blur_box(png: str | Path, box_1000: list[int], radius: int = 18) -> None:
     """Blur a [ymin, xmin, ymax, xmax] region given on a 0-1000 grid, in place."""
     img = Image.open(png).convert("RGB")
