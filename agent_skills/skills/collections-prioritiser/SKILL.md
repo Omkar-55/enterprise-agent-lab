@@ -23,6 +23,10 @@ gets them, what each call or email asks for, and who should not be chased yet.
   last_contact_date.
 - `assets/collections_policy.json`: buckets, the action for each bucket,
   risk weights and the do-not-contact window.
+- Dates can be ISO (`2026-12-29`, with or without a time) or day first
+  (`29/12/2026`, `29-Dec-2026`). Month-first dates are not guessed. Amounts in
+  one currency per run: with a `currency` column holding several values, the
+  script stops rather than mix them.
 
 ## Steps
 

@@ -22,6 +22,9 @@ seats_active_30d, seats_active_prev_30d, core_feature_adoption_pct,
 tickets_90d, p1_tickets_90d, nps (0-10, optional), champion_left (yes/no),
 days_since_exec_meeting, invoice_days_overdue. Blank fields are allowed and
 reported as missing data.
+- Dates can be ISO or day first (`15/02/2027`, `15-Feb-2027`). ARR must be in
+  one currency; with a `currency` column holding several values the script
+  stops rather than mix them.
 
 ## Steps
 

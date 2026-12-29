@@ -25,6 +25,9 @@ matching line by line; you explain the holds and draft the follow-ups.
 
 If the user has invoice PDFs, extract the lines into the invoice CSV first and
 show them what you extracted for any field you were unsure of.
+- Dates can be ISO or day first (`11/12/2026`, `11-Dec-2026`). With a
+  `currency` column on both POs and invoices, an invoice in another currency
+  than its PO is held, and totals are reported per currency.
 
 ## Steps
 

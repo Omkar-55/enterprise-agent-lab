@@ -90,9 +90,18 @@ def similar(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, name_key(a), name_key(b)).ratio()
 
 
-def read(path):
+def read(path, required=(), what=None):
     with open(path, newline="", encoding="utf-8-sig") as f:
-        return [{k: (v or "").strip() for k, v in r.items()} for r in CleanDictReader(f)]
+        r = CleanDictReader(f)
+        rows = [{k: (v or "").strip() for k, v in row.items() if k} for row in r]
+        cols = r.fieldnames or []
+    missing = [c for c in required if c not in cols]
+    if missing:
+        raise ValueError(f"{Path(path).name}: missing columns {missing}")
+    rows = [x for x in rows if any(x.values())]
+    if what and not rows:
+        raise ValueError(f"{Path(path).name}: no {what} rows")
+    return rows
 
 
 def check_vendor(v, master, watchlist, ref):
@@ -211,7 +220,9 @@ def main(argv=None):
     p.add_argument("--format", choices=["json", "md"], default="json")
     a = p.parse_args(argv)
     try:
-        res = run(read(a.requests), read(a.master), read(a.watchlist) if a.watchlist else [], json.loads(a.reference.read_text()))
+        res = run(read(a.requests, ("legal_name", "pan"), "vendor request"),
+                  read(a.master, ("vendor_id", "legal_name")),
+                  read(a.watchlist, ("name",)) if a.watchlist else [], json.loads(a.reference.read_text()))
     except (FileNotFoundError, KeyError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

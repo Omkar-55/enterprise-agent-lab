@@ -19,9 +19,27 @@ import csv
 import json
 import re
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
+
+_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d-%b-%Y", "%d %b %Y", "%Y/%m/%d", "%d-%B-%Y", "%d %B %Y")
+
+
+def parse_date(s, what="date"):
+    """Dates as exports write them: ISO (with or without a time), or day first
+    (DD/MM/YYYY, DD-Mon-YYYY). Month-first dates are not guessed."""
+    s = (s or "").strip()
+    if not s:
+        raise ValueError(f"{what} is blank")
+    if len(s) > 10 and s[4:5] == "-" and s[10:11] in ("T", " "):
+        s = s[:10]
+    for fmt in _DATE_FORMATS:
+        try:
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"{what} {s!r} is not a date this script reads; use YYYY-MM-DD or DD/MM/YYYY")
 
 _NUM_WITH_COMMAS = re.compile(r"-?\d{1,3}(,\d{2,3})+(\.\d+)?")
 _PLAIN_NUM = re.compile(r"\d+(\.\d+)?")
@@ -119,12 +137,12 @@ def score(accounts, model, as_of):
         total = round(sum(comp[k] * w[k] for k in comp) / tw, 1) if tw else None
         tier = "green" if total >= model["tiers"]["green"] else ("amber" if total >= model["tiers"]["amber"] else "red")
         drags = sorted(comp, key=lambda k: (comp[k] - 100) * w[k])[:3]
-        renewal = date.fromisoformat(a["renewal_date"]) if a.get("renewal_date") else None
+        renewal = parse_date(a["renewal_date"], f"{a.get('account_id')} renewal_date") if a.get("renewal_date") else None
         days = (renewal - as_of).days if renewal else None
         seats, active = f(a.get("seats_purchased")), f(a.get("seats_active_30d"))
         out.append({
             "account_id": a["account_id"], "name": a.get("name", ""), "arr": f(a.get("arr"), 0), "score": total, "tier": tier,
-            "renewal_date": a.get("renewal_date"), "days_to_renewal": days,
+            "renewal_date": renewal.isoformat() if renewal else None, "days_to_renewal": days,
             "components": {k: round(v) for k, v in comp.items()},
             "top_drags": [f"{k}: {why[k]}" for k in drags if comp[k] < 70],
             "champion_left": (a.get("champion_left") or "").lower() in ("yes", "y", "true", "1"),
@@ -168,8 +186,19 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         with open(a.accounts, newline="", encoding="utf-8-sig") as fh:
-            rows = list(CleanDictReader(fh))
-        res = score(rows, json.loads(a.model.read_text()), date.fromisoformat(a.as_of))
+            reader = CleanDictReader(fh)
+            rows = [r for r in reader if any((v or "").strip() for v in r.values() if isinstance(v, str))]
+            cols = reader.fieldnames or []
+        missing = [c for c in ("account_id", "arr") if c not in cols]
+        if missing:
+            raise ValueError(f"{a.accounts.name}: missing columns {missing}")
+        if not rows:
+            raise ValueError(f"{a.accounts.name}: no account rows")
+        cur = sorted({(r.get("currency") or "").upper() for r in rows} - {""})
+        if len(cur) > 1:
+            raise ValueError(f"{a.accounts.name}: ARR is in several currencies ({', '.join(cur)}); convert to one "
+                             "currency first, so ARR at risk is not a mix")
+        res = score(rows, json.loads(a.model.read_text()), parse_date(a.as_of, "--as-of"))
     except (FileNotFoundError, KeyError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

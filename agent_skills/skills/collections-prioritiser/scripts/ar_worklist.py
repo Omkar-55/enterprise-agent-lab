@@ -22,9 +22,27 @@ import json
 import re
 import sys
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
+
+_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d-%b-%Y", "%d %b %Y", "%Y/%m/%d", "%d-%B-%Y", "%d %B %Y")
+
+
+def parse_date(s, what="date"):
+    """Dates as exports write them: ISO (with or without a time), or day first
+    (DD/MM/YYYY, DD-Mon-YYYY). Month-first dates are not guessed."""
+    s = (s or "").strip()
+    if not s:
+        raise ValueError(f"{what} is blank")
+    if len(s) > 10 and s[4:5] == "-" and s[10:11] in ("T", " "):
+        s = s[:10]
+    for fmt in _DATE_FORMATS:
+        try:
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"{what} {s!r} is not a date this script reads; use YYYY-MM-DD or DD/MM/YYYY")
 
 _NUM_WITH_COMMAS = re.compile(r"-?\d{1,3}(,\d{2,3})+(\.\d+)?")
 _PLAIN_NUM = re.compile(r"\d+(\.\d+)?")
@@ -62,9 +80,36 @@ class CleanDictReader(csv.DictReader):
 DEFAULT_POLICY = Path(__file__).resolve().parent.parent / "assets" / "collections_policy.json"
 
 
-def read(path):
+def read(path, required=(), what="file", need_rows=False):
     with open(path, newline="", encoding="utf-8-sig") as f:
-        return [{k: (v or "").strip() for k, v in r.items()} for r in CleanDictReader(f)]
+        r = CleanDictReader(f)
+        rows = [{k: (v or "").strip() for k, v in row.items() if k} for row in r]
+        missing = [c for c in required if c not in (r.fieldnames or [])]
+    if missing:
+        raise ValueError(f"{Path(path).name}: missing columns {missing}")
+    if need_rows and not rows:
+        raise ValueError(f"{Path(path).name}: no {what} rows")
+    return rows
+
+
+def _amount(row, col, default=None):
+    v = (row.get(col) or "").strip()
+    if not v:
+        if default is not None:
+            return default
+        raise ValueError(f"invoice {row.get('invoice_id')}: {col} is blank")
+    try:
+        return float(v)
+    except ValueError:
+        raise ValueError(f"invoice {row.get('invoice_id')}: {col} {v!r} is not a number") from None
+
+
+def one_currency(rows, path):
+    cur = sorted({(r.get("currency") or "").upper() for r in rows} - {""})
+    if len(cur) > 1:
+        raise ValueError(f"{Path(path).name}: amounts are in several currencies ({', '.join(cur)}); "
+                         "run one currency at a time or convert first, so totals and priorities are not mixed")
+    return cur[0] if cur else None
 
 
 def bucket(days, pol):
@@ -79,10 +124,10 @@ def worklist(invoices, customers, pol, as_of):
     aging = defaultdict(float)
     per = defaultdict(lambda: {"open": 0.0, "overdue": 0.0, "oldest_days": 0, "weighted": 0.0, "disputed": [], "buckets": defaultdict(float), "invoices": []})
     for inv in invoices:
-        open_amt = float(inv["amount"]) - float(inv.get("paid") or 0)
+        open_amt = _amount(inv, "amount") - _amount(inv, "paid", 0.0)
         if open_amt <= 0.005:
             continue
-        days = max(0, (as_of - date.fromisoformat(inv["due_date"])).days)
+        days = max(0, (as_of - parse_date(inv["due_date"], f"invoice {inv.get('invoice_id')} due_date")).days)
         b = bucket(days, pol)
         p = per[inv["customer_id"]]
         p["open"] += open_amt
@@ -105,20 +150,22 @@ def worklist(invoices, customers, pol, as_of):
         limit = float(c["credit_limit"]) if c.get("credit_limit") else None
         if limit and p["open"] > limit:
             flags.append(f"over credit limit: open {p['open']:,.0f} vs limit {limit:,.0f}")
-        ptp = c.get("promise_to_pay_date")
+        ptp_raw = c.get("promise_to_pay_date")
+        ptp = parse_date(ptp_raw, "promise_to_pay_date").isoformat() if ptp_raw else ""
         broken = False
-        if ptp and date.fromisoformat(ptp) < as_of and p["overdue"] >= float(c.get("promise_amount") or 0) * 0.99 > 0:
+        if ptp and parse_date(ptp, "promise_to_pay_date") < as_of and p["overdue"] >= float(c.get("promise_amount") or 0) * 0.99 > 0:
             broken = True
             flags.append(f"broken promise: {float(c['promise_amount']):,.0f} promised by {ptp}, not received")
-        elif ptp and date.fromisoformat(ptp) >= as_of:
+        elif ptp and parse_date(ptp, "promise_to_pay_date") >= as_of:
             flags.append(f"promise to pay {float(c.get('promise_amount') or 0):,.0f} by {ptp}; wait")
         worst = bucket(p["oldest_days"], pol) if p["overdue"] else "current"
         action = pol["actions"].get(worst, "none") if p["overdue"] else "none"
         if broken and worst in ("1-30", "31-60"):
             action = pol["actions"]["61-90"]  # a broken promise escalates one step
         last = c.get("last_contact_date")
-        recent = bool(last) and (as_of - date.fromisoformat(last)).days < pol["do_not_contact_within_days"]
-        if ptp and date.fromisoformat(ptp) >= as_of:
+        last = parse_date(last, "last_contact_date").isoformat() if last else ""
+        recent = bool(last) and (as_of - parse_date(last, "last_contact_date")).days < pol["do_not_contact_within_days"]
+        if ptp and parse_date(ptp, "promise_to_pay_date") >= as_of:
             action = "wait for promised payment"
         rows.append({"customer_id": cid, "name": c.get("name", ""), "risk": risk, "open": round(p["open"], 2), "overdue": round(p["overdue"], 2),
                      "oldest_days_overdue": p["oldest_days"], "worst_bucket": worst, "priority_score": round(score, 2),
@@ -157,7 +204,10 @@ def main(argv=None):
     p.add_argument("--format", choices=["json", "md"], default="json")
     a = p.parse_args(argv)
     try:
-        res = worklist(read(a.invoices), read(a.customers), json.loads(a.policy.read_text()), date.fromisoformat(a.as_of))
+        invoices = read(a.invoices, ("invoice_id", "customer_id", "due_date", "amount"), "invoice", need_rows=True)
+        one_currency(invoices, a.invoices)
+        customers = read(a.customers, ("customer_id",))
+        res = worklist(invoices, customers, json.loads(a.policy.read_text()), parse_date(a.as_of, "--as-of"))
     except (FileNotFoundError, KeyError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

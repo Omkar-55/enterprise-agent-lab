@@ -33,6 +33,23 @@ def _mutate(src, dst, kind):
         w.writerows(body)
 
 
+_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+_DATE_STYLES = {
+    "dd/mm/yyyy": lambda c: f"{c[8:10]}/{c[5:7]}/{c[:4]}",
+    "dd-Mon-yyyy": lambda c: f"{c[8:10]}-{_MON[int(c[5:7]) - 1]}-{c[:4]}",
+    "iso_with_time": lambda c: c + "T09:30:00",
+}
+# Skills whose scripts read dates from CSV and must accept the usual export formats.
+DATE_CASES = ["ap_three_way", "ar_worklist", "customer_health", "bank_salaried"]
+
+
+def _restyle_dates(src, dst, style):
+    rows = list(csv.reader(src.read_text(encoding="utf-8-sig").splitlines()))
+    out = [rows[0]] + [[_DATE_STYLES[style](c) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", c) else c for c in r] for r in rows[1:]]
+    with open(dst, "w", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerows(out)
+
+
 def _run(cwd, args):
     p = subprocess.run([sys.executable, *args], cwd=cwd, capture_output=True, text=True, timeout=60)
     return p.returncode, p.stdout
@@ -51,6 +68,19 @@ def test_messy_csv_gives_same_result(case, kind, tmp_path):
     for a in case["args"]:
         if a.endswith(".csv"):
             _mutate(src / a, dst / a, kind)
+    assert _run(dst, case["args"]) == _run(src, case["args"])
+
+
+@pytest.mark.parametrize("style", list(_DATE_STYLES))
+@pytest.mark.parametrize("case_id", DATE_CASES)
+def test_export_date_formats_give_same_result(case_id, style, tmp_path):
+    case = next(c for c in CASES if c["id"] == case_id)
+    src = ROOT / "skills" / case["skill"]
+    dst = tmp_path / case["skill"]
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__"))
+    for a in case["args"]:
+        if a.endswith(".csv"):
+            _restyle_dates(src / a, dst / a, style)
     assert _run(dst, case["args"]) == _run(src, case["args"])
 
 

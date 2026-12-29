@@ -22,9 +22,27 @@ import json
 import re
 import sys
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
+
+_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d-%b-%Y", "%d %b %Y", "%Y/%m/%d", "%d-%B-%Y", "%d %B %Y")
+
+
+def parse_date(s, what="date"):
+    """Dates as exports write them: ISO (with or without a time), or day first
+    (DD/MM/YYYY, DD-Mon-YYYY). Month-first dates are not guessed."""
+    s = (s or "").strip()
+    if not s:
+        raise ValueError(f"{what} is blank")
+    if len(s) > 10 and s[4:5] == "-" and s[10:11] in ("T", " "):
+        s = s[:10]
+    for fmt in _DATE_FORMATS:
+        try:
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"{what} {s!r} is not a date this script reads; use YYYY-MM-DD or DD/MM/YYYY")
 
 _NUM_WITH_COMMAS = re.compile(r"-?\d{1,3}(,\d{2,3})+(\.\d+)?")
 _PLAIN_NUM = re.compile(r"\d+(\.\d+)?")
@@ -88,12 +106,19 @@ def norm_inv_no(s):
     return "".join(ch for ch in s if ch.isalnum())
 
 
+def _need_rows(rows, path):
+    if not rows:
+        raise InputError(f"{Path(path).name}: no invoice rows")
+    return rows
+
+
 def match(pos, grns, invoices, policy):
     po_lines = {}
     for r in pos:
         key = (r["po_id"].strip(), r["po_line"].strip())
         po_lines[key] = {"vendor": r["vendor"].strip(), "sku": r.get("sku", ""), "qty": num(r["qty"], f"PO {key}"),
-                         "unit_price": num(r["unit_price"], f"PO {key}"), "tax_rate": num(r["tax_rate"], f"PO {key}")}
+                         "unit_price": num(r["unit_price"], f"PO {key}"), "tax_rate": num(r["tax_rate"], f"PO {key}"),
+                         "currency": (r.get("currency") or "").strip().upper()}
     received = defaultdict(float)
     for r in grns:
         received[(r["po_id"].strip(), r["po_line"].strip())] += num(r["qty_received"], f"GRN {r.get('grn_id')}")
@@ -106,9 +131,9 @@ def match(pos, grns, invoices, policy):
     seen_numbers = {}
     seen_amounts = []
     results = []
-    order = sorted(by_inv.items(), key=lambda kv: (kv[1][0]["invoice_date"], kv[0][1]))
+    order = sorted(by_inv.items(), key=lambda kv: (parse_date(kv[1][0]["invoice_date"], f"invoice {kv[0][1]} invoice_date"), kv[0][1]))
     for (vendor, inv_id), lines in order:
-        inv_date = date.fromisoformat(lines[0]["invoice_date"].strip())
+        inv_date = parse_date(lines[0]["invoice_date"], f"invoice {inv_id} invoice_date")
         issues, line_results, line_sum, at_risk = [], [], 0.0, 0.0
         for r in lines:
             key = (r["po_id"].strip(), r["po_line"].strip())
@@ -120,6 +145,10 @@ def match(pos, grns, invoices, policy):
             li = []
             line_risk = 0.0
             po = po_lines.get(key)
+            cur = (r.get("currency") or "").strip().upper()
+            if po is not None and cur and po["currency"] and cur != po["currency"]:
+                li.append(("CURRENCY_MISMATCH", f"invoiced in {cur}, PO {key[0]} is in {po['currency']}"))
+                line_risk = amount
             if po is None:
                 li.append(("NO_PO", f"PO line {key[0]}/{key[1]} not found"))
                 line_risk = amount
@@ -173,6 +202,7 @@ def match(pos, grns, invoices, policy):
             issues.append(("ABOVE_AUTO_APPROVE_LIMIT", f"{total:,.0f} needs a second approver"))
         decision = "approve" if not issues else "hold"
         results.append({"invoice_id": inv_id, "vendor": vendor, "invoice_date": inv_date.isoformat(), "total": round(total, 2),
+                        "currency": (lines[0].get("currency") or "").strip().upper() or None,
                         "decision": decision, "amount_at_risk": round(min(at_risk, total), 2) if issues else 0.0,
                         "pay_now_if_partial_release": round(total - min(at_risk, total), 2) if issues else round(total, 2),
                         "issues": [{"code": c, "detail": d} for c, d in issues], "lines": line_results})
@@ -184,6 +214,12 @@ def match(pos, grns, invoices, policy):
         "hold_value": round(sum(r["total"] for r in results if r["decision"] == "hold"), 2),
         "issue_counts": {},
     }
+    currencies = sorted({r["currency"] for r in results if r["currency"]})
+    if len(currencies) > 1:
+        # totals across currencies mean nothing; report each currency on its own
+        summary["approve_value"] = summary["hold_value"] = None
+        summary["values_by_currency"] = {c: {d + "_value": round(sum(r["total"] for r in results if r["currency"] == c and r["decision"] == d), 2)
+                                             for d in ("approve", "hold")} for c in currencies}
     for r in results:
         for i in r["issues"]:
             summary["issue_counts"][i["code"]] = summary["issue_counts"].get(i["code"], 0) + 1
@@ -193,8 +229,12 @@ def match(pos, grns, invoices, policy):
 
 def to_markdown(res, cur):
     s = res["summary"]
-    L = [f"# Three-way match", "",
-         f"**Approve:** {s['approve']} invoices, {cur} {s['approve_value']:,.0f}  **Hold:** {s['hold']} invoices, {cur} {s['hold_value']:,.0f}", "",
+    if s.get("values_by_currency"):
+        money = "; ".join(f"{c}: approve {v['approve_value']:,.0f}, hold {v['hold_value']:,.0f}" for c, v in s["values_by_currency"].items())
+        head = f"**Approve:** {s['approve']} invoices  **Hold:** {s['hold']} invoices ({money})"
+    else:
+        head = f"**Approve:** {s['approve']} invoices, {cur} {s['approve_value']:,.0f}  **Hold:** {s['hold']} invoices, {cur} {s['hold_value']:,.0f}"
+    L = [f"# Three-way match", "", head, "",
          "| Invoice | Vendor | Total | Decision | At risk | Issues |", "|---|---|---|---|---|---|"]
     for r in res["invoices"]:
         iss = "; ".join(f"{i['code']}: {i['detail']}" for i in r["issues"]) or "-"
@@ -214,7 +254,7 @@ def main(argv=None):
         policy = json.loads(a.policy.read_text())
         res = match(read(a.pos, ["po_id", "po_line", "vendor", "qty", "unit_price", "tax_rate"]),
                     read(a.grns, ["po_id", "po_line", "qty_received"]),
-                    read(a.invoices, ["invoice_id", "vendor", "invoice_date", "po_id", "po_line", "qty", "unit_price", "tax_rate"]),
+                    _need_rows(read(a.invoices, ["invoice_id", "vendor", "invoice_date", "po_id", "po_line", "qty", "unit_price", "tax_rate"]), a.invoices),
                     policy)
     except (InputError, FileNotFoundError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
