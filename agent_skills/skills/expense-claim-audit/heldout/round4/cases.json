@@ -1,0 +1,81 @@
+{
+ "about": "Round 4: five new claim exports, written and pushed before the round 3 fixes.",
+ "cases": [
+  {
+   "id": "dup_leading_the",
+   "what": "The same hotel night, merchant The Orchid Residency and Orchid Residency",
+   "args": [
+    "scripts/audit.py",
+    "heldout/round4/dup_leading_the/claims.csv"
+   ],
+   "checks": [
+    [
+     "claims[claim_id=A-2].findings",
+     "contains",
+     "DUPLICATE"
+    ]
+   ]
+  },
+  {
+   "id": "dup_company_suffix",
+   "what": "The same hotel night, merchant Orchid Residency Pvt. Ltd. and Orchid Residency",
+   "args": [
+    "scripts/audit.py",
+    "heldout/round4/dup_company_suffix/claims.csv"
+   ],
+   "checks": [
+    [
+     "claims[claim_id=A-4].findings",
+     "contains",
+     "DUPLICATE"
+    ]
+   ]
+  },
+  {
+   "id": "different_merchant",
+   "what": "Same employee, day and amount at two different hotels, which is not a duplicate",
+   "args": [
+    "scripts/audit.py",
+    "heldout/round4/different_merchant/claims.csv"
+   ],
+   "checks": [
+    [
+     "claims[claim_id=A-6].findings",
+     "not_contains",
+     "DUPLICATE"
+    ]
+   ]
+  },
+  {
+   "id": "grade_word",
+   "what": "Grade written Grade 2, meal of 2,700 against the 2,500 limit",
+   "args": [
+    "scripts/audit.py",
+    "heldout/round4/grade_word/claims.csv"
+   ],
+   "checks": [
+    [
+     "claims[0].findings",
+     "contains",
+     "OVER_DAILY_LIMIT"
+    ]
+   ]
+  },
+  {
+   "id": "grade_hyphen_g3",
+   "what": "Grade written G-3, hotel of 15,000 against the 14,000 limit",
+   "args": [
+    "scripts/audit.py",
+    "heldout/round4/grade_hyphen_g3/claims.csv"
+   ],
+   "checks": [
+    [
+     "claims[0].findings",
+     "contains",
+     "OVER_DAILY_LIMIT"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 5"
+}

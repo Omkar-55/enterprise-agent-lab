@@ -1,0 +1,81 @@
+{
+ "about": "Round 4: three new statements, written and pushed before the round 3 fix.",
+ "cases": [
+  {
+   "id": "totals_block",
+   "what": "A block of totals (opening, debits, credits, closing) below the transactions",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/round4/totals_block/statement.csv",
+    "--proposed-emi",
+    "8000"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "transactions",
+     "eq",
+     9
+    ],
+    [
+     "skipped_lines",
+     "exists"
+    ]
+   ]
+  },
+  {
+   "id": "summary_key_values",
+   "what": "A Statement Summary heading and total lines below the transactions",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/round4/summary_key_values/statement.csv",
+    "--proposed-emi",
+    "8000"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "transactions",
+     "eq",
+     9
+    ]
+   ]
+  },
+  {
+   "id": "impossible_date_with_amount",
+   "what": "A transaction with an impossible date (31/02/2026) and an amount, among the others",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/round4/impossible_date_with_amount/statement.csv",
+    "--proposed-emi",
+    "8000"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "31/02/2026"
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 3"
+}

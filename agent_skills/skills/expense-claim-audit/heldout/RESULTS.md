@@ -49,3 +49,17 @@ First run, before any fix: 0 of 2.
 | grade_hyphen | Grade written G-2, meal of 2,700 against the 2,500 limit | fail: `claims[0].findings contains "OVER_DAILY_LIMIT"` got `[]` |
 
 0 of 2 after the fix from round 2. The fix compared merchants by letters and digits, which catches Lake View against Lakeview but not The Harbour Inn against Harbour Inn; and grade G-2 is still not read as G2. Both are money misses: a duplicate hotel night is approved, and a meal over the limit is approved. They need a fix and a round 4.
+
+## Round 4: 1 of 5 pass
+
+Round 4: five new claim exports, written and pushed before the round 3 fixes.
+
+First run, before any fix: 1 of 5.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| dup_leading_the | The same hotel night, merchant The Orchid Residency and Orchid Residency | fail: `claims[claim_id=A-2].findings contains "DUPLICATE"` got `[{"severity": "query", "code": "OVER_DAILY_LIMIT", "detail": "hotel on 2026-12-09 totals 14,400 vs daily limit 9,000"}]` |
+| dup_company_suffix | The same hotel night, merchant Orchid Residency Pvt. Ltd. and Orchid Residency | fail: `claims[claim_id=A-4].findings contains "DUPLICATE"` got `[{"severity": "query", "code": "OVER_DAILY_LIMIT", "detail": "hotel on 2026-12-09 totals 14,400 vs daily limit 9,000"}]` |
+| different_merchant | Same employee, day and amount at two different hotels, which is not a duplicate | pass |
+| grade_word | Grade written Grade 2, meal of 2,700 against the 2,500 limit | fail: `claims[0].findings contains "OVER_DAILY_LIMIT"` got `[]` |
+| grade_hyphen_g3 | Grade written G-3, hotel of 15,000 against the 14,000 limit | fail: `claims[0].findings contains "OVER_DAILY_LIMIT"` got `[]` |

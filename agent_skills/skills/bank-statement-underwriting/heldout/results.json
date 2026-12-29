@@ -224,5 +224,74 @@
         }
       ]
     }
+  ],
+  "round4": [
+    {
+      "id": "totals_block",
+      "what": "A block of totals (opening, debits, credits, closing) below the transactions",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: Row 12: Unrecognised date: '40000.00'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%d-%m-%y', '%d.%m..."
+        },
+        {
+          "check": "transactions eq 9",
+          "ok": false,
+          "got": null
+        },
+        {
+          "check": "skipped_lines exists",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "summary_key_values",
+      "what": "A Statement Summary heading and total lines below the transactions",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "transactions eq 9",
+          "ok": true,
+          "got": 9
+        }
+      ]
+    },
+    {
+      "id": "impossible_date_with_amount",
+      "what": "A transaction with an impossible date (31/02/2026) and an amount, among the others",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: Row 5: Unrecognised date: '31/02/2026'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%d-%m-%y', '%d.%..."
+        },
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"31/02/2026\"",
+          "ok": true,
+          "got": "error: Row 5: Unrecognised date: '31/02/2026'. Supported: ['%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d-%b-%Y', '%d %b %Y', '%d/%m/%y', '%d-%b-%y', '%d-%m-%y', '%d.%..."
+        }
+      ]
+    }
   ]
 }

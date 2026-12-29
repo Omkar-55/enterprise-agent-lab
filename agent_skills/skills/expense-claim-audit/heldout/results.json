@@ -204,5 +204,89 @@
         }
       ]
     }
+  ],
+  "round4": [
+    {
+      "id": "dup_leading_the",
+      "what": "The same hotel night, merchant The Orchid Residency and Orchid Residency",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[claim_id=A-2].findings contains \"DUPLICATE\"",
+          "ok": false,
+          "got": [
+            {
+              "severity": "query",
+              "code": "OVER_DAILY_LIMIT",
+              "detail": "hotel on 2026-12-09 totals 14,400 vs daily limit 9,000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dup_company_suffix",
+      "what": "The same hotel night, merchant Orchid Residency Pvt. Ltd. and Orchid Residency",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[claim_id=A-4].findings contains \"DUPLICATE\"",
+          "ok": false,
+          "got": [
+            {
+              "severity": "query",
+              "code": "OVER_DAILY_LIMIT",
+              "detail": "hotel on 2026-12-09 totals 14,400 vs daily limit 9,000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "different_merchant",
+      "what": "Same employee, day and amount at two different hotels, which is not a duplicate",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[claim_id=A-6].findings not_contains \"DUPLICATE\"",
+          "ok": true,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "grade_word",
+      "what": "Grade written Grade 2, meal of 2,700 against the 2,500 limit",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[0].findings contains \"OVER_DAILY_LIMIT\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "grade_hyphen_g3",
+      "what": "Grade written G-3, hotel of 15,000 against the 14,000 limit",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[0].findings contains \"OVER_DAILY_LIMIT\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    }
   ]
 }

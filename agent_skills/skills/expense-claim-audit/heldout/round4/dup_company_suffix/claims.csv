@@ -1,0 +1,3 @@
+claim_id,employee_id,grade,expense_date,submitted_date,category,amount,merchant,receipt,description,trip_id,attendees,preapproval_id
+A-3,E602,G2,2026-12-09,2026-12-12,hotel,7200,Orchid Residency Pvt. Ltd.,yes,1 night,T-2,,
+A-4,E602,G2,2026-12-09,2026-12-16,hotel,7200,Orchid Residency,yes,1 night,T-2,,

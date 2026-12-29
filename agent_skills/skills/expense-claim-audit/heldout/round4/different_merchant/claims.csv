@@ -1,0 +1,3 @@
+claim_id,employee_id,grade,expense_date,submitted_date,category,amount,merchant,receipt,description,trip_id,attendees,preapproval_id
+A-5,E603,G3,2026-12-09,2026-12-12,hotel,6800,Orchid Residency,yes,1 night,T-3,,
+A-6,E603,G3,2026-12-09,2026-12-12,hotel,6800,Orchid Suites,yes,1 night colleague,T-3,,
