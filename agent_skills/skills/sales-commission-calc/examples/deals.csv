@@ -1,0 +1,17 @@
+deal_id,rep,close_date,type,acv,term_months,split_pct,cancelled_date
+D-4101,Anika Rao,2026-10-07,new,1800000,12,100,
+D-4102,Anika Rao,2026-11-12,new,2400000,36,100,
+D-4103,Anika Rao,2026-12-18,new,3100000,12,100,
+D-4104,Anika Rao,2026-12-20,renewal,2000000,12,100,
+D-4105,Ben Thomas,2026-10-21,new,2200000,12,60,
+D-4105,Dev Malhotra,2026-10-21,new,2200000,12,40,
+D-4106,Ben Thomas,2026-11-30,new,1500000,24,100,
+D-4107,Ben Thomas,2026-12-05,expansion,900000,12,100,2026-12-22
+D-4108,Chitra Iyer,2026-12-09,new,1200000,12,100,
+D-4109,Chitra Iyer,2026-12-28,new,800000,12,100,
+D-4110,Dev Malhotra,2026-11-03,new,2600000,12,50,
+D-4110,Ben Thomas,2026-11-03,new,2600000,12,30,
+D-4111,Dev Malhotra,2026-12-15,renewal,3500000,12,100,
+D-3988,Dev Malhotra,2026-08-28,new,1400000,12,100,2026-11-10
+D-4112,Esha Kapoor,2026-12-11,new,700000,12,100,
+D-4113,Anika Rao,2027-01-02,new,500000,12,100,

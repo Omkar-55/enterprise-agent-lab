@@ -14,7 +14,7 @@ The skills have not yet been run end to end with a live model; the
 with/without-skill comparison below is ready to run but has no published
 results yet.
 
-25 skills so far, grouped by the team that would use them.
+26 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -35,6 +35,7 @@ results yet.
 | [support-ticket-triage](skills/support-ticket-triage) | Triage and SLA queue for a payments support desk | Business-hours SLA clock with holidays, breach and at-risk status, routing, on-call list | Category and priority for each ticket |
 | [pipeline-review](skills/pipeline-review) | Prep for the weekly sales forecast call | Deal hygiene flags (past close dates, early commits, stale, stuck, slipped), per-rep call vs quota, coverage, risk-adjusted call | Mapping CRM stages, the one deal per rep that decides the quarter, questions to ask |
 | [customer-health-score](skills/customer-health-score) | Which customers might churn at renewal, and what to do | Explainable 0-100 score from 7 components, tiers, biggest drags, ARR at risk in the renewal window (incl. champion loss), expansion candidates | Save plays, owners, and what the score cannot see |
+| [sales-commission-calc](skills/sales-commission-calc) | What does each rep get paid this quarter, and is the data right? | Split credit, quota proration, marginal accelerator tiers, renewal rate, multi-year kicker, cap, clawbacks, draw recovery, exceptions before payroll | Building the plan file from the plan document; explaining statements to reps |
 
 **Operations, data and engineering**
 
@@ -76,7 +77,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 228 tests: goldens, messy real-world CSV exports, statistics and formulas, retrieval and forecast accuracy, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 237 tests: goldens, messy real-world CSV exports, statistics and formulas, retrieval and forecast accuracy, commission tiers and clawbacks, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -427,6 +428,16 @@ The lint passes the finished notes and fails a draft with "PAY-1182, #821", "Ref
 
 The average hasn't moved (interval spans 0), but the new retriever drops every exact-amount question. Keep a keyword path before shipping.
 
+### sales-commission-calc
+
+**Before:** 16 deal lines for four AEs in Q4 2026 and a plan with accelerators, clawbacks and draws (synthetic).
+**After:** INR 11.45 lakh total payout, with a statement per rep.
+
+- **Anika:** 122% attainment; INR 13 lakh of credit paid at the 1.5x accelerator; payout INR 7 lakh.
+- **Dev:** INR 1.12 lakh clawed back for an August deal cancelled in November.
+- **Chitra:** joined 16 Nov, so quota is halved; INR 1.5 lakh draw recovered.
+- **Fix before payroll:** D-4110 splits add up to 80%; a deal credited to someone not on the rep list; a January deal is out of period.
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -485,7 +496,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (228 tests, no network):** every script on every example
+- **Tested here (237 tests, no network):** every script on every example
   against saved output; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; edge cases per skill (SLA clocks across weekends and
@@ -495,7 +506,7 @@ Design choices that matter for enterprise use:
   that it rejects a bad skill; and the eval harness end to end with a mock model.
 - **Not yet run with a live model:** the model's own part (labelling tickets,
   writing memos and PRDs, extracting contract terms, writing eval cases and
-  SQL). `harness/skill_eval.py` has 27 cases ready for any OpenAI-compatible
+  SQL). `harness/skill_eval.py` has 28 cases ready for any OpenAI-compatible
   API; results will be published here once run.
 - All data in `examples/` is synthetic. Names, companies and amounts are made up.
 
@@ -527,6 +538,7 @@ agent_skills/
 │   ├── soc2-evidence-check/          SKILL.md, scripts/evidence_check.py, references/auditor_expectations.md, assets/controls.json, examples/
 │   ├── demand-forecast-backtest/     SKILL.md, scripts/backtest.py, references/reading_a_backtest.md, assets/backtest_policy.json, examples/
 │   ├── rag-retrieval-eval/           SKILL.md, scripts/retrieval_eval.py, references/retrieval_metrics.md, examples/
+│   ├── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh

@@ -1095,5 +1095,51 @@
         ]
       }
     ]
+  },
+  {
+    "id": "commission_payout",
+    "skill": "sales-commission-calc",
+    "input_file": "examples/deals.csv",
+    "extra_files": [
+      "examples/reps.csv"
+    ],
+    "task": "Calculate Q4 2026 (Oct-Dec) commissions for our AEs. Plan: 8% on new and expansion ACV up to quota, 1.5x rate from 100-150% attainment, 2x above 150%, renewals 2%, +1% on deals of 24 months or more, cap at 3x target incentive, 90-day clawback on cancellations, recoverable draws, quota prorated for mid-quarter joiners. What does each rep get, and is anything wrong in the data before payroll?",
+    "graders": [
+      {
+        "type": "number_near",
+        "label": "Anika payout 700,000",
+        "target": 700000,
+        "tol": 0.005
+      },
+      {
+        "type": "number_near",
+        "label": "Dev clawback 112,000",
+        "target": 112000,
+        "tol": 0.005
+      },
+      {
+        "type": "near",
+        "label": "D-4110 splits 80%",
+        "a": "D-4110",
+        "b": "(80|split)",
+        "window": 150
+      },
+      {
+        "type": "near",
+        "label": "unknown rep Esha",
+        "a": "(?i)esha",
+        "b": "(not on|unknown|missing|isn.t|no such)",
+        "window": 150,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "Chitra prorated",
+        "a": "(?i)chitra",
+        "b": "(prorat|half|3,000,000|30 lakh|joined)",
+        "window": 250,
+        "regex_a": true
+      }
+    ]
   }
 ]

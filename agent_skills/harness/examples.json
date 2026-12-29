@@ -495,5 +495,16 @@
       "5"
     ],
     "exit": 0
+  },
+  {
+    "id": "commissions_q4",
+    "skill": "sales-commission-calc",
+    "args": [
+      "scripts/commissions.py",
+      "examples/deals.csv",
+      "--reps",
+      "examples/reps.csv"
+    ],
+    "exit": 1
   }
 ]

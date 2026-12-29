@@ -1,0 +1,19 @@
+{
+  "_about": "Example sales compensation plan. Rates, tiers and limits are illustrative; load the user's own plan document into this shape.",
+  "currency": "INR",
+  "period": {"start": "2026-10-01", "end": "2026-12-31"},
+  "clawback_days": 90,
+  "roles": {
+    "AE": {
+      "rate_new": 0.08,
+      "rate_renewal": 0.02,
+      "tiers": [
+        {"from": 0.0, "to": 1.0, "multiplier": 1.0},
+        {"from": 1.0, "to": 1.5, "multiplier": 1.5},
+        {"from": 1.5, "to": null, "multiplier": 2.0}
+      ],
+      "cap_multiple_of_target": 3.0,
+      "multi_year": {"min_term_months": 24, "extra_rate": 0.01}
+    }
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "period": {
+    "start": "2026-10-01",
+    "end": "2026-12-31"
+  },
+  "currency": "INR",
+  "total_payout": 1145400.0,
+  "reps": [
+    {
+      "rep": "Anika Rao",
+      "role": "AE",
+      "quota": 6000000.0,
+      "quota_prorated": false,
+      "new_credit": 7300000.0,
+      "attainment_pct": 121.7,
+      "new_commission": 636000.0,
+      "bands": [
+        {
+          "band": "0-100%",
+          "credit": 6000000.0,
+          "multiplier": 1.0,
+          "commission": 480000.0
+        },
+        {
+          "band": "100-150%",
+          "credit": 1300000.0,
+          "multiplier": 1.5,
+          "commission": 156000.0
+        }
+      ],
+      "capped": false,
+      "multi_year_kicker": 24000.0,
+      "renewal_credit": 2000000.0,
+      "renewal_commission": 40000.0,
+      "clawback": 0.0,
+      "gross": 700000.0,
+      "draw_recovered": 0.0,
+      "payout": 700000.0,
+      "carry_forward_negative": 0,
+      "lines": [
+        {
+          "deal_id": "D-4101",
+          "type": "new",
+          "acv": 1800000.0,
+          "split_pct": 100.0,
+          "credit": 1800000.0,
+          "status": "credited"
+        },
+        {
+          "deal_id": "D-4102",
+          "type": "new",
+          "acv": 2400000.0,
+          "split_pct": 100.0,
+          "credit": 2400000.0,
+          "status": "credited",
+          "multi_year_kicker": 24000.0
+        },
+        {
+          "deal_id": "D-4103",
+          "type": "new",
+          "acv": 3100000.0,
+          "split_pct": 100.0,
+          "credit": 3100000.0,
+          "status": "credited"
+        },
+        {
+          "deal_id": "D-4104",
+          "type": "renewal",
+          "acv": 2000000.0,
+          "split_pct": 100.0,
+          "credit": 2000000.0,
+          "status": "credited",
+          "amount": 40000.0
+        }
+      ]
+    },
+    {
+      "rep": "Ben Thomas",
+      "role": "AE",
+      "quota": 6000000.0,
+      "quota_prorated": false,
+      "new_credit": 3600000.0,
+      "attainment_pct": 60.0,
+      "new_commission": 288000.0,
+      "bands": [
+        {
+          "band": "0-100%",
+          "credit": 3600000.0,
+          "multiplier": 1.0,
+          "commission": 288000.0
+        }
+      ],
+      "capped": false,
+      "multi_year_kicker": 15000.0,
+      "renewal_credit": 0.0,
+      "renewal_commission": 0.0,
+      "clawback": 0.0,
+      "gross": 303000.0,
+      "draw_recovered": 0.0,
+      "payout": 303000.0,
+      "carry_forward_negative": 0,
+      "lines": [
+        {
+          "deal_id": "D-4105",
+          "type": "new",
+          "acv": 2200000.0,
+          "split_pct": 60.0,
+          "credit": 1320000.0,
+          "status": "credited"
+        },
+        {
+          "deal_id": "D-4106",
+          "type": "new",
+          "acv": 1500000.0,
+          "split_pct": 100.0,
+          "credit": 1500000.0,
+          "status": "credited",
+          "multi_year_kicker": 15000.0
+        },
+        {
+          "deal_id": "D-4107",
+          "status": "excluded",
+          "note": "cancelled 2026-12-22",
+          "amount": 0.0
+        },
+        {
+          "deal_id": "D-4110",
+          "type": "new",
+          "acv": 2600000.0,
+          "split_pct": 30.0,
+          "credit": 780000.0,
+          "status": "credited"
+        }
+      ]
+    },
+    {
+      "rep": "Dev Malhotra",
+      "role": "AE",
+      "quota": 6000000.0,
+      "quota_prorated": false,
+      "new_credit": 2180000.0,
+      "attainment_pct": 36.3,
+      "new_commission": 174400.0,
+      "bands": [
+        {
+          "band": "0-100%",
+          "credit": 2180000.0,
+          "multiplier": 1.0,
+          "commission": 174400.0
+        }
+      ],
+      "capped": false,
+      "multi_year_kicker": 0.0,
+      "renewal_credit": 3500000.0,
+      "renewal_commission": 70000.0,
+      "clawback": -112000.0,
+      "gross": 132400.0,
+      "draw_recovered": 0.0,
+      "payout": 132400.0,
+      "carry_forward_negative": 0,
+      "lines": [
+        {
+          "deal_id": "D-4105",
+          "type": "new",
+          "acv": 2200000.0,
+          "split_pct": 40.0,
+          "credit": 880000.0,
+          "status": "credited"
+        },
+        {
+          "deal_id": "D-4110",
+          "type": "new",
+          "acv": 2600000.0,
+          "split_pct": 50.0,
+          "credit": 1300000.0,
+          "status": "credited"
+        },
+        {
+          "deal_id": "D-4111",
+          "type": "renewal",
+          "acv": 3500000.0,
+          "split_pct": 100.0,
+          "credit": 3500000.0,
+          "status": "credited",
+          "amount": 70000.0
+        },
+        {
+          "deal_id": "D-3988",
+          "status": "clawback",
+          "note": "closed 2026-08-28, cancelled 2026-11-10 (74 days); recovers base-rate commission",
+          "amount": -112000.0
+        }
+      ]
+    },
+    {
+      "rep": "Chitra Iyer",
+      "role": "AE",
+      "quota": 3000000.0,
+      "quota_prorated": true,
+      "new_credit": 2000000.0,
+      "attainment_pct": 66.7,
+      "new_commission": 160000.0,
+      "bands": [
+        {
+          "band": "0-100%",
+          "credit": 2000000.0,
+          "multiplier": 1.0,
+          "commission": 160000.0
+        }
+      ],
+      "capped": false,
+      "multi_year_kicker": 0.0,
+      "renewal_credit": 0.0,
+      "renewal_commission": 0.0,
+      "clawback": 0.0,
+      "gross": 160000.0,
+      "draw_recovered": 150000.0,
+      "payout": 10000.0,
+      "carry_forward_negative": 0,
+      "lines": [
+        {
+          "deal_id": "D-4108",
+          "type": "new",
+          "acv": 1200000.0,
+          "split_pct": 100.0,
+          "credit": 1200000.0,
+          "status": "credited"
+        },
+        {
+          "deal_id": "D-4109",
+          "type": "new",
+          "acv": 800000.0,
+          "split_pct": 100.0,
+          "credit": 800000.0,
+          "status": "credited"
+        }
+      ]
+    }
+  ],
+  "exceptions": [
+    {
+      "deal_id": "D-4110",
+      "issue": "splits add up to 80%, not 100%; credited as recorded"
+    },
+    {
+      "deal_id": "D-4112",
+      "issue": "rep 'Esha Kapoor' is not on the rep list; not credited"
+    },
+    {
+      "deal_id": "D-4113",
+      "issue": "closes 2027-01-02, after the period; belongs to the next statement"
+    }
+  ]
+}

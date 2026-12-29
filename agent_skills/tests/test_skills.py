@@ -1128,3 +1128,60 @@ def test_rag_unjudged_and_missing_queries():
 def test_rag_sign_test_exact():
     assert rr.sign_test(0, 0) == 1.0
     assert abs(rr.sign_test(9, 1) - 2 * 11 / 1024) < 1e-12
+
+
+# ---------- sales commission calculator ----------
+comm = load("sales-commission-calc", "commissions.py")
+SC_PLAN = json.loads((SKILLS / "sales-commission-calc/assets/comp_plan.json").read_text())
+
+
+def _cdeal(i, rep, acv, typ="new", close="2026-11-01", split="100", term="12", cancel=""):
+    return {"deal_id": i, "rep": rep, "close_date": close, "type": typ, "acv": str(acv), "term_months": term,
+            "split_pct": split, "cancelled_date": cancel}
+
+
+_CREP = [{"rep": "R", "role": "AE", "quarterly_quota": "1000", "start_date": "2020-01-01", "draw_paid": "0"}]
+
+
+def test_commission_marginal_tiers():
+    r = comm.calculate([_cdeal("1", "R", 1600)], _CREP, SC_PLAN)["reps"][0]
+    assert r["new_commission"] == round(1000 * .08 + 500 * .12 + 100 * .16, 2)
+
+
+def test_commission_cap_and_proration():
+    reps = [dict(_CREP[0], start_date="2026-11-16")]
+    r = comm.calculate([_cdeal("1", "R", 100000)], reps, SC_PLAN)["reps"][0]
+    assert r["quota"] == 500 and r["capped"] and r["new_commission"] == 3 * 500 * .08
+
+
+def test_commission_clawback_and_in_period_cancel():
+    deals = [_cdeal("old", "R", 1000, close="2026-09-01", cancel="2026-10-15"),
+             _cdeal("new", "R", 1000, close="2026-10-05", cancel="2026-12-01"),
+             _cdeal("late", "R", 1000, close="2026-06-01", cancel="2026-10-15")]
+    r = comm.calculate(deals, _CREP, SC_PLAN)["reps"][0]
+    assert r["clawback"] == -80 and r["new_credit"] == 0 and r["payout"] == 0 and r["carry_forward_negative"] == -80
+
+
+def test_commission_exceptions_and_renewal_kicker():
+    deals = [_cdeal("s", "R", 1000, split="60"), _cdeal("r", "R", 1000, typ="renewal"),
+             _cdeal("m", "R", 500, term="36"), _cdeal("s", "R", 1000, split="60"), _cdeal("x", "Nobody", 10)]
+    res = comm.calculate(deals, _CREP, SC_PLAN)
+    issues = " ".join(e["issue"] for e in res["exceptions"])
+    r = res["reps"][0]
+    assert "120%" in issues and "duplicate" in issues and "Nobody" in issues
+    assert r["renewal_commission"] == 20 and r["multi_year_kicker"] == 5 and r["new_credit"] == 1100
+
+
+def test_no_test_helper_is_defined_twice():
+    # Skills add their tests to this one file; a reused helper name would
+    # silently replace an earlier skill's helper and break its tests.
+    import ast
+    import collections
+    tree = ast.parse(Path(__file__).read_text())
+    seen = collections.Counter()
+    for n in tree.body:
+        if isinstance(n, (ast.FunctionDef, ast.ClassDef)):
+            seen[n.name] += 1
+        elif isinstance(n, ast.Assign):
+            seen.update(t.id for t in n.targets if isinstance(t, ast.Name))
+    assert [k for k, v in seen.items() if v > 1] == []
