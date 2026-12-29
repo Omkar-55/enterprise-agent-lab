@@ -3,22 +3,107 @@
   "sample_every_s": 1,
   "ppe_min_seconds": 2,
   "track_max_jump": 160,
-  "hivis_rgb": [214, 255, 0],
-  "hivis_tolerance": 60,
+  "hivis": {
+    "hue_deg": [
+      40,
+      80
+    ],
+    "min_saturation": 0.6,
+    "min_value": 0.2,
+    "min_fraction": 0.15,
+    "_note": "fluorescent yellow-green by hue, so it still counts in dim footage; orange forklifts are outside the range"
+  },
   "cameras": {
-    "dock_cam_A": {"zones": {"floor": [0, 0, 1000, 1000], "forklift_lane": [530, 280, 720, 1000],
-                              "racking": [0, 0, 1000, 280]}},
-    "dock_cam_B": {"zones": {"floor": [0, 0, 1000, 1000], "forklift_lane": [530, 280, 720, 1000],
-                              "racking": [0, 0, 1000, 280]}},
-    "dock_cam_C": {"zones": {"floor": [0, 0, 1000, 1000], "forklift_lane": [530, 280, 720, 1000],
-                              "racking": [0, 0, 1000, 280]}}
+    "dock_cam_A": {
+      "zones": {
+        "floor": [
+          0,
+          0,
+          1000,
+          1000
+        ],
+        "forklift_lane": [
+          530,
+          280,
+          720,
+          1000
+        ],
+        "racking": [
+          0,
+          0,
+          1000,
+          280
+        ]
+      }
+    },
+    "dock_cam_B": {
+      "zones": {
+        "floor": [
+          0,
+          0,
+          1000,
+          1000
+        ],
+        "forklift_lane": [
+          530,
+          280,
+          720,
+          1000
+        ],
+        "racking": [
+          0,
+          0,
+          1000,
+          280
+        ]
+      }
+    },
+    "dock_cam_C": {
+      "zones": {
+        "floor": [
+          0,
+          0,
+          1000,
+          1000
+        ],
+        "forklift_lane": [
+          530,
+          280,
+          720,
+          1000
+        ],
+        "racking": [
+          0,
+          0,
+          1000,
+          280
+        ]
+      }
+    }
   },
   "rules": [
-    {"code": "NO_HIVIS", "zone": "floor", "requires": "vest", "severity": "medium",
-     "text": "Hi-vis vest required everywhere on the warehouse floor"},
-    {"code": "NO_HARD_HAT", "zone": "racking", "requires": "hard_hat", "severity": "medium",
-     "text": "Hard hat required in the racking aisles"},
-    {"code": "PEDESTRIAN_IN_FORKLIFT_LANE", "zone": "forklift_lane", "requires": "no_forklift", "severity": "high",
-     "text": "No pedestrians in the forklift lane while a forklift is in it"}
+    {
+      "code": "NO_HIVIS",
+      "zone": "floor",
+      "requires": "vest",
+      "severity": "medium",
+      "text": "Hi-vis vest required everywhere on the warehouse floor"
+    },
+    {
+      "code": "NO_HARD_HAT",
+      "zone": "racking",
+      "requires": "hard_hat",
+      "severity": "medium",
+      "text": "Hard hat required in the racking aisles"
+    },
+    {
+      "code": "PEDESTRIAN_IN_FORKLIFT_LANE",
+      "zone": "forklift_lane",
+      "requires": "no_forklift",
+      "severity": "high",
+      "text": "No pedestrians in the forklift lane while a forklift is in it",
+      "match": "body_overlap",
+      "merge_gap_frames": 1
+    }
   ]
 }

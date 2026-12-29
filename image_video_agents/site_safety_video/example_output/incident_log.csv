@@ -1,4 +1,4 @@
 camera,code,severity,track,zone,start_s,end_s,seconds,rule,snapshot
-dock_cam_A,NO_HIVIS,medium,2,floor,4.0,16.0,13.0,Hi-vis vest required everywhere on the warehouse floor,dock_cam_A_1_no_hivis.png
-dock_cam_B,PEDESTRIAN_IN_FORKLIFT_LANE,high,2,forklift_lane,7.0,9.0,3.0,No pedestrians in the forklift lane while a forklift is in it,dock_cam_B_1_pedestrian_in_forklift_lane.png
-dock_cam_B,NO_HARD_HAT,medium,1,racking,0.0,19.0,20.0,Hard hat required in the racking aisles,dock_cam_B_2_no_hard_hat.png
+dock_cam_A,NO_HIVIS,medium,2,floor,4.0,16.0,12.0,Hi-vis vest required everywhere on the warehouse floor,dock_cam_A_1_no_hivis.png
+dock_cam_B,PEDESTRIAN_IN_FORKLIFT_LANE,high,2,forklift_lane,8.0,10.0,2.0,No pedestrians in the forklift lane while a forklift is in it,dock_cam_B_1_pedestrian_in_forklift_lane.png
+dock_cam_B,NO_HARD_HAT,medium,1,racking,0.0,19.0,19.0,Hard hat required in the racking aisles,dock_cam_B_2_no_hard_hat.png

@@ -35,7 +35,8 @@ class Incident:
 
     @property
     def seconds(self) -> float:
-        return round(self.end_s - self.start_s + 1, 1)
+        """Time between the first and last sampled frame that showed it."""
+        return round(self.end_s - self.start_s, 1)
 
 
 @dataclass
@@ -73,20 +74,32 @@ def centre(box: list[int]) -> tuple[float, float]:
     return (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
 
 
-def hivis_fraction(png: Path, box: list[int], rgb: list[int], tol: int) -> float:
-    """Share of the torso band (25-70% down the body box) in hi-vis colour."""
-    img = Image.open(png).convert("RGB")
+def body_in_band(box: list[int], zone: list[int], min_overlap: float = 0.25) -> bool:
+    """For a lane: enough of the body overlaps it, and the body's centre is within the lane's length.
+
+    The feet alone are brittle here: someone half inside the lane, feet just past the line, is in it."""
+    y0, x0, y1, x1 = box
+    overlap = max(0, min(y1, zone[2]) - max(y0, zone[0]))
+    cx = (x0 + x1) / 2
+    return y1 > y0 and overlap / (y1 - y0) >= min_overlap and zone[1] <= cx <= zone[3]
+
+
+def hivis_fraction(png: Path, box: list[int], spec: dict) -> float:
+    """Share of the torso band (25-70% down the body box) in hi-vis colour, judged by hue and saturation so
+    that a vest still counts in dim footage."""
+    img = Image.open(png).convert("HSV")
     w, h = img.size
     y0, x0, y1, x1 = box
     top = y0 + (y1 - y0) * 0.25
     bot = y0 + (y1 - y0) * 0.70
     crop = img.crop((int(x0 / 1000 * w), int(top / 1000 * h), int(x1 / 1000 * w), int(bot / 1000 * h)))
-    raw = crop.tobytes()  # RGB triplets; avoids getdata, which newer Pillow deprecates
+    raw = crop.tobytes()  # H, S, V triplets on 0-255; avoids getdata, which newer Pillow deprecates
     n = len(raw) // 3
     if not n:
         return 0.0
-    hit = sum(1 for i in range(0, n * 3, 3)
-              if abs(raw[i] - rgb[0]) <= tol and abs(raw[i + 1] - rgb[1]) <= tol and abs(raw[i + 2] - rgb[2]) <= tol)
+    h0, h1 = (d / 360 * 255 for d in spec["hue_deg"])
+    smin, vmin = spec["min_saturation"] * 255, spec["min_value"] * 255
+    hit = sum(1 for i in range(0, n * 3, 3) if h0 <= raw[i] <= h1 and raw[i + 1] >= smin and raw[i + 2] >= vmin)
     return hit / n
 
 
@@ -112,12 +125,13 @@ def track(readings: dict[float, FrameReading], max_jump: float) -> dict[float, l
     return out
 
 
-def _runs(times: list[float], step: float) -> list[tuple[float, float]]:
+def _runs(times: list[float], step: float, gap: int = 0) -> list[tuple[float, float]]:
+    """Consecutive sampled times grouped into runs; `gap` missing frames inside a run are allowed."""
     runs, start, prev = [], None, None
     for t in times:
         if start is None:
             start = prev = t
-        elif t - prev > step + 1e-6:
+        elif t - prev > step * (gap + 1) + 1e-6:
             runs.append((start, prev))
             start = t
         prev = t
@@ -146,12 +160,14 @@ def check_clip(clip: str, video: str | Path, vision: Vision, rules: dict, work: 
         fl = readings[t].forklift
         for tid, p in people:
             for rule in rules["rules"]:
-                if not in_zone(feet(p.box), zones[rule["zone"]]):
+                zone = zones[rule["zone"]]
+                inside = body_in_band(p.box, zone) if rule.get("match") == "body_overlap" else in_zone(feet(p.box), zone)
+                if not inside:
                     continue
                 broken = False
                 if rule["requires"] == "vest" and not p.vest:
-                    frac = hivis_fraction(png_at[t], p.box, rules["hivis_rgb"], rules["hivis_tolerance"])
-                    if frac >= 0.15:
+                    frac = hivis_fraction(png_at[t], p.box, rules["hivis"])
+                    if frac >= rules["hivis"]["min_fraction"]:
                         overruled += 1  # the pixels show a hi-vis torso: don't report a breach on one signal
                     else:
                         broken = True
@@ -168,10 +184,10 @@ def check_clip(clip: str, video: str | Path, vision: Vision, rules: dict, work: 
     for (code, tid), hits in breaches.items():
         rule = by_code[code]
         boxes = dict(hits)
-        for s, e in _runs([t for t, _ in hits], step):
-            dur = e - s + step
-            if rule["severity"] != "high" and dur < rules["ppe_min_seconds"]:
-                res.notes.append(f"{code} for person {tid} at {s:.0f}s lasted one frame: ignored as a likely misread")
+        for s, e in _runs([t for t, _ in hits], step, rule.get("merge_gap_frames", 0)):
+            if rule["severity"] != "high" and e - s < rules["ppe_min_seconds"]:
+                res.notes.append(f"{code} for person {tid} at {s:.0f}s was seen for under {rules['ppe_min_seconds']} s: "
+                                 "ignored as a likely misread or a moment")
                 continue
             mid = min(boxes, key=lambda t: abs(t - (s + e) / 2)) if s != e else s
             mid = mid if s <= mid <= e else s

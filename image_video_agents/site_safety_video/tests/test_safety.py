@@ -54,7 +54,7 @@ def test_frames_are_exact_seconds(results):
 def test_one_misread_frame_is_not_a_breach(results):
     c = results[2]
     assert c.incidents == []
-    assert any("lasted one frame" in n for n in c.notes)
+    assert any("seen for under 2 s" in n for n in c.notes)
     assert any("pixels show hi-vis" in n for n in c.notes)
 
 
@@ -62,7 +62,7 @@ def test_hivis_pixels_agree_with_the_scene(results):
     truth = json.loads((S / "scene_truth.json").read_text())
     frames = dict(results[0].frames)
     for p in truth["dock_cam_A"]["8"]["people"]:
-        frac = hivis_fraction(frames[8.0], p["box"], RULES["hivis_rgb"], RULES["hivis_tolerance"])
+        frac = hivis_fraction(frames[8.0], p["box"], RULES["hivis"])
         assert (frac > 0.4) if p["vest"] else (frac < 0.05)
 
 
@@ -70,7 +70,7 @@ def test_lane_needs_a_forklift(results):
     # camera C: a worker crosses the lane with no forklift around: not a breach
     assert not any(i.code == "PEDESTRIAN_IN_FORKLIFT_LANE" for i in results[2].incidents)
     high = [i for i in results[1].incidents if i.severity == "high"]
-    assert len(high) == 1 and (high[0].start_s, high[0].end_s) == (7.0, 9.0)
+    assert len(high) == 1 and (high[0].start_s, high[0].end_s) == (8.0, 10.0)
 
 
 def test_tracking_keeps_numbers_stable():

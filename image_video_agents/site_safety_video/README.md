@@ -37,8 +37,9 @@ Design choices worth calling out:
 
 - **Zones are configuration, not model guesses.** Each camera has its zones (floor, racking, forklift lane) on a 0-1000 grid in `rules/site_rules.json`. The model only says where people and forklifts are; code decides which zone a person's feet are in.
 - **Two signals before a vest breach.** If the model says "no vest" but the pixels on that person's torso are hi-vis, the frame is not counted, and the report says so.
-- **One frame is not a lapse.** PPE breaches must last at least 2 seconds, so a single misread frame is dropped (and listed in the notes). A pedestrian in the lane with a forklift present counts from the first frame, because that is the near miss.
-- **Context matters.** Walking through the lane with no forklift around is fine; the same walk with a forklift in the lane is an incident.
+- **One frame is not a lapse.** A PPE breach must be seen across at least 2 seconds of sampled frames, so a single misread frame is dropped (and listed in the notes). A pedestrian in the lane with a forklift present counts from the first frame, because that is the near miss, and one frame where the model misses the forklift doesn't split it.
+- **Context matters.** Walking through the lane with no forklift around is fine; the same walk with a forklift in the lane is an incident. A person counts as in the lane when a quarter of their body overlaps it, not only when their feet are past the line.
+- **Hi-vis by hue, not exact colour.** The pixel check looks for fluorescent yellow-green by hue and saturation, so a vest still counts in dim footage, and an orange forklift doesn't.
 - **Privacy by design.** People are numbered within a clip only, the prompt forbids describing anything identifying, and every head in every exported snapshot is pixelated: coarse enough to hide a face, not so coarse that the hard hat disappears.
 
 ## Run it
@@ -70,9 +71,27 @@ The site, cameras and people are **synthetic** (`scripts/make_sample_clips.py`):
 
 ```
 dock_cam_A  COACHING  No hi-vis vest 4-16s
-dock_cam_B  INCIDENT  Pedestrian in forklift lane 7-9s; No hard hat in racking 0-19s
+dock_cam_B  INCIDENT  Pedestrian in forklift lane 8-10s; No hard hat in racking 0-19s
 dock_cam_C  CLEAR     no breaches   (one misread hard hat frame ignored; one "no vest" overruled by the pixels)
 Eval: verdict accuracy 1.0, incident recall 1.0, no false incidents, no missed near miss
+```
+
+## Scenario eval: harder clips
+
+[`evals/run_evals.py`](evals/run_evals.py) renders 15 new clips on every run: a crowd of five, near misses that last one sampled frame or fall between two, a person walking just outside the lane, a forklift parked outside it, PPE lapses just under and over the 2-second rule, two people crossing paths, footage at half brightness, and model slips (a missed forklift, a hard-hat call that flickers, a wrong "no vest" in the dark). The model's readings are simulated from what was drawn plus those slips, so the eval measures sampling, zones, tracking, the pixel check and debouncing. It runs in CI and fails the build below 80%.
+
+**Current result: 14/15 pass (93%).** The one miss is a person who darts across the lane in 0.6 s, between two frames sampled a second apart. Nothing in the frames shows it, so the fix is denser sampling near the lane (2 frames a second doubles the cost there) or an on-site detector. Full table in [`evals/results.md`](evals/results.md).
+
+The first version scored 11/15. The eval found three real gaps, now fixed:
+
+- Someone half inside the lane, with feet just past the line, wasn't counted. The lane now uses body overlap.
+- A 1.5-second lapse was reported, because two sampled frames were counted as 2 seconds.
+- In dim footage the pixel check couldn't see a vest, so a model slip became a false coaching point. It now matches hue, not exact colour.
+
+Tracking has a limit too. When two people cross paths, the tracker can swap their numbers, so one lapse shows as two shorter ones. The clip is still flagged, but per-person counts are approximate.
+
+```bash
+python evals/run_evals.py     # renders the clips, prints every case and writes evals/results.md
 ```
 
 ## PM notes
