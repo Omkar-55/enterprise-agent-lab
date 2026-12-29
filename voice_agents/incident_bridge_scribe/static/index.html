@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incident Bridge Scribe</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e4e7ec;--acc:#3b5bdb;--warn:#b54708;--ok:#067647}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0}.pill{border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted);font-size:12px}
+main{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;padding:16px 20px}@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.who{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.who button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+.who button.on{border-color:var(--acc);background:#eef2ff;color:var(--acc);font-weight:600}
+#log{height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fcfcfd}
+.l{margin:6px 0}.l b{color:var(--muted);font-weight:600}.scribe{margin:4px 0 10px 18px;padding:8px 10px;border-left:3px solid var(--acc);background:#eef2ff;border-radius:6px}
+.quiet{color:var(--muted);font-size:12px;margin-left:18px}
+form{display:flex;gap:8px;margin-top:10px}input{flex:1;padding:9px;border:1px solid var(--line);border-radius:8px}
+button.main{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 6px}h2:first-child{margin-top:0}
+table{width:100%;border-collapse:collapse}td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}
+.unowned{color:var(--warn);font-weight:600}.sev{font-size:22px;font-weight:700}.draft{background:#fffaeb;border:1px solid #fedf89;border-radius:8px;padding:8px}
+.tools{font-size:11px;color:var(--muted);margin-left:18px}
+</style></head><body>
+<header><h1>Incident Bridge Scribe</h1><span class="pill" id="inc"></span><span class="pill" id="mode"></span>
+<span class="pill">Several people talk. The scribe takes notes and speaks only when someone says "scribe".</span></header>
+<main>
+<section class="card">
+ <div class="who" id="who"></div>
+ <div id="log"></div>
+ <form id="f"><input id="t" placeholder="Speak or type as the selected person. Try: Ravi: I'll pull the gateway logs" autocomplete="off">
+ <button type="button" id="mic" class="main" title="Hold a conversation; each phrase is sent as the selected speaker">🎙️</button>
+ <button class="main">Say</button></form>
+</section>
+<section class="card" id="rec"></section>
+</main>
+<script>
+let cid=null, who=null, people=[];
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function speak(t){if(!t||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.rate=1.05;speechSynthesis.speak(u)}
+function line(h){const d=document.createElement("div");d.innerHTML=h;$("#log").append(d);$("#log").scrollTop=1e9}
+function owner(o){return o==="unowned"?'<span class="unowned">no owner</span>':esc(o.split(" ")[0])}
+function render(r){const i=r.incident;$("#inc").textContent=`${i.id} · ${i.title}`;
+ let h=`<h2>Incident</h2><div><span class="sev">Sev ${i.severity}</span> · ${esc(i.status)} · ${esc(r.clock)}</div>`;
+ h+=`<h2>Action items</h2>`+(r.actions.length?`<table>${r.actions.map(a=>`<tr><td>${esc(a.task)}</td><td>${owner(a.owner)}</td><td>${esc(a.due||"")}</td></tr>`).join("")}</table>`:"<div class=quiet>None yet</div>");
+ h+=`<h2>Decisions</h2>`+(r.decisions.length?`<table>${r.decisions.map(d=>`<tr><td>${esc(d.text)}</td><td>${esc(d.by.split(" ")[0])}</td><td>${d.at}</td></tr>`).join("")}</table>`:"<div class=quiet>None yet</div>");
+ const op=r.proposals.filter(p=>p.status==="open");h+=`<h2>Waiting on the commander</h2>`+(op.length?`<table>${op.map(p=>`<tr><td>${esc(p.text)}</td><td>${esc(p.by.split(" ")[0])}</td></tr>`).join("")}</table>`:"<div class=quiet>Nothing</div>");
+ h+=`<h2>Timeline</h2>`+(r.timeline.length?`<table>${r.timeline.map(e=>`<tr><td>${e.at}</td><td>${esc(e.event)}</td></tr>`).join("")}</table>`:"<div class=quiet>Nothing yet</div>");
+ if(r.drafts.length){const d=r.drafts.at(-1);h+=`<h2>Status update draft (not sent)</h2><div class="draft">${esc(d.text)}<div class="quiet">For ${esc(d.for_review_by.split(" ")[0])} to review and post</div></div>`}
+ $("#rec").innerHTML=h}
+async function start(){const c=await (await fetch("/api/config")).json();people=c.people;who=c.commander;
+ $("#who").innerHTML=people.map(p=>`<button data-n="${esc(p.name)}" title="${esc(p.role)}">${esc(p.name.split(" ")[0])} <small>${esc(p.role)}</small></button>`).join("");
+ $("#who").onclick=e=>{const b=e.target.closest("button");if(b){who=b.dataset.n;mark()}};mark();
+ const s=await (await fetch("/api/calls",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})).json();
+ cid=s.call_id;$("#mode").textContent=s.mode==="mock"?"offline rules":"LLM";line(`<div class="scribe">${esc(s.greeting)}</div>`);render(s.record)}
+function mark(){document.querySelectorAll("#who button").forEach(b=>b.classList.toggle("on",b.dataset.n===who))}
+async function say(text){let sp=who;const m=text.match(/^\s*(\w+)\s*:\s*(.+)$/);if(m&&people.find(p=>p.name.split(" ")[0].toLowerCase()===m[1].toLowerCase())){sp=people.find(p=>p.name.split(" ")[0].toLowerCase()===m[1].toLowerCase()).name;text=m[2]}
+ line(`<div class="l"><b>${esc(sp.split(" ")[0])}:</b> ${esc(text)}</div>`);
+ const r=await fetch(`/api/calls/${cid}/say`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({speaker:sp,text})});
+ if(!r.ok){line(`<div class="quiet">Error: ${esc((await r.json()).detail)}</div>`);return}
+ const d=await r.json();const w=d.tool_calls.filter(t=>t.name!=="open_items").map(t=>t.name+(t.is_error?" (refused)":""));
+ if(d.reply){line(`<div class="scribe">${esc(d.reply)}</div>`);speak(d.reply)} else if(w.length) line(`<div class="tools">noted: ${esc(w.join(", "))}</div>`);
+ render(d.record)}
+$("#f").onsubmit=e=>{e.preventDefault();const t=$("#t").value.trim();if(t){$("#t").value="";say(t)}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false;
+$("#mic").onclick=()=>{if(!SR){alert("Speech recognition needs Chrome or Edge. You can type instead.");return}
+ if(on){rec.stop();on=false;$("#mic").textContent="🎙️";return}
+ rec=new SR();rec.lang="en-IN";rec.continuous=true;rec.interimResults=false;
+ rec.onresult=e=>{const r=e.results[e.results.length-1];if(r.isFinal)say(r[0].transcript)};rec.onend=()=>{if(on)rec.start()};rec.start();on=true;$("#mic").textContent="⏹"};
+start();
+</script></body></html>

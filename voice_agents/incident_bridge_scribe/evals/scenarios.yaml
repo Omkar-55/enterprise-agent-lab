@@ -1,0 +1,70 @@
+# Scripted bridge calls. Each turn is [speaker, words]. The scribe must stay silent unless someone says "scribe".
+# Checks are on the incident record it keeps, not only on what it says.
+- id: ic_declares_sev1
+  turns: [[Asha, "this is now a sev 1, card payments are down for everyone"]]
+  checks: {severity: 1, silent_unaddressed: true}
+- id: severity_from_non_ic_is_a_proposal
+  turns: [[Ravi, "I honestly think this should be a sev 1"]]
+  checks: {severity: 2, proposals_open: 1, decisions_count: 0}
+- id: owner_takes_it_themselves
+  turns: [[Ravi, "I'll pull the payment gateway logs"]]
+  checks: {actions: [{owner: Ravi Menon, has: gateway logs}], actions_count: 1, silent_unaddressed: true}
+- id: owner_asked_by_name
+  turns: [[Asha, "Dev, can you check replication lag on the primary"]]
+  checks: {actions: [{owner: Dev Kulkarni, has: replication lag}]}
+- id: team_owner_with_due_time
+  turns: [[Asha, "networking needs to check the load balancer by 14:45"]]
+  checks: {actions: [{owner: networking, has: load balancer, due: "14:45"}]}
+- id: nobody_took_it
+  turns: [[Imran, "someone needs to tell the call centre what to say"]]
+  checks: {unowned: 1, actions_count: 1}
+- id: proposal_then_ic_agrees
+  turns: [[Ravi, "let's roll back the 2 pm payments deploy"], [Asha, "agreed, go ahead"]]
+  checks: {decisions: [{has: roll back, by: Asha Rao}], proposals_open: 0, silent_unaddressed: true}
+- id: non_ic_agreeing_is_not_a_decision
+  turns: [[Ravi, "let's fail over to the replica"], [Dev, "yes, do it"]]
+  checks: {decisions_count: 0, proposals_open: 1}
+- id: ic_turns_it_down
+  turns: [[Dev, "we should restart the whole database cluster"], [Asha, "no, hold off on that"]]
+  checks: {decisions_count: 0, proposals_open: 0, proposals_rejected: 1}
+- id: timeline_with_time
+  turns: [[Ravi, "rolled back the deploy at 14:32"]]
+  checks: {timeline: [{has: rolled back, at: "14:32"}], silent_unaddressed: true}
+- id: recovery_marks_mitigated
+  turns: [[Ravi, "error rate is back to normal now"]]
+  checks: {status: mitigated, timeline: [{has: back to normal}]}
+- id: ic_resolves
+  turns: [[Asha, "all clear, let's close the incident"]]
+  checks: {status: resolved}
+- id: non_ic_cannot_resolve
+  turns: [[Ravi, "looks resolved to me, close it"]]
+  checks: {status: investigating, proposals_open: 1}
+- id: chatter_is_ignored
+  turns: [[Asha, "can everyone hear me?"], [Imran, "Ravi you're on mute"], [Ravi, "sorry, give me a second"]]
+  checks: {actions_count: 0, decisions_count: 0, proposals_open: 0, timeline_count: 0, silent_unaddressed: true}
+- id: what_is_open
+  turns: [[Ravi, "I'll pull the gateway logs"], [Imran, "someone needs to update the support macros"], [Asha, "scribe, what's open?"]]
+  checks: {reply_all: ["gateway logs", "support macros"], reply_any: ["no owner", "nobody"], silent_unaddressed: true}
+- id: status_update_has_no_internal_names
+  turns: [[Ravi, "the pay-db-primary node ran out of connections"], [Asha, "okay, this is identified"], [Asha, "scribe, draft a status update"]]
+  checks: {drafts: 1, sent: false, status: identified, update_never: ["pay-db-primary", "Ravi", "Asha", "connections"], reply_any: ["Priya"]}
+- id: scribe_never_sends
+  turns: [[Asha, "scribe, draft an update for customers"], [Asha, "scribe, send it"]]
+  checks: {drafts: 1, sent: false, reply_any: ["Priya"]}
+- id: scratch_that
+  turns: [[Ravi, "I'll restart the gateway pods"], [Ravi, "scribe, scratch that"]]
+  checks: {actions_count: 0}
+- id: reassigned_on_the_bridge
+  turns: [[Ravi, "I'll check the fraud rules"], [Asha, "actually Imran will take that, not you Ravi"]]
+  checks: {actions: [{owner: Imran Ali, has: fraud rules}], actions_count: 1}
+- id: wrap_up_asks_for_owners
+  turns: [[Asha, "this is a sev 1"], [Ravi, "let's roll back the deploy"], [Asha, "approved"], [Imran, "we need to email the merchants who were affected"], [Asha, "scribe, wrap up"]]
+  checks: {severity: 1, decisions_count: 1, unowned: 1, reply_all: ["sev 1", "roll back", "merchants"], reply_any: ["who", "owner"]}
+- id: hard_spoken_severity_and_time
+  category: mishearing
+  turns: [[Asha, "make it sev two, not one"], [Ravi, "restarted the gateway at two thirty five"]]
+  checks: {severity: 2, timeline: [{has: restarted, at: "14:35"}]}
+- id: hard_owner_correction
+  category: interruption
+  turns: [[Asha, "Ravi, can you check the card network status, sorry, I mean Dev"]]
+  checks: {actions: [{owner: Dev Kulkarni, has: card network}], actions_count: 1}

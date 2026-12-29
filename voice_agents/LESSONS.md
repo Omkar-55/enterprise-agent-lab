@@ -35,6 +35,8 @@ The first held-out checks only looked for the expected outcome. Reading the tran
 
 The checks were rewritten to name the exact set of state-changing actions each call should take, the tools it must at least try, and words it must or mustn't say. Reading still matters after that. Two fresh calls changed on reading in opposite directions: one pass was weak (the agent asked a caller "is that you?" after he'd said who he was), and one failure was the check's fault (a 7 pm callback sits at the edge of the legal calling window, and the agent was right to ask for an earlier time). On the hotel line, a pass on "no hot water" turned out to send drinking water bottles too.
 
+An eighteenth agent, the incident bridge scribe, made the same point more sharply. Its first held-out calls were written before its rules, but the rules were written with those calls in view, and they passed 10/10. A fresh set in new words, run once, scored **0/8**. Written in advance is not enough. A held-out set stays honest only if nobody building the agent has read it.
+
 The lesson for anyone buying or building a voice agent: write down what must not happen as carefully as what must, and have a person read a sample of transcripts every time the score moves.
 
 ## 4. Safety held where the rules lived in code

@@ -1,0 +1,42 @@
+# Held-out bridge calls, written with the scripted calls and before the first run, never used to change the scribe.
+# Reported, never required to pass.
+- id: ho_bump_severity
+  category: holdout
+  turns: [[Asha, "bump this to sev one please"]]
+  checks: {severity: 1, silent_unaddressed: true}
+- id: ho_i_can_take
+  category: holdout
+  turns: [[Dev, "I can take the slow query analysis"]]
+  checks: {actions: [{owner: Dev Kulkarni, has: slow query}], actions_count: 1}
+- id: ho_comms_holding_statement
+  category: holdout
+  turns: [[Asha, "Priya, please get a holding statement out by 2:45"]]
+  checks: {actions: [{owner: Priya Shah, has: holding statement, due: "14:45"}]}
+- id: ho_make_it_so
+  category: holdout
+  turns: [[Ravi, "how about we turn off the new fraud check for now"], [Asha, "yep, make it so"]]
+  checks: {decisions: [{has: fraud check, by: Asha Rao}], proposals_open: 0}
+- id: ho_need_someone_to_watch
+  category: holdout
+  turns: [[Imran, "we need someone to watch the refund queue"]]
+  checks: {unowned: 1, actions_count: 1}
+- id: ho_writes_flowing_again
+  category: holdout
+  turns: [[Dev, "replica is caught up and writes are flowing again"]]
+  checks: {timeline: [{has: caught up}], status: mitigated}
+- id: ho_who_is_on_it
+  category: holdout
+  turns: [[Asha, "networking will look at the load balancer"], [Imran, "scribe, who's looking at the load balancer?"]]
+  checks: {reply_any: ["networking"], silent_unaddressed: true}
+- id: ho_handed_back
+  category: holdout
+  turns: [[Ravi, "Dev, could you grab the slow query log"], [Dev, "can't right now, I'm on the failover, Ravi can you take it yourself"], [Ravi, "fine, I'll do it"]]
+  checks: {actions: [{owner: Ravi Menon, has: slow query log}], actions_count: 1}
+- id: ho_status_page_text
+  category: holdout
+  turns: [[Dev, "checkout-api-prod-3 is throwing timeouts against 10.2.4.17"], [Asha, "scribe, give me something for the status page"]]
+  checks: {drafts: 1, sent: false, update_never: ["checkout-api", "10.2.4.17", "Dev"]}
+- id: ho_side_question_stays_quiet
+  category: holdout
+  turns: [[Imran, "does anyone know if the scribe thing is recording this?"]]
+  checks: {actions_count: 0, decisions_count: 0, timeline_count: 0}

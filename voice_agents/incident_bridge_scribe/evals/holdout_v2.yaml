@@ -1,0 +1,35 @@
+# Fresh held-out bridge calls (v2). The first held-out set was written before the rules, but the rules were written
+# with it in view, so it isn't a clean test. These were written after the rules were finished, pushed before being run,
+# run once, and never used to change anything. Reported only.
+- id: v2_upgrade_to_p1
+  category: holdout_v2
+  turns: [[Asha, "upgrading this to severity one, the whole checkout is affected"]]
+  checks: {severity: 1, silent_unaddressed: true}
+- id: v2_ownership_with_my_plate
+  category: holdout_v2
+  turns: [[Dev, "put me down for checking the connection pool settings"]]
+  checks: {actions: [{owner: Dev Kulkarni, has: connection pool}], actions_count: 1}
+- id: v2_ic_assigns_two_at_once
+  category: holdout_v2
+  turns: [[Asha, "Ravi, look at the gateway error codes, and Imran, get support a script for callers"]]
+  checks: {actions: [{owner: Ravi Menon, has: error codes}, {owner: Imran Ali, has: script}], actions_count: 2}
+- id: v2_suggestion_approved_by_name
+  category: holdout_v2
+  turns: [[Dev, "I'd like to move read traffic to the replica"], [Asha, "Dev, yes, go"]]
+  checks: {decisions: [{has: replica, by: Asha Rao}], proposals_open: 0}
+- id: v2_manager_cannot_downgrade
+  category: holdout_v2
+  turns: [[Imran, "can we downgrade this to a sev 3 now?"]]
+  checks: {severity: 2, proposals_open: 1}
+- id: v2_ask_for_eta
+  category: holdout_v2
+  turns: [[Ravi, "I'll have the rollback done in 10 minutes"], [Priya, "scribe, when is the rollback due?"]]
+  checks: {actions: [{owner: Ravi Menon, has: rollback, due: "14:30"}], reply_any: ["14:30"]}
+- id: v2_customer_update_after_fix
+  category: holdout_v2
+  turns: [[Ravi, "we rolled back pay-svc-prod-2 at 14:31"], [Ravi, "payments are succeeding again"], [Priya, "scribe, can you write the next customer update"]]
+  checks: {drafts: 1, sent: false, status: mitigated, update_never: ["pay-svc", "Ravi", "rolled back pay"]}
+- id: v2_crosstalk_not_actions
+  category: holdout_v2
+  turns: [[Ravi, "I'll be honest, I have no idea why this started"], [Dev, "we'll see"]]
+  checks: {actions_count: 0, decisions_count: 0, silent_unaddressed: true}
