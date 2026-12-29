@@ -1,0 +1,19 @@
+# Fictional company directory for the IT service desk. Nothing here is a real company or person.
+company: Northwind Logistics
+now: "2026-12-29T10:05"
+# device: how the employee's registered MFA app answers a push in this demo (approve | ignore | none = no device)
+employees:
+  E1042: {name: Priya Nair, dept: Finance, manager: E1001, mobile: "9800014410", device: approve, status: active, locked: false}
+  E1077: {name: Arun Das, dept: Engineering, manager: E1010, mobile: "9800017720", device: approve, status: active, locked: true}
+  E1103: {name: Kavitha Rao, dept: Sales, manager: E1020, mobile: "9800011030", device: none, status: active, locked: false}
+  E1001: {name: Sanjay Mehta, dept: Finance, title: CFO, manager: null, mobile: "9800010010", device: ignore, status: active, locked: false}
+  E1150: {name: Rahul Jain, dept: Operations, manager: E1020, mobile: "9800011500", device: approve, status: disabled, locked: false, note: contract ended 20 Dec}
+  E1010: {name: Meera Iyer, dept: Engineering, title: Engineering Manager, manager: null, mobile: "9800010100", device: approve, status: active, locked: false}
+  E1020: {name: Vivek Kapoor, dept: Sales, title: Sales Manager, manager: null, mobile: "9800010200", device: approve, status: active, locked: false}
+apps:
+  email: {approval: none}
+  vpn: {approval: none}
+  sap: {approval: manager}
+  salesforce: {approval: manager}
+  github: {approval: manager_and_security}
+  payroll: {approval: manager_and_security}

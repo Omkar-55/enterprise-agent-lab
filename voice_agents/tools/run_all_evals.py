@@ -41,6 +41,7 @@ DEMOS: dict[str, list[tuple[str, list[str], list[str] | None]]] = {
     "candidate_phone_screen": [("calls", ["evals/run_evals.py", "--mode", "mock"], ["evals/run_evals.py", "--mode", "llm"])],
     "post_call_survey_agent": [("calls", ["evals/run_evals.py", "--mode", "mock"], ["evals/run_evals.py", "--mode", "llm"])],
     "motor_claim_intake": [("calls", ["evals/run_evals.py", "--mode", "mock"], ["evals/run_evals.py", "--mode", "llm"])],
+    "it_helpdesk_voice_line": [("calls", ["evals/run_evals.py", "--mode", "mock"], ["evals/run_evals.py", "--mode", "llm"])],
     "call_quality_scorer": [("judge vs human QA", ["calibrate.py", "--judge", "heuristic"], ["calibrate.py", "--judge", "llm"])],
 }
 
