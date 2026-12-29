@@ -73,9 +73,18 @@ def schemas():
     return getattr(T, "TOOL_SCHEMAS", None) or getattr(T, "TOOLS_SCHEMA", None) or []
 
 
+def new_call(Session):
+    """A fresh call. Outbound demos that dial in code (a `dial` function in brains.py) get dialled first."""
+    s = Session()
+    if hasattr(B, "dial"):
+        B.dial(s)
+    return s
+
+
 def install(ns: dict, refused_in_fresh_call: list[tuple[str, dict]], utterance: str = "hello", silent_brain: bool = False,
             stuck_line: str = G.STUCK) -> None:
-    Session = session_class()
+    Session0 = session_class()
+    Session = lambda: new_call(Session0)  # noqa: E731
 
     def test_model_that_never_stops_is_cut_off_honestly():
         b, req = fake_brain(lambda n: Msg(tool_calls=[tool_call(n, "no_such_tool", {})]))
