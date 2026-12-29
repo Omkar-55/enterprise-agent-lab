@@ -13,7 +13,7 @@ SHORT = {"STALE_PERIOD": "Last week's data", "KPI_MISMATCH": "KPI off the source
          "BAR_HEIGHT_MISMATCH": "Bar drawn at wrong height", "AXIS_TRUNCATED": "Axis doesn't start at 0",
          "BAR_LABEL_MISMATCH": "Bar labels off the source", "TILE_CHART_DISAGREE": "Tiles and chart disagree",
          "BAR_COUNT_MISMATCH": "Bar count differs", "KPI_MISSING": "KPI tile missing", "CHART_MISSING": "Chart missing",
-         "CATEGORY_UNKNOWN": "Unknown category", "UNREADABLE": "Screenshot unreadable"}
+         "CATEGORY_UNKNOWN": "Unknown category", "UNREADABLE": "Screenshot unreadable", "UNIT_INCONSISTENT": "Units differ"}
 
 
 def _font(size, bold=True):

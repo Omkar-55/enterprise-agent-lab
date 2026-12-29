@@ -36,7 +36,7 @@ Design choices worth calling out:
 - **The model transcribes; code compares.** The prompt asks for values exactly as shown, never rounded or fixed. All arithmetic (sums, the return-rate ratio, tolerances, rounding to the shown decimals) is in `dash_agent/qa.py`.
 - **Two signals on the chart.** Bar heights are measured from the screenshot and fitted against the labels with a robust (median) scale, so a single typed-over label shows up even when the label itself matches the source.
 - **It explains, not just flags.** If the KPIs match last period's source, the note says the refresh likely failed. If a KPI is off by 10x, it says number format. A missing category reads as "a filter left on?".
-- **Misleading is not the same as wrong.** A truncated axis is FIX: the numbers are right, the picture isn't. Only wrong numbers BLOCK.
+- **Misleading is not the same as wrong.** A truncated axis, or a right number in another unit (₹ 482 L next to a chart in crore), is FIX: the numbers are right, the picture isn't. Only wrong numbers BLOCK.
 - **Root cause first.** A stale period or a missing region is listed before the KPI misses it explains.
 
 ## Run it
@@ -74,6 +74,23 @@ DSH-04  BLOCK  North bar is drawn 30% shorter than its label 1.32 (label may be 
 DSH-05  BLOCK  West missing from 'Revenue by region (₹ Cr)' (a filter left on?)
 DSH-06  BLOCK  Return rate shows 0.6%, source says 6.1%; off by a power of ten, likely a number-format error
 Eval: route accuracy 1.0, finding recall 1.0, no wrong numbers sent
+```
+
+## Scenario eval: harder screenshots
+
+[`evals/run_evals.py`](evals/run_evals.py) generates 29 dashboards with new figures on every run and checks the route for each: clean screenshots scaled to 60% and 150% and saved as heavy JPEG, KPI drifts inside and outside tolerance, a typed-over label on each bar, axes cut at three heights, each region filtered out in turn, stale refreshes, format and unit bugs, and four model slips. The model's reading is simulated from what was drawn, so the eval measures the checks. It runs in CI and fails the build below 85%.
+
+**Current result: 27/29 pass (93%).** One wrong screenshot would still be sent and one correct one is blocked:
+
+- A bar drawn 5% short is under the 8% height tolerance. The tolerance is there so scaled and compressed screenshots don't trip it; a per-template tolerance or a crop at full resolution would close the gap.
+- When the model misreads a correct label, the agent blocks. From one reading it can't tell a misread from a label someone typed over, so it fails safe. A second read of just that label is the next step.
+
+The eval also found a real gap, now fixed: a revenue tile in lakh (₹ 429 L) with the chart in crore was blocked as wrong. Tiles are now converted between crore, lakh, million and thousand, and a correct number in a different unit is FIX, not BLOCK. Full table in [`evals/results.md`](evals/results.md).
+
+![Some of the harder screenshots and what the agent said](evals/hard_cases.png)
+
+```bash
+python evals/run_evals.py     # prints every case and writes evals/results.md
 ```
 
 ## PM notes

@@ -57,6 +57,16 @@ def parse_number(text: str) -> float | None:
     return float(m.group().replace(",", "")) if m else None
 
 
+# Indian and international number words a tile may use; value in units of one
+UNIT_WORDS = {"cr": 1e7, "crore": 1e7, "l": 1e5, "lakh": 1e5, "lac": 1e5, "k": 1e3, "m": 1e6, "mn": 1e6,
+              "bn": 1e9, "b": 1e9}
+
+
+def shown_unit(text: str) -> str:
+    m = re.search(r"\d[\d,]*\.?\d*\s*([A-Za-z]+)\b", text or "")
+    return m.group(1).lower() if m and m.group(1).lower() in UNIT_WORDS else ""
+
+
 def norm_period(s: str) -> str:
     return re.sub(r"[\s\u2013\u2014-]+", "-", (s or "").strip().lower())
 
@@ -95,6 +105,15 @@ def _shown_decimals(text: str) -> int:
 
 def check(d: Dashboard, r: DashboardReading, src: list[dict], prev: list[dict], rules: dict,
           heights: list[tuple[int, int]] | None) -> list[Finding]:
+    """All findings for one screenshot, worst route first and likeliest root cause first within it."""
+    f = _check(d, r, src, prev, rules, heights)
+    f.sort(key=lambda x: (-ROUTES.index(x.route),
+                          CAUSE_ORDER.index(x.code) if x.code in CAUSE_ORDER else len(CAUSE_ORDER)))
+    return f
+
+
+def _check(d: Dashboard, r: DashboardReading, src: list[dict], prev: list[dict], rules: dict,
+           heights: list[tuple[int, int]] | None) -> list[Finding]:
     out: list[Finding] = []
     if not r.readable:
         return [Finding(BLOCK, "UNREADABLE", "Screenshot can't be read; export it again")]
@@ -112,13 +131,22 @@ def check(d: Dashboard, r: DashboardReading, src: list[dict], prev: list[dict], 
             continue
         v, want = parse_number(text), kpi_value(src, spec)
         dec = _shown_decimals(text)
+        unit = spec.get("unit", "")
+        su = shown_unit(text)
+        if v is not None and su and unit.lower() in UNIT_WORDS and su != unit.lower():
+            # same money in another unit (₹ 482 L = ₹ 4.82 Cr): the number is right, the presentation isn't
+            converted = v * UNIT_WORDS[su] / UNIT_WORDS[unit.lower()]
+            if _close(converted, want, tol, 2):
+                out.append(Finding(FIX, "UNIT_INCONSISTENT", f"{name} shows {text}, which is {converted:,.2f} {unit} "
+                                                             f"and matches the source; the chart uses {unit}"))
+                continue
+            v = converted
         if v is None or not _close(v, want, tol, dec):
             extra = ""
             if v is not None and prev and _close(v, kpi_value(prev, spec), tol, dec):
                 extra = "; matches last period's figure, so the refresh likely failed"
             elif v and want and (round(want / v) in (10, 100, 1000) or round(v / want) in (10, 100, 1000)):
                 extra = "; off by a power of ten, likely a number-format error"
-            unit = spec.get("unit", "")
             want_s = f"{want:,.{dec}f}" + ("%" if unit == "%" else f" {unit}" if unit else "")
             out.append(Finding(BLOCK, "KPI_MISMATCH", f"{name} shows {text}, source says {want_s}{extra}"))
 
@@ -166,7 +194,11 @@ def check(d: Dashboard, r: DashboardReading, src: list[dict], prev: list[dict], 
     # tiles and chart should agree with each other too
     rev_tile = shown.get("revenue")
     if rev_tile and all(v is not None for v in values) and values:
-        if not _close(parse_number(rev_tile) or 0, sum(values), tol, 2):
+        tv = parse_number(rev_tile) or 0
+        su, cu = shown_unit(rev_tile), rules["kpis"].get("Revenue", {}).get("unit", "").lower()
+        if su and cu in UNIT_WORDS and su != cu:
+            tv = tv * UNIT_WORDS[su] / UNIT_WORDS[cu]
+        if not _close(tv, sum(values), tol, 2):
             out.append(Finding(BLOCK, "TILE_CHART_DISAGREE",
                                f"Revenue tile {rev_tile} but the bars add up to {sum(values):.2f}"))
     return out
@@ -182,8 +214,6 @@ def qa_batch(dashes: list[Dashboard], screens: str | Path, root: str | Path, vis
         prev = load_source(root / d.previous_source) if d.previous_source else []
         heights = bar_heights(screens / d.image, tuple(t["bar_rgb"]), t["rgb_tolerance"])
         f = check(d, call.assessment, src, prev, rules, heights)
-        f.sort(key=lambda x: (-ROUTES.index(x.route),
-                              CAUSE_ORDER.index(x.code) if x.code in CAUSE_ORDER else len(CAUSE_ORDER)))
         route = max((x.route for x in f), key=ROUTES.index, default=SEND)
         out.append(QaResult(d, call.assessment, route, f, call.cost_usd or 0.0))
     return out
