@@ -29,41 +29,56 @@ def _date(text: str) -> date | None:
     return date(int(m.group(3)), MONTHS.index(m.group(2).lower()[:3]) + 1, int(m.group(1)))
 
 
+NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+CUR = r"(?:rs\.?|inr|usd|₹|\$)"
+AMOUNT = CUR + r"\s*([\d,]+(?:\.\d+)?)\s*(lakh|lac|k)?\b"
+
+
+def _amount(num: str, unit: str | None) -> float:
+    v = _num(num)
+    return v * 1e5 if unit in ("lakh", "lac") else v * 1e3 if unit == "k" else v
+
+
 def rule_extract(vendor: str, text: str, today: date) -> Quote:
     t = text.lower()
     q = Quote(vendor=vendor, source="rules")
     if "usd" in t or "$" in t:
         q.currency = "USD"
-    m = re.search(r"total(?: for \d+ units?)?[^0-9]{0,20}?(?:inr|rs\.?|₹|usd|\$)\s*([\d,]{5,})", t)
+    m = re.search(r"(?:grand total|total(?: for \d+ units?)?|for all \d+ units)[^0-9₹$]{0,25}?" + AMOUNT, t) or \
+        re.search(AMOUNT + r"[^.]{0,12}(?:for all|for the) \d+ units", t)
     if m:
-        q.total_price = _num(m.group(1))
-    m = re.search(r"(?:rs\.?|inr|usd|₹|\$)\s*([\d,]+(?:\.\d+)?)\s*(?:per unit|/unit|\+|plus|excl|each)", t) or \
-        re.search(r"unit price[^0-9]{0,15}([\d,]+)", t)
-    if m and q.total_price is None:
-        q.unit_price = _num(m.group(1))
-    if re.search(r"incl(?:usive|\.|uding)? (?:of )?(?:gst|tax)", t):
+        q.total_price = _amount(m.group(1), m.group(2))
+    if q.total_price is None:
+        m = (re.search(AMOUNT + r"\s*(?:per unit|/unit|each|per laptop|\+|plus|excl|incl|\(incl)", t)
+             or re.search(r"(?:unit price|unit cost|price per \w+)[^0-9₹$]{0,6}" + AMOUNT, t)
+             or re.search(r"unit price[^0-9]{0,15}([\d,]+)()", t))
+        if m:
+            q.unit_price = _amount(m.group(1), m.group(2) or None)
+    if re.search(r"incl(?:usive|\.|uding)?\s*(?:of\s*)?(?:all\s*)?(?:gst|tax)", t):
         q.gst_included = True
-    elif re.search(r"(excl(?:uding|\.)?|\+|plus) ?(?:gst|tax)", t):
+    elif re.search(r"(excl(?:uding|\.)?|\+|plus)\s*(?:\d+%\s*)?(?:gst|tax)|gst extra|taxes extra", t):
         q.gst_included = False
     m = re.search(r"(\d+)\s*gb(?: ram)?", t)
     if m:
         q.ram_gb = int(m.group(1))
-    m = re.search(r"warranty[:\s]*(\d+)\s*(?:yr|year)", t) or re.search(r"(\d+)\s*(?:yr|year)s?\s*(?:onsite )?warranty", t)
+    w = r"(\d+|one|two|three|four|five)"
+    m = (re.search(r"warranty\s*[:\-–]?\s*" + w + r"\s*(?:yr|year|y\b)", t)
+         or re.search(w + r"[\s-]*(?:yrs?|years?|y)\b[\s-]*(?:\w+\s){0,2}warranty", t))
     if m:
-        q.warranty_years = int(m.group(1))
-    m = re.search(r"(?:delivery|lead time)[^0-9]{0,12}(\d+)\s*days", t)
+        g = m.group(1)
+        q.warranty_years = int(g) if g.isdigit() else NUM_WORDS[g]
+    m = re.search(r"(?:deliver\w*|lead time|ships)[^0-9.]{0,14}(\d+)\s*(working days|days|weeks?)", t)
     if m:
-        q.delivery_days = int(m.group(1))
-    m = re.search(r"(\d+)%\s*advance", t)
-    q.advance_pct = int(m.group(1)) if m else 0
-    m = re.search(r"(?:net|payment)\s*(\d+)(?:\s*days)?", t)
+        n = int(m.group(1))
+        q.delivery_days = n * 7 if m.group(2).startswith("week") else n
+    m = re.search(r"(\d+)%\s*advance|advance\s*(\d+)%", t)
+    q.advance_pct = int(m.group(1) or m.group(2)) if m else 0
+    m = (re.search(r"\bnet\s*(\d+)", t) or re.search(r"payment\s*(\d+)\s*days", t)
+         or re.search(r"(\d+)\s*days\s*(?:credit|payment terms)", t))
     q.credit_days = int(m.group(1)) if m and q.advance_pct < 100 else 0
-    if "balance on delivery" in t:
+    if "balance on delivery" in t or "against delivery" in t:
         q.credit_days = 0
     q.valid_until = _date(text)
-    m = re.search(r"valid (\d+) days", t)
-    if m and not q.valid_until:
-        q.valid_until = None  # "valid 7 days" from an unknown send date can't be trusted
     return q
 
 

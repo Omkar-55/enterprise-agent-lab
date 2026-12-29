@@ -86,6 +86,22 @@ Open http://localhost:8109 and click **Compare the quotes**. Open **Checks per v
 
 Without a key, quotes are read with regular expressions. With a key, the model reads them and the grounding check runs; any quote the model fails on is read with the rules instead.
 
+### Extraction eval
+
+```bash
+python eval_extraction.py            # regex reader, no key needed
+python eval_extraction.py --model    # model reader with the grounding check, uses your .env
+```
+
+`eval/quotes.jsonl` holds 12 labelled quotes in different shapes: per unit or total, lakh and "k" amounts, GST included, extra or not stated, warranty in words, delivery in weeks, advance plus credit, a regret letter with no price. The rules were written against these. `eval/heldout.jsonl` holds 6 more, written afterwards and never used to change the rules.
+
+| Reader | Development set (12) | Held-out set (6) |
+|---|---|---|
+| Rules | 12 of 12 quotes fully correct | 1 of 6 quotes fully correct, 87% of fields |
+| Model + grounding | Not run yet | Not run yet |
+
+The held-out number is the honest one: regular expressions only know the phrasings they were written for ("₹79,999/- per piece", "credit period 30 days" and "full payment in advance" all slip through). That's the case for the model reader, and the eval is how to prove it before trusting it. Run it with your key and put the numbers in this table.
+
 ### Tests
 
 ```bash
@@ -93,7 +109,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-8 tests: the rule reader on all five formats, like-for-like landed cost (GST, warranty top-up, payment terms, Indian number format), checks for expired documents and unapproved vendors, the award policy, re-scoring that moves the pick and keeps typed award details, the award draft and submit, the grounding check with a scripted model, and per-quote fallback when the model fails.
+10 tests: the rule reader on all five formats, like-for-like landed cost (GST, warranty top-up, payment terms, Indian number format), checks for expired documents and unapproved vendors, the award policy, re-scoring that moves the pick and keeps typed award details, the award draft and submit, the grounding check with a scripted model, per-quote fallback when the model fails, the extraction eval (development set must stay at 100%, held-out fields at 80% or more), and lakh, "k" and word amounts.
 
 **Not tested:** this hasn't run against a live model yet, so extraction accuracy on real quotes, and how often the grounding check drops a field, are unmeasured. The quotes are short invented texts, not real PDFs.
 

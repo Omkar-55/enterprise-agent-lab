@@ -138,3 +138,18 @@ def test_model_failure_falls_back_per_quote():
     turn = agent.handle(s, FakeLLM(LLMError("timeout")), "compare", None, None)
     assert sum("rules instead" in n for n in turn.notes) == 5
     assert s.validator.check(turn.messages) == []
+
+
+def test_extraction_eval_dev_set_and_heldout_floor():
+    import eval_extraction as ev
+    reader = lambda t: rule_extract("eval", t, TODAY)  # noqa: E731
+    dev = ev.run(reader, "quotes.jsonl")
+    assert dev["passed"] == dev["n"]  # regression guard for the formats the rules were written for
+    held = ev.run(reader, "heldout.jsonl")
+    assert sum(held["field_acc"].values()) / len(ev.FIELDS) >= 0.8  # rules generalise only so far
+
+
+def test_lakh_and_k_amounts_and_word_warranty():
+    q = rule_extract("x", "Rs 46.8 lakh for all 50 units, GST extra, three year warranty, deliver in 2 weeks", TODAY)
+    assert (q.total_price, q.gst_included, q.warranty_years, q.delivery_days) == (4680000, False, 3, 14)
+    assert rule_extract("x", "Price per laptop: ₹81.2k (incl. GST)", TODAY).unit_price == 81200
