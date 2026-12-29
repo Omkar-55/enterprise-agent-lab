@@ -1,0 +1,135 @@
+{
+  "log_days": 6.66,
+  "calls": 1200,
+  "monthly_cost_total": 2987.11,
+  "monthly_cost_per_active_user": null,
+  "features": {
+    "doc_qa": {
+      "model": [
+        "model-medium"
+      ],
+      "calls": 252,
+      "success_rate": 0.9286,
+      "cost_total": 1.7976,
+      "cost_per_call": 0.007133,
+      "cost_per_successful_call": 0.007682,
+      "monthly_cost": 809.61,
+      "input_tokens_p50": 7846.0,
+      "output_tokens_p95": 718.4999999999999,
+      "cache_share": 0.159,
+      "latency_p50_ms": 4434,
+      "latency_p95_ms": 7719,
+      "latency_p99_ms": 17986,
+      "users": 118,
+      "share_of_spend": 0.271
+    },
+    "invoice_extract": {
+      "model": [
+        "model-small"
+      ],
+      "calls": 110,
+      "success_rate": 0.9727,
+      "cost_total": 0.069,
+      "cost_per_call": 0.000627,
+      "cost_per_successful_call": 0.000644,
+      "monthly_cost": 31.06,
+      "input_tokens_p50": 3152.0,
+      "output_tokens_p95": 425.1,
+      "cache_share": 0.0,
+      "latency_p50_ms": 2094,
+      "latency_p95_ms": 2915,
+      "latency_p99_ms": 3384,
+      "users": 78,
+      "share_of_spend": 0.01
+    },
+    "support_reply_draft": {
+      "model": [
+        "model-large"
+      ],
+      "calls": 379,
+      "success_rate": 0.9763,
+      "cost_total": 3.5375,
+      "cost_per_call": 0.009334,
+      "cost_per_successful_call": 0.009561,
+      "monthly_cost": 1593.21,
+      "input_tokens_p50": 2538.0,
+      "output_tokens_p95": 472.20000000000005,
+      "cache_share": 0.438,
+      "latency_p50_ms": 2498,
+      "latency_p95_ms": 3605,
+      "latency_p99_ms": 3867,
+      "users": 133,
+      "share_of_spend": 0.533
+    },
+    "ticket_classifier": {
+      "model": [
+        "model-large"
+      ],
+      "calls": 459,
+      "success_rate": 0.9891,
+      "cost_total": 1.2284,
+      "cost_per_call": 0.002676,
+      "cost_per_successful_call": 0.002706,
+      "monthly_cost": 553.23,
+      "input_tokens_p50": 899.0,
+      "output_tokens_p95": 18.0,
+      "cache_share": 0.081,
+      "latency_p50_ms": 709,
+      "latency_p95_ms": 1075,
+      "latency_p99_ms": 1224,
+      "users": 135,
+      "share_of_spend": 0.185
+    }
+  },
+  "scenarios": [
+    {
+      "name": "support_reply_draft on model-medium",
+      "feature": "support_reply_draft",
+      "model": "model-medium",
+      "monthly_before": 1593.21,
+      "monthly_after": 424.86,
+      "monthly_saving": 1168.35,
+      "saving_pct": 0.733,
+      "caveats": [
+        "quality and latency on the new model are unknown; run the feature's eval set before switching"
+      ]
+    },
+    {
+      "name": "ticket_classifier on model-small",
+      "feature": "ticket_classifier",
+      "model": "model-small",
+      "monthly_before": 553.23,
+      "monthly_after": 27.31,
+      "monthly_saving": 525.92,
+      "saving_pct": 0.951,
+      "caveats": [
+        "quality and latency on the new model are unknown; run the feature's eval set before switching"
+      ]
+    },
+    {
+      "name": "doc_qa with 60% prompt caching",
+      "feature": "doc_qa",
+      "cached_share": 0.6,
+      "monthly_before": 809.61,
+      "monthly_after": 528.35,
+      "monthly_saving": 281.26,
+      "saving_pct": 0.347,
+      "caveats": [
+        "needs a stable prompt prefix (system prompt, documents) placed first in the request"
+      ]
+    },
+    {
+      "name": "support_reply_draft output capped at 250 tokens",
+      "feature": "support_reply_draft",
+      "max_output_tokens": 250,
+      "monthly_before": 1593.21,
+      "monthly_after": 1389.89,
+      "monthly_saving": 203.32,
+      "saving_pct": 0.128,
+      "caveats": [
+        "73% of current answers are longer than the cap and would be cut off"
+      ]
+    }
+  ],
+  "currency": "USD"
+}

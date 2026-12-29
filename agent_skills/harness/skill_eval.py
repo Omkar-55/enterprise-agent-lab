@@ -216,6 +216,10 @@ class MockClient:
         last = messages[-1]
         if self.step == 1:
             return self._call("load_skill", {"name": c["skill"]}), {}
+        if c["skill"] == "llm-cost-latency" and self.step == 3:
+            return self._call("run_skill_script", {"skill": c["skill"], "script": "llm_costs.py", "args": [
+                "input/llm_requests.csv", "--prices", "prices.json", "--scenarios", "input/scenarios.json",
+                "--monthly-scale", "100", "--format", "md"]}), {}
         if c["skill"] == "contract-obligations" and self.step == 3:
             return self._call("run_skill_script", {"skill": c["skill"], "script": "obligations.py", "args": [
                 "extractions.json", "--as-of", "2026-12-29", "--contracts-dir", "input", "--format", "md"]}), {}
@@ -239,6 +243,12 @@ class MockClient:
                 for e in ex:
                     e["file"] = Path(e["file"]).name
                 return self._call("write_file", {"path": "extractions.json", "content": json.dumps(ex)}), {}
+            if c["skill"] == "llm-cost-latency" and self.step == 2:
+                prices = {"currency": "USD", "per_million_tokens": {
+                    "model-large": {"input": 3.0, "cached_input": 0.3, "output": 15.0},
+                    "model-medium": {"input": 0.8, "cached_input": 0.08, "output": 4.0},
+                    "model-small": {"input": 0.15, "cached_input": 0.015, "output": 0.6}}}
+                return self._call("write_file", {"path": "prices.json", "content": json.dumps(prices)}), {}
             if c["skill"] == "customer-health-score":
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "health.py", "args": [
                     "input/accounts.csv", "--as-of", "2026-12-29", "--format", "md"]}), {}

@@ -1,0 +1,6 @@
+[
+  {"name": "ticket_classifier on model-small", "feature": "ticket_classifier", "model": "model-small"},
+  {"name": "support_reply_draft on model-medium", "feature": "support_reply_draft", "model": "model-medium"},
+  {"name": "doc_qa with 60% prompt caching", "feature": "doc_qa", "cached_share": 0.6},
+  {"name": "support_reply_draft output capped at 250 tokens", "feature": "support_reply_draft", "max_output_tokens": 250}
+]

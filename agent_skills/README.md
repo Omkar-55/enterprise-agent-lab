@@ -27,6 +27,7 @@ below can be reproduced on a laptop with no API key.
 | [incident-postmortem](skills/incident-postmortem) | Timeline, measures and a blameless postmortem after an outage | Merges events across sources and time zones, impact start and recovery from the SLO metric, time to detect/ack/mitigate, error-budget burn, suspected change; lints drafts for blame and ownerless actions | Root-cause narrative and actions, written blamelessly |
 | [data-quality-contract](skills/data-quality-contract) | Can this extract be loaded? Checks against a data contract | Keys, required fields, types, exact allowed values, ranges, patterns, references, freshness, row-count change; publish / warn / block with example rows; drafts a contract from a sample | Turning a profile into business rules, explaining causes to the producer |
 | [customer-health-score](skills/customer-health-score) | Which customers might churn at renewal, and what to do | Explainable 0-100 score from 7 components, tiers, biggest drags, ARR at risk in the renewal window (incl. champion loss), expansion candidates | Save plays, owners, and what the score cannot see |
+| [llm-cost-latency](skills/llm-cost-latency) | What do our AI features cost, and how to cut it safely | Cost per successful call, monthly run-rate, share of spend, cache share, latency p50/p95/p99; re-prices scenarios (smaller model, caching, output cap, scale) with caveats | Choosing which lever to test and with which eval |
 
 More are planned in this folder through early January 2027 (see the roadmap at
 the end).
@@ -38,7 +39,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 113 tests: goldens, statistics and formulas, anomaly detection, checksums, data contracts, scoring, time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, lint rules, eval harness
+python3 -m pytest -q tests                       # 118 tests: goldens, statistics and formulas, anomaly detection, checksums, data contracts, scoring, token pricing, time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -281,6 +282,19 @@ The lint passes a blameless draft (100) and fails one that says "human error" wi
 | Granite Cement, 76 days | 77, green | Listed anyway: champion left |
 | Kite Insurance | 96, green | Expansion candidate: 97% of seats in use |
 
+### llm-cost-latency
+
+**Before:** a 1% sample of a week of calls from four AI features, and a price table (placeholder prices; supply your provider's).
+**After:** USD 2,987 a month at full traffic.
+
+| Finding | Numbers |
+|---|---|
+| Biggest cost | Support reply drafts on the large model: 53% of spend |
+| Biggest saving | Drafts on the medium model: -73%, only if the eval set holds |
+| Cheapest change to test | Ticket classifier on the small model: -95% |
+| Slowest tail | Document Q&A at 18 s p99 |
+| Output cap of 250 tokens | -13%, but 73% of current answers would be cut off |
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -366,6 +380,7 @@ agent_skills/
 │   ├── incident-postmortem/          SKILL.md, scripts/timeline.py, references/blameless_guide.md, assets/ (SLO, template), examples/
 │   ├── data-quality-contract/        SKILL.md, scripts/dq.py, references/contract_guide.md, examples/ (data, contract, customer table)
 │   ├── customer-health-score/        SKILL.md, scripts/health.py, references/scoring_and_plays.md, assets/health_model.json, examples/
+│   ├── llm-cost-latency/             SKILL.md, scripts/llm_costs.py, references/cost_levers.md, assets/prices.example.json, examples/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh

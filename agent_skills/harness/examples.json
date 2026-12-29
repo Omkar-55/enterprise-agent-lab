@@ -355,5 +355,20 @@
       "2026-12-29"
     ],
     "exit": 0
+  },
+  {
+    "id": "llm_costs",
+    "skill": "llm-cost-latency",
+    "args": [
+      "scripts/llm_costs.py",
+      "examples/llm_requests.csv",
+      "--prices",
+      "assets/prices.example.json",
+      "--scenarios",
+      "examples/scenarios.json",
+      "--monthly-scale",
+      "100"
+    ],
+    "exit": 0
   }
 ]

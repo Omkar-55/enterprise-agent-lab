@@ -739,3 +739,39 @@ def test_hs_missing_data_not_scored_as_zero():
 
 def test_hs_expansion_signal():
     assert _hs([_acct(seats_active_30d="98")])["expansion_candidates"] == ["X"]
+
+
+# ---------- LLM cost and latency ----------
+lc = load("llm-cost-latency", "llm_costs.py")
+LC_PRICES = {"big": {"input": 10.0, "cached_input": 1.0, "output": 20.0}, "small": {"input": 1.0, "output": 2.0}}
+
+
+def _call(**kw):
+    from datetime import datetime
+    base = dict(ts=datetime(2026, 12, 1), feature="f", model="big", input_tokens=1_000_000, cached_input_tokens=0,
+                output_tokens=100_000, latency_ms=1000.0, success=True, user_id="u")
+    base.update(kw)
+    return base
+
+
+def test_lc_cost_formula_with_cache():
+    assert lc.call_cost(_call(), LC_PRICES) == 12.0
+    assert lc.call_cost(_call(cached_input_tokens=500_000), LC_PRICES) == 5.0 + 0.5 + 2.0
+    assert lc.call_cost(_call(), LC_PRICES, model="small") == 1.2
+    assert lc.call_cost(_call(), LC_PRICES, max_out=50_000) == 11.0
+
+
+def test_lc_missing_price_errors():
+    with pytest.raises(KeyError):
+        lc.call_cost(_call(model="other"), LC_PRICES)
+
+
+def test_lc_percentiles():
+    assert lc.pct([1, 2, 3, 4], 50) == 2.5 and lc.pct([5], 99) == 5
+
+
+def test_lc_report_scenarios_and_monthly():
+    from datetime import datetime
+    rows = [_call(), _call(ts=datetime(2026, 12, 31))]  # 30-day span
+    res = lc.report(rows, LC_PRICES, [{"name": "s", "feature": "f", "model": "small"}])
+    assert res["monthly_cost_total"] == 24.0 and res["scenarios"][0]["monthly_saving"] == 21.6
