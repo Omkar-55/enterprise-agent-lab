@@ -15,3 +15,7 @@ Shared pieces for the generative UI demos. Each demo imports this folder, so run
 **Why a custom renderer?** So the demos need only Python and a browser, with no npm build. For production, use an official renderer from [google/A2UI](https://github.com/google/A2UI) (React, Angular, Lit, Flutter, SwiftUI) and register the insights catalog components there.
 
 **Renderer tests:** `cd web && npm install && npm test` (jsdom, 11 renderer tests plus 2 for the MCP App view in `mcp_apps_vs_a2ui`).
+
+## guard.py: ask instead of acting on words that flip the meaning
+
+`guard.check(text, kinds, allow=(), known_filters=())` returns the first cue it finds, or `None`. Kinds: `negation` ("don't", "no longer"), `exception` ("except", "everything but", "but"), `condition` ("unless", "if"), `hypothetical` ("what if", "suppose"), `not_done` ("will", "draft", "quote", "expired"), and `filter` (a narrowing word such as "iOS" or "enterprise" when none of the demo's known filters is named). Each demo picks its kinds, lists the phrases its own reader already handles (`allow`), and replies with `guard.question(hold, example)` instead of acting. Practice cases are in `guard_cases.jsonl`; the before-and-after numbers on fresh held-out rounds are in the theme README's eval section.

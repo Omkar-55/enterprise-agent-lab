@@ -1,0 +1,20 @@
+{"id": "g01", "text": "Pin the audit export", "kinds": ["negation", "exception", "condition", "hypothetical"], "expect": ""}
+{"id": "g02", "text": "Please don't defer the booking portal", "kinds": ["negation", "exception", "condition", "hypothetical"], "expect": "negation"}
+{"id": "g03", "text": "Cut all of it apart from offline mode", "kinds": ["negation", "exception", "condition", "hypothetical"], "expect": "exception"}
+{"id": "g04", "text": "Only ship signatures if Metro Lifts signs", "kinds": ["negation", "exception", "condition", "hypothetical"], "expect": "condition"}
+{"id": "g05", "text": "Imagine Platform had two more people", "kinds": ["negation", "exception", "condition", "hypothetical"], "expect": "hypothetical"}
+{"id": "g06", "text": "We no longer need the API pinned", "kinds": ["negation"], "allow": ["\\bno longer need\\b"], "expect": ""}
+{"id": "g07", "text": "The DPA was countersigned yesterday", "kinds": ["negation", "exception", "condition", "not_done"], "expect": ""}
+{"id": "g08", "text": "Their ISO certificate is pending renewal", "kinds": ["negation", "exception", "condition", "not_done"], "expect": "not_done"}
+{"id": "g09", "text": "We'll get the SOC 2 Type II soon", "kinds": ["negation", "exception", "condition", "not_done"], "expect": "not_done"}
+{"id": "g10", "text": "Insurance certificate attached but the amount is blank", "kinds": ["negation", "exception", "condition", "not_done"], "expect": "exception"}
+{"id": "g11", "text": "Cyber cover is now ₹6 crore", "kinds": ["negation", "exception", "condition", "not_done"], "expect": ""}
+{"id": "g12", "text": "Is the checkout better on mobile?", "kinds": ["filter"], "known": ["mobile", "desktop", "new customers", "returning"], "expect": ""}
+{"id": "g13", "text": "Show the checkout test for enterprise accounts", "kinds": ["filter"], "known": ["mobile", "desktop", "new customers", "returning"], "expect": "filter"}
+{"id": "g14", "text": "How did paid users react to annual-first?", "kinds": ["filter"], "known": ["mobile", "desktop", "new customers", "returning"], "expect": "filter"}
+{"id": "g15", "text": "Read out the checkout test", "kinds": ["filter", "negation", "exception", "hypothetical"], "known": ["mobile"], "expect": ""}
+{"id": "g16", "text": "Never auto-match Acme payments", "kinds": ["negation", "exception", "condition", "hypothetical"], "expect": "negation"}
+{"id": "g17", "text": "Skip the refunds, payroll is handled separately", "kinds": ["negation", "exception", "condition", "hypothetical"], "expect": ""}
+{"id": "g18", "text": "Treat ₹40 short as a charge as long as it's NEFT", "kinds": ["negation", "exception", "condition", "hypothetical"], "expect": "condition"}
+{"id": "g19", "text": "Mobile won’t get the extra engineer", "kinds": ["negation"], "expect": "negation"}
+{"id": "g20", "text": "Vendor sent a proposal for the pen test", "kinds": ["not_done"], "expect": "not_done"}
