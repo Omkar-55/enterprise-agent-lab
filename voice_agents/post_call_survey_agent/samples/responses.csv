@@ -1,0 +1,167 @@
+job_id,date,technician,appliance,csat,resolved,nps,callback_consent,verbatim
+J-4031,2026-12-01,Ravi,water purifier,3,yes,8,no,Excellent. Ravi knew what she was doing
+J-4032,2026-12-01,Ravi,washing machine,3,yes,4,no,"Booking on the app was a pain, it kept failing"
+J-4042,2026-12-01,Ravi,chimney,3,yes,9,no,Patient and helpful even though I had many questions
+J-4062,2026-12-01,Imran,chimney,5,yes,10,no,Very professional and the machine is working perfectly now
+J-4071,2026-12-01,Imran,air conditioner,4,yes,8,no,The dishwasher is working fine and he was very courteous
+J-4083,2026-12-01,Imran,washing machine,1,yes,3,no,"Nobody told me the visit was rescheduled, I waited the whole day"
+J-4088,2026-12-01,Imran,washing machine,3,yes,6,yes,He was not on time and left a mess in the kitchen
+J-4119,2026-12-01,Deepa,microwave,4,yes,8,no,"Quick and neat work, problem solved"
+J-4127,2026-12-01,Deepa,chimney,4,yes,9,no,Excellent. Deepa knew what she was doing
+J-4158,2026-12-01,Deepa,chimney,5,yes,10,no,The dishwasher is working fine and he was very courteous
+J-4009,2026-12-02,Ravi,water purifier,5,yes,8,no,Patient and helpful even though I had many questions
+J-4029,2026-12-02,Ravi,refrigerator,5,yes,10,no,Very professional and the machine is working perfectly now
+J-4059,2026-12-02,Ravi,air conditioner,5,yes,8,no,"Fast response, arrived within an hour"
+J-4080,2026-12-02,Imran,water purifier,5,yes,10,no,"Working fine since yesterday, thanks"
+J-4081,2026-12-02,Imran,refrigerator,1,no,0,yes,"Not fixed, and the second visit was also late"
+J-4089,2026-12-02,Imran,washing machine,5,yes,10,no,"Nice chap, explained the warranty well"
+J-4096,2026-12-02,Imran,microwave,3,partial,5,yes,Came two days after the booked date with no call
+J-4102,2026-12-02,Imran,refrigerator,1,yes,5,yes,"The technician didn't turn up, I had to call again"
+J-4103,2026-12-02,Imran,dishwasher,5,partial,7,no,He was not polite and argued with my mother
+J-4143,2026-12-02,Deepa,microwave,4,yes,8,no,"Nice chap, explained the warranty well"
+J-4021,2026-12-03,Ravi,refrigerator,5,yes,10,no,Fixed it in no time and cleaned up after
+J-4066,2026-12-03,Imran,dishwasher,4,partial,7,no,Sparks came out of the socket when he switched it on
+J-4078,2026-12-03,Imran,water purifier,2,yes,3,no,"Nobody told me the visit was rescheduled, I waited the whole day"
+J-4108,2026-12-03,Imran,microwave,4,partial,8,no,The engineer was rude when I asked about the charges
+J-4124,2026-12-03,Deepa,air conditioner,5,yes,10,no,Very professional and the machine is working perfectly now
+J-4136,2026-12-03,Deepa,air conditioner,5,yes,9,no,Very professional and the machine is working perfectly now
+J-4147,2026-12-03,Deepa,water purifier,1,partial,0,no,Machine is making the same noise again
+J-4165,2026-12-03,Sunil,refrigerator,4,yes,10,no,"Nice chap, explained the warranty well"
+J-4122,2026-12-04,Deepa,refrigerator,4,yes,9,no,Deepa was quick and explained everything clearly
+J-4020,2026-12-05,Ravi,dishwasher,4,yes,9,no,"Quick and neat work, problem solved"
+J-4037,2026-12-05,Ravi,dishwasher,5,yes,10,no,Ravi was quick and explained everything clearly
+J-4058,2026-12-05,Ravi,microwave,4,yes,9,no,"Fast response, arrived within an hour"
+J-4075,2026-12-05,Imran,water purifier,4,yes,7,no,He was not on time and left a mess in the kitchen
+J-4135,2026-12-05,Deepa,water purifier,3,partial,6,yes,The engineer was rude when I asked about the charges
+J-4146,2026-12-05,Deepa,water purifier,4,yes,9,no,The guy was super friendly and finished in twenty minutes
+J-4030,2026-12-06,Ravi,washing machine,4,yes,9,no,Very professional and the machine is working perfectly now
+J-4047,2026-12-06,Ravi,microwave,4,yes,7,no,Waiting for the spare part for ten days and nobody called me
+J-4049,2026-12-06,Ravi,refrigerator,4,yes,7,no,"Wrong bill, they added a part that was never replaced"
+J-4069,2026-12-06,Imran,dishwasher,2,partial,4,no,The engineer was rude when I asked about the charges
+J-4061,2026-12-07,Imran,air conditioner,2,no,3,yes,Fridge still not cooling after the gas top up
+J-4065,2026-12-07,Imran,chimney,3,yes,5,yes,"Not very knowledgeable, he had to call someone for help"
+J-4113,2026-12-07,Imran,air conditioner,5,yes,8,no,Patient and helpful even though I had many questions
+J-4115,2026-12-07,Imran,refrigerator,4,yes,8,no,He was not polite and argued with my mother
+J-4137,2026-12-07,Deepa,washing machine,5,yes,9,no,Fixed it in no time and cleaned up after
+J-4159,2026-12-07,Deepa,air conditioner,2,yes,4,no,"Overpriced, the local mechanic charges half"
+J-4163,2026-12-07,Sunil,washing machine,1,partial,5,no,He was polite but I was charged twice for the gas refill
+J-4023,2026-12-08,Ravi,refrigerator,4,partial,7,no,"It's okay, nothing special"
+J-4044,2026-12-08,Ravi,washing machine,2,yes,6,yes,"The technician didn't turn up, I had to call again"
+J-4090,2026-12-08,Imran,dishwasher,5,yes,7,no,"The technician didn't turn up, I had to call again"
+J-4118,2026-12-08,Deepa,microwave,3,yes,6,no,Scratched the side panel of my fridge while moving it
+J-4126,2026-12-08,Deepa,air conditioner,2,no,4,yes,The technician came three hours late and the fridge is still leaking
+J-4025,2026-12-09,Ravi,air conditioner,5,yes,10,no,Ravi was quick and explained everything clearly
+J-4053,2026-12-09,Ravi,refrigerator,3,yes,9,no,"Nice chap, explained the warranty well"
+J-4068,2026-12-09,Imran,refrigerator,2,yes,5,no,They charged me for a filter I didn't need
+J-4091,2026-12-09,Imran,microwave,4,yes,8,no,"Nobody told me the visit was rescheduled, I waited the whole day"
+J-4106,2026-12-09,Imran,chimney,4,yes,8,no,He explained what was wrong and fixed it
+J-4123,2026-12-09,Deepa,air conditioner,5,yes,10,no,He explained what was wrong and fixed it
+J-4125,2026-12-09,Deepa,washing machine,3,yes,9,no,"Working fine since yesterday, thanks"
+J-4141,2026-12-09,Deepa,refrigerator,3,yes,9,no,The guy was super friendly and finished in twenty minutes
+J-4151,2026-12-09,Deepa,refrigerator,4,yes,9,no,"Working fine since yesterday, thanks"
+J-4160,2026-12-09,Deepa,chimney,5,yes,10,no,"Good service, same day visit"
+J-4006,2026-12-10,Ravi,microwave,5,yes,10,no,Fixed it in no time and cleaned up after
+J-4013,2026-12-10,Ravi,water purifier,5,yes,10,no,"Nice chap, explained the warranty well"
+J-4035,2026-12-10,Ravi,washing machine,4,yes,8,no,Good
+J-4038,2026-12-10,Ravi,dishwasher,5,yes,8,no,Patient and helpful even though I had many questions
+J-4086,2026-12-10,Imran,dishwasher,5,yes,10,no,"Fast response, arrived within an hour"
+J-4099,2026-12-10,Imran,dishwasher,5,yes,10,no,Excellent. Imran knew what she was doing
+J-4112,2026-12-10,Imran,microwave,5,yes,8,no,"The technician didn't turn up, I had to call again"
+J-4131,2026-12-10,Deepa,air conditioner,5,yes,10,no,"Good service, same day visit"
+J-4150,2026-12-10,Deepa,water purifier,3,yes,8,no,The guy was super friendly and finished in twenty minutes
+J-4063,2026-12-11,Imran,water purifier,4,yes,8,no,"Nice chap, explained the warranty well"
+J-4079,2026-12-11,Imran,water purifier,1,partial,4,yes,He was polite but I was charged twice for the gas refill
+J-4139,2026-12-11,Deepa,chimney,5,yes,10,no,Patient and helpful even though I had many questions
+J-4002,2026-12-12,Ravi,water purifier,4,yes,10,no,Very professional and the machine is working perfectly now
+J-4008,2026-12-12,Ravi,washing machine,5,yes,10,no,"Fast response, arrived within an hour"
+J-4019,2026-12-12,Ravi,refrigerator,3,yes,6,yes,"The technician didn't turn up, I had to call again"
+J-4026,2026-12-12,Ravi,water purifier,5,yes,10,no,Ravi was quick and explained everything clearly
+J-4033,2026-12-12,Ravi,water purifier,4,yes,9,no,"Fast response, arrived within an hour"
+J-4043,2026-12-12,Ravi,microwave,2,no,2,no,The washing machine stopped working again after two days
+J-4093,2026-12-12,Imran,refrigerator,4,yes,9,no,Fixed it in no time and cleaned up after
+J-4156,2026-12-12,Deepa,refrigerator,4,yes,9,no,Very professional and the machine is working perfectly now
+J-4028,2026-12-13,Ravi,microwave,3,partial,5,yes,The technician came three hours late and the fridge is still leaking
+J-4072,2026-12-13,Imran,air conditioner,4,yes,10,no,"Fast response, arrived within an hour"
+J-4098,2026-12-13,Imran,chimney,5,yes,10,no,He explained what was wrong and fixed it
+J-4132,2026-12-13,Deepa,dishwasher,5,yes,10,no,Fixed it in no time and cleaned up after
+J-4164,2026-12-13,Sunil,microwave,2,yes,3,no,He was not on time and left a mess in the kitchen
+J-4003,2026-12-14,Ravi,microwave,1,yes,5,yes,He was polite but I was charged twice for the gas refill
+J-4070,2026-12-14,Imran,refrigerator,4,partial,7,no,"Booking on the app was a pain, it kept failing"
+J-4077,2026-12-14,Imran,washing machine,4,yes,8,no,Very professional and the machine is working perfectly now
+J-4138,2026-12-14,Deepa,dishwasher,5,yes,10,no,The guy was super friendly and finished in twenty minutes
+J-4142,2026-12-14,Deepa,air conditioner,5,yes,10,no,The dishwasher is working fine and he was very courteous
+J-4154,2026-12-14,Deepa,dishwasher,3,yes,9,no,Fixed it in no time and cleaned up after
+J-4162,2026-12-14,Sunil,dishwasher,4,yes,9,no,"Good service, same day visit"
+J-4082,2026-12-15,Imran,water purifier,3,yes,6,yes,"Overpriced, the local mechanic charges half"
+J-4114,2026-12-15,Imran,washing machine,2,no,3,no,Machine is making the same noise again
+J-4145,2026-12-15,Deepa,refrigerator,5,yes,10,no,Very professional and the machine is working perfectly now
+J-4017,2026-12-16,Ravi,dishwasher,4,yes,8,no,"Quick and neat work, problem solved"
+J-4060,2026-12-16,Ravi,chimney,5,yes,10,no,He explained what was wrong and fixed it
+J-4084,2026-12-16,Imran,refrigerator,5,yes,9,no,"Fast response, arrived within an hour"
+J-4094,2026-12-16,Imran,air conditioner,4,yes,10,no,Imran was quick and explained everything clearly
+J-4104,2026-12-16,Imran,air conditioner,5,yes,10,no,Imran was quick and explained everything clearly
+J-4144,2026-12-16,Deepa,washing machine,5,yes,10,no,He explained what was wrong and fixed it
+J-4153,2026-12-16,Deepa,water purifier,4,yes,7,no,Good
+J-4155,2026-12-16,Deepa,dishwasher,2,yes,3,yes,Expensive but at least it works well now
+J-4161,2026-12-16,Sunil,water purifier,5,yes,8,no,"Nice chap, explained the warranty well"
+J-4012,2026-12-17,Ravi,microwave,5,yes,10,no,Fixed it in no time and cleaned up after
+J-4039,2026-12-17,Ravi,air conditioner,5,yes,10,no,"Nice chap, explained the warranty well"
+J-4064,2026-12-17,Imran,water purifier,2,yes,5,no,He was not polite and argued with my mother
+J-4097,2026-12-17,Imran,chimney,1,no,1,no,The washing machine stopped working again after two days
+J-4134,2026-12-17,Deepa,chimney,2,yes,5,yes,Waiting for the spare part for ten days and nobody called me
+J-4149,2026-12-17,Deepa,dishwasher,3,yes,6,yes,Expensive but at least it works well now
+J-4040,2026-12-18,Ravi,chimney,4,yes,6,yes,App kept showing no slots available
+J-4051,2026-12-18,Ravi,water purifier,4,yes,8,no,He was not on time and left a mess in the kitchen
+J-4054,2026-12-18,Ravi,microwave,2,yes,5,no,"Overpriced, the local mechanic charges half"
+J-4056,2026-12-18,Ravi,refrigerator,5,yes,10,no,"Working fine since yesterday, thanks"
+J-4092,2026-12-18,Imran,air conditioner,4,yes,9,no,Imran was quick and explained everything clearly
+J-4105,2026-12-18,Imran,washing machine,5,yes,8,no,Imran was quick and explained everything clearly
+J-4128,2026-12-18,Deepa,refrigerator,5,yes,10,no,The guy was super friendly and finished in twenty minutes
+J-4130,2026-12-18,Deepa,refrigerator,4,yes,10,no,"Nice chap, explained the warranty well"
+J-4152,2026-12-18,Deepa,air conditioner,3,yes,8,no,The guy was super friendly and finished in twenty minutes
+J-4005,2026-12-19,Ravi,microwave,3,yes,5,yes,Waiting for the spare part for ten days and nobody called me
+J-4010,2026-12-19,Ravi,microwave,4,yes,7,no,There's a burning smell from the AC since the repair
+J-4148,2026-12-19,Deepa,washing machine,4,yes,9,no,Deepa was quick and explained everything clearly
+J-4016,2026-12-20,Ravi,microwave,3,yes,6,yes,Didn't inform me about the extra charge before starting
+J-4027,2026-12-20,Ravi,dishwasher,1,partial,1,yes,The chimney is making the same noise again
+J-4045,2026-12-20,Ravi,water purifier,4,yes,9,no,"Good service, same day visit"
+J-4110,2026-12-20,Imran,water purifier,3,yes,6,yes,Scratched the side panel of my fridge while moving it
+J-4117,2026-12-20,Deepa,chimney,4,yes,9,no,Fixed it in no time and cleaned up after
+J-4129,2026-12-20,Deepa,chimney,2,partial,3,yes,"The technician didn't turn up, I had to call again"
+J-4001,2026-12-21,Ravi,washing machine,4,yes,9,no,Excellent. Ravi knew what she was doing
+J-4100,2026-12-21,Imran,microwave,3,yes,5,no,Smell of gas near the hob after the service
+J-4109,2026-12-21,Imran,dishwasher,4,yes,6,yes,App kept showing no slots available
+J-4018,2026-12-22,Ravi,chimney,3,yes,3,yes,Couldn't book a slot for this week at all
+J-4024,2026-12-22,Ravi,refrigerator,4,yes,9,no,Very professional and the machine is working perfectly now
+J-4067,2026-12-22,Imran,air conditioner,4,yes,8,no,Fixed it in no time and cleaned up after
+J-4085,2026-12-22,Imran,microwave,4,yes,8,no,"Working fine since yesterday, thanks"
+J-4111,2026-12-22,Imran,washing machine,5,yes,10,no,Patient and helpful even though I had many questions
+J-4133,2026-12-22,Deepa,microwave,5,yes,10,no,Fixed it in no time and cleaned up after
+J-4140,2026-12-22,Deepa,water purifier,3,yes,6,yes,He was polite but I was charged twice for the gas refill
+J-4011,2026-12-23,Ravi,chimney,4,yes,9,no,The dishwasher is working fine and he was very courteous
+J-4076,2026-12-23,Imran,air conditioner,5,yes,10,no,"Working fine since yesterday, thanks"
+J-4157,2026-12-23,Deepa,microwave,5,yes,10,no,"Quick and neat work, problem solved"
+J-4041,2026-12-24,Ravi,chimney,2,yes,5,yes,No updates on when the part will come
+J-4052,2026-12-24,Ravi,refrigerator,3,yes,3,yes,The visiting charge is too much for a five minute job
+J-4107,2026-12-24,Imran,chimney,4,yes,9,no,Very professional and the machine is working perfectly now
+J-4116,2026-12-24,Deepa,water purifier,4,yes,8,no,Very professional and the machine is working perfectly now
+J-4120,2026-12-24,Deepa,refrigerator,5,yes,10,no,He explained what was wrong and fixed it
+J-4166,2026-12-24,Sunil,microwave,5,yes,9,no,Excellent. Sunil knew what she was doing
+J-4014,2026-12-25,Ravi,air conditioner,2,partial,4,yes,No one picked up the helpline when I called
+J-4015,2026-12-25,Ravi,water purifier,3,yes,8,no,"Quick and neat work, problem solved"
+J-4057,2026-12-25,Ravi,refrigerator,4,yes,8,no,Patient and helpful even though I had many questions
+J-4074,2026-12-25,Imran,refrigerator,1,no,2,yes,It took three visits to get it fixed
+J-4095,2026-12-25,Imran,washing machine,3,yes,5,yes,"Not very knowledgeable, he had to call someone for help"
+J-4048,2026-12-26,Ravi,dishwasher,3,yes,9,no,The guy was super friendly and finished in twenty minutes
+J-4050,2026-12-26,Ravi,dishwasher,5,yes,10,no,Ravi was quick and explained everything clearly
+J-4073,2026-12-26,Imran,refrigerator,2,yes,6,no,"Not very knowledgeable, he had to call someone for help"
+J-4101,2026-12-26,Imran,dishwasher,3,yes,5,yes,Came two days after the booked date with no call
+J-4004,2026-12-27,Ravi,water purifier,4,yes,10,no,Very professional and the machine is working perfectly now
+J-4007,2026-12-27,Ravi,dishwasher,3,yes,4,yes,He was not on time and left a mess in the kitchen
+J-4036,2026-12-27,Ravi,dishwasher,3,yes,6,yes,He was not on time and left a mess in the kitchen
+J-4046,2026-12-27,Ravi,dishwasher,3,yes,8,no,He left oil marks all over the floor
+J-4055,2026-12-27,Ravi,water purifier,4,partial,6,yes,He was polite but I was charged twice for the gas refill
+J-4087,2026-12-27,Imran,dishwasher,2,yes,5,no,The engineer was rude when I asked about the charges
+J-4121,2026-12-27,Deepa,air conditioner,3,yes,8,no,"It's okay, nothing special"
+J-4022,2026-12-28,Ravi,water purifier,3,yes,6,yes,Sparks came out of the socket when he switched it on
+J-4034,2026-12-28,Ravi,microwave,3,yes,8,no,The dishwasher is working fine and he was very courteous

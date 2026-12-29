@@ -1,0 +1,16 @@
+id,verbatim,gold_codes
+H01,"The guy was super friendly and finished in twenty minutes",technician_praise;quick_resolution
+H02,"Fridge still not cooling after the gas top up",not_fixed
+H03,"They charged me for a filter I didn't need",billing_error
+H04,"Came two days after the booked date with no call",technician_punctuality;communication
+H05,"Honestly very costly for what was done",pricing
+H06,"The AC trips the breaker and sparks now",safety_concern;not_fixed
+H07,"He left oil marks all over the floor",technician_conduct
+H08,"Nice chap, explained the warranty well",technician_praise
+H09,"Spare part arrived late so the repair took a week",parts_delay
+H10,"App kept showing no slots available",booking_experience
+H11,"Working fine since yesterday, thanks",fixed_well
+H12,"He was not polite and argued with my mother",technician_conduct
+H13,"Machine is making the same noise again",not_fixed
+H14,"No one picked up the helpline when I called",booking_experience
+H15,"Good",

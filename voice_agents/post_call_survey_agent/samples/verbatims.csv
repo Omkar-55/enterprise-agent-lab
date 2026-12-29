@@ -1,0 +1,41 @@
+id,verbatim,gold_codes
+V01,Ravi was quick and explained everything clearly,technician_praise;quick_resolution
+V02,The technician came three hours late and the fridge is still leaking,technician_punctuality;not_fixed
+V03,"He was polite but I was charged twice for the gas refill",technician_praise;billing_error
+V04,Very professional and the machine is working perfectly now,technician_praise;fixed_well
+V05,It took three visits to get it fixed,not_fixed
+V06,Waiting for the spare part for ten days and nobody called me,parts_delay;communication
+V07,The visiting charge is too much for a five minute job,pricing
+V08,"He was not on time and left a mess in the kitchen",technician_punctuality;technician_conduct
+V09,"Booking on the app was a pain, it kept failing",booking_experience
+V10,"Good service, same day visit",quick_resolution
+V11,There's a burning smell from the AC since the repair,safety_concern
+V12,The engineer was rude when I asked about the charges,technician_conduct;pricing
+V13,Fixed it in no time and cleaned up after,quick_resolution;technician_praise;fixed_well
+V14,"Nobody told me the visit was rescheduled, I waited the whole day",communication;technician_punctuality
+V15,The washing machine stopped working again after two days,not_fixed
+V16,"Overpriced, the local mechanic charges half",pricing
+V17,"I was on hold with the call centre for 40 minutes",booking_experience
+V18,Excellent. Deepa knew what she was doing,technician_praise
+V19,The dishwasher is working fine and he was very courteous,fixed_well;technician_praise
+V20,"Wrong bill, they added a part that was never replaced",billing_error
+V21,The part was out of stock so it's still not working,parts_delay;not_fixed
+V22,"It's okay, nothing special",
+V23,He wasn't late and he wasn't rude. Fine.,
+V24,"Sparks came out of the socket when he switched it on",safety_concern
+V25,"Quick and neat work, problem solved",quick_resolution;technician_praise;fixed_well
+V26,"Still waiting for my refund for the cancelled visit",billing_error
+V27,Patient and helpful even though I had many questions,technician_praise
+V28,"Not very knowledgeable, he had to call someone for help",technician_conduct
+V29,The chimney is making the same noise again,not_fixed
+V30,"Didn't inform me about the extra charge before starting",communication;billing_error
+V31,"Fast response, arrived within an hour",quick_resolution
+V32,Scratched the side panel of my fridge while moving it,technician_conduct
+V33,"No updates on when the part will come",communication;parts_delay
+V34,"Expensive but at least it works well now",pricing;fixed_well
+V35,"Smell of gas near the hob after the service",safety_concern
+V36,Couldn't book a slot for this week at all,booking_experience
+V37,He explained what was wrong and fixed it,technician_praise;fixed_well
+V38,"The technician didn't turn up, I had to call again",technician_punctuality
+V39,"Everything good, thank you",
+V40,"Not fixed, and the second visit was also late",not_fixed;technician_punctuality

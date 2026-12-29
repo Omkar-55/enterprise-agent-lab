@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Post-Visit Survey Caller</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+    --text: #e8eaf0; --muted: #9aa3b2; --accent: #6ea8fe; --good: #4cc38a; --warn: #f5b84a; --bad: #ef6461;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .spacer { flex: 1; }
+  .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .pill.good { color: var(--good); border-color: #2b5a45; }
+  .pill.warn { color: var(--warn); border-color: #5c4a22; }
+  main { display: grid; grid-template-columns: minmax(340px, 1.1fr) minmax(320px, 1fr); gap: 16px; padding: 16px 22px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-height: 0; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  button, select, input[type=text] { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); color: #0b1220; border: none; font-weight: 600; }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .45; cursor: default; }
+  .orb-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0 14px; }
+  #mic { width: 92px; height: 92px; border-radius: 50%; font-size: 30px; border: 2px solid var(--line); background: radial-gradient(circle at 35% 30%, #2a3245, #161a22); transition: all .2s; }
+  #mic.listening { border-color: var(--good); box-shadow: 0 0 0 8px rgba(76,195,138,.15), 0 0 30px rgba(76,195,138,.35); }
+  #mic.speaking { border-color: var(--accent); box-shadow: 0 0 0 8px rgba(110,168,254,.12); }
+  #mic.thinking { border-color: var(--warn); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(245,184,74,.12); } }
+  #state { color: var(--muted); font-size: 13px; min-height: 18px; }
+  #interim { color: var(--muted); font-style: italic; min-height: 20px; text-align: center; }
+  #transcript { height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+  .msg { max-width: 85%; padding: 8px 12px; border-radius: 12px; }
+  .msg.agent { background: var(--panel2); align-self: flex-start; border-top-left-radius: 4px; }
+  .msg.user { background: #24324d; align-self: flex-end; border-top-right-radius: 4px; }
+  .msg .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .typebar { display: flex; gap: 8px; margin-top: 10px; }
+  .typebar input { flex: 1; }
+  #trace { height: 34vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .tool { background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--good); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  .tool.err { border-left-color: var(--bad); }
+  .tool summary { cursor: pointer; }
+  .tool code, pre { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; color: #c9d1e0; }
+  .muted { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  .grid2 { display: grid; gap: 16px; }
+  #summary { max-height: 30vh; overflow-y: auto; }
+  .notice { background: #2b2414; border: 1px solid #5c4a22; color: var(--warn); padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; display: none; }
+  .ok { color: var(--good); } .blocked { color: var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>📞 Post-Visit Survey Caller</h1>
+  <span class="sub">Outbound feedback call after a repair visit: spoken scores, reason coding, callbacks routed to the right team, safety escalation</span>
+  <span class="spacer"></span>
+  <span class="pill" id="brainPill">brain: …</span>
+  <span class="pill">now: <span id="now"></span></span>
+  <a class="pill" href="/report" target="_blank">month report ↗</a>
+</header>
+<main>
+  <section>
+    <h2>You are the customer</h2>
+    <div class="notice" id="noSpeech">This browser has no speech recognition. Use Chrome or Edge for voice, or type below.</div>
+    <div class="controls">
+      <select id="jobSel"></select>
+      <button class="primary" id="startBtn">Place call</button>
+      <select id="modeSel"><option value="">Server default</option><option value="llm">LLM (OpenRouter / DeepSeek)</option><option value="mock">Offline (no key)</option></select>
+      <select id="langSel"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option></select>
+      <label class="muted"><input type="checkbox" id="handsFree" checked /> hands-free</label>
+    </div>
+    <div class="orb-wrap"><button id="mic" disabled>🎙️</button><div id="state">Pick a customer and press “Place call”.</div><div id="interim"></div></div>
+    <div id="transcript"></div>
+    <div class="typebar"><input type="text" id="typed" placeholder="…or type, e.g. eight out of ten" disabled /><button id="sendBtn" disabled>Send</button></div>
+  </section>
+  <div class="grid2">
+    <section><h2>Agent trace</h2><div id="trace"><div class="muted">Tool calls will appear here.</div></div></section>
+    <section><h2>Survey record</h2><div id="cart"><div class="muted">Appears when the call ends.</div></div></section>
+    <section><h2>Today's call list and the pre-dial check (fictional)</h2><table id="contacts"><tr><th>Job</th><th>Customer</th><th>Visit</th><th>Dialer</th></tr></table>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Try: “no, this is her husband”, “I'm driving, call me in the evening”, “seven or eight”, “aath”, “it took two visits”, “there's a burning smell since the repair”, “I want my money back”.</p></section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let callId = null, recog = null, listening = false, busy = false, ended = true;
+const rs = (n) => '₹' + Number(n).toLocaleString('en-IN');
+function setState(k, t) { $('mic').className = k || ''; $('state').textContent = t; }
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function addMsg(who, text, meta) {
+  const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text;
+  if (meta) { const m = document.createElement('div'); m.className = 'meta'; m.textContent = meta; d.appendChild(m); }
+  $('transcript').appendChild(d); $('transcript').scrollTop = 1e9;
+}
+function addTool(tc) {
+  if ($('trace').firstElementChild?.classList.contains('muted')) $('trace').innerHTML = '';
+  const d = document.createElement('details'); d.className = 'tool' + (tc.is_error ? ' err' : '');
+  d.innerHTML = `<summary><code>${esc(tc.name)}</code> <span class="muted">${tc.is_error ? 'refused' : 'ok'} · ${tc.ms} ms</span></summary><pre>args: ${esc(JSON.stringify(tc.args))}\nresult: ${esc(JSON.stringify(tc.result, null, 1)).slice(0, 1500)}</pre>`;
+  $('trace').appendChild(d); $('trace').scrollTop = 1e9;
+}
+function showSummary(sm) {
+  const a = sm.answers || {}, seg = sm.nps_segment ? ` · ${sm.nps_segment}` : '';
+  let h = `<p><b>Status: ${esc(sm.status)}</b>${seg}</p><table>
+    <tr><td>Satisfaction</td><td>${a.csat ?? '-'} / 5</td></tr><tr><td>Fixed</td><td>${esc(a.resolved ?? '-')}</td></tr>
+    <tr><td>Recommend</td><td>${a.nps ?? '-'} / 10</td></tr><tr><td>Reason codes</td><td>${esc((a.codes || []).join(', ') || '-')}</td></tr>
+    <tr><td>Stored comment</td><td>${esc(a.verbatim || '-')}</td></tr></table>`;
+  for (const t of sm.tickets) h += `<p class="${t.priority === 'urgent' ? 'blocked' : 'ok'}">Ticket ${esc(t.ticket_id)} → ${esc(t.team)} (${esc(t.priority)}, within ${t.due_within_hours} h)</p>`;
+  if (sm.retry_at) h += `<p>Retry at ${esc(sm.retry_at)}</p>`;
+  if (sm.opted_out) h += '<p class="blocked">Added to the survey suppression list</p>';
+  $('cart').innerHTML = h;
+}
+function speak(text) {
+  return new Promise((resolve) => {
+    if (!('speechSynthesis' in window)) return resolve();
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = $('langSel').value;
+    const v = speechSynthesis.getVoices().find(v => v.lang === u.lang) || speechSynthesis.getVoices().find(v => v.lang.startsWith('en'));
+    if (v) u.voice = v; u.rate = 1.05; u.onend = u.onerror = () => resolve();
+    setState('speaking', 'Agent speaking… tap the mic to interrupt'); speechSynthesis.speak(u);
+  });
+}
+function listen() {
+  if (!SR || ended || busy) return;
+  if (!recog) {
+    recog = new SR(); recog.interimResults = true; recog.continuous = false;
+    recog.onresult = (e) => { let i = '', f = ''; for (const r of e.results) (r.isFinal ? (f += r[0].transcript) : (i += r[0].transcript));
+      $('interim').textContent = i; if (f.trim()) { $('interim').textContent = ''; send(f.trim()); } };
+    recog.onend = () => { listening = false; if (!busy && !ended) setState('', 'Tap the mic to talk.'); };
+    recog.onerror = (e) => { listening = false; if (e.error !== 'no-speech' && e.error !== 'aborted') setState('', 'Mic error: ' + e.error); };
+  }
+  recog.lang = $('langSel').value;
+  try { recog.start(); listening = true; setState('listening', 'Listening…'); } catch (_) {}
+}
+async function startCall() {
+  $('transcript').innerHTML = ''; $('trace').innerHTML = '<div class="muted">Tool calls will appear here.</div>'; $('cart').innerHTML = '<div class="muted">Appears when the call ends.</div>';
+  const r = await fetch('/api/calls', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ mode: $('modeSel').value || null, job_id: $('jobSel').value }) });
+  const data = await r.json(); if (!r.ok) { addMsg('agent', '⚠️ ' + (data.detail || 'Could not start')); return; }
+  callId = data.call_id; ended = false; $('brainPill').textContent = 'brain: ' + data.mode;
+  ['mic', 'typed', 'sendBtn'].forEach(id => $(id).disabled = false); $('startBtn').textContent = 'New call';
+  addMsg('agent', data.greeting); await speak(data.greeting);
+  if ($('handsFree').checked) listen(); else setState('', 'Tap the mic to talk.');
+}
+async function send(text) {
+  if (!callId || busy || ended) return;
+  busy = true; if (recog && listening) recog.abort(); addMsg('user', text); setState('thinking', 'Thinking…');
+  try {
+    const r = await fetch(`/api/calls/${callId}/say`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ text }) });
+    const data = await r.json(); if (!r.ok) throw new Error(data.detail || r.statusText);
+    data.tool_calls.forEach(addTool); if (data.summary) showSummary(data.summary);
+    addMsg('agent', data.reply, `${data.latency_ms} ms · ${data.tool_calls.length} tool call(s)`);
+    busy = false; await speak(data.reply);
+    if (data.ended) { ended = true; ['mic', 'typed', 'sendBtn'].forEach(id => $(id).disabled = true); setState('', 'Call finished.'); return; }
+    if ($('handsFree').checked) listen(); else setState('', 'Tap the mic to talk.');
+  } catch (e) { busy = false; addMsg('agent', '⚠️ ' + e.message); setState('', 'Something went wrong.'); }
+}
+$('startBtn').onclick = startCall;
+$('mic').onclick = () => { if (speechSynthesis.speaking) speechSynthesis.cancel(); if (listening) { recog.stop(); return; } listen(); };
+$('sendBtn').onclick = () => { const t = $('typed').value.trim(); if (t) { $('typed').value = ''; speechSynthesis.cancel(); send(t); } };
+$('typed').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('sendBtn').click(); });
+if (!SR) $('noSpeech').style.display = 'block';
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+fetch('/api/config').then(r => r.json()).then(cfg => {
+  $('brainPill').textContent = 'brain: ' + cfg.default_mode;
+  $('now').textContent = cfg.now;
+  for (const c of cfg.contacts) {
+    const o = document.createElement('option'); o.value = c.job_id; o.disabled = !c.eligible;
+    o.textContent = `${c.job_id} · ${c.name} · ${c.appliance}${c.eligible ? '' : ' (skipped)'}`; $('jobSel').appendChild(o);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${esc(c.job_id)}</b></td><td>${esc(c.name)}</td><td>${esc(c.appliance)} · ${esc(c.tech)}</td><td class="${c.eligible ? 'ok' : 'blocked'}">${esc(c.reason)}</td>`;
+    $('contacts').appendChild(tr);
+  }
+});
+</script>
+</body>
+</html>

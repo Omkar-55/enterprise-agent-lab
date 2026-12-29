@@ -1,0 +1,61 @@
+# Reason codes for survey verbatims. A verbatim can carry several codes.
+# team: who owns the follow-up for a negative code. negated_to: what the code becomes when negated
+# ("not on time" -> technician_punctuality). drop_if_negated: "wasn't rude" carries no code.
+codes:
+  safety_concern:
+    polarity: negative
+    team: safety
+    keywords: [gas smell, smell of gas, smells of gas, burning smell, smell of burning, smells like burning, sparks, sparking, electric shock, got a shock, smoke, smoking, caught fire, on fire, short circuit]
+    drop_if_negated: true
+  technician_punctuality:
+    polarity: negative
+    team: field_ops
+    keywords: [late, delayed, didn't turn up, did not turn up, didn't come, no show, waited, waiting the whole day, rescheduled, hours behind]
+    drop_if_negated: true
+  technician_conduct:
+    polarity: negative
+    team: field_ops
+    keywords: [rude, unprofessional, attitude, shouted, mess, messy, dirty, didn't clean, left dust, careless, scratched, damaged, broke]
+    drop_if_negated: true
+  not_fixed:
+    polarity: negative
+    team: field_ops
+    keywords: [still not, still leaking, still the same, still making, happening again, broke again, same noise, same problem, same issue, not fixed, isn't fixed, not working, stopped working, came back, second visit, third visit, two visits, three visits, repeat visit, not resolved, leaking]
+    drop_if_negated: true
+  parts_delay:
+    polarity: negative
+    team: parts
+    keywords: [spare part, spare, part not available, waiting for the part, waiting for a part, out of stock, parts delay, ordered the part]
+    drop_if_negated: true
+  pricing:
+    polarity: negative
+    team: billing
+    keywords: [expensive, costly, overpriced, too much, high charges, steep, pricey, visiting charge]
+    drop_if_negated: true
+  billing_error:
+    polarity: negative
+    team: billing
+    keywords: [charged twice, double charged, wrong bill, wrong amount, extra charge, overcharged, invoice, refund, not refunded, billed]
+    drop_if_negated: true
+  booking_experience:
+    polarity: negative
+    team: customer_care
+    keywords: [booking, couldn't book, the app, on hold, call centre, call center, helpline, slot]
+    drop_if_negated: true
+  communication:
+    polarity: negative
+    team: customer_care
+    keywords: [no update, no updates, nobody told, no one told, didn't tell, nobody called, no one called, didn't inform, did not inform, no message, kept me guessing, no call back, never called]
+    drop_if_negated: true
+  technician_praise:
+    polarity: positive
+    keywords: [polite, friendly, knowledgeable, expert, professional, explained, courteous, helpful, patient, knew what he, knew what she, cleaned up, neat]
+    negated_to: technician_conduct
+  quick_resolution:
+    polarity: positive
+    keywords: [quick, quickly, fast, same day, on time, punctual, within an hour, in no time, early]
+    negated_to: technician_punctuality
+  fixed_well:
+    polarity: positive
+    keywords: [working fine, works fine, working perfectly, works perfectly, working well, works well, good as new, fixed it, sorted it, problem solved, running smoothly]
+    negated_to: not_fixed

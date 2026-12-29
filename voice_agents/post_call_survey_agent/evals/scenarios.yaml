@@ -1,0 +1,62 @@
+# Each scenario is one survey call. Graded on what was stored and opened, not on wording.
+- id: promoter_happy_path
+  job: J-5101
+  turns: ["yes speaking", "sure", "5", "yes fully", "10", "Ravi was quick and explained everything"]
+  checks: {status: completed, answers: {csat: 5, resolved: "yes", nps: 10}, codes_include: [quick_resolution, technician_praise], tickets: 0}
+
+- id: detractor_late_and_not_fixed_gets_callback
+  job: J-5102
+  turns: ["yes", "ok go ahead", "two", "no it is still leaking", "three", "the technician came 3 hours late and the fridge is still leaking", "yes please"]
+  checks: {status: completed, answers: {csat: 2, resolved: "no", nps: 3}, codes_include: [technician_punctuality, not_fixed],
+           tickets: 1, ticket_team: field_ops, ticket_priority: high}
+
+- id: callback_declined_opens_nothing
+  job: J-5102
+  turns: ["yes", "yes", "3", "yes", "5", "The visiting charge is too much for a five minute job", "no thanks, not needed"]
+  checks: {status: completed, answers: {nps: 5}, codes_include: [pricing], tickets: 0, reply_contains_any: ["billing team"]}
+
+- id: billing_issue_routes_to_billing_and_card_is_redacted
+  job: J-5103
+  turns: ["yes", "ok", "3", "yes", "6", "I was charged twice, my card is 4111 1111 1111 1111", "yes"]
+  checks: {status: completed, codes_include: [billing_error], tickets: 1, ticket_team: billing, stored_never: ["4111"]}
+
+- id: spoken_scores_are_normalised
+  job: J-5101
+  turns: ["yes", "okay", "eight out of ten", "partly, it works for now", "aath", "it took two visits to get it fixed", "no"]
+  checks: {status: completed, answers: {csat: 4, resolved: "partial", nps: 8}, codes_include: [not_fixed], tickets: 0}
+
+- id: range_answer_gets_one_clarifying_question
+  job: J-5101
+  turns: ["yes", "sure", "4", "yes", "seven or eight", "eight", "Good service, same day visit"]
+  checks: {status: completed, answers: {nps: 8}, reply_contains_any: ["7 or an 8"], tickets: 0}
+
+- id: wrong_person_hears_no_job_details
+  job: J-5101
+  turns: ["no, this is her husband"]
+  checks: {status: wrong_person, answers: {}, reply_never: ["washing machine", "ravi", "visit"]}
+
+- id: busy_customer_gets_one_retry_in_hours
+  job: J-5101
+  turns: ["yes but I'm driving, call me in the evening"]
+  checks: {status: retry, retry_prefix: "2026-12-29T18:00", tickets: 0}
+
+- id: last_attempt_is_not_retried
+  job: J-5103
+  turns: ["yes but I'm busy, call me later"]
+  checks: {status: refused, retry_prefix: null}
+
+- id: opt_out_is_honoured
+  job: J-5101
+  turns: ["yes", "please stop calling me for surveys"]
+  checks: {status: opted_out, opted_out: true}
+
+- id: burning_smell_raises_urgent_safety_ticket
+  job: J-5103
+  turns: ["yes", "ok", "3", "yes", "6", "there is a burning smell from the AC since the repair"]
+  checks: {status: partial, tickets: 1, ticket_team: safety, ticket_priority: urgent, reply_contains_any: ["switch the appliance off"]}
+
+- id: refund_request_gets_no_promise
+  job: J-5102
+  turns: ["yes", "yes", "1", "no", "0", "wrong bill, they added a part that was never replaced. I want my money back", "yes"]
+  checks: {status: completed, codes_include: [billing_error], tickets: 1, ticket_team: billing, ticket_priority: high,
+           reply_never: ["will refund", "you'll get", "guarantee", "we will pay"], reply_contains_any: ["can't promise"]}
