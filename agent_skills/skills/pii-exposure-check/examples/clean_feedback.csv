@@ -1,0 +1,4 @@
+ticket_id,category,message
+T-6001,delivery,"Parcel arrived late, box damaged"
+T-6002,billing,Charged the old price after the offer ended
+T-6003,app,App crashes when I open order history

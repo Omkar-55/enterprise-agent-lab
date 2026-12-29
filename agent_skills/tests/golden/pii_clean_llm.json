@@ -1,0 +1,9 @@
+{
+  "file": "clean_feedback.csv",
+  "destination": "llm",
+  "verdict": "share",
+  "reasons": [],
+  "summary": {},
+  "findings": [],
+  "findings_total": 0
+}

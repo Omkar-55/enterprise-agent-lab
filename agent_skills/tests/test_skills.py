@@ -1480,3 +1480,38 @@ def test_rfq_example_ranking_and_reasons():
 def test_rfq_example_rates_are_marked_as_placeholders():
     fx = json.loads((SKILLS / "rfq-bid-comparison/assets/fx.example.json").read_text())
     assert "placeholder" in fx["_note"].lower()
+
+
+# ---- pii-exposure-check ----
+pii = load("pii-exposure-check", "pii_scan.py")
+
+
+def test_pii_check_digits():
+    assert pii.verhoeff_ok("234567890124") and not pii.verhoeff_ok("234567890125")
+    assert pii.luhn_ok("4111111111111111") and not pii.luhn_ok("4111111111111112")
+
+
+def test_pii_id_column_lowers_confidence():
+    kinds = {(k, c) for k, _, _, c, _ in pii.scan_value("400000000005", "order_id")}
+    assert kinds == {("aadhaar", "low")}
+    kinds = {(k, c) for k, _, _, c, _ in pii.scan_value("2345 6789 0124", "notes")}
+    assert kinds == {("aadhaar", "high")}
+
+
+def test_pii_never_prints_full_values():
+    r = subprocess.run([sys.executable, "scripts/pii_scan.py", "examples/support_export.csv", "--destination", "llm"],
+                       cwd=SKILLS / "pii-exposure-check", capture_output=True, text=True)
+    assert "4111 1111 1111 1111" not in r.stdout and "2345 6789 0124" not in r.stdout and "asha.rao@example.com" not in r.stdout
+    assert json.loads(r.stdout)["verdict"] == "do_not_share" and r.returncode == 1
+
+
+def test_pii_masked_copy_only_when_masking_is_enough(tmp_path):
+    out = tmp_path / "m.csv"
+    r = subprocess.run([sys.executable, "scripts/pii_scan.py", "examples/support_export.csv", "--destination", "llm", "--redact-out", str(out)],
+                       cwd=SKILLS / "pii-exposure-check", capture_output=True, text=True)
+    assert json.loads(r.stdout)["redacted_copy"] is None and not out.exists()
+    src = tmp_path / "s.csv"
+    src.write_text("name,email\nA,a.person@example.com\n")
+    r = subprocess.run([sys.executable, "scripts/pii_scan.py", str(src), "--destination", "llm", "--redact-out", str(out)],
+                       cwd=SKILLS / "pii-exposure-check", capture_output=True, text=True)
+    assert json.loads(r.stdout)["verdict"] == "redact_first" and "[EMAIL]" in out.read_text() and "a.person" not in out.read_text()

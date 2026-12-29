@@ -1,0 +1,24 @@
+# Held-out messy inputs: pii-exposure-check
+
+Each round's expected results were written, and committed, before the script was run on its files. A round
+is held out only until a fix is made using it; after that it counts as seen, and the next round is the honest
+number. Regenerate with `python3 harness/heldout_eval.py --skill pii-exposure-check --write`.
+
+## Round 1: 8 of 8 pass
+
+Eight files with personal data written the ways it really turns up, and two that only look like it, written before the script was run on them.
+
+First run, before any fix: 8 of 8.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| aadhaar_in_text | An Aadhaar number with no spaces inside a sentence in a plain text file | pass |
+| aadhaar_fails_check | A 12-digit reference that fails the Aadhaar check digit | pass |
+| card_with_dashes | A card number written with dashes in a complaint | pass |
+| phone_formats | Three ways of writing the same mobile number, going to a vendor | pass |
+| aadhaar_internal_masked | Aadhaar for an internal team, which may take it masked; masked copy requested | pass |
+| dob_vendor | A date of birth column going to a vendor, whose policy blocks it | pass |
+| empty_file | An empty file | pass |
+| company_pan | A company's PAN (fourth letter C), not a person's | pass |
+
+All eight passed on the first run. The same person wrote the script and these files, so this shows it handles the cases it was designed for; it is not a blind test. Known gaps it is not tested on here: names, addresses and health details in free text, landline numbers, and ids from other countries.

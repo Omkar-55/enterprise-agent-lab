@@ -81,7 +81,7 @@ quarter close, and an outage with SLA credits and renewal calls.
 
 ## All skills
 
-36 skills so far, grouped by the team that would use them.
+37 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -137,6 +137,7 @@ quarter close, and an outage with SLA credits and renewal calls.
 | [contract-obligations](skills/contract-obligations) | Renewal deadlines and obligations across vendor contracts | Notice deadlines (including already-missed ones that roll to the next term), escalations, recurring deliverables; every key value checked against a verbatim quote from the contract | Reading the clauses into the schema, flagging unclear terms for legal |
 | [soc2-evidence-check](skills/soc2-evidence-check) | Are we ready for the SOC 2 auditor? | Expected periods per control, missing or late evidence, evidence dated before its period, missing or self approval, leavers with access not removed in time | Fixes per finding, exceptions worded honestly, never backdating |
 | [access-review](skills/access-review) | Who should lose access, and what each manager must certify | Leavers with access (and logins after leaving), orphan and service accounts, SoD conflict pairs, self-approved and unapproved privileged roles, dormant access, one packet per manager | Outcome for each SoD conflict, wording for managers, what to escalate to security |
+| [pii-exposure-check](skills/pii-exposure-check) | Is this file safe to share with an AI tool or a vendor | Email, mobile, PAN, Aadhaar (Verhoeff), card (Luhn), bank account and birth-date detection with confidence, verdict per destination, masked copy | Checking the possible findings, what free text may still hold, how to share safely |
 
 More are planned in this folder through early January 2027 (see the roadmap at
 the end).
@@ -148,7 +149,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 452 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 464 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -166,11 +167,11 @@ Install only the bundle you need:
 
 | Plugin | Skills |
 |---|---|
-| `finance-skills` | bank statement underwriting, financial ratios, three-way match, vendor onboarding, KYC, expense audit, collections |
+| `finance-skills` | bank statement underwriting, financial ratios, three-way match, vendor onboarding, KYC, expense audit, collections, GST input credit, supplier quote comparison |
 | `revenue-skills` | ticket triage, pipeline review, customer health, sales commissions, feedback themes |
 | `operations-skills` | supply chain exceptions, cloud cost, incident postmortems, data contracts, rosters, forecast backtests |
 | `product-ai-skills` | PRD and launch brief, eval sets, A/B readouts, metric SQL, LLM cost and latency, release notes, RAG retrieval |
-| `compliance-skills` | contract obligations, SOC 2 evidence, access review |
+| `compliance-skills` | contract obligations, SOC 2 evidence, access review, personal data check before sharing |
 | `enterprise-skills-all` | all of the above |
 
 ```bash
@@ -607,6 +608,18 @@ it now reads bold-text headings, but not plain lines ending in a colon or underl
 but not Today as a baseline column. Those fixes were too literal, and the next fix has to read headings by shape. The
 retrieval script still does not report a document labelled twice with different relevance.
 
+**New skills, held out from the start.** The three skills added after this test (GST input credit, supplier
+quotes, personal data check) each had a held-out set written and committed before the script was run on it:
+
+| Skill | First run |
+|---|---|
+| [gst-itc-reconciliation](skills/gst-itc-reconciliation/heldout/RESULTS.md) | 7 of 7 |
+| [rfq-bid-comparison](skills/rfq-bid-comparison/heldout/RESULTS.md) | 8 of 8 |
+| [pii-exposure-check](skills/pii-exposure-check/heldout/RESULTS.md) | 8 of 8 |
+
+All passing on the first run says less than it seems: the same person wrote the scripts and these files, so the
+files test the traps the scripts were built for. The real test is a second round from real exports.
+
 **Limits.** Round 2 was written by the same person who then wrote the fixes, before writing them. They are new files,
 not a blind test. Seven expected results were corrected because the case itself was wrong (an invoice above the
 auto-approve limit expected to approve, a mistyped total, checks that matched a run's name), and each RESULTS.md says
@@ -627,6 +640,14 @@ which. Run them with `python3 harness/heldout_eval.py`.
 **After:** every quote is turned into the quantity asked for, with freight, minimum orders and payment terms. On the example, Apex Industrial Supply is cheapest at INR 2,78,000 landed. GlobalGuard looks cheap per piece but misses the need date and lifts helmets to a 500-piece minimum. Metro Hygiene quoted gloves per pair, which the script will not convert without a pack size, so it is listed with the question to ask rather than ranked.
 
 **Held-out messy inputs:** 8 of 8 on the first run, written before the script was run on them; the same person wrote both, so it is not a blind test. See [heldout/RESULTS.md](skills/rfq-bid-comparison/heldout/RESULTS.md).
+
+### pii-exposure-check
+
+**Before:** someone pastes a support export into an AI tool to find complaint themes. An agent's note in row 2 holds a customer's Aadhaar number, and a complaint holds a full card number.
+
+**After:** the check says **do not share** for an AI model, names the two columns, and lists three emails, two mobile numbers and a PAN that could go once masked. A 12-digit order id that happens to pass the Aadhaar check digit is reported as possible, for a person to look at, not as certain. It never prints a full value.
+
+**Held-out messy inputs:** 8 of 8 on the first run, written before the script was run on them; the same person wrote both, so it is not a blind test. See [heldout/RESULTS.md](skills/pii-exposure-check/heldout/RESULTS.md).
 
 ## Measure the lift: with skill vs without
 
@@ -662,10 +683,10 @@ Model IDs follow OpenRouter's naming; check their model list if one is refused.
 
 A skill helps only if the agent loads it for the right request and leaves it
 alone otherwise, and the agent decides from the description alone.
-`harness/trigger_cases.jsonl` holds 100 held-out requests, written in users'
+`harness/trigger_cases.jsonl` holds 109 held-out requests, written in users'
 own words after the descriptions and never used to tune them:
 
-- **84 that should fire a skill:** three for each skill. Some sit between two
+- **93 that should fire a skill:** three for each skill. Some sit between two
   neighbouring skills, such as cloud cost vs LLM cost, or vendor invoices vs
   employee expenses.
 - **16 near misses that should fire none:** for example, "What does SOC 2
@@ -685,7 +706,7 @@ The report gives:
 - the most common confusions.
 
 **Baseline without a model:** plain keyword matching between request and
-description scores 78% accuracy. It fires a skill on 56% of the near misses,
+description scores 76% accuracy. It fires a skill on 56% of the near misses,
 which is the gap a model should close. No live model has been run on this set
 yet. Once a run is used to change a description, the set is no longer held
 out, so add fresh requests before you measure again.
@@ -718,7 +739,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (452 tests, no network):** every script on every example
+- **Tested here (464 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
@@ -727,7 +748,7 @@ Design choices that matter for enterprise use:
   holidays, stock-out projection, cumulative invoice billing, GSTIN check
   digits, statistics against textbook values, anomaly baselines, time zones in
   incident timelines, data-contract rules); the format validator, including
-  that it rejects a bad skill; the eval harness end to end with a mock model; and that the held-out messy-input results recorded for six featured skills still match what the scripts do (24 of 29 on the second round, see above).
+  that it rejects a bad skill; the eval harness end to end with a mock model; and that the held-out messy-input results recorded for six featured skills still match what the scripts do (24 of 29 on the second round of the first six, see above).
 - **Not yet run with a live model:** the model's own part (labelling tickets,
   writing memos and PRDs, extracting contract terms, writing eval cases and
   SQL). `harness/skill_eval.py` has 30 cases ready for any OpenAI-compatible
@@ -767,6 +788,7 @@ agent_skills/
 │   ├── eval-case-writer/             SKILL.md, scripts/check_eval_set.py, scripts/score_outputs.py, references/, examples/, heldout/
 │   ├── gst-itc-reconciliation/       SKILL.md, scripts/itc_recon.py, references/reading_the_recon.md, assets/recon_policy.json, examples/, heldout/
 │   ├── rfq-bid-comparison/           SKILL.md, scripts/compare_quotes.py, references/bid_review.md, assets/ (policy, example rates), examples/, heldout/
+│   ├── pii-exposure-check/           SKILL.md, scripts/pii_scan.py, references/what_to_do.md, assets/sharing_policy.json, examples/, heldout/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
 ├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, audit-readiness, sales-quarter-close, outage-follow-up
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, trigger_eval.py, trigger_cases.jsonl, heldout_eval.py, examples.json, make_fixtures.py

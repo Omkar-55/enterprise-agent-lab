@@ -1,0 +1,161 @@
+{
+  "round1": [
+    {
+      "id": "aadhaar_in_text",
+      "what": "An Aadhaar number with no spaces inside a sentence in a plain text file",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict eq \"do_not_share\"",
+          "ok": true,
+          "got": "do_not_share"
+        },
+        {
+          "check": "summary.aadhaar.high gte 1",
+          "ok": true,
+          "got": 1
+        }
+      ]
+    },
+    {
+      "id": "aadhaar_fails_check",
+      "what": "A 12-digit reference that fails the Aadhaar check digit",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "summary.aadhaar absent",
+          "ok": true,
+          "got": null
+        },
+        {
+          "check": "verdict eq \"share\"",
+          "ok": true,
+          "got": "share"
+        }
+      ]
+    },
+    {
+      "id": "card_with_dashes",
+      "what": "A card number written with dashes in a complaint",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "summary.card.high eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "verdict eq \"do_not_share\"",
+          "ok": true,
+          "got": "do_not_share"
+        }
+      ]
+    },
+    {
+      "id": "phone_formats",
+      "what": "Three ways of writing the same mobile number, going to a vendor",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "summary.phone.high eq 3",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "verdict eq \"redact_first\"",
+          "ok": true,
+          "got": "redact_first"
+        }
+      ]
+    },
+    {
+      "id": "aadhaar_internal_masked",
+      "what": "Aadhaar for an internal team, which may take it masked; masked copy requested",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict eq \"redact_first\"",
+          "ok": true,
+          "got": "redact_first"
+        },
+        {
+          "check": "redacted_copy eq \"pii_heldout_masked.csv\"",
+          "ok": true,
+          "got": "pii_heldout_masked.csv"
+        }
+      ]
+    },
+    {
+      "id": "dob_vendor",
+      "what": "A date of birth column going to a vendor, whose policy blocks it",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "verdict eq \"do_not_share\"",
+          "ok": true,
+          "got": "do_not_share"
+        },
+        {
+          "check": "summary.dob.high eq 1",
+          "ok": true,
+          "got": 1
+        }
+      ]
+    },
+    {
+      "id": "empty_file",
+      "what": "An empty file",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: empty.csv: empty file\n"
+        }
+      ]
+    },
+    {
+      "id": "company_pan",
+      "what": "A company's PAN (fourth letter C), not a person's",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "summary.pan.medium eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "summary.pan.high eq 0",
+          "ok": true,
+          "got": 0
+        },
+        {
+          "check": "verdict eq \"redact_first\"",
+          "ok": true,
+          "got": "redact_first"
+        }
+      ]
+    }
+  ]
+}

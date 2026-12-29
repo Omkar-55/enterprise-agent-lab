@@ -183,5 +183,7 @@
     ]
    ]
   }
- ]
+ ],
+ "first_run": "8 of 8",
+ "notes": "All eight passed on the first run. The same person wrote the script and these files, so this shows it handles the cases it was designed for; it is not a blind test. Known gaps it is not tested on here: names, addresses and health details in free text, landline numbers, and ids from other countries."
 }

@@ -97,13 +97,14 @@
       "skills": [
         "./contract-obligations",
         "./soc2-evidence-check",
-        "./access-review"
+        "./access-review",
+        "./pii-exposure-check"
       ]
     },
     {
       "name": "enterprise-skills-all",
       "source": "./agent_skills/skills",
-      "description": "All 30 skills in one plugin",
+      "description": "All 31 skills in one plugin",
       "version": "0.1.0",
       "license": "MIT",
       "keywords": [
@@ -130,6 +131,7 @@
         "./kyc-file-review",
         "./llm-cost-latency",
         "./metric-definition-check",
+        "./pii-exposure-check",
         "./pipeline-review",
         "./prd-launch-brief",
         "./rag-retrieval-eval",

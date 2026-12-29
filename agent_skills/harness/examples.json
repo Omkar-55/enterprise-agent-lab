@@ -562,5 +562,27 @@
       "2026-12-29"
     ],
     "exit": 0
+  },
+  {
+    "id": "pii_support_llm",
+    "skill": "pii-exposure-check",
+    "args": [
+      "scripts/pii_scan.py",
+      "examples/support_export.csv",
+      "--destination",
+      "llm"
+    ],
+    "exit": 1
+  },
+  {
+    "id": "pii_clean_llm",
+    "skill": "pii-exposure-check",
+    "args": [
+      "scripts/pii_scan.py",
+      "examples/clean_feedback.csv",
+      "--destination",
+      "llm"
+    ],
+    "exit": 0
   }
 ]

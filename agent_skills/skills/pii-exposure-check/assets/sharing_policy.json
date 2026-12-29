@@ -1,0 +1,8 @@
+{
+  "_about": "What each destination may receive. block: not even masked; redact: allowed once masked. Set these with your privacy or security team.",
+  "destinations": {
+    "llm": {"block": ["aadhaar", "card", "bank_account"], "redact": ["email", "phone", "pan", "dob"]},
+    "vendor": {"block": ["aadhaar", "card", "bank_account", "dob"], "redact": ["email", "phone", "pan"]},
+    "internal": {"block": ["card"], "redact": ["aadhaar"]}
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "file": "support_export.csv",
+  "destination": "llm",
+  "verdict": "do_not_share",
+  "reasons": [
+    "aadhaar, card cannot go to llm, even masked; remove the column or the records"
+  ],
+  "summary": {
+    "aadhaar": {
+      "high": 1,
+      "medium": 0,
+      "low": 1,
+      "columns": [
+        "agent_note",
+        "order_id"
+      ]
+    },
+    "card": {
+      "high": 1,
+      "medium": 0,
+      "low": 0,
+      "columns": [
+        "message"
+      ]
+    },
+    "email": {
+      "high": 3,
+      "medium": 0,
+      "low": 0,
+      "columns": [
+        "email"
+      ]
+    },
+    "pan": {
+      "high": 1,
+      "medium": 0,
+      "low": 0,
+      "columns": [
+        "message"
+      ]
+    },
+    "phone": {
+      "high": 2,
+      "medium": 0,
+      "low": 0,
+      "columns": [
+        "mobile"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "line": 2,
+      "column": "order_id",
+      "kind": "aadhaar",
+      "confidence": "low",
+      "why": "12 digits that pass the Verhoeff check but the column looks like an id",
+      "sample": "40********05"
+    },
+    {
+      "line": 2,
+      "column": "email",
+      "kind": "email",
+      "confidence": "high",
+      "why": "email address",
+      "sample": "as****************om"
+    },
+    {
+      "line": 2,
+      "column": "mobile",
+      "kind": "phone",
+      "confidence": "high",
+      "why": "Indian mobile number",
+      "sample": "+9***********45"
+    },
+    {
+      "line": 2,
+      "column": "agent_note",
+      "kind": "aadhaar",
+      "confidence": "high",
+      "why": "12 digits that pass the Verhoeff check",
+      "sample": "23**********24"
+    },
+    {
+      "line": 3,
+      "column": "email",
+      "kind": "email",
+      "confidence": "high",
+      "why": "email address",
+      "sample": "vi****************rg"
+    },
+    {
+      "line": 3,
+      "column": "mobile",
+      "kind": "phone",
+      "confidence": "high",
+      "why": "Indian mobile number",
+      "sample": "98******45"
+    },
+    {
+      "line": 3,
+      "column": "message",
+      "kind": "card",
+      "confidence": "high",
+      "why": "passes the Luhn check",
+      "sample": "41***************11"
+    },
+    {
+      "line": 4,
+      "column": "email",
+      "kind": "email",
+      "confidence": "high",
+      "why": "email address",
+      "sample": "me******************et"
+    },
+    {
+      "line": 4,
+      "column": "message",
+      "kind": "pan",
+      "confidence": "high",
+      "why": "PAN format",
+      "sample": "AB******4K"
+    }
+  ],
+  "findings_total": 9
+}

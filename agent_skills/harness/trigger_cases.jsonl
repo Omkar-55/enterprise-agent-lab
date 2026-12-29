@@ -104,3 +104,6 @@
 {"id": "rfq-bid-comparison-1", "request": "Three vendors sent prices for our safety gear tender, one per box, one per dozen and one in dollars. Who is actually cheapest?", "expect": "rfq-bid-comparison"}
 {"id": "rfq-bid-comparison-2", "request": "Build me a bid tab from these supplier quotations and recommend who we should award the order to.", "expect": "rfq-bid-comparison"}
 {"id": "rfq-bid-comparison-3", "request": "The lowest bidder needs 35 days to deliver but the site needs the material by the 25th. Does a split order across two suppliers make sense?", "expect": "rfq-bid-comparison"}
+{"id": "pii-exposure-check-1", "request": "I want to upload last month's support tickets to ChatGPT to find themes. Is there anything in the file I shouldn't be pasting?", "expect": "pii-exposure-check"}
+{"id": "pii-exposure-check-2", "request": "Before we send this customer list to the marketing agency, can you check it for ids or card numbers and mask what needs masking?", "expect": "pii-exposure-check"}
+{"id": "pii-exposure-check-3", "request": "Some agents typed customers' Aadhaar numbers into the notes field. Find which rows have them in this export.", "expect": "pii-exposure-check"}
