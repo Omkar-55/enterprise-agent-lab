@@ -1,6 +1,6 @@
 # Field inspection checker scenario eval
 
-**dev: 7/8 (88%)**  
+**dev: 8/8 (100%)**  
 **held-out: 6/8 (75%)**  
 
 Pass means the verdict is right and exactly the expected findings are raised. The held-out set was written and committed with the dev set before any tuning and is never used to tune.
@@ -15,7 +15,7 @@ Pass means the verdict is right and exactly the expected findings are raised. Th
 | D04 | serial differs only by O and 0 | ACCEPT: SERIAL_LOOKALIKE | - | ✅ |
 | D05 | no tamper seal fitted | RETURN_TO_TECH: NO_SEAL | - | ✅ |
 | D06 | site board shows another site | AUDIT: WRONG_SITE_BOARD | - | ✅ |
-| D07 | serial photo reused from the earlier job, cropped and brightened | AUDIT: SERIAL_MISMATCH | missed PHOTO_REUSED | ❌ |
+| D07 | serial photo reused from the earlier job, cropped and brightened | AUDIT: PHOTO_REUSED, SERIAL_MISMATCH | - | ✅ |
 | D08 | first photo 2 h 50 min before closing | ACCEPT: no findings | - | ✅ |
 
 ## held-out

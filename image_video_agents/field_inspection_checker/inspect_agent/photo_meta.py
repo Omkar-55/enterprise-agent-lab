@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
@@ -18,6 +18,7 @@ class PhotoMeta:
     sharpness: float
     brightness: float
     hash: int
+    crops: list[int] = field(default_factory=list)
 
 
 def _gps(exif) -> tuple[float | None, float | None]:
@@ -42,6 +43,21 @@ def dhash(img: Image.Image, size: int = 16) -> int:
     return bits
 
 
+def crop_hashes(img: Image.Image, scales=(1.0, 0.95, 0.9, 0.85, 0.8, 0.75)) -> list[int]:
+    """dHashes of centre crops, so a photo that was cropped before being reused still matches."""
+    w, h = img.size
+    out = []
+    for k in scales:
+        cw, ch = int(w * k), int(h * k)
+        out.append(dhash(img.crop(((w - cw) // 2, (h - ch) // 2, (w + cw) // 2, (h + ch) // 2))))
+    return out
+
+
+def reuse_distance(a: "PhotoMeta", b: "PhotoMeta") -> int:
+    """Smallest hash distance between any centre crop of one photo and the full frame of the other."""
+    return min([hamming(x, b.hash) for x in a.crops] + [hamming(a.hash, y) for y in b.crops])
+
+
 def hamming(a: int, b: int) -> int:
     return bin(a ^ b).count("1")
 
@@ -61,7 +77,7 @@ def read_meta(path: str | Path) -> PhotoMeta:
     light = ImageStat.Stat(ImageChops.difference(grey, grey.filter(ImageFilter.GaussianBlur(1.5)))).mean[0]
     heavy = ImageStat.Stat(ImageChops.difference(grey, grey.filter(ImageFilter.GaussianBlur(8)))).mean[0]
     return PhotoMeta(path, taken, lat, lon, round(light / heavy if heavy else 0, 3),
-                     round(ImageStat.Stat(grey).mean[0], 1), dhash(img))
+                     round(ImageStat.Stat(grey).mean[0], 1), dhash(img), crop_hashes(img))
 
 
 def distance_m(lat1, lon1, lat2, lon2) -> float:

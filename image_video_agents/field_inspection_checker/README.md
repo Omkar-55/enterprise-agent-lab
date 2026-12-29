@@ -80,7 +80,15 @@ Eval: verdict accuracy 1.0, no missed or extra findings
 
 `python evals/run_evals.py` builds 16 meter-replacement jobs (photos with EXIF time and GPS) in two sets. The model's reading of each photo is simulated from what was drawn; EXIF, the geofence, the time window, reuse hashing and sharpness run for real. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
 
-**First run, before any fixes: dev 7/8 (88%), held-out 6/8 (75%).** Full table: [`evals/results.md`](evals/results.md).
+**First run, before any fixes: dev 7/8 (88%), held-out 6/8 (75%).** The dev miss was real: a serial-plate photo copied from an earlier job and cropped by 7% on each side was not recognised as reused, because the whole-frame hash moved too far. Reuse now compares centre crops at six scales against the other photo.
+
+**Now: dev 8/8 (100%), held-out 6/8 (75%).**
+
+**Known misses (held-out).**
+- A reused photo that was mirrored isn't caught. Only crops are compared; a mirrored probe wasn't added after seeing this miss, to keep the held-out score honest. The serial mismatch still sends that job to audit here, but a reused photo of the right serial would pass.
+- If the model misreads the meter display, the job goes back to the technician for a reading mismatch that isn't there. The reading comes only from the model.
+
+The six crop scales also bring an honest photo from another site closer to a match: in this set the nearest honest pair sits at 26 against the reuse limit of 20. Full table: [`evals/results.md`](evals/results.md).
 
 ## PM notes
 

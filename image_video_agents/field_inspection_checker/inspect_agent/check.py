@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from .photo_meta import PhotoMeta, distance_m, hamming, read_meta
+from .photo_meta import reuse_distance, PhotoMeta, distance_m, hamming, read_meta
 from .schemas import PhotoReading
 from .vision import Vision
 
@@ -105,7 +105,7 @@ def check_jobs(jobs: list[Job], photo_dir: str | Path, vision: Vision, rules: di
         # Reuse: same photo on another job.
         for p in j.photos:
             for q, other in owner.items():
-                if other != j.job_id and hamming(metas[p].hash, metas[q].hash) <= 20:
+                if other != j.job_id and reuse_distance(metas[p], metas[q]) <= 20:
                     earlier = metas[q].taken and metas[p].taken and metas[q].taken < metas[p].taken
                     if earlier:
                         f.append(Finding("audit", "PHOTO_REUSED", f"{p} is the same photo as {q} from {other}"))
