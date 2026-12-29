@@ -15,7 +15,7 @@ from pathlib import Path
 
 VOICE = Path(__file__).resolve().parents[1]
 DEMOS = ["order_support_voice_desk", "payment_reminder_outbound_call", "lpg_refill_hinglish_line", "motor_claim_intake",
-         "it_helpdesk_voice_line", "clinic_appointment_line", "courier_pickup_line", "card_block_helpline", "hotel_guest_services", "incident_bridge_scribe", "shift_fill_caller", "discovery_interviewer", "warm_handover_desk"]
+         "it_helpdesk_voice_line", "clinic_appointment_line", "courier_pickup_line", "card_block_helpline", "hotel_guest_services", "incident_bridge_scribe", "shift_fill_caller", "discovery_interviewer", "warm_handover_desk", "sales_call_logger"]
 LLM_DEMOS = DEMOS + ["candidate_phone_screen", "post_call_survey_agent", "retailer_voice_ordering", "vehicle_service_booking",
                      "warehouse_floor_voice_assistant"]
 COPIES = [("voicekit.py", DEMOS, "app"), ("guard.py", LLM_DEMOS, "app"), ("bad_model_harness.py", LLM_DEMOS, "tests")]

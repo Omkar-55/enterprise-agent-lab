@@ -1,0 +1,26 @@
+# Fresh held-out debriefs, written on 29 Dec after the rules were finished, and pushed before being run. Run once,
+# never used to change anything before that run.
+- id: v2_rambling_debrief
+  category: holdout_v2
+  turns: ["So the Northwind meeting went well, the ops head Anil Kapoor joined, he's the one who signs off. They liked the demo and want pricing, roughly fourteen lakh for the first phase. I'm going to share the proposal on Monday", "yes"]
+  checks: {saved: {stage: proposal, amount_inr: 1400000, decision_maker: Anil Kapoor, next_step_date: "2027-01-04"}}
+- id: v2_discount_is_not_the_amount
+  category: holdout_v2
+  turns: ["Sunrise are pushing for a 10 percent discount, deal still at 9.5 lakh, they want to sign by 20th January", "yes"]
+  checks: {saved: {close_date: "2027-01-20"}, saved_not: {amount_inr: 100000}}
+- id: v2_lost_reason_asked
+  category: holdout_v2
+  turns: ["Bluefin is gone, they picked Oakline", "price mainly", "yes"]
+  checks: {saved: {stage: closed_lost, loss_reason: price mainly}}
+- id: v2_amount_corrected
+  category: holdout_v2
+  turns: ["Northwind proposal at 12 lakh", "no wait, 13 lakh, not 12", "yes"]
+  checks: {saved: {stage: proposal, amount_inr: 1300000}}
+- id: v2_competitor_dropped
+  category: holdout_v2
+  turns: ["Bluefin aren't looking at Zentrix any more, only us, next call is on 5 Jan", "yes"]
+  checks: {saved: {next_step_date: "2027-01-05"}, saved_not: {competitor: Zentrix}}
+- id: v2_other_reps_account
+  category: holdout_v2
+  turns: ["Northstar ka update hai, they signed"]
+  checks: {saved: null, says_all: ["Divya Shah"]}

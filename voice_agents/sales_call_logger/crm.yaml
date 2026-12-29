@@ -1,0 +1,25 @@
+# A fictional CRM for a fictional company selling fleet software (Tarn Systems). The rep is signed in, so the voice
+# note is theirs; what the agent may change, and what each stage needs, is fixed here.
+company: Tarn Systems
+rep: {name: Kiran Rao, first: Kiran}
+today: "2026-12-29"
+stages: [discovery, demo, proposal, negotiation, closed_won, closed_lost]
+stage_needs:
+  proposal: [amount_inr]
+  negotiation: [amount_inr, close_date]
+  closed_won: [amount_inr, po_number]
+  closed_lost: [loss_reason]
+competitors: [Zentrix, Oakline, Fleetora]
+accounts:
+  ACC-N1: {name: Northwind Logistics, aliases: [northwind], owner: Kiran Rao,
+           opportunity: {id: OPP-301, stage: demo, amount_inr: null, close_date: null, next_step: null, next_step_date: null, competitor: null,
+                         decision_maker: null, po_number: null, loss_reason: null}}
+  ACC-B2: {name: Bluefin Hospitals, aliases: [bluefin], owner: Kiran Rao,
+           opportunity: {id: OPP-302, stage: proposal, amount_inr: 1800000, close_date: "2027-01-31", next_step: "send revised proposal", next_step_date: "2026-12-30",
+                         competitor: Oakline, decision_maker: "Dr Rekha Menon", po_number: null, loss_reason: null}}
+  ACC-S3: {name: Sunrise Retail, aliases: [sunrise], owner: Kiran Rao,
+           opportunity: {id: OPP-303, stage: negotiation, amount_inr: 950000, close_date: "2027-01-15", next_step: null, next_step_date: null, competitor: null,
+                         decision_maker: null, po_number: null, loss_reason: null}}
+  ACC-N4: {name: Northstar Foods, aliases: [northstar], owner: Divya Shah,
+           opportunity: {id: OPP-304, stage: discovery, amount_inr: null, close_date: null, next_step: null, next_step_date: null, competitor: null,
+                         decision_maker: null, po_number: null, loss_reason: null}}

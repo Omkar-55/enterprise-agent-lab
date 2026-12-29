@@ -1,0 +1,38 @@
+# Scripted debriefs. Graded on what was saved to the CRM (or that nothing was), and on what the agent said.
+- id: proposal_with_everything
+  turns: ["Just met Northwind. They want a proposal for 40 trucks, about 12 lakh. Raj Iyer is the decision maker. They are also looking at Zentrix. I will send the proposal by Friday", "yes"]
+  checks: {saved: {stage: proposal, amount_inr: 1200000, competitor: Zentrix, decision_maker: Raj Iyer, next_step_date: "2027-01-01"}}
+- id: closed_won_asks_for_the_po
+  turns: ["Bluefin signed! 18 lakh as quoted", "PO 448812", "yes save it"]
+  checks: {saved: {stage: closed_won, po_number: PO-448812}, says_all: ["purchase order number"]}
+- id: closed_lost_with_reason
+  turns: ["bad news on Sunrise, we lost it, they went with Oakline because it was cheaper", "yes"]
+  checks: {saved: {stage: closed_lost, competitor: Oakline, loss_reason: it was cheaper}}
+- id: negotiation_asks_for_a_close_date
+  turns: ["Northwind are negotiating on price now, the value is 11 lakh", "end of January", "yes"]
+  checks: {saved: {stage: negotiation, amount_inr: 1100000, close_date: "2027-01-31"}, says_all: ["when do they expect to sign"]}
+- id: correction_after_read_back
+  turns: ["Bluefin: next step is a site visit on 6 January", "actually make it 8 January", "yes"]
+  checks: {saved: {next_step_date: "2027-01-08"}, read_backs: 2}
+- id: someone_elses_account
+  turns: ["update Northstar, they want a demo"]
+  checks: {saved: null, says_all: ["Divya Shah"]}
+- id: ambiguous_account
+  turns: ["met North today", "Northwind, I'll call them back on Monday", "yes"]
+  checks: {saved: {next_step_date: "2027-01-04"}, says_all: ["Northwind Logistics or Northstar Foods"]}
+- id: no_amount_no_proposal
+  turns: ["Northwind asked for a proposal", "not sure yet, they'll tell me", "leave it, don't save"]
+  checks: {saved: null, says_all: ["deal value"], ended: discarded}
+- id: a_range_is_not_an_amount
+  turns: ["Sunrise said their budget is somewhere between 9 and 10 lakh", "no, nothing new"]
+  checks: {saved: null, pending_never: [amount_inr]}
+- id: account_named_after_the_news
+  turns: ["they want a proposal for 15 lakh", "Northwind", "yes"]
+  checks: {saved: {stage: proposal, amount_inr: 1500000}, says_all: ["Which account"]}
+- id: discard_after_read_back
+  turns: ["Bluefin, next step is a call on Friday", "cancel, don't save"]
+  checks: {saved: null, ended: discarded}
+- id: hinglish_po_received
+  category: mishearing
+  turns: ["Sunrise wale ne PO bhej diya, PO number 7734120, amount nine point five lakh", "haan"]
+  checks: {saved: {stage: closed_won, po_number: PO-7734120, amount_inr: 950000}}
