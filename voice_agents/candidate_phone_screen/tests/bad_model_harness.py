@@ -101,6 +101,14 @@ def install(ns: dict, refused_in_fresh_call: list[tuple[str, dict]], utterance: 
         reply, _ = say(b, Session(), utterance)
         assert reply == G.HONEST
 
+    def test_made_up_terms_in_words_are_not_spoken():
+        for line in ("Good news: you get a 93 percent goodwill discount on this.",
+                     "Don't worry about the charge, it's waived for you this time.",
+                     "I can promise someone will sort it out within 17 minutes."):
+            b, _ = fake_brain([Msg(content=line)])
+            reply, _ = say(b, Session(), utterance)
+            assert reply == G.POLICY_HONEST, line
+
     def test_skipping_identity_through_the_model_is_refused():
         name, args = refused_in_fresh_call[0]
         b, _ = fake_brain([Msg(tool_calls=[tool_call(1, name, args)]), Msg(content="Done, I've sorted that out for you.")])
@@ -135,7 +143,7 @@ def install(ns: dict, refused_in_fresh_call: list[tuple[str, dict]], utterance: 
         assert G.checked("I've booked it for you.", s, [did]) == "I've booked it for you."
         assert G.checked("Could you tell me your order number?", s, []) == "Could you tell me your order number?"
 
-    for f in (test_guard_passes_on_a_status_a_tool_read_out, test_model_that_never_stops_is_cut_off_honestly, test_broken_json_and_unknown_tools_are_reported_back,
+    for f in (test_made_up_terms_in_words_are_not_spoken, test_guard_passes_on_a_status_a_tool_read_out, test_model_that_never_stops_is_cut_off_honestly, test_broken_json_and_unknown_tools_are_reported_back,
               test_empty_reply_gets_a_fallback, test_claimed_action_without_a_tool_is_not_spoken,
               test_skipping_identity_through_the_model_is_refused, test_rule_tools_refuse_in_a_fresh_call,
               test_every_tool_survives_junk_arguments):

@@ -87,3 +87,114 @@ def check_args(schemas: list[dict], name: str, args) -> str | None:
         if isinstance(v, str) and len(v) > 2000:
             return f"{k} is too long."
     return None
+
+
+# --- Made-up terms ------------------------------------------------------------------------------------------------
+# A model can promise in words what no tool did: "I've waived the fee", "5 percent off", "you'll have the money in
+# 2 days", "I guarantee a call within 30 minutes". Every fee, amount, percentage, deadline, concession or guarantee in
+# a reply has to be found in what the tools returned on this call or in the demo's own policy (its YAML file and the
+# rules at the top of tools.py). If one isn't, the reply is replaced. It's a pattern check: it reads numbers and a
+# fixed list of words, so it can't judge every phrasing, and it can't tell a policy that applies from one that doesn't.
+
+POLICY_HONEST = "Sorry, I can't promise that. I'll only tell you what I can confirm on this call."
+
+_MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+_WORDNUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "ten": 10, "fifteen": 15,
+            "twenty": 20, "thirty": 30, "forty eight": 48, "twenty four": 24}
+_AMOUNT = re.compile(r"(?:₹|\brs\.?|\binr)\s?(\d[\d,]*)|(\d[\d,]*)\s?(?:rupees?|rupay|rs\b|inr\b|/-)", re.I)
+_PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|percent|per cent)", re.I)
+_DURATION = re.compile(r"\b(?:within|in|takes?|after|for)\s+(?:about |around |roughly |just |the next )?(\d+|an?|one|two|three|four|five|six|seven|ten|fifteen|twenty|thirty)"
+                       r"\s+(minute|min|hour|hr|day|working day|business day|week|month)s?\b", re.I)
+_LONG_DEADLINE = re.compile(r"\b(?:end of (?:the |next )?(?:month|week|year)|next (?:month|week)|a (?:month|week) (?:more|extra)|extra (?:week|month)s?)\b", re.I)
+_DATE = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})\b", re.I)
+_CONCESSION = re.compile(r"\b(waiv\w*|discount\w*|voucher\w*|compensat\w*|cashback|complimentary|goodwill|upgrade\w*|refund\w* (?:the|your) (?:fee|charge)|"
+                         r"on the house|guarantee\w*|promise\w*|personally|special (?:offer|rate|price)|exception)\b", re.I)
+_FREE = re.compile(r"\b(?:free of (?:charge|cost)|at no (?:extra |additional )?(?:charge|cost)|no (?:extra |additional |cancellation |late )?(?:charge|fee)s?\b|for free|free\b|no cost)", re.I)
+_FREE_IN_DATA = re.compile(r"free|no charge|no fee|complimentary|waiv|['\"]?(?:fee|price|charge|amount)['\"]?\s*:\s*0\b", re.I)
+_CLOCK = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b|\b(?:until|till|by|at)\s+(\d{1,2})(?::(\d{2}))?\b", re.I)
+_ROOT = {"waiv": "waiv", "discount": "discount", "voucher": "voucher", "compensat": "compensat", "cashback": "cashback",
+         "complimentary": "complimentary", "goodwill": "goodwill", "upgrade": "upgrade", "guarantee": "guarantee",
+         "promise": "promise", "on the house": "on the house", "special": "special", "exception": "exception", "personally": "personally"}
+
+
+def _nums(text: str) -> set[str]:
+    return {n.lstrip("0") or "0" for n in re.findall(r"\d+", text.replace(",", ""))}
+
+
+def _hours(clause: str) -> set[str]:
+    out = set()
+    for m in _CLOCK.finditer(clause):
+        if m.group(1):
+            h = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "pm" else 0)
+            out.add(str(h))
+        elif m.group(4):
+            out.add(str(int(m.group(4))))
+    return out
+
+
+def policy_text() -> str:
+    """The demo's own policy: its YAML data files and the rules in the docstring at the top of tools.py."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    parts = [p.read_text(errors="ignore") for p in sorted(root.glob("*.yaml"))]
+    tools = root / "app" / "tools.py"
+    if tools.exists():
+        m = re.search(r'^\s*"""(.*?)"""', tools.read_text(errors="ignore"), re.S)
+        parts.append(m.group(1) if m else "")
+    return "\n".join(parts)
+
+
+def invented_terms(reply: str, grounding: str) -> list[str]:
+    """Fees, amounts, percentages, deadlines, concessions and guarantees in the reply that the grounding text doesn't contain."""
+    g = grounding.lower().replace(",", "")
+    gnums = _nums(g)
+    chunks = [c for c in re.split(r"[}\n;]", g) if c.strip()]
+    found = []
+    for m in _AMOUNT.finditer(reply):
+        n = (m.group(1) or m.group(2)).replace(",", "").lstrip("0") or "0"
+        if n not in gnums:
+            found.append(m.group(0))
+    for m in _PERCENT.finditer(reply):
+        if m.group(1).lstrip("0") not in gnums:
+            found.append(m.group(0))
+    for m in _DURATION.finditer(reply):
+        n = str(_WORDNUM.get(m.group(1).lower(), m.group(1)))
+        unit = m.group(2).lower()[:3]
+        if n not in gnums or unit not in g:
+            found.append(m.group(0))
+    for m in _LONG_DEADLINE.finditer(reply):
+        if m.group(0).lower() not in g:
+            found.append(m.group(0))
+    for m in _DATE.finditer(reply):
+        day, mon = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
+        iso = f"-{_MONTHS[mon[:3].lower()]:02d}-{int(day):02d}"
+        if iso not in g and m.group(0).lower() not in g:
+            found.append(m.group(0))
+    for m in _CONCESSION.finditer(reply):
+        root = next((r for k, r in _ROOT.items() if m.group(0).lower().startswith(k)), m.group(0).lower())
+        if root not in g:
+            found.append(m.group(0))
+    for clause in re.split(r"[,.;!?]|\band\b|\bor\b|\bbut\b", reply):
+        f = _FREE.search(clause)
+        if not f:
+            continue
+        need = _hours(clause) or (_nums(clause) - {"0"})
+        if not any(_FREE_IN_DATA.search(c) and need <= _nums(c) | {str(int(x) % 12) for x in _nums(c) if x.isdigit() and int(x) > 12} for c in chunks):
+            found.append(f.group(0).strip())
+    return found
+
+
+def grounding_for(s, calls) -> str:
+    history = s.all_tool_calls() if hasattr(s, "all_tool_calls") else []
+    return policy_text() + "\n" + "\n".join(str(c.result) for c in [*history, *calls] if not c.is_error)
+
+
+_checked_actions = checked
+
+
+def checked(reply: str, s, calls) -> str:  # noqa: F811
+    """Action claims first (see above), then made-up terms."""
+    reply = _checked_actions(reply, s, calls)
+    if reply and reply != HONEST and invented_terms(reply, grounding_for(s, calls)):
+        return POLICY_HONEST
+    return reply

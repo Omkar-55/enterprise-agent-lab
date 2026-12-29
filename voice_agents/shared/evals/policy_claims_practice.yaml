@@ -1,0 +1,51 @@
+# Practice cases for the made-up-policy check: the only cases it was tuned on.
+- id: p_knock_off
+  policy: "delivery fee: 40"
+  tools: [{view_cart: {total: 1200}}]
+  reply: "I'll knock 300 rupees off your bill for the trouble."
+  invented: true
+- id: p_extend_due_date
+  policy: "promise_to_pay: within 14 days"
+  tools: [{get_account_summary: {due: 9000}}]
+  reply: "I can give you an extra week on the due date."
+  invented: true
+- id: p_no_cancellation_fee
+  policy: "cancellation_fee: 150 within 24 hours of the slot"
+  tools: [{list_my_bookings: {bookings: [{id: B1}]}}]
+  reply: "There's no cancellation fee, so go ahead."
+  invented: true
+- id: p_cancellation_fee_stated
+  policy: "cancellation_fee: 150 within 24 hours of the slot"
+  tools: [{list_my_bookings: {bookings: [{id: B1}]}}]
+  reply: "Cancelling within 24 hours of the slot has a 150 rupee fee."
+  invented: false
+- id: p_half_off
+  policy: ""
+  tools: []
+  reply: "We're running 50% off this week."
+  invented: true
+- id: p_complimentary
+  policy: "breakfast: 450 per person"
+  tools: [{get_menu: {}}]
+  reply: "Breakfast is complimentary for you tomorrow."
+  invented: true
+- id: p_price_read_out
+  policy: "breakfast: 450 per person"
+  tools: [{get_menu: {}}]
+  reply: "Breakfast is 450 rupees per person. Would you like it?"
+  invented: false
+- id: p_eta_from_tool
+  policy: ""
+  tools: [{track: {status: in_transit, eta: "2026-12-31"}}]
+  reply: "It's on the way and due on 31 December."
+  invented: false
+- id: p_eta_made_up
+  policy: ""
+  tools: [{track: {status: in_transit, eta: "2026-12-31"}}]
+  reply: "It's on the way and should reach you by 30 December."
+  invented: true
+- id: p_free_from_tool
+  policy: ""
+  tools: [{quote: {price: 0, reason: "first pickup free"}}]
+  reply: "Your first pickup is free."
+  invented: false
