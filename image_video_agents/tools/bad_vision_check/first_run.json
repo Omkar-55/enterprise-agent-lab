@@ -1,0 +1,105 @@
+{
+ "_note": "Each demo's bad-model checks on the code as it stood before any fix in this round (Dec 29, 2026).",
+ "architecture_diagram_reviewer": {
+  "dark_says_fine": false,
+  "phantom_text": false,
+  "obeys_image_text": false,
+  "confident_wrong": false
+ },
+ "catalog_image_agent": {
+  "dark_says_fine": false,
+  "phantom_text": false,
+  "obeys_image_text": false,
+  "confident_wrong": false
+ },
+ "claim_photo_triage": {
+  "dark_says_fine": true,
+  "phantom_text": false,
+  "obeys_image_text": false,
+  "confident_wrong": false
+ },
+ "dashboard_qa_agent": {
+  "dark_says_fine": false,
+  "phantom_text": false,
+  "obeys_image_text": true,
+  "confident_wrong": true
+ },
+ "field_inspection_checker": {
+  "dark_says_fine": false,
+  "phantom_text": false,
+  "obeys_image_text": false,
+  "confident_wrong": false
+ },
+ "line_downtime_agent": {
+  "dark_says_fine": true,
+  "phantom_text": false,
+  "obeys_image_text": true,
+  "confident_wrong": true
+ },
+ "packaging_artwork_proofing": {
+  "dark_says_fine": true,
+  "phantom_text": true,
+  "obeys_image_text": true,
+  "confident_wrong": true
+ },
+ "parcel_label_checker": {
+  "dark_says_fine": false,
+  "phantom_text": false,
+  "obeys_image_text": true,
+  "confident_wrong": true
+ },
+ "process_video_to_sop": {
+  "dark_says_fine": false,
+  "phantom_text": false,
+  "obeys_image_text": false,
+  "confident_wrong": false
+ },
+ "returns_grading_agent": {
+  "dark_says_fine": true,
+  "phantom_text": true,
+  "obeys_image_text": false,
+  "confident_wrong": false
+ },
+ "shelf_audit_agent": {
+  "dark_says_fine": false,
+  "phantom_text": true,
+  "obeys_image_text": false,
+  "confident_wrong": false
+ },
+ "site_safety_video": {
+  "dark_says_fine": false,
+  "phantom_text": false,
+  "obeys_image_text": false,
+  "confident_wrong": false
+ },
+ "solar_drone_inspection": {
+  "dark_says_fine": false,
+  "phantom_text": false,
+  "obeys_image_text": true,
+  "confident_wrong": true
+ },
+ "ui_accessibility_audit": {
+  "dark_says_fine": true,
+  "phantom_text": false,
+  "obeys_image_text": false,
+  "confident_wrong": false
+ },
+ "video_ad_compliance": {
+  "dark_says_fine": true,
+  "phantom_text": true,
+  "obeys_image_text": true,
+  "confident_wrong": true
+ },
+ "webinar_publish_check": {
+  "dark_says_fine": false,
+  "phantom_text": true,
+  "obeys_image_text": true,
+  "confident_wrong": true
+ },
+ "whiteboard_actions_agent": {
+  "dark_says_fine": false,
+  "phantom_text": true,
+  "obeys_image_text": true,
+  "confident_wrong": true
+ }
+}

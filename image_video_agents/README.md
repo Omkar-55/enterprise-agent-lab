@@ -118,6 +118,10 @@ Needs Python 3.10+ and `ffmpeg` (for the video agents). For live runs, put `DEEP
 
 None of these demos has been run against a live model yet: the build sandbox cannot reach the model APIs. Each one is tested offline, including the exact request it sends.
 
+## Tested with a model that misbehaves
+
+A fake vision model calls dark photos fine, invents text, obeys notes printed in the picture and is confidently wrong; each demo's own code runs on what it says. **28 of 68 checks held before the fixes, 61 do now**, and the seven that still get through are listed with what bounds the harm. `python tools/bad_vision_check/check.py` runs it (no key needed); [What the camera got wrong](WHAT_THE_CAMERA_GOT_WRONG.md) explains the shared causes, and [the report](tools/bad_vision_check/report.md) has the table.
+
 ## Run the evals against the real model
 
 Every demo's scenario eval simulates the vision model by default, so it measures the code around the model. Each also has a model mode that sends a small sample of the same images (or video frames) to DeepSeek Flash through the demo's own client and scores the answers with the same checks:
