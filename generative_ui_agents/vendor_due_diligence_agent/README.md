@@ -32,6 +32,7 @@ Vendor onboarding waits on due diligence that takes days, and the person who has
 |---|---|
 | Inherent tier | High if the vendor processes personal data or gets system access; else Medium above ₹25 lakh a year, otherwise Low |
 | Severity | info 0, low 5, medium 15, high 30 points while open |
+| No fix | A high finding with no condition that would fix it means Don't approve yet |
 | Sanctions | A possible match blocks any recommendation until a person decides; a confirmed match means Reject, whatever else |
 | High findings | On a high-risk vendor, two or more open high findings mean Don't approve yet |
 | Conditions | Every open finding with a condition becomes one; with no conditions left, Approve |
@@ -85,6 +86,22 @@ pytest -q tests
 
 **Not tested:** this hasn't run against a live model, and the sources are canned. A real build would call a company registry, the tax portal, a screening service, a news search and the vendor's security questionnaire, each with its own rate limits and failures; the stream would also need to reconnect after a dropped connection.
 
+## Eval
+
+```bash
+python eval_assessment.py            # rules, no key needed
+python eval_assessment.py --model    # the model reader for documents, from your .env (the recommendation is always code)
+```
+
+Two parts: the recommendation from a set of findings (tiers, open and resolved findings, possible matches cleared or confirmed, runs still going), and reading the documents a reviewer says they received. The mistake that matters is a green light that shouldn't be, so a wrong "Approve" counts as **wrong and unreviewed**; any other answer keeps a person in the loop.
+
+| Set | Right | To a person | Wrong and unreviewed |
+|---|---|---|---|
+| Development (16 cases) | 16 | 8 | 0 |
+| Held out, frozen (13 cases, run once) | 10 | 5 | 2 |
+
+The development set found one gap, now fixed: a high finding with no condition that would fix it (say, a large fraud judgment) still allowed an approval. The held-out set found two wrong readings of documents, both left unfixed: "SOC2 type 1" (with a digit) was taken as a full report, and "the DPA **will be** signed next week" was taken as signed. That second one is the case for a model with the checks around it, or for asking for the signed file before a finding is resolved. "ISO/IEC 27001" wasn't recognised and went back to the reviewer.
+
 ## PM notes
 
 **Success metrics**
@@ -119,5 +136,6 @@ pytest -q tests
 |---|---|
 | `checks.py` | Vendors, evidence per check, the order it arrives in, the risk rules |
 | `intake.py` | Rule and model readers for documents the reviewer receives |
+| `eval_assessment.py`, `eval/` | Recommendation and document eval: development and frozen held-out sets |
 | `agent.py` | The surface, the evidence stream, the match card, documents, pause and resume |
 | `app.py`, `static/index.html` | FastAPI app and chat page with protocol inspector |

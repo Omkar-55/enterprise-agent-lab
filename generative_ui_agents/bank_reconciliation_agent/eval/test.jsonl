@@ -1,0 +1,14 @@
+{"id": "t01", "line": ["2026-12-03", "NEFT/GRANITE OFFICE SUPPLIES/INV-8101", 12345], "ledger": [["INV-8101", "Granite Office Supplies", 12345, "2026-11-30"]], "expect": {"status": "matched", "kind": "exact", "ledger": ["INV-8101"]}}
+{"id": "t02", "line": ["2026-12-04", "RTGS/BLUEFIN LOGISTICS", 99990], "ledger": [["INV-8102", "Bluefin Logistics", 100000, "2026-12-02"]], "rules": {"tolerance": 50}, "expect": {"status": "matched", "kind": "charges", "ledger": ["INV-8102"]}}
+{"id": "t03", "line": ["2026-12-04", "RTGS/BLUEFIN LOGISTICS", 99990], "ledger": [["INV-8102", "Bluefin Logistics", 100000, "2026-12-02"]], "expect": {"status": "exception"}}
+{"id": "t04", "line": ["2026-12-06", "NEFT/EVERGREEN FACILITIES/NOV RENT", 150000], "ledger": [["INV-8103", "Evergreen Facilities", 150000, "2026-11-25"]], "expect": {"status": "exception"}}
+{"id": "t05", "line": ["2026-12-11", "NEFT/JUNIPER CATERING/BULK", 30000], "ledger": [["INV-8104", "Juniper Catering", 10000, "2026-12-10"], ["INV-8105", "Juniper Catering", 20000, "2026-12-10"], ["INV-8106", "Coral Packaging", 20000, "2026-12-10"]], "expect": {"status": "matched", "kind": "split", "ledger": ["INV-8104", "INV-8105"]}}
+{"id": "t06", "line": ["2026-12-11", "NEFT/JUNIPER CATERING/BULK", 30000], "ledger": [["INV-8104", "Juniper Catering", 10000, "2026-12-10"], ["INV-8105", "Juniper Catering", 20000, "2026-12-10"], ["INV-8107", "Juniper Catering", 15000, "2026-12-10"], ["INV-8108", "Juniper Catering", 15000, "2026-12-10"]], "expect": {"status": "exception"}}
+{"id": "t07", "line": ["2026-12-14", "CHQ 004601 HARBOR FREIGHT", 18000], "ledger": [["INV-8109", "Harbor Freight Movers", 18000, "2026-12-13"]], "expect": {"status": "exception"}}
+{"id": "t08", "line": ["2026-12-16", "NEFT/INDUS POWER/INV-8110", 22000], "ledger": [["INV-8110", "Indus Power", 22000, "2026-12-15"]], "matched_today": [["2026-12-16", "NEFT/INDUS POWER/INV-8110", 22000]], "expect": {"status": "exception", "kind": "duplicate"}}
+{"id": "t09", "line": ["2026-12-31", "BANK CHARGES DEC", 590], "ledger": [], "rules": {"exclude": ["CHARGES"]}, "expect": {"status": "excluded"}}
+{"id": "t10", "line": ["2026-12-21", "IMPS/ACME PVT LTD/PAYMENT", 44000], "ledger": [["INV-8111", "Acme Private Limited", 44000, "2026-12-20"], ["INV-8112", "Acme Private Limited", 44000, "2026-12-19"]], "rules": {"aliases": {"ACME PVT LTD": "Acme Private Limited"}}, "expect": {"status": "exception"}}
+{"id": "t11", "correction": "Bank charges up to 40 rupees are fine", "expect": {"kind": "tolerance", "amount": 40}}
+{"id": "t12", "correction": "HARBOR FREIGHT is Harbor Freight Movers", "expect": {"kind": "alias", "bank_name": "HARBOR FREIGHT", "vendor": "Harbor Freight Movers"}}
+{"id": "t13", "correction": "Leave out the cheque lines", "expect": {"kind": "exclude", "keyword": "CHQ"}}
+{"id": "t14", "correction": "Exclude anything about interest", "expect": {"kind": "exclude", "keyword": ""}}

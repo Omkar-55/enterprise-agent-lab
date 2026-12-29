@@ -136,15 +136,22 @@ def match_line(b: Bank, open_: dict[str, Ledger], matched_today: list[tuple], ru
     if (b.day, b.narration, b.amount) in matched_today:
         return Outcome(b.id, "exception", "duplicate", detail="Same payee, amount and day as a payment already "
                                                               "matched. Possible duplicate payment: check with the bank.")
-    m = re.search(r"INV-\d+", b.narration)
-    if m and m.group(0) in open_ and open_[m.group(0)].amount == b.amount:
-        x = open_.pop(m.group(0))
-        return Outcome(b.id, "matched", "exact", [x.id], f"{x.vendor} {x.id}")
     payee = _payee(b.narration)
     vendor = _vendor_for(payee, rules)
+    m = re.search(r"INV-\d+", b.narration)
+    if m and m.group(0) in open_ and open_[m.group(0)].amount == b.amount:
+        x = open_[m.group(0)]
+        if vendor and vendor != x.vendor:
+            return Outcome(b.id, "exception", "no_match", detail=f"The narration quotes {x.id}, which is {x.vendor}'s, "
+                                                                  f"but the payee is {vendor}. Check before matching.")
+        open_.pop(x.id)
+        return Outcome(b.id, "matched", "exact", [x.id], f"{x.vendor} {x.id}")
     near = [x for x in open_.values() if abs((x.due - b.day).days) <= 5]
     if vendor:
         same = [x for x in near if x.vendor == vendor and x.amount == b.amount]
+        if len(same) > 1:
+            return Outcome(b.id, "exception", "no_match", detail=f"{len(same)} open {vendor} invoices have this amount "
+                                                                  f"({', '.join(x.id for x in same)}). Pick the right one.")
         if same:
             x = open_.pop(same[0].id)
             return Outcome(b.id, "matched", "name", [x.id], f"{x.vendor} {x.id} by name and amount")

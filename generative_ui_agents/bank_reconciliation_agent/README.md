@@ -87,6 +87,22 @@ pytest -q tests
 
 **Not tested:** this hasn't run against a live model yet, and the stream has only run on one machine with one browser (headless Chromium). The statement is generated; a real build would read a bank statement file (CAMT.053 or MT940) and the open items from the ledger.
 
+## Eval
+
+```bash
+python eval_matching.py            # rules, no key needed
+python eval_matching.py --model    # the model reader for corrections, from your .env (matching is always code)
+```
+
+Single statement lines against small ledgers (exact, name, split, bank charges at and just past the tolerance, aliases, dates outside the window, duplicates, exclusions, refunds), plus corrections in plain words. An exception goes to a person; the number that matters is **wrong and unreviewed**: money matched to the wrong invoice with nobody looking.
+
+| Set | Right | To a person | Wrong and unreviewed |
+|---|---|---|---|
+| Development (20 cases) | 20 | 9 | 0 |
+| Held out, frozen (14 cases, run once) | 12 | 7 | 1 |
+
+The development set found three gaps, now fixed: two open invoices with the same vendor and amount (it picked one silently; now it asks), a narration quoting another vendor's invoice number (it matched; now it asks), and "ignore the UPI refunds" (the keyword wasn't found). The held-out set found one wrong automatic match: a payment that two different pairs of invoices add up to was matched to the first pair. A cheque line ("leave out the cheque lines") wasn't understood and went back to the controller. Neither has been fixed, so the held-out numbers stay honest. After the first held-out run, incomplete corrections were counted as going back to the controller, because that's what the agent does.
+
 ## PM notes
 
 **Success metrics**
@@ -121,6 +137,7 @@ pytest -q tests
 |---|---|
 | `recon.py` | Statement and ledger data, the matching rules |
 | `intake.py` | Rule and model readers for corrections, with checks |
+| `eval_matching.py`, `eval/` | Matching and correction eval: development and frozen held-out sets |
 | `agent.py` | The surface, the batch stream, pause, correct, resume |
 | `app.py`, `static/index.html` | FastAPI app and chat page with protocol inspector |
 | `../a2ui_kit/server.py`, `../a2ui_kit/web/shell.js` | Shared kit, now with an optional server-sent event stream |

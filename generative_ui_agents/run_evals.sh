@@ -35,3 +35,5 @@ run refund_approval_agent eval_triage.py yes
 run contract_review_agent eval_clauses.py yes
 run deal_desk_agent eval_intake.py yes
 run claims_intake_agent eval_intake.py yes
+run bank_reconciliation_agent eval_matching.py yes
+run vendor_due_diligence_agent eval_assessment.py yes

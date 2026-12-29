@@ -21,7 +21,7 @@ Three demos also ship as MCP servers with an interactive MCP Apps view, so you c
 
 ## Evals
 
-Eight demos carry a scenario eval you can run with no key, all at once:
+Ten demos carry a scenario eval you can run with no key, all at once:
 
 ```bash
 cd generative_ui_agents
@@ -41,6 +41,8 @@ Each eval has a development set (what the rules are improved against) and a froz
 | [Incident war room](./incident_war_room_agent) | Alert grouping and the suspect service | 12 of 12, held out 6 of 6 | |
 | [Procurement quote comparison](./procurement_quote_agent) | Reading vendor quotes | 1 of 6 quotes, 87% of fields | |
 | [Claims intake](./claims_intake_agent) | Claim type and pre-filled fields | 5 of 8 messages, 92% of fields; the customer confirms every field | |
+| [Bank reconciliation](./bank_reconciliation_agent) | Matching statement lines and reading corrections | Dev 20 of 20; held out 12 of 14, 1 wrong and unreviewed (an ambiguous split) | |
+| [Vendor due diligence](./vendor_due_diligence_agent) | Recommendation from findings, reading documents | Dev 16 of 16; held out 10 of 13, 2 wrong and unreviewed ("will be signed" read as signed; Type 1 read as Type II) | |
 
 The test sets were seen once before this round's changes, so treat their numbers as optimistic; the unseen numbers are the honest ones. None of these has been run with a model yet. `--compare` is there so rules and model can be judged on the same cases before anyone relies on the model.
 

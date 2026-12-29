@@ -1,0 +1,16 @@
+{"id": "r01", "vendor": {"personal_data": false, "system_access": false, "annual_value": 800000}, "findings": [["registry", "info"], ["tax", "info"]], "expect": {"recommendation": "Approve"}}
+{"id": "r02", "vendor": {"personal_data": true, "system_access": false, "annual_value": 4000000}, "findings": [["security", "high", "", "Get a SOC 2 report"], ["privacy", "high", "", "Sign the DPA"]], "expect": {"recommendation": "Don't approve yet"}}
+{"id": "r03", "vendor": {"personal_data": true, "system_access": false, "annual_value": 4000000}, "findings": [["security", "high", "", "Get a SOC 2 report", "SOC 2 received"], ["privacy", "high", "", "Sign the DPA"]], "expect": {"recommendation": "Approve with conditions"}}
+{"id": "r04", "vendor": {"personal_data": false, "system_access": false, "annual_value": 9000000}, "findings": [["sanctions", "high", "sanctions"]], "expect": {"recommendation": "Waiting on you"}}
+{"id": "r05", "vendor": {"personal_data": false, "system_access": false, "annual_value": 9000000}, "findings": [["sanctions", "high", "sanctions"]], "decisions": {"sanctions": "confirmed"}, "expect": {"recommendation": "Reject"}}
+{"id": "r06", "vendor": {"personal_data": false, "system_access": false, "annual_value": 9000000}, "findings": [["sanctions", "high", "sanctions"], ["media", "medium", "", "Get the pollution clearance"]], "decisions": {"sanctions": "cleared"}, "expect": {"recommendation": "Approve with conditions"}}
+{"id": "r07", "vendor": {"personal_data": false, "system_access": true, "annual_value": 500000}, "findings": [["security", "high", "", "Get an ISO 27001 report"]], "complete": false, "expect": {"recommendation": "Running"}}
+{"id": "r08", "vendor": {"personal_data": false, "system_access": false, "annual_value": 1500000}, "findings": [["finance", "high", "", ""]], "expect": {"recommendation": "Don't approve yet"}}
+{"id": "d01", "document": "SOC 2 Type II report received, valid until Sep 2027", "expect": {"check": "security", "ok": true}}
+{"id": "d02", "document": "We got their SOC 2 Type I report", "expect": {"check": "security", "ok": false}}
+{"id": "d03", "document": "The DPA was signed today", "expect": {"check": "privacy", "ok": true}}
+{"id": "d04", "document": "Cyber cover raised to ₹3 crore", "expect": {"check": "insurance", "ok": false}}
+{"id": "d05", "document": "Cyber insurance now 5 crore", "expect": {"check": "insurance", "ok": true}}
+{"id": "d06", "document": "Got the 2025 pollution board clearance", "expect": {"check": "media", "ok": true}}
+{"id": "d07", "document": "They sent a brochure and a price list", "expect": {"check": "", "ok": false}}
+{"id": "d08", "document": "ISO 27001 certificate came in this morning", "expect": {"check": "security", "ok": true}}

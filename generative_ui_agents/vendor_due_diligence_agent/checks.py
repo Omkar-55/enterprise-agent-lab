@@ -11,6 +11,7 @@ Risk rules (plain code, the same answer every run):
   * Each finding has a severity: info 0, low 5, medium 15, high 30
   * A confirmed sanctions match -> reject, whatever else
   * Any open "needs you" item -> no recommendation yet
+  * A high finding with no condition that would fix it -> don't approve yet
   * High findings still open -> approve only with conditions, and only if the tier isn't high
     with two or more of them (then: don't approve yet)
 """
@@ -150,6 +151,8 @@ def assess(v: Vendor, found: list[Evidence], decisions: dict[str, str], complete
         rec, why = "Waiting on you", "A possible sanctions match needs a person's decision before any recommendation."
     elif not complete:
         rec, why = "Running", "Checks are still running."
+    elif any(not e.condition for e in high_open):
+        rec, why = "Don't approve yet", "A high finding is open with nothing the vendor can do to fix it; a person has to look."
     elif v.tier == "High" and len(high_open) >= 2:
         rec, why = "Don't approve yet", f"{len(high_open)} high findings are open on a high-risk vendor; resolve them first."
     elif conditions:

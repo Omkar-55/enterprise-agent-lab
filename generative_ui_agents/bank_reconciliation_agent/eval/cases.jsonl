@@ -1,0 +1,20 @@
+{"id": "m01", "line": ["2026-12-10", "NEFT/CORAL PACKAGING/INV-7001", 42000], "ledger": [["INV-7001", "Coral Packaging", 42000, "2026-12-08"]], "expect": {"status": "matched", "kind": "exact", "ledger": ["INV-7001"]}}
+{"id": "m02", "line": ["2026-12-10", "NEFT/CORAL PACKAGING/INV-7001", 41000], "ledger": [["INV-7001", "Coral Packaging", 42000, "2026-12-08"]], "expect": {"status": "exception"}}
+{"id": "m03", "line": ["2026-12-12", "RTGS/DECCAN STEEL", 88975], "ledger": [["INV-7002", "Deccan Steel", 89000, "2026-12-11"]], "rules": {"tolerance": 25}, "expect": {"status": "matched", "kind": "charges", "ledger": ["INV-7002"]}}
+{"id": "m04", "line": ["2026-12-12", "RTGS/DECCAN STEEL", 88974], "ledger": [["INV-7002", "Deccan Steel", 89000, "2026-12-11"]], "rules": {"tolerance": 25}, "expect": {"status": "exception"}}
+{"id": "m05", "line": ["2026-12-20", "IMPS/ACME PVT LTD/PAYMENT", 30000], "ledger": [["INV-7003", "Acme Private Limited", 30000, "2026-12-19"]], "expect": {"status": "exception"}}
+{"id": "m06", "line": ["2026-12-20", "IMPS/ACME PVT LTD/PAYMENT", 30000], "ledger": [["INV-7003", "Acme Private Limited", 30000, "2026-12-19"]], "rules": {"aliases": {"ACME PVT LTD": "Acme Private Limited"}}, "expect": {"status": "matched", "kind": "name", "ledger": ["INV-7003"]}}
+{"id": "m07", "line": ["2026-12-20", "IMPS/ACME PVT LTD/PAYMENT", 30000], "ledger": [["INV-7003", "Acme Private Limited", 30000, "2026-12-05"]], "rules": {"aliases": {"ACME PVT LTD": "Acme Private Limited"}}, "expect": {"status": "exception"}}
+{"id": "m08", "line": ["2026-12-15", "NEFT/FERNHILL SOFTWARE/BULK", 61000], "ledger": [["INV-7004", "Fernhill Software", 25000, "2026-12-14"], ["INV-7005", "Fernhill Software", 36000, "2026-12-15"], ["INV-7006", "Fernhill Software", 40000, "2026-12-15"]], "expect": {"status": "matched", "kind": "split", "ledger": ["INV-7004", "INV-7005"]}}
+{"id": "m09", "line": ["2026-12-09", "NEFT/HARBOR FREIGHT MOVERS/INV-7007", 73433], "ledger": [], "matched_today": [["2026-12-09", "NEFT/HARBOR FREIGHT MOVERS/INV-7007", 73433]], "expect": {"status": "exception", "kind": "duplicate"}}
+{"id": "m10", "line": ["2026-12-29", "salary dec 2026 batch 1", 425000], "ledger": [], "rules": {"exclude": ["SALARY"]}, "expect": {"status": "excluded"}}
+{"id": "m11", "line": ["2026-12-15", "UPI/CR/9812233/REFUND", 3499], "ledger": [["INV-7008", "Indus Power", 3499, "2026-12-15"]], "expect": {"status": "exception"}}
+{"id": "m12", "line": ["2026-12-18", "NEFT/INDUS POWER/INV-7009", 15500], "ledger": [["INV-7009", "Indus Power", 15500, "2026-12-17"], ["INV-7010", "Indus Power", 15500, "2026-12-17"]], "expect": {"status": "matched", "kind": "exact", "ledger": ["INV-7009"]}}
+{"id": "m13", "line": ["2026-12-18", "NEFT/INDUS POWER/PAYMENT", 15500], "ledger": [["INV-7009", "Indus Power", 15500, "2026-12-17"], ["INV-7010", "Indus Power", 15500, "2026-12-16"]], "expect": {"status": "exception"}}
+{"id": "m14", "line": ["2026-12-18", "NEFT/JUNIPER CATERING/INV-7011", 20000], "ledger": [["INV-7011", "Coral Packaging", 20000, "2026-12-17"]], "expect": {"status": "exception"}}
+{"id": "c01", "correction": "Allow up to ₹50 short as bank charges", "expect": {"kind": "tolerance", "amount": 50}}
+{"id": "c02", "correction": "treat shortfalls of Rs 30 or less as bank fees", "expect": {"kind": "tolerance", "amount": 30}}
+{"id": "c03", "correction": "ACME PVT LTD is Acme Private Limited", "expect": {"kind": "alias", "bank_name": "ACME PVT LTD", "vendor": "Acme Private Limited"}}
+{"id": "c04", "correction": "Skip the salary lines, payroll is done separately", "expect": {"kind": "exclude", "keyword": "SALARY"}}
+{"id": "c05", "correction": "Ignore the UPI refunds", "expect": {"kind": "exclude", "keyword": "REFUND"}}
+{"id": "c06", "correction": "Can you check B13 again?", "expect": {"kind": ""}}

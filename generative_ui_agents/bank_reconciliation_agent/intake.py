@@ -40,8 +40,10 @@ def rule_correction(text: str, narrations: list[str]) -> Correction:
         vendor = next((v for v in VENDORS if v.lower() == m.group(2).strip().lower()), "")
         return Correction(kind="alias", bank_name=m.group(1).strip(), vendor=vendor)
     if re.search(r"skip|exclude|ignore|leave out|separately", t):
-        words = {w.upper() for w in re.findall(r"[a-z]{4,}", t)}
-        found = next((w for n in narrations for w in n.split() if w in words), "")
+        words = {w.upper() for w in re.findall(r"[a-z]{3,}", t)}
+        words |= {w[:-1] for w in words if w.endswith("S")}  # "refunds" finds REFUND
+        rails = {"NEFT", "RTGS", "IMPS", "UPI", "CHQ", "THE", "AND", "LINES", "LINE"}  # too broad to skip on
+        found = next((w for n in narrations for w in re.split(r"[^A-Z0-9]+", n.upper()) if w in words and w not in rails), "")
         if not found and "payroll" in t:
             found = "SALARY" if any("SALARY" in n for n in narrations) else ""
         return Correction(kind="exclude", keyword=found)

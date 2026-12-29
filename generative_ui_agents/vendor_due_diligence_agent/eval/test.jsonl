@@ -1,0 +1,13 @@
+{"id": "t01", "vendor": {"personal_data": false, "system_access": false, "annual_value": 3000000}, "findings": [["media", "low"], ["finance", "medium", "", "Ask for audited accounts"]], "expect": {"recommendation": "Approve with conditions"}}
+{"id": "t02", "vendor": {"personal_data": true, "system_access": true, "annual_value": 6000000}, "findings": [["security", "high", "", "Get a SOC 2 report"], ["privacy", "high", "", "Sign the DPA"], ["insurance", "medium", "", "Raise cover"]], "expect": {"recommendation": "Don't approve yet"}}
+{"id": "t03", "vendor": {"personal_data": true, "system_access": false, "annual_value": 6000000}, "findings": [["sanctions", "high", "sanctions"], ["security", "high", "", "Get a SOC 2 report", "SOC 2 received"], ["privacy", "high", "", "Sign the DPA", "DPA signed"]], "decisions": {"sanctions": "cleared"}, "expect": {"recommendation": "Approve"}}
+{"id": "t04", "vendor": {"personal_data": false, "system_access": false, "annual_value": 200000}, "findings": [["sanctions", "high", "sanctions"], ["registry", "info"]], "complete": false, "expect": {"recommendation": "Waiting on you"}}
+{"id": "t05", "vendor": {"personal_data": false, "system_access": false, "annual_value": 200000}, "findings": [["references", "low"], ["tax", "low"]], "expect": {"recommendation": "Approve"}}
+{"id": "t06", "vendor": {"personal_data": false, "system_access": false, "annual_value": 7500000}, "findings": [["media", "high", "", "Get the court order dismissing the fraud case"]], "expect": {"recommendation": "Approve with conditions"}}
+{"id": "t07", "vendor": {"personal_data": false, "system_access": false, "annual_value": 7500000}, "findings": [["sanctions", "high", "sanctions"], ["registry", "info"]], "decisions": {"sanctions": "confirmed"}, "complete": false, "expect": {"recommendation": "Reject"}}
+{"id": "d01", "document": "Their ISO/IEC 27001 certificate arrived, expires 2028", "expect": {"check": "security", "ok": true}}
+{"id": "d02", "document": "data processing agreement countersigned by both sides", "expect": {"check": "privacy", "ok": true}}
+{"id": "d03", "document": "They increased cyber cover to INR 6 crore", "expect": {"check": "insurance", "ok": true}}
+{"id": "d04", "document": "Cyber cover raised", "expect": {"check": "insurance", "ok": false}}
+{"id": "d05", "document": "SOC2 type 1 is all they have", "expect": {"check": "security", "ok": false}}
+{"id": "d06", "document": "The vendor says the DPA will be signed next week", "expect": {"check": "", "ok": false}}
