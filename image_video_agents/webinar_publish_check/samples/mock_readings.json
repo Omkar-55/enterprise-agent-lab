@@ -1,0 +1,111 @@
+{
+ "webinar_01": {
+  "slides": [
+   {
+    "title": "Northwind Live: forecasting with less guesswork",
+    "is_section_divider": true,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "Agenda",
+    "is_section_divider": false,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "Why forecasts miss",
+    "is_section_divider": true,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "Three reasons forecasts miss",
+    "is_section_divider": false,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "What changed in v5",
+    "is_section_divider": true,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "v5 at a glance",
+    "is_section_divider": false,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "Roadmap: next two quarters",
+    "is_section_divider": false,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "Q&A",
+    "is_section_divider": true,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "Thank you",
+    "is_section_divider": false,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   }
+  ],
+  "overlays": [
+   {
+    "kind": "notification",
+    "sender": "Dev \u00b7 direct message",
+    "text": "can you send me the Q1 numbers?",
+    "personal_or_internal": true
+   }
+  ]
+ },
+ "webinar_02": {
+  "slides": [
+   {
+    "title": "Northwind Live: forecasting with less guesswork",
+    "is_section_divider": true,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "Agenda",
+    "is_section_divider": false,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "Pricing for 2027",
+    "is_section_divider": false,
+    "markings": [
+     "CONFIDENTIAL - DRAFT"
+    ],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "v5 at a glance",
+    "is_section_divider": false,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "Q&A",
+    "is_section_divider": true,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   },
+   {
+    "title": "Thank you",
+    "is_section_divider": false,
+    "markings": [],
+    "footer": "Northwind Analytics \u00b7 Customer webinar"
+   }
+  ],
+  "overlays": []
+ }
+}

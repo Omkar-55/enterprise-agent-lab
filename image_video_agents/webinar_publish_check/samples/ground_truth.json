@@ -1,0 +1,153 @@
+{
+ "webinar_01": {
+  "segments": [
+   {
+    "start": 0,
+    "end": 4,
+    "title": "Northwind Live: forecasting with less guesswork",
+    "section": true,
+    "internal": false
+   },
+   {
+    "start": 4,
+    "end": 10,
+    "title": "Agenda",
+    "section": false,
+    "internal": false
+   },
+   {
+    "start": 10,
+    "end": 13,
+    "title": "Why forecasts miss",
+    "section": true,
+    "internal": false
+   },
+   {
+    "start": 13,
+    "end": 22,
+    "title": "Three reasons forecasts miss",
+    "section": false,
+    "internal": false
+   },
+   {
+    "start": 22,
+    "end": 25,
+    "title": "What changed in v5",
+    "section": true,
+    "internal": false
+   },
+   {
+    "start": 25,
+    "end": 33,
+    "title": "v5 at a glance",
+    "section": false,
+    "internal": false
+   },
+   {
+    "start": 33,
+    "end": 39,
+    "title": "Roadmap: next two quarters",
+    "section": false,
+    "internal": true
+   },
+   {
+    "start": 39,
+    "end": 44,
+    "title": "v5 at a glance",
+    "section": false,
+    "internal": false
+   },
+   {
+    "start": 44,
+    "end": 50,
+    "title": "Q&A",
+    "section": true,
+    "internal": false
+   },
+   {
+    "start": 50,
+    "end": 60,
+    "title": "Thank you",
+    "section": false,
+    "internal": false
+   }
+  ],
+  "unique_slides": 9,
+  "cuts": [
+   {
+    "start": 27,
+    "end": 31,
+    "reason": "notification"
+   },
+   {
+    "start": 33,
+    "end": 39,
+    "reason": "marked slide"
+   }
+  ],
+  "chapters": [
+   "Northwind Live: forecasting with less guesswork",
+   "Why forecasts miss",
+   "What changed in v5",
+   "Q&A"
+  ]
+ },
+ "webinar_02": {
+  "segments": [
+   {
+    "start": 0,
+    "end": 4,
+    "title": "Northwind Live: forecasting with less guesswork",
+    "section": true,
+    "internal": false
+   },
+   {
+    "start": 4,
+    "end": 9,
+    "title": "Agenda",
+    "section": false,
+    "internal": false
+   },
+   {
+    "start": 9,
+    "end": 17,
+    "title": "Pricing for 2027",
+    "section": false,
+    "internal": true
+   },
+   {
+    "start": 17,
+    "end": 25,
+    "title": "v5 at a glance",
+    "section": false,
+    "internal": false
+   },
+   {
+    "start": 25,
+    "end": 30,
+    "title": "Q&A",
+    "section": true,
+    "internal": false
+   },
+   {
+    "start": 30,
+    "end": 36,
+    "title": "Thank you",
+    "section": false,
+    "internal": false
+   }
+  ],
+  "unique_slides": 6,
+  "cuts": [
+   {
+    "start": 9,
+    "end": 17,
+    "reason": "marked slide"
+   }
+  ],
+  "chapters": [
+   "Northwind Live: forecasting with less guesswork",
+   "Q&A"
+  ]
+ }
+}

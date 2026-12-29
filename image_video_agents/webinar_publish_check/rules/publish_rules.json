@@ -1,0 +1,15 @@
+{
+  "screen": [20, 60, 980, 600],
+  "overlay_zone": [650, 500, 970, 590],
+  "title_band_px": 110,
+  "sample_fps": 5,
+  "scene_change": 6.0,
+  "title_change": 4.0,
+  "overlay_change": 12.0,
+  "min_overlay_s": 0.4,
+  "pad_s": 0.4,
+  "marking_phrases": ["internal only", "internal use only", "do not distribute", "confidential", "not for external",
+                      "nda", "under embargo", "draft - not for release", "restricted"],
+  "benign_patterns": ["keep .* confidential", "confidential computing", "confidentiality of your data"],
+  "max_cut_share": 0.3
+}

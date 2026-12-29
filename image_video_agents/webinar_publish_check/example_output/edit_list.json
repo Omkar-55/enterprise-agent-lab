@@ -1,0 +1,70 @@
+{
+  "webinar_01": {
+    "verdict": "REVIEW_CUTS",
+    "cuts": [
+      {
+        "start": 26.6,
+        "end": 31.4,
+        "reason": "notification from Dev \u00b7 direct message over the slides",
+        "status": "cut"
+      },
+      {
+        "start": 33.0,
+        "end": 39.0,
+        "reason": "slide \"Roadmap: next two quarters\" marked with a classification band",
+        "status": "cut, needs review"
+      }
+    ],
+    "chapters": [
+      {
+        "t": 0.0,
+        "title": "Northwind Live: forecasting with less guesswork"
+      },
+      {
+        "t": 10.0,
+        "title": "Why forecasts miss"
+      },
+      {
+        "t": 22.0,
+        "title": "What changed in v5"
+      },
+      {
+        "t": 33.2,
+        "title": "Q&A"
+      }
+    ],
+    "crop": [
+      20,
+      60,
+      980,
+      600
+    ]
+  },
+  "webinar_02": {
+    "verdict": "PUBLISH_AFTER_EDIT",
+    "cuts": [
+      {
+        "start": 9.0,
+        "end": 17.0,
+        "reason": "slide \"Pricing for 2027\" marked CONFIDENTIAL - DRAFT",
+        "status": "cut"
+      }
+    ],
+    "chapters": [
+      {
+        "t": 0.0,
+        "title": "Northwind Live: forecasting with less guesswork"
+      },
+      {
+        "t": 17.0,
+        "title": "Q&A"
+      }
+    ],
+    "crop": [
+      20,
+      60,
+      980,
+      600
+    ]
+  }
+}
