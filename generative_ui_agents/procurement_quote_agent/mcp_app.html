@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+  MCP App view for the quote-desk server (served as ui://quote-desk/comparison).
+  The host shows it in a sandboxed iframe and talks JSON-RPC 2.0 over postMessage:
+  ui/initialize -> ui/notifications/initialized -> tool-result; the view calls
+  tools/call (compare_quotes, prepare_award) when the buyer changes weights or
+  drafts the award. No external scripts or fetches: the default MCP Apps CSP blocks them.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2933; background: #fff; }
+  .wrap { padding: 14px 16px; }
+  h2 { margin: 0; font-size: 17px; } .sub { color: #616e7c; font-size: 12px; margin: 2px 0 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e4e7eb; vertical-align: top; }
+  th { color: #616e7c; font-weight: 600; } td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.out td { color: #9aa5b1; } .why { font-size: 12px; color: #b3261e; }
+  .best { background: #e6f6ec; color: #1d6b37; border-radius: 4px; padding: 1px 6px; font-size: 12px; font-weight: 600; }
+  fieldset { border: 1px solid #e4e7eb; border-radius: 8px; margin: 12px 0 0; padding: 8px 12px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  .w { display: grid; grid-template-columns: 90px 1fr 34px; gap: 8px; align-items: center; margin: 4px 0; }
+  select, textarea { width: 100%; font: inherit; padding: 6px; border: 1px solid #cbd2d9; border-radius: 6px; box-sizing: border-box; }
+  button { font: 600 13px system-ui, sans-serif; background: #2457d6; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; margin-top: 8px; }
+  button.secondary { background: #fff; color: #2457d6; border: 1px solid #2457d6; }
+  .msg { margin-top: 8px; font-size: 13px; } .msg.err { color: #b3261e; } .msg.ok { color: #1d6b37; }
+  ul { margin: 4px 0 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="sub">Waiting for the host…</p></div>
+<script>
+(() => {
+  let nextId = 1;
+  const pending = new Map();
+  const send = (msg) => window.parent.postMessage({ jsonrpc: "2.0", ...msg }, "*");
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, { resolve, reject });
+    send({ id, method, params });
+  });
+  const notify = (method, params) => send({ method, params });
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const resize = () => notify("ui/notifications/size-changed", { width: document.body.scrollWidth, height: document.body.scrollHeight });
+
+  window.addEventListener("message", (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data || {};
+    if (m.id !== undefined && pending.has(m.id)) {
+      const p = pending.get(m.id); pending.delete(m.id);
+      m.error ? p.reject(new Error(m.error.message)) : p.resolve(m.result);
+    } else if (m.method === "ui/notifications/tool-result") {
+      render(m.params.structuredContent);
+    }
+  });
+
+  const state = { data: null, award: null };
+  const LABELS = { price: "Price", delivery: "Delivery", warranty: "Warranty", rating: "Rating" };
+
+  function render(d) {
+    if (!d) return;
+    state.data = d;
+    const chosen = document.getElementById("vendor")?.value || d.recommended;
+    const just = document.getElementById("just")?.value || "";
+    document.getElementById("app").innerHTML = `
+      <h2>${esc(d.rfq)} · ${esc(d.title)}</h2>
+      <div class="sub">Budget ${esc(d.budget)} · landed cost includes GST, currency, warranty top-up and payment terms</div>
+      <table>
+        <tr><th>#</th><th>Vendor</th><th class="num">Landed</th><th class="num">Per unit</th><th class="num">Days</th><th class="num">Score</th></tr>
+        ${d.rows.map((r) => `<tr class="${r.compliant ? "" : "out"}"><td>${r.rank}</td>
+          <td>${esc(r.name)} ${r.vendor === d.recommended ? '<span class="best">Top pick</span>' : ""}
+            ${r.compliant ? "" : `<div class="why">Fails: ${esc(r.checks.filter((c) => c.state !== "pass").map((c) => c.name + " (" + c.detail + ")").join("; "))}</div>`}</td>
+          <td class="num">${esc(r.landed)}</td><td class="num">${esc(r.per_unit)}</td>
+          <td class="num">${r.delivery_days ?? "–"}</td><td class="num">${r.score.toFixed(1)}</td></tr>`).join("")}
+      </table>
+      <fieldset><legend>What matters most</legend>
+        ${Object.keys(LABELS).map((k) => `<div class="w"><label for="w_${k}">${LABELS[k]}</label>
+          <input type="range" id="w_${k}" min="0" max="100" step="5" value="${d.weights[k]}"><span id="v_${k}">${d.weights[k]}</span></div>`).join("")}
+        <button class="secondary" id="rescore">Re-score</button>
+      </fieldset>
+      <fieldset><legend>Prepare the award (a draft; nothing is sent)</legend>
+        <select id="vendor">${d.rows.map((r) => `<option value="${r.vendor}" ${r.vendor === chosen ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select>
+        <textarea id="just" rows="2" placeholder="Justification (needed if you don't pick the top-scored vendor)">${esc(just)}</textarea>
+        <button id="award">Prepare award</button>
+        <div class="msg" id="msg"></div>
+      </fieldset>`;
+    for (const k of Object.keys(LABELS)) {
+      document.getElementById("w_" + k).addEventListener("input", (e) => { document.getElementById("v_" + k).textContent = e.target.value; });
+    }
+    document.getElementById("rescore").addEventListener("click", rescore);
+    document.getElementById("award").addEventListener("click", award);
+    resize();
+  }
+
+  const weights = () => Object.fromEntries(Object.keys(LABELS).map((k) => [k, Number(document.getElementById("w_" + k).value)]));
+
+  async function rescore() {
+    try {
+      const res = await request("tools/call", { name: "compare_quotes", arguments: weights() });
+      if (res.isError) throw new Error(res.content?.[0]?.text || "Tool failed");
+      render(res.structuredContent);
+    } catch (err) { show(err.message, true); }
+  }
+
+  async function award() {
+    try {
+      const args = { vendor: document.getElementById("vendor").value, justification: document.getElementById("just").value, ...weights() };
+      const res = await request("tools/call", { name: "prepare_award", arguments: args });
+      if (res.isError) throw new Error(res.content?.[0]?.text || "Tool failed");
+      const a = res.structuredContent;
+      show(a.ok ? `${a.summary}` : `Not ready:<ul>${a.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`, !a.ok, true);
+    } catch (err) { show(err.message, true); }
+  }
+
+  function show(text, err, html = false) {
+    const m = document.getElementById("msg");
+    m.className = "msg " + (err ? "err" : "ok");
+    if (html) m.innerHTML = text.startsWith("Not ready") ? text : esc(text); else m.textContent = text.replace(/^Error executing tool \w+: /, "");
+    resize();
+  }
+
+  request("ui/initialize", { protocolVersion: "2026-01-26", appCapabilities: {}, clientInfo: { name: "quote-desk-view", version: "1.0.0" } })
+    .then(() => notify("ui/notifications/initialized", {}));
+})();
+</script>
+</body>
+</html>

@@ -84,9 +84,38 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-7 tests: recommendations for leavers, movers, dormant and never-used access; conflicts (the extra side revoked, a one-person team left to the reviewer, two approvals that aren't a conflict); decisions refusing leavers and uncontrolled conflicts; the model's audit summary accepted only when its numbers and names match the facts, with fallback when it fails; the full flow (accept, judgment call, override marked for the auditor, certify, locked); nested rows carrying their own ids; and chat questions answered from the rules.
+9 tests (7 here plus 2 protocol tests for the MCP server): recommendations for leavers, movers, dormant and never-used access; conflicts (the extra side revoked, a one-person team left to the reviewer, two approvals that aren't a conflict); decisions refusing leavers and uncontrolled conflicts; the model's audit summary accepted only when its numbers and names match the facts, with fallback when it fails; the full flow (accept, judgment call, override marked for the auditor, certify, locked); nested rows carrying their own ids; and chat questions answered from the rules.
 
 **Not tested:** this hasn't run against a live model yet. A real build would read entitlements from the identity system and the HR feed, and send the tickets to the IT service desk.
+
+## Use it from an MCP client
+
+The same logic also runs as an MCP server, `access-review`, so you can use it from an MCP client on your own laptop. Its tools are `get_review` (the review, shown in the view), `decide_access` (keep, revoke or keep_with_control on one item), `accept_recommendations` and `certify`. The main tool declares an [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) `ui://` resource, so a client that supports MCP Apps shows an interactive view inside the chat: each person's access with the recommendation and its reason, and Keep / Revoke / Keep with control on every row, plus Accept recommendations and Certify review. The same refusals as the A2UI demo apply: a leaver's access can only be revoked, and both sides of a conflict need a recorded control. A client without MCP Apps still gets the structured result and can call the same tools.
+
+```bash
+cd generative_ui_agents/access_review_agent
+pip install -r requirements.txt          # includes the MCP Python SDK
+python mcp_server.py                      # stdio server; your client starts this itself
+```
+
+To add it to a client that reads a JSON config (for example Claude Desktop's `claude_desktop_config.json`), use absolute paths:
+
+```json
+{
+  "mcpServers": {
+    "access-review": {
+      "command": "/absolute/path/to/.venv/bin/python",
+      "args": ["/absolute/path/to/enterprise-agent-lab/generative_ui_agents/access_review_agent/mcp_server.py"]
+    }
+  }
+}
+```
+
+With Claude Code: `claude mcp add access-review -- /absolute/path/to/.venv/bin/python /absolute/path/to/.../access_review_agent/mcp_server.py`. To poke at the raw protocol without a chat client, the MCP Inspector works too: `npx @modelcontextprotocol/inspector python mcp_server.py`.
+
+Then ask something like "Show me the access review" or "Accept the clear recommendations and tell me what's left". The server keeps its state in memory for as long as the client keeps it running, calls no model itself, and sends nothing.
+
+**Tested:** 2 protocol tests (`tests/test_mcp_server.py`) run a whole review in process and over stdio, the way a desktop client starts the server: list the tools, check the `ui://` resource and output schema, read the resource, refuse an early certify and a leaver's keep, reject an unknown person, accept recommendations, refuse an uncontrolled conflict, record a control, certify, and confirm the review is then locked. A jsdom test (`tests/mcp_app_view.test.mjs`) runs the view with a fake host: rows render and a decision goes out as `tools/call`. **Not tested:** it hasn't been added to a real desktop client yet, so how each client draws the view is unconfirmed.
 
 ## PM notes
 
@@ -123,4 +152,5 @@ pytest -q tests
 | `review.py` | People, entitlements, roles, conflict pairs and controls, recommendations, decisions, certification checks |
 | `narrative.py` | Audit summary by rules or a model, with the facts check |
 | `agent.py` | Review surface with nested access rows, conflicts, tickets and summary |
+| `mcp_server.py`, `mcp_app.html` | The same logic as an MCP server with an MCP Apps view |
 | `app.py`, `static/index.html` | FastAPI app and chat page with protocol inspector |

@@ -113,9 +113,38 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-10 tests: the rule reader on all five formats, like-for-like landed cost (GST, warranty top-up, payment terms, Indian number format), checks for expired documents and unapproved vendors, the award policy, re-scoring that moves the pick and keeps typed award details, the award draft and submit, the grounding check with a scripted model, per-quote fallback when the model fails, the extraction eval (development set must stay at 100%, held-out fields at 80% or more), and lakh, "k" and word amounts.
+12 tests (10 here plus 2 protocol tests for the MCP server): the rule reader on all five formats, like-for-like landed cost (GST, warranty top-up, payment terms, Indian number format), checks for expired documents and unapproved vendors, the award policy, re-scoring that moves the pick and keeps typed award details, the award draft and submit, the grounding check with a scripted model, per-quote fallback when the model fails, the extraction eval (development set must stay at 100%, held-out fields at 80% or more), and lakh, "k" and word amounts.
 
 **Not tested:** this hasn't run against a live model yet, so extraction accuracy on real quotes, and how often the grounding check drops a field, are unmeasured. The quotes are short invented texts, not real PDFs.
+
+## Use it from an MCP client
+
+The same logic also runs as an MCP server, `quote-desk`, so you can use it from an MCP client on your own laptop. Its tools are `compare_quotes` (the ranking, shown in the view), `read_quote` (one vendor's text and what was read from it) and `prepare_award` (checks the award against policy and drafts it; nothing is sent). The main tool declares an [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) `ui://` resource, so a client that supports MCP Apps shows an interactive view inside the chat: the ranking with each failed check, weight sliders with Re-score, and a vendor picker with a justification box and Prepare award. Every button is a `tools/call` back to the server. A client without MCP Apps still gets the structured result and can call the same tools.
+
+```bash
+cd generative_ui_agents/procurement_quote_agent
+pip install -r requirements.txt          # includes the MCP Python SDK
+python mcp_server.py                      # stdio server; your client starts this itself
+```
+
+To add it to a client that reads a JSON config (for example Claude Desktop's `claude_desktop_config.json`), use absolute paths:
+
+```json
+{
+  "mcpServers": {
+    "quote-desk": {
+      "command": "/absolute/path/to/.venv/bin/python",
+      "args": ["/absolute/path/to/enterprise-agent-lab/generative_ui_agents/procurement_quote_agent/mcp_server.py"]
+    }
+  }
+}
+```
+
+With Claude Code: `claude mcp add quote-desk -- /absolute/path/to/.venv/bin/python /absolute/path/to/.../procurement_quote_agent/mcp_server.py`. To poke at the raw protocol without a chat client, the MCP Inspector works too: `npx @modelcontextprotocol/inspector python mcp_server.py`.
+
+Then ask something like "Compare the laptop quotes" or "Who should get RFQ-2026-118, and why?". The server keeps its state in memory for as long as the client keeps it running, calls no model itself, and sends nothing.
+
+**Tested:** 2 protocol tests (`tests/test_mcp_server.py`) run the same session in process and over stdio, the way a desktop client starts the server: list the tools, check that `compare_quotes` points at the `ui://` resource and has an output schema, read the resource (MCP App MIME type, no external scripts or fetches), and call every tool, including bad weights, a non-compliant vendor and an award that needs a justification. A jsdom test (`tests/mcp_app_view.test.mjs`) runs the view with a fake host: the handshake, the table, Re-score and Prepare award going out as `tools/call`. **Not tested:** it hasn't been added to a real desktop client yet, so how each client draws the view is unconfirmed.
 
 ## PM notes
 
@@ -156,4 +185,5 @@ pytest -q tests
 | `procurement.py` | RFQ, vendor master, quotes, landed cost, RFQ checks, scoring, award policy, Indian number format |
 | `extract.py` | Regex reader, model reader with JSON schema, grounding check |
 | `agent.py` | Comparison surface with tabs and sliders, re-score, award draft, submit |
+| `mcp_server.py`, `mcp_app.html` | The same logic as an MCP server with an MCP Apps view |
 | `app.py`, `static/index.html` | FastAPI app and chat page with protocol inspector |

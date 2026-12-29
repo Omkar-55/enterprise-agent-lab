@@ -1,0 +1,262 @@
+{
+ "structuredContent": {
+  "rfq": "RFQ-2026-118",
+  "title": "50 laptops for the new Pune support team",
+  "budget": "₹50,00,000",
+  "weights": {
+   "price": 50.0,
+   "delivery": 20.0,
+   "warranty": 10.0,
+   "rating": 20.0
+  },
+  "recommended": "nimbus",
+  "rows": [
+   {
+    "vendor": "nimbus",
+    "name": "Nimbus Systems",
+    "rank": 1,
+    "score": 89.3,
+    "compliant": true,
+    "landed": "₹45,85,819",
+    "per_unit": "₹91,716",
+    "delivery_days": 12,
+    "warranty_years": 3,
+    "rating": 4.4,
+    "checks": [
+     {
+      "name": "Approved vendor",
+      "state": "pass",
+      "detail": "On the approved list"
+     },
+     {
+      "name": "Vendor documents current",
+      "state": "pass",
+      "detail": "Valid until 30 Jun 2027"
+     },
+     {
+      "name": "RAM",
+      "state": "pass",
+      "detail": "16 GB (need 16)"
+     },
+     {
+      "name": "Warranty",
+      "state": "pass",
+      "detail": "3 yr"
+     },
+     {
+      "name": "Delivery by need date",
+      "state": "pass",
+      "detail": "About 10 Jan (need by 25 Jan)"
+     },
+     {
+      "name": "Quote still valid",
+      "state": "pass",
+      "detail": "Until 15 Jan 2027"
+     }
+    ],
+    "steps": [
+     "Quoted 50 × unit price: ₹39,25,000",
+     "+ 18% GST",
+     "− ₹45,681 for payment terms at 12% a year"
+    ]
+   },
+   {
+    "vendor": "lumen",
+    "name": "Lumen Devices",
+    "rank": 2,
+    "score": 86.9,
+    "compliant": true,
+    "landed": "₹51,47,419",
+    "per_unit": "₹1,02,948",
+    "delivery_days": 10,
+    "warranty_years": 3,
+    "rating": 4.6,
+    "checks": [
+     {
+      "name": "Approved vendor",
+      "state": "pass",
+      "detail": "On the approved list"
+     },
+     {
+      "name": "Vendor documents current",
+      "state": "pass",
+      "detail": "Valid until 30 Sep 2027"
+     },
+     {
+      "name": "RAM",
+      "state": "pass",
+      "detail": "32 GB (need 16)"
+     },
+     {
+      "name": "Warranty",
+      "state": "pass",
+      "detail": "3 yr"
+     },
+     {
+      "name": "Delivery by need date",
+      "state": "pass",
+      "detail": "About 08 Jan (need by 25 Jan)"
+     },
+     {
+      "name": "Quote still valid",
+      "state": "pass",
+      "detail": "Until 20 Jan 2027"
+     }
+    ],
+    "steps": [
+     "Quoted 50 × unit price: ₹44,50,000",
+     "+ 18% GST",
+     "− ₹1,03,581 for payment terms at 12% a year"
+    ]
+   },
+   {
+    "vendor": "orbit",
+    "name": "Orbit IT Solutions",
+    "rank": 3,
+    "score": 85.7,
+    "compliant": true,
+    "landed": "₹49,06,640",
+    "per_unit": "₹98,133",
+    "delivery_days": 7,
+    "warranty_years": 1,
+    "rating": 3.9,
+    "checks": [
+     {
+      "name": "Approved vendor",
+      "state": "pass",
+      "detail": "On the approved list"
+     },
+     {
+      "name": "Vendor documents current",
+      "state": "pass",
+      "detail": "Valid until 31 Mar 2027"
+     },
+     {
+      "name": "RAM",
+      "state": "pass",
+      "detail": "16 GB (need 16)"
+     },
+     {
+      "name": "Warranty",
+      "state": "pass",
+      "detail": "1 yr; extension to 3 yr is added to the price"
+     },
+     {
+      "name": "Delivery by need date",
+      "state": "pass",
+      "detail": "About 05 Jan (need by 25 Jan)"
+     },
+     {
+      "name": "Quote still valid",
+      "state": "pass",
+      "detail": "Until 31 Jan 2027"
+     }
+    ],
+    "steps": [
+     "Quoted total: ₹46,61,000",
+     "+ ₹2,40,000 to extend warranty to 3 years",
+     "+ ₹5,640 for payment terms at 12% a year"
+    ]
+   },
+   {
+    "vendor": "vertex",
+    "name": "Vertex Global Trading",
+    "rank": 4,
+    "score": 0.0,
+    "compliant": false,
+    "landed": "₹34,53,368",
+    "per_unit": "₹69,067",
+    "delivery_days": 30,
+    "warranty_years": 3,
+    "rating": 0.0,
+    "checks": [
+     {
+      "name": "Approved vendor",
+      "state": "fail",
+      "detail": "Not on the approved list"
+     },
+     {
+      "name": "Vendor documents current",
+      "state": "missing",
+      "detail": "No documents on file"
+     },
+     {
+      "name": "RAM",
+      "state": "fail",
+      "detail": "8 GB (need 16)"
+     },
+     {
+      "name": "Warranty",
+      "state": "pass",
+      "detail": "3 yr"
+     },
+     {
+      "name": "Delivery by need date",
+      "state": "fail",
+      "detail": "About 28 Jan (need by 25 Jan)"
+     },
+     {
+      "name": "Quote still valid",
+      "state": "missing",
+      "detail": "No validity date"
+     }
+    ],
+    "steps": [
+     "Quoted 50 × unit price: USD 34,500",
+     "× 84.0 INR/USD",
+     "+ 18% GST",
+     "+ ₹33,728 for payment terms at 12% a year"
+    ]
+   },
+   {
+    "vendor": "keystone",
+    "name": "Keystone Computers",
+    "rank": 5,
+    "score": 0.0,
+    "compliant": false,
+    "landed": "₹43,53,722",
+    "per_unit": "₹87,074",
+    "delivery_days": 21,
+    "warranty_years": 3,
+    "rating": 4.1,
+    "checks": [
+     {
+      "name": "Approved vendor",
+      "state": "pass",
+      "detail": "On the approved list"
+     },
+     {
+      "name": "Vendor documents current",
+      "state": "fail",
+      "detail": "Valid until 15 Dec 2026"
+     },
+     {
+      "name": "RAM",
+      "state": "pass",
+      "detail": "16 GB (need 16)"
+     },
+     {
+      "name": "Warranty",
+      "state": "pass",
+      "detail": "3 yr"
+     },
+     {
+      "name": "Delivery by need date",
+      "state": "pass",
+      "detail": "About 19 Jan (need by 25 Jan)"
+     },
+     {
+      "name": "Quote still valid",
+      "state": "pass",
+      "detail": "Until 10 Jan 2027"
+     }
+    ],
+    "steps": [
+     "Quoted 50 × unit price: ₹37,45,000",
+     "+ 18% GST",
+     "− ₹65,378 for payment terms at 12% a year"
+    ]
+   }
+  ]
+ }
+}

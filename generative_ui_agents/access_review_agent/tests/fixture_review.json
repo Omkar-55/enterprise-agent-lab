@@ -1,0 +1,378 @@
+{
+ "structuredContent": {
+  "campaign": "Q4 2026 finance systems access review",
+  "reviewer": "Neha Kapoor",
+  "due": "2027-01-08",
+  "decided": 0,
+  "total": 27,
+  "to_revoke": 0,
+  "open_conflicts": 5,
+  "certified": false,
+  "still_to_do": [
+   "27 access items still need a decision.",
+   "Unresolved conflict: Kiran Rao: ERP: Vendor master edit with ERP: AP invoice approval.",
+   "Unresolved conflict: Deepa Menon: ERP: GL journal posting with ERP: GL journal approval.",
+   "Unresolved conflict: Arvind Shetty: ERP: AP invoice entry with Treasury: Payment release.",
+   "Unresolved conflict: Rahul Verma: ERP: Vendor master edit with Payroll: Payroll run.",
+   "Unresolved conflict: Ishaan Gupta: ERP: AP invoice entry with Treasury: Payment release."
+  ],
+  "people": [
+   {
+    "id": "kiran",
+    "name": "Kiran Rao",
+    "role": "AP lead",
+    "status": "active",
+    "note": "",
+    "grants": [
+     {
+      "access": "erp_ap_clerk",
+      "label": "ERP: AP invoice entry",
+      "last_used": "2026-12-23",
+      "recommendation": "keep",
+      "why": "Part of the AP lead role, used 6 days ago.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "erp_ap_approve",
+      "label": "ERP: AP invoice approval",
+      "last_used": "2026-12-22",
+      "recommendation": "keep",
+      "why": "Part of the AP lead role. It conflicts with ERP: Vendor master edit, which should go.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "erp_vendor_edit",
+      "label": "ERP: Vendor master edit",
+      "last_used": "2026-11-30",
+      "recommendation": "revoke",
+      "why": "Conflicts with ERP: AP invoice approval (one person could add a vendor and approve its invoices), and the AP lead role doesn't need it.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "bi_viewer",
+      "label": "BI: Finance dashboards",
+      "last_used": "2026-12-26",
+      "recommendation": "keep",
+      "why": "Part of the AP lead role, used 3 days ago.",
+      "decision": "",
+      "control": ""
+     }
+    ]
+   },
+   {
+    "id": "deepa",
+    "name": "Deepa Menon",
+    "role": "GL accountant",
+    "status": "active",
+    "note": "",
+    "grants": [
+     {
+      "access": "erp_gl_post",
+      "label": "ERP: GL journal posting",
+      "last_used": "2026-12-24",
+      "recommendation": "keep",
+      "why": "Part of the GL accountant role. It conflicts with ERP: GL journal approval, which should go.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "erp_gl_approve",
+      "label": "ERP: GL journal approval",
+      "last_used": "2026-12-18",
+      "recommendation": "revoke",
+      "why": "Conflicts with ERP: GL journal posting (one person could post a journal and approve it), and the GL accountant role doesn't need it.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "bi_viewer",
+      "label": "BI: Finance dashboards",
+      "last_used": "2026-12-20",
+      "recommendation": "keep",
+      "why": "Part of the GL accountant role, used 9 days ago.",
+      "decision": "",
+      "control": ""
+     }
+    ]
+   },
+   {
+    "id": "sameer",
+    "name": "Sameer Joshi",
+    "role": "AP analyst",
+    "status": "left",
+    "note": "Left on 30 Nov 2026",
+    "grants": [
+     {
+      "access": "erp_ap_clerk",
+      "label": "ERP: AP invoice entry",
+      "last_used": "2026-11-28",
+      "recommendation": "revoke",
+      "why": "Sameer left on 30 Nov 2026.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "bi_viewer",
+      "label": "BI: Finance dashboards",
+      "last_used": "2026-11-27",
+      "recommendation": "revoke",
+      "why": "Sameer left on 30 Nov 2026.",
+      "decision": "",
+      "control": ""
+     }
+    ]
+   },
+   {
+    "id": "lata",
+    "name": "Lata Krishnan",
+    "role": "Payroll specialist",
+    "status": "moved",
+    "note": "Moved from Treasury on 1 Oct 2026",
+    "grants": [
+     {
+      "access": "payroll_run",
+      "label": "Payroll: Payroll run",
+      "last_used": "2026-12-26",
+      "recommendation": "keep",
+      "why": "Part of the Payroll specialist role, used 3 days ago.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "payroll_view",
+      "label": "Payroll: Payroll reports",
+      "last_used": "2026-12-26",
+      "recommendation": "keep",
+      "why": "Part of the Payroll specialist role, used 3 days ago.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "treasury_release",
+      "label": "Treasury: Payment release",
+      "last_used": "2026-09-28",
+      "recommendation": "revoke",
+      "why": "Not needed as Payroll specialist; left over from the old team (moved from Treasury on 1 Oct 2026).",
+      "decision": "",
+      "control": ""
+     }
+    ]
+   },
+   {
+    "id": "arvind",
+    "name": "Arvind Shetty",
+    "role": "Treasury analyst",
+    "status": "active",
+    "note": "",
+    "grants": [
+     {
+      "access": "treasury_release",
+      "label": "Treasury: Payment release",
+      "last_used": "2026-12-27",
+      "recommendation": "keep",
+      "why": "Part of the Treasury analyst role. It conflicts with ERP: AP invoice entry, which should go.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "erp_ap_clerk",
+      "label": "ERP: AP invoice entry",
+      "last_used": "2026-08-14",
+      "recommendation": "revoke",
+      "why": "Not used for 137 days (limit 90).",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "bi_viewer",
+      "label": "BI: Finance dashboards",
+      "last_used": "2026-12-27",
+      "recommendation": "keep",
+      "why": "Part of the Treasury analyst role, used 2 days ago.",
+      "decision": "",
+      "control": ""
+     }
+    ]
+   },
+   {
+    "id": "fatima",
+    "name": "Fatima Sheikh",
+    "role": "Controller",
+    "status": "active",
+    "note": "",
+    "grants": [
+     {
+      "access": "erp_gl_approve",
+      "label": "ERP: GL journal approval",
+      "last_used": "2026-12-24",
+      "recommendation": "keep",
+      "why": "Part of the Controller role, used 5 days ago.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "erp_ap_approve",
+      "label": "ERP: AP invoice approval",
+      "last_used": "2026-12-19",
+      "recommendation": "keep",
+      "why": "Part of the Controller role, used 10 days ago.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "payroll_view",
+      "label": "Payroll: Payroll reports",
+      "last_used": "2026-12-01",
+      "recommendation": "keep",
+      "why": "Part of the Controller role, used 28 days ago.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "bi_viewer",
+      "label": "BI: Finance dashboards",
+      "last_used": "2026-12-28",
+      "recommendation": "keep",
+      "why": "Part of the Controller role, used 1 day ago.",
+      "decision": "",
+      "control": ""
+     }
+    ]
+   },
+   {
+    "id": "rahul",
+    "name": "Rahul Verma",
+    "role": "Vendor master admin",
+    "status": "active",
+    "note": "",
+    "grants": [
+     {
+      "access": "erp_vendor_edit",
+      "label": "ERP: Vendor master edit",
+      "last_used": "2026-12-21",
+      "recommendation": "keep",
+      "why": "Part of the Vendor master admin role. It conflicts with Payroll: Payroll run, which should go.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "payroll_run",
+      "label": "Payroll: Payroll run",
+      "last_used": "never",
+      "recommendation": "revoke",
+      "why": "Never used since it was granted.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "bi_viewer",
+      "label": "BI: Finance dashboards",
+      "last_used": "2026-12-15",
+      "recommendation": "keep",
+      "why": "Part of the Vendor master admin role, used 14 days ago.",
+      "decision": "",
+      "control": ""
+     }
+    ]
+   },
+   {
+    "id": "ishaan",
+    "name": "Ishaan Gupta",
+    "role": "Subsidiary finance lead",
+    "status": "active",
+    "note": "Runs finance alone for the Kochi subsidiary",
+    "grants": [
+     {
+      "access": "erp_ap_clerk",
+      "label": "ERP: AP invoice entry",
+      "last_used": "2026-12-24",
+      "recommendation": "review",
+      "why": "Both sides of a conflict are part of the role: one person could enter an invoice and release its payment.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "treasury_release",
+      "label": "Treasury: Payment release",
+      "last_used": "2026-12-24",
+      "recommendation": "review",
+      "why": "Both sides of a conflict are part of the role: one person could enter an invoice and release its payment.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "bi_viewer",
+      "label": "BI: Finance dashboards",
+      "last_used": "2026-12-10",
+      "recommendation": "keep",
+      "why": "Part of the Subsidiary finance lead role, used 19 days ago.",
+      "decision": "",
+      "control": ""
+     }
+    ]
+   },
+   {
+    "id": "meghna",
+    "name": "Meghna Das",
+    "role": "AP analyst",
+    "status": "active",
+    "note": "",
+    "grants": [
+     {
+      "access": "erp_ap_clerk",
+      "label": "ERP: AP invoice entry",
+      "last_used": "2026-12-24",
+      "recommendation": "keep",
+      "why": "Part of the AP analyst role, used 5 days ago.",
+      "decision": "",
+      "control": ""
+     },
+     {
+      "access": "bi_viewer",
+      "label": "BI: Finance dashboards",
+      "last_used": "2026-07-02",
+      "recommendation": "revoke",
+      "why": "Not used for 180 days (limit 90).",
+      "decision": "",
+      "control": ""
+     }
+    ]
+   }
+  ],
+  "conflicts": [
+   {
+    "person": "Kiran Rao",
+    "pair": "ERP: Vendor master edit + ERP: AP invoice approval",
+    "risk": "One person could add a vendor and approve its invoices",
+    "state": "open"
+   },
+   {
+    "person": "Deepa Menon",
+    "pair": "ERP: GL journal posting + ERP: GL journal approval",
+    "risk": "One person could post a journal and approve it",
+    "state": "open"
+   },
+   {
+    "person": "Arvind Shetty",
+    "pair": "ERP: AP invoice entry + Treasury: Payment release",
+    "risk": "One person could enter an invoice and release its payment",
+    "state": "open"
+   },
+   {
+    "person": "Rahul Verma",
+    "pair": "ERP: Vendor master edit + Payroll: Payroll run",
+    "risk": "One person could change bank details and run the payroll that pays them",
+    "state": "open"
+   },
+   {
+    "person": "Ishaan Gupta",
+    "pair": "ERP: AP invoice entry + Treasury: Payment release",
+    "risk": "One person could enter an invoice and release its payment",
+    "state": "open"
+   }
+  ]
+ }
+}

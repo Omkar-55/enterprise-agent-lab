@@ -14,6 +14,10 @@ Short on time? Open these three first. Each shows a different side of generative
 
 Every demo folder has a screenshot at the top of its README, taken from the running app. These three also have a short GIF of the demo in use.
 
+## Use as MCP servers
+
+Two demos also ship as MCP servers with an interactive MCP Apps view, so you can add them to an MCP client on your own laptop: [Procurement quote comparison](./procurement_quote_agent#use-it-from-an-mcp-client) (`quote-desk`) and [Access review](./access_review_agent#use-it-from-an-mcp-client) (`access-review`). Each README has the config to paste. [MCP Apps vs A2UI](./mcp_apps_vs_a2ui) shows the same idea side by side with A2UI.
+
 ## Evals
 
 Eight demos carry a scenario eval you can run with no key, all at once:
@@ -103,7 +107,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 163 Python tests across the twenty demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all twenty servers started and answered real HTTP requests.
+- **Tested in a sandbox:** 167 Python tests across the twenty demos (mock mode plus scripted fake models for the LLM paths), 16 browser tests in jsdom (A2UI renderer and three MCP App views) (`cd a2ui_kit/web && npm install && npm test`), all twenty servers started and answered real HTTP requests.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

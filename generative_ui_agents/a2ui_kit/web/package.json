@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "description": "Renderer tests only. The demos themselves need no npm install.",
-  "scripts": { "test": "node --test tests/*.test.mjs ../../mcp_apps_vs_a2ui/tests/*.test.mjs" },
+  "scripts": { "test": "node --test tests/*.test.mjs ../../mcp_apps_vs_a2ui/tests/*.test.mjs ../../procurement_quote_agent/tests/*.test.mjs ../../access_review_agent/tests/*.test.mjs" },
   "devDependencies": { "jsdom": "^31.3.0" }
 }

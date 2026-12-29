@@ -1,0 +1,113 @@
+<!doctype html>
+<!--
+  MCP App view for the access-review server (served as ui://access-review/review).
+  The host shows it in a sandboxed iframe and talks JSON-RPC 2.0 over postMessage:
+  ui/initialize -> ui/notifications/initialized -> tool-result; every button is a
+  tools/call (decide_access, accept_recommendations, certify). No external scripts.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2933; background: #fff; }
+  .wrap { padding: 14px 16px; } h2 { margin: 0; font-size: 17px; } .sub { color: #616e7c; font-size: 12px; margin: 2px 0 8px; }
+  .kpis { display: flex; gap: 8px; margin: 8px 0; } .kpi { border: 1px solid #e4e7eb; border-radius: 8px; padding: 6px 10px; }
+  .kpi b { display: block; font-size: 18px; } .kpi span { color: #616e7c; font-size: 12px; }
+  .todo { color: #8a3b00; font-size: 13px; margin: 6px 0; }
+  .person { border: 1px solid #e4e7eb; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+  .grant { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 6px 0; border-top: 1px dashed #e4e7eb; }
+  .why { grid-column: 1 / -1; color: #616e7c; font-size: 12px; }
+  .tag { font-size: 12px; border-radius: 4px; padding: 1px 6px; background: #f0f4f8; white-space: nowrap; }
+  .tag.revoke { background: #fde8e8; color: #9b1c1c; } .tag.keep { background: #e6f6ec; color: #1d6b37; } .tag.review { background: #fff3c4; color: #8a5a00; }
+  .btns { grid-column: 1 / -1; text-align: right; }
+  button { font: 600 12px system-ui, sans-serif; border-radius: 6px; padding: 5px 10px; cursor: pointer; margin-left: 4px;
+           background: #fff; color: #2457d6; border: 1px solid #2457d6; }
+  button.primary { background: #2457d6; color: #fff; } .msg { font-size: 13px; margin: 8px 0; } .msg.err { color: #b3261e; } .msg.ok { color: #1d6b37; }
+  pre { white-space: pre-wrap; background: #f5f7fa; padding: 8px; border-radius: 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="sub">Waiting for the host…</p></div>
+<script>
+(() => {
+  let nextId = 1;
+  const pending = new Map();
+  const send = (msg) => window.parent.postMessage({ jsonrpc: "2.0", ...msg }, "*");
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = nextId++; pending.set(id, { resolve, reject }); send({ id, method, params });
+  });
+  const notify = (method, params) => send({ method, params });
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const resize = () => notify("ui/notifications/size-changed", { width: document.body.scrollWidth, height: document.body.scrollHeight });
+
+  window.addEventListener("message", (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data || {};
+    if (m.id !== undefined && pending.has(m.id)) {
+      const p = pending.get(m.id); pending.delete(m.id);
+      m.error ? p.reject(new Error(m.error.message)) : p.resolve(m.result);
+    } else if (m.method === "ui/notifications/tool-result") {
+      render(m.params.structuredContent);
+    }
+  });
+
+  const LABEL = { keep: "Keep", revoke: "Revoke", keep_with_control: "Keep with control" };
+  let message = { text: "", err: false }, cert = null;
+
+  function render(r) {
+    if (!r || !r.people) return;
+    document.getElementById("app").innerHTML = `
+      <h2>${esc(r.campaign)}</h2>
+      <div class="sub">Reviewer ${esc(r.reviewer)} · due ${esc(r.due)}${r.certified ? " · certified" : ""}</div>
+      <div class="kpis"><div class="kpi"><b>${r.decided} of ${r.total}</b><span>Decided</span></div>
+        <div class="kpi"><b>${r.to_revoke}</b><span>To revoke</span></div>
+        <div class="kpi"><b>${r.open_conflicts}</b><span>Open conflicts</span></div></div>
+      ${r.still_to_do.length ? `<div class="todo">${r.still_to_do.slice(0, 3).map(esc).join("<br>")}</div>` : ""}
+      <div class="msg ${message.err ? "err" : "ok"}" id="msg">${esc(message.text)}</div>
+      ${r.certified ? "" : `<div><button id="accept">Accept recommendations</button><button class="primary" id="certify">Certify review</button></div>`}
+      ${cert ? `<pre id="cert">${esc(cert.summary)}\n\n${cert.tickets.map(esc).join("\n")}</pre>` : ""}
+      ${r.people.map((p) => `<div class="person"><b>${esc(p.name)}</b> · ${esc(p.role)} · ${esc(p.status)}
+        <div class="sub">${esc(p.note)}</div>
+        ${p.grants.map((g) => `<div class="grant"><span>${esc(g.label)} <span class="sub">· last used ${esc(g.last_used)}</span></span>
+          <span class="tag ${g.decision ? (g.decision === "revoke" ? "revoke" : "keep") : g.recommendation}">${g.decision ? esc(LABEL[g.decision]) : "Suggest " + esc(g.recommendation)}</span>
+          <div class="why">${esc(g.why)}${g.control ? " Control: " + esc(g.control) : ""}</div>
+          ${r.certified ? "" : `<div class="btns">${Object.keys(LABEL).map((d) => `<button data-p="${p.id}" data-a="${g.access}" data-d="${d}">${LABEL[d]}</button>`).join("")}</div>`}
+        </div>`).join("")}</div>`).join("")}`;
+    document.querySelectorAll("button[data-d]").forEach((b) => b.addEventListener("click", () =>
+      call("decide_access", { person: b.dataset.p, access: b.dataset.a, decision: b.dataset.d })));
+    document.getElementById("accept")?.addEventListener("click", () => call("accept_recommendations", {}));
+    document.getElementById("certify")?.addEventListener("click", certify);
+    resize();
+  }
+
+  async function call(name, args) {
+    try {
+      const res = await request("tools/call", { name, arguments: args });
+      if (res.isError) throw new Error(res.content?.[0]?.text || "Tool failed");
+      message = { text: res.structuredContent.message, err: !res.structuredContent.ok };
+      render(res.structuredContent.review);
+    } catch (err) { message = { text: err.message.replace(/^Error executing tool \w+: /, ""), err: true }; refresh(); }
+  }
+
+  async function certify() {
+    try {
+      const res = await request("tools/call", { name: "certify", arguments: {} });
+      if (res.isError) throw new Error(res.content?.[0]?.text || "Tool failed");
+      const c = res.structuredContent;
+      if (c.ok) { cert = c; message = { text: "Certified. Tickets and summary are drafts; nothing is sent.", err: false }; }
+      else message = { text: "Not yet: " + c.problems.join(" "), err: true };
+    } catch (err) { message = { text: err.message, err: true }; }
+    refresh();
+  }
+
+  async function refresh() {
+    const res = await request("tools/call", { name: "get_review", arguments: {} });
+    render(res.structuredContent);
+  }
+
+  request("ui/initialize", { protocolVersion: "2026-01-26", appCapabilities: {}, clientInfo: { name: "access-review-view", version: "1.0.0" } })
+    .then(() => notify("ui/notifications/initialized", {}));
+})();
+</script>
+</body>
+</html>
