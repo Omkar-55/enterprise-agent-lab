@@ -1,0 +1,59 @@
+{
+ "flight_01": {
+  "hud": {
+   "irradiance_w_m2": 820,
+   "wind_m_s": 3,
+   "height_m": 30,
+   "scale_min_c": 15,
+   "scale_max_c": 75
+  },
+  "anomalies": {
+   "A07": {
+    "kind": "hot_cell",
+    "note": "One cell near the top of the panel is bright yellow."
+   },
+   "A24": {
+    "kind": "string_offline",
+    "note": "Two neighbouring panels are evenly warmer than the row."
+   },
+   "B15": {
+    "kind": "bypass_diode",
+    "note": "The right third of the panel is evenly warmer."
+   }
+  }
+ },
+ "flight_02": {
+  "hud": {
+   "irradiance_w_m2": 820,
+   "wind_m_s": 3,
+   "height_m": 30,
+   "scale_min_c": 15,
+   "scale_max_c": 75
+  },
+  "anomalies": {
+   "A30": {
+    "kind": "soiling_or_shadow",
+    "note": "A warm band on the left side of the panel."
+   },
+   "B03": {
+    "kind": "hot_cell",
+    "note": "A single hot cell in the lower half."
+   }
+  }
+ },
+ "flight_03": {
+  "hud": {
+   "irradiance_w_m2": 520,
+   "wind_m_s": 3,
+   "height_m": 30,
+   "scale_min_c": 15,
+   "scale_max_c": 75
+  },
+  "anomalies": {
+   "A12": {
+    "kind": "hot_cell",
+    "note": "One hot cell in the middle of the panel."
+   }
+  }
+ }
+}

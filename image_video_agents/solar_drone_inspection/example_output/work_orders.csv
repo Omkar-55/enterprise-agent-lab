@@ -1,0 +1,7 @@
+status,site,flight,panels,finding,delta_c,severity,action,review
+"draft, not sent",Block 4 (synthetic),flight_01,A07,Hot cell,21.7,urgent,Inspect the cell for cracks or shading; replace the module if the hot spot persists,confirmed
+"draft, not sent",Block 4 (synthetic),flight_01,A24 A25,String offline,5.4,medium,"Check the string fuse, connectors and the inverter input for this string",confirmed
+"draft, not sent",Block 4 (synthetic),flight_01,B15,Bypass diode,9.2,medium,Check the junction box and bypass diodes,confirmed
+"draft, not sent",Block 4 (synthetic),flight_02,A30,Bypass diode,10.0,high,Check the junction box and bypass diodes,Model sees soiling or shadow; the temperature pattern says bypass diode
+"draft, not sent",Block 4 (synthetic),flight_02,B03,Hot cell,12.0,high,Inspect the cell for cracks or shading; replace the module if the hot spot persists,confirmed
+"draft, not sent",Block 4 (synthetic),flight_03,A12,Hot cell,14.8,high,Inspect the cell for cracks or shading; replace the module if the hot spot persists,Provisional: irradiance under the minimum

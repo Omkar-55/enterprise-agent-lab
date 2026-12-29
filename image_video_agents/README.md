@@ -39,6 +39,7 @@ Every eval found real bugs on its first run, and each is fixed and noted in that
 | [🦺 Site safety check](site_safety_video/) | Camera footage sees PPE lapses and forklift near misses that nobody reviews | CLEAR / COACHING / INCIDENT per clip: zones per camera, people tracked frame to frame, hi-vis cross-checked on pixels, one-frame misreads dropped, near misses from the first frame, heads pixelated in every snapshot | ~$0.025 per minute of footage |
 | [🧾 Packaging artwork proofing](packaging_artwork_proofing/) | Packs go to print with an allergen not in bold, a barcode that won't scan, or an edit nobody asked for | APPROVE / RETURN_TO_DESIGN per proof: word diff vs the copy deck, allergen emphasis, net quantity form and measured height, veg mark, EAN-13, and a pixel diff vs the last approved artwork that catches unrequested changes; marked-up proofs | ~$0.001 per proof |
 | [🏭 Packing-line downtime](line_downtime_agent/) | Plants know the shift's output but not why it fell short; minor stops never get logged | Counts cartons at the photo-eye on every frame, finds each stop, decides jam / starved / breakdown / planned / short stop from belt motion, stack light and stuck cartons; the model reads the HMI and fault code, and disagreements go to review. OEE, slow running, ticket drafts | ~$0.0007 per stop |
+| [☀️ Solar thermal inspection](solar_drone_inspection/) | Thermal drone video of a solar farm takes hours to review, and flights in weak sun give false comfort | Stitches the flight into one temperature map (median per point removes glare), finds each panel by row and position, flags hot cells, failed bypass diodes and offline panels or strings against neighbours; the model reads the HUD irradiance and gives a second opinion per finding | ~$0.0003 per finding |
 
 ## Shared pattern
 
@@ -104,6 +105,9 @@ python -m proof_agent samples/artwork/proof_A.png samples/artwork/proof_B.png sa
 
 cd ../line_downtime_agent && pip install -r requirements.txt
 python -m line_agent samples/clips/line3_cam_A.mp4 samples/clips/line3_cam_B.mp4 samples/clips/line3_cam_C.mp4 --mock --truth samples/ground_truth.json
+
+cd ../solar_drone_inspection && pip install -r requirements.txt
+python -m pv_agent samples/flights/flight_01.mp4 samples/flights/flight_02.mp4 samples/flights/flight_03.mp4 --mock --truth samples/ground_truth.json
 ```
 
 Needs Python 3.10+ and `ffmpeg` (for the video agents). For live runs, put `DEEPSEEK_API_KEY` (or `OPENROUTER_API_KEY`) in each demo's `.env`.

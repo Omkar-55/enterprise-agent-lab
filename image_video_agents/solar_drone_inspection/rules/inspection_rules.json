@@ -1,0 +1,17 @@
+{
+  "site": "Block 4 (synthetic)",
+  "palette_range_c": [15, 75],
+  "hud_height_px": 40,
+  "min_irradiance_w_m2": 600,
+  "panel_min_above_ground_c": 8,
+  "neighbour_window": 4,
+  "cells": [6, 10],
+  "thresholds_c": {"offline_panel": 4.0, "diode_third": 4.0, "hot_cell": 8.0},
+  "severity_c": {"urgent": 20, "high": 10},
+  "actions": {
+    "hot_cell": "Inspect the cell for cracks or shading; replace the module if the hot spot persists",
+    "bypass_diode": "Check the junction box and bypass diodes",
+    "panel_offline": "Check connectors and the string fuse for this module",
+    "string_offline": "Check the string fuse, connectors and the inverter input for this string"
+  }
+}

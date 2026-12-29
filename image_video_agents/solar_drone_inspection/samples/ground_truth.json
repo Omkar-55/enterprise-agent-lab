@@ -1,0 +1,55 @@
+{
+ "flight_01": {
+  "panels_per_row": 36,
+  "irradiance": 820,
+  "faults": [
+   {
+    "panel": "A07",
+    "type": "hot_cell",
+    "dt": 22
+   },
+   {
+    "panel": "B15",
+    "type": "diode",
+    "dt": 9
+   },
+   {
+    "panel": "A24",
+    "type": "offline",
+    "dt": 6
+   },
+   {
+    "panel": "A25",
+    "type": "offline",
+    "dt": 6
+   }
+  ]
+ },
+ "flight_02": {
+  "panels_per_row": 36,
+  "irradiance": 820,
+  "faults": [
+   {
+    "panel": "B03",
+    "type": "hot_cell",
+    "dt": 12
+   },
+   {
+    "panel": "A30",
+    "type": "diode",
+    "dt": 10
+   }
+  ]
+ },
+ "flight_03": {
+  "panels_per_row": 20,
+  "irradiance": 520,
+  "faults": [
+   {
+    "panel": "A12",
+    "type": "hot_cell",
+    "dt": 15
+   }
+  ]
+ }
+}
