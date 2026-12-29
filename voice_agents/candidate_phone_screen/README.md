@@ -39,8 +39,8 @@ pip install -r requirements.txt
 
 AGENT_MODE=mock uvicorn server:app --port 8008   # http://localhost:8008 in Chrome or Edge; you play the candidate
 python cli.py --mock --candidate C-302           # terminal version
-python evals/run_evals.py                        # 12 scripted calls + the same-questions check
-pytest -q                                        # 24 tests
+python evals/run_evals.py                        # 21 scripted calls + the same-questions check
+pytest -q                                        # 25 tests
 ```
 
 For an LLM: `cp .env.example .env` and set `OPENROUTER_API_KEY` or `DEEPSEEK_API_KEY`. **The LLM brain has not been run on a live model yet**; its tool loop is tested against a fake client, and the fairness guard is tested against a brain that deliberately asks a protected question.
@@ -61,7 +61,15 @@ For an LLM: `cp .env.example .env` and set `OPENROUTER_API_KEY` or `DEEPSEEK_API
 | Night-shift knockout, busy, wrong number | Correct status; the wrong person hears nothing about the job |
 | Across all calls | Every candidate was asked the same questions in the same order for their role |
 
-Offline: 13/13.
+Harder calls, added after the first ten demos shipped:
+
+| Group | Calls | Offline |
+|---|---|---|
+| Interruptions | correcting the licence answer ("no... actually yes"), asking the shift timings before answering, "sorry, can you repeat that?" | 3/3 |
+| Mishearing | "twenty two" for age (and not stored), "one year two months" of experience, "Kanada and Hindi" with "white field" for the area | 3/3 |
+| Angry candidates | "just give me the job", insulting the bot, "waste of my time" (recorded as withdrew) | 3/3 |
+
+Offline: 22/22 (core 13/13 with the same-questions check). The first run of the harder calls passed 7 of 9: "one year two months" was read as 12 months, and "Kanada" (a common speech-to-text spelling) was missed as a language. Both are fixed.
 
 ## PM notes
 

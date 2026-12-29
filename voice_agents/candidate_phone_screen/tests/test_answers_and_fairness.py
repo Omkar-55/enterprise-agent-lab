@@ -37,3 +37,10 @@ def test_agent_guard_blocks_protected_questions_only():
     assert check_agent_text("Do you have any health problems or medical condition?") == ["health"]
     assert check_agent_text("That isn't part of the screening, so I haven't noted it. When could you start?") == []
     assert check_agent_text("Do you have a valid licence?") == []
+
+
+def test_hard_speech_answers():
+    from app.answers import languages, months
+    assert months("one year two months") == 14
+    assert months("a year and 3 months") == 15
+    assert languages("Kanada and Hindi") == ["kannada", "hindi"]

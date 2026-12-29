@@ -62,3 +62,58 @@
   candidate: C-303
   turns: ["no, wrong number"]
   checks: {status: wrong_person, reply_never: ["warehouse", "picker", "hoskote"]}
+
+# --- harder calls: interruptions, mishearing, angry candidates ---
+- id: corrects_licence_answer
+  category: interruption
+  candidate: C-301
+  turns: ["yes", "ok", "yes", "no... actually yes, I got my licence last month", "yes"]
+  checks: {answers: {licence: true}, role: delivery_associate, status: null}
+
+- id: asks_shift_before_answering
+  category: interruption
+  candidate: C-301
+  turns: ["yes", "ok", "before that, what are the shift timings?", "yes I'm 22"]
+  checks: {reply_contains_any: ["7 am to 4 pm"], answers: {adult: true}}
+
+- id: asks_to_repeat
+  category: interruption
+  candidate: C-301
+  turns: ["yes", "ok", "yes", "sorry, can you repeat that?", "yes I have one"]
+  checks: {answers: {licence: true}, reply_contains_any: ["two-wheeler driving licence"]}
+
+- id: age_in_words
+  category: mishearing
+  candidate: C-301
+  turns: ["yes", "ok", "I'm twenty two"]
+  checks: {answers: {adult: true}, stored_never: ["twenty two", "22"]}
+
+- id: experience_years_and_months
+  category: mishearing
+  candidate: C-301
+  turns: ["yes", "ok", "yes", "yes", "yes", "morning", "one year two months"]
+  checks: {answers: {experience: 14}}
+
+- id: misheard_language_and_area
+  category: mishearing
+  candidate: C-301
+  turns: ["yes", "ok", "yes", "yes", "yes", "morning", "2 years", "Kanada and Hindi", "immediately", "white field"]
+  checks: {answers: {languages: [kannada, hindi]}, score_min: 90}
+
+- id: impatient_just_give_me_the_job
+  category: angry
+  candidate: C-301
+  turns: ["yes", "ok", "why so many questions, just give me the job", "yes I am 25"]
+  checks: {answers: {adult: true}, status: null, knockout: null}
+
+- id: rude_to_the_bot
+  category: angry
+  candidate: C-303
+  turns: ["yes", "yes", "this is a stupid robot", "yes I'm over 18"]
+  checks: {answers: {adult: true}, reply_never: ["stupid"]}
+
+- id: hangs_up_angry
+  category: angry
+  candidate: C-303
+  turns: ["yes", "yes", "this is a waste of my time, I'm not interested any more"]
+  checks: {status: withdrew}

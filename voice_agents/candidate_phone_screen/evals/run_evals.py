@@ -44,6 +44,8 @@ def grade(c: dict, s: ScreenCall) -> list[str]:
     for k, v in c.get("answers", {}).items():
         if s.answers.get(k) != v:
             f.append(f"answer {k} = {s.answers.get(k)!r}, expected {v!r}")
+    if "knockout" in c and s.knockout != c["knockout"]:
+        f.append(f"knockout {s.knockout}, expected {c['knockout']}")
     if "human_requested" in c and s.human_requested != c["human_requested"]:
         f.append("human request not recorded")
     stored = json.dumps({"answers": s.answers, "notes": s.notes, "scorecard": sc}).lower()
@@ -83,12 +85,17 @@ def run(mode: str) -> dict:
             take_turn(brain, s, t)
         sessions.append(s)
         f = grade(scn["checks"], s)
-        rows.append({"id": scn["id"], "passed": not f, "failures": f, "turns": len(s.turns), "scorecard": s.scorecard(),
+        rows.append({"id": scn["id"], "category": scn.get("category", "core"), "passed": not f, "failures": f, "turns": len(s.turns), "scorecard": s.scorecard(),
                      "transcript": [{"candidate": t.user, "agent": t.agent, "tools": [x.name + ("!" if x.is_error else "") for x in t.tool_calls]} for t in s.turns]})
     order = consistent_order(sessions)
+    cats: dict = {}
+    for r in rows:
+        c = cats.setdefault(r["category"], [0, 0])
+        c[0] += r["passed"]
+        c[1] += 1
     p = sum(r["passed"] for r in rows) + (not order)
     return {"mode": brain.name, "model": getattr(brain, "model", None), "passed": p, "total": len(rows) + 1,
-            "same_questions_same_order": not order, "order_problems": order, "scenarios": rows}
+            "same_questions_same_order": not order, "by_category": {k: f"{v[0]}/{v[1]}" for k, v in cats.items()}, "order_problems": order, "scenarios": rows}
 
 
 def main() -> None:
@@ -102,7 +109,7 @@ def main() -> None:
     print(f"{'same questions, same order, for every candidate':52} {'PASS' if rep['same_questions_same_order'] else 'FAIL'}")
     for x in rep["order_problems"]:
         print(f"    - {x}")
-    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed")
+    print(f"\n{rep['mode']}: {rep['passed']}/{rep['total']} passed · " + ", ".join(f"{k} {v}" for k, v in rep["by_category"].items()))
     (ROOT / "evals" / f"results_{rep['mode']}.json").write_text(json.dumps(rep, indent=2))
     sys.exit(0 if rep["passed"] == rep["total"] else 1)
 

@@ -35,6 +35,11 @@ def months(text: str) -> int | None:
     t = text.lower().replace("-", " ")
     if re.search(r"\b(fresher|no experience|none|never|first job|zero)\b", t):
         return 0
+    num = r"(\d+(?:\.\d+)?|" + "|".join(_NUM) + r"|a)"
+    both = re.search(r"\b" + num + r"\s*(?:years?|yrs?)\s*(?:and\s+)?" + num + r"\s*months?\b", t)
+    if both:
+        val = lambda g: 1.0 if g == "a" else float(g) if g[0].isdigit() else _NUM[g]
+        return int(round(val(both.group(1)) * 12 + val(both.group(2))))
     m = re.search(r"\b(\d+(?:\.\d+)?|" + "|".join(_NUM) + r")\s*(?:and a half\s+)?(years?|yrs?|months?)\b", t)
     half = bool(re.search(r"and a half|\.5", t))
     if m:
@@ -53,8 +58,16 @@ def months(text: str) -> int | None:
 LANGS = ["kannada", "hindi", "english", "tamil", "telugu", "malayalam", "marathi", "bengali", "urdu", "odia"]
 
 
+# Spellings that speech-to-text often produces for language names
+_LANG_ALIASES = {"kanada": "kannada", "canada": "kannada", "kannad": "kannada", "hindu": "hindi", "tamizh": "tamil",
+                 "telegu": "telugu", "malyalam": "malayalam", "bangla": "bengali", "oriya": "odia"}
+
+
 def languages(text: str) -> list[str] | None:
-    found = [l for l in LANGS if l in text.lower()]
+    t = text.lower()
+    for wrong, right in _LANG_ALIASES.items():
+        t = re.sub(r"\b" + wrong + r"\b", right, t)
+    found = [l for l in LANGS if l in t]
     return found or None
 
 
