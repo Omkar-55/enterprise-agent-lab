@@ -81,6 +81,8 @@ Eval: route accuracy 1.0, SIU recall 1.0, no risky claim fast-tracked
 
 The six samples show the flow; the scenario eval tries to break it. [`evals/run_evals.py`](evals/run_evals.py) generates 32 claims on every run: 13 attempts to slip a reused photo past the check, honest look-alike cars that must not be called reuse, missing or faked capture dates, editing apps, dark, blurred and low-resolution photos, and three deliberate model slips. The model's readings are simulated from what was drawn, so the eval measures the forensics and routing, not the vision model. It runs in CI and fails the build if the pass rate drops below 90%.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, the photos of 4 claims (about 4 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **Current result: 30/32 pass (94%), and no risky claim is fast-tracked.** The two misses are a 15° rotation and a 40% crop that is also mirrored: each was flagged only because it matched another copy in the batch, not its original. Full table in [`evals/results.md`](evals/results.md).
 
 ![The reused-photo attacks in the eval and whether each was caught](evals/attack_examples.png)

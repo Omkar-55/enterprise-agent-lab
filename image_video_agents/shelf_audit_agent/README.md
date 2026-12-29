@@ -88,6 +88,8 @@ The saved readings include one deliberate model miscount, which the pixel signal
 
 `python evals/run_evals.py` draws 16 shelf photos in two sets. The model's reading is simulated from what was drawn, with deliberate slips; the pixel gap check runs for real. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune. Pass means the findings match exactly.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, 6 shelf photos (about 6 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **First run: dev 8/8 (100%), held-out 5/8 (62%).** The dev set found nothing to fix, so the code is unchanged and these are the scores.
 
 **Known misses (held-out).**

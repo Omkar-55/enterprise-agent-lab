@@ -84,6 +84,8 @@ Eval: decision accuracy 1.0, grade accuracy 1.0, no doubtful return auto-refunde
 
 [`evals/run_evals.py`](evals/run_evals.py) generates 28 returns on every run. Our catalog image comes back cropped, mirrored, recompressed, inside a screenshot of the product page, or cut out and pasted on a floor. Honest photos include some taken on a white table. Other cases cover return-window edges, reasons typed the way customers type them, a refund above the auto-refund limit, two photos where only the second shows the damage, photos that can't be used, and model slips. The model's readings are simulated, so the eval measures the photo checks and policy rules. It runs in CI and fails the build below 80%.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, the photos of 4 returns (about 4 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **Current result: 24/28 pass (86%), and no doubtful return is auto-refunded.** The misses:
 
 - **Cut-out on a floor:** our image with its background removed, pasted on a floor, changes both the structure and the colours, so the pixel check can't see it.

@@ -80,6 +80,8 @@ Eval: route accuracy 1.0, finding recall 1.0, no wrong numbers sent
 
 [`evals/run_evals.py`](evals/run_evals.py) generates 29 dashboards with new figures on every run and checks the route for each: clean screenshots scaled to 60% and 150% and saved as heavy JPEG, KPI drifts inside and outside tolerance, a typed-over label on each bar, axes cut at three heights, each region filtered out in turn, stale refreshes, format and unit bugs, and four model slips. The model's reading is simulated from what was drawn, so the eval measures the checks. It runs in CI and fails the build below 85%.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, 4 dashboard screenshots (about 4 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **Current result: 27/29 pass (93%).** One wrong screenshot would still be sent and one correct one is blocked:
 
 - A bar drawn 5% short is under the 8% height tolerance. The tolerance is there so scaled and compressed screenshots don't trip it; a per-template tolerance or a crop at full resolution would close the gap.

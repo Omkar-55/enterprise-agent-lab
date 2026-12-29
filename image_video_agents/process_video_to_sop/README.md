@@ -90,6 +90,8 @@ The saved response is deliberately imperfect (one invented "review" step, PII mi
 
 `python evals/run_evals.py` renders 9 fresh recordings of the same portal and runs the real pipeline on them, with no model call. Five script the model's PII flags the way models really slip, and a pixel check asks whether the account number is still readable in any published screenshot. Four test whether the key-frame sampler keeps every screen without sending a frame for every cursor wiggle. CI runs it after the tests and fails below 85%.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, 2 recordings as up to 16 key frames each (about 32 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **First run: 5/9.** It found three real problems:
 - When the page scrolled 60 px after the model flagged the account, the blur stayed where the number used to be. Five screenshots showed it.
 - When the model said "sensitive" without a box, that step was withheld but the next five steps on the same screen were published unblurred.

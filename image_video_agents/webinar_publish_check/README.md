@@ -58,6 +58,8 @@ pytest -q                              # tests
 python evals/run_evals.py              # scenario eval, dev and held-out sets (about a minute)
 ```
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, slides and pop-ups from 4 webinars (about 18 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 Sample run (mock mode):
 
 ```

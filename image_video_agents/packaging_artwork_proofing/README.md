@@ -83,6 +83,8 @@ Eval: decision accuracy 1.0, finding recall 1.0, nothing approved in error
 
 `python evals/run_evals.py` draws 17 proofs in two sets. The **held-out set was written and pushed together with the dev set before any tuning** and is never used to tune.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, 6 proofs (about 6 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **First run, before any fixes: dev 6/9 (67%), held-out 6/8 (75%).** Two dev misses were real:
 - A recoloured brand banner passed. The pixel diff only counted big per-pixel changes, and the banner's changed area overlapped the product name, an approved change, so it was credited to that. Now a second pass compares colours after averaging 8x8 blocks (so JPEG speckle doesn't count), and a change is credited to a field only if most of it sits inside that field.
 - When the model misread one barcode digit on a correct barcode, the proof was sent back as invalid. The bars are now scanned from the pixels; when the scan gives a valid code, it wins over the model's reading.

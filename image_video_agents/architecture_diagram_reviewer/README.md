@@ -79,6 +79,8 @@ Eval: precision 1.0, recall 1.0
 
 `python evals/run_evals.py` takes the reviewed design from the samples, makes one change to it per case (a bypass around the gateway, a second path to the LLM, a single load balancer), and checks that exactly the right risk appears. The model's part, transcribing a diagram into a graph, is assumed right here; this tests the rules. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, 4 drawn diagrams (about 4 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **First run, before any fixes: dev 7/8 (88%), held-out 6/8 (75%).** The dev miss was real: with a gateway and auth in the design, an extra arrow from the app straight to the loan API raised nothing, because the auth rule only asked whether any auth component existed. A new AUTH_BYPASS rule checks whether a user can reach a service without passing the gateway or auth.
 
 **Now: dev 8/8 (100%), held-out 6/8 (75%).**

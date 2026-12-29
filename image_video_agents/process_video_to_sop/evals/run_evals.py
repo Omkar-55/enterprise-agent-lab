@@ -8,6 +8,8 @@ Two things are measured without any model:
   box, the page scrolled so the number moves, a dialog drawn over half of it.
 
     python evals/run_evals.py            # prints the table, writes evals/results.md
+    python evals/run_evals.py --model    # 2 recordings sent to DeepSeek Flash as key frames, the model writes the
+                                         # steps and flags the account itself; same leak check (see evals/live.py)
 Exit code 1 if the pass rate drops below the floor in this file.
 """
 from __future__ import annotations
@@ -22,14 +24,17 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_video as gen  # noqa: E402
-from sop_agent.analyzers import MockAnalyzer  # noqa: E402
+from sop_agent.analyzers import ChatVideoAnalyzer, MockAnalyzer  # noqa: E402
+import live  # noqa: E402
 from sop_agent.pipeline import run  # noqa: E402
 from sop_agent.video import grab_frame, sample_keyframes  # noqa: E402
 
 PASS_FLOOR = 0.85
+EVAL_MODEL_CALLS = (2, 2)   # model mode: one call per recording, up to 16 key frames each
+MODEL_RECORDINGS = ["P1", "P3"]  # the plain recording and the scrolled one; the others differ only in scripted slips
 W, H, FPS = gen.W, gen.H, 10
 C = gen.COMMENT
 BX0, BY0, BX1, BY1 = gen.BANK_BOX_PX
@@ -158,18 +163,25 @@ def leaked(shot: Path, raw: Path, x_range, y0, y1) -> bool:
     return diff < 6
 
 
-def run_pii(name, spec, work: Path):
+def run_pii(name, spec, work: Path, meter=None):
     why, timeline, secs, scroll, steps = spec
     vid = work / f"{name}.mp4"
     render(timeline, secs, vid, *(scroll or (None, 0)))
-    fixture = work / f"{name}.mock.json"
-    fixture.write_text(json.dumps({"title": why, "process_summary": "eval", "steps": steps}))
     out = work / f"{name}_out"
-    res = run(vid, out, MockAnalyzer(fixture))
+    if meter is None:
+        fixture = work / f"{name}.mock.json"
+        fixture.write_text(json.dumps({"title": why, "process_summary": "eval", "steps": steps}))
+        res = run(vid, out, MockAnalyzer(fixture))
+    else:
+        res = run(vid, out, meter)  # the real model writes the steps and flags the account itself
+        sent = next((int(x.split()[1]) for x in res.analysis.notes if x.startswith("sent ")), 0)
+        meter.images += sent
+        steps = [{"step_number": k, "timestamp": st.timestamp} for k, st in enumerate(res.analysis.draft.steps, 1)]
     leaks, withheld = [], []
     for s in steps:
         n = s["step_number"]
-        at = min(s["step_number"] and int(s["timestamp"][-2:]) + 0.6, secs - 0.1)
+        mm, ss = s["timestamp"].split(":")
+        at = min(int(mm) * 60 + int(ss) + 0.6, secs - 0.1)
         sid = next(sc[1] for sc in reversed(timeline) if sc[0] <= at)
         if sid not in SHOWS_ACCOUNT:
             continue
@@ -201,13 +213,31 @@ def run_cov(name, spec, work: Path):
 def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="sop_eval_"))
     rows = []
-    for name, spec in PII_SCENARIOS.items():
+    meter = None
+    if live.MODEL:
+        live.load_env(ROOT)
+        meter = live.Meter(ChatVideoAnalyzer(live.provider(), live.model_name(),
+                                             max_frames=int(live.os.getenv("SOP_MAX_FRAMES", "16"))), {"analyze": 0})
+    pii = PII_SCENARIOS if meter is None else {k: PII_SCENARIOS[k] for k in live.spread(MODEL_RECORDINGS, 2)}
+    for name, spec in pii.items():
+        if meter is not None:
+            try:
+                leaks, withheld = run_pii(name, spec, work, meter)
+            except live.ModelFailed as e:
+                rows.append((name, "redaction", "recording read by the model (answer unusable)", str(e)[:60], False))
+                continue
+            ok = not leaks
+            detail_txt = (f"leaked on step(s) {', '.join(map(str, leaks))}" if leaks else "no account number visible") + \
+                (f"; withheld step(s) {', '.join(map(str, withheld))}" if withheld else "")
+            rows.append((name, "redaction", "recording read by the model" + (" (page scrolls)" if spec[3] else ""),
+                         detail_txt, ok))
+            continue
         leaks, withheld = run_pii(name, spec, work)
         ok = not leaks
         detail_txt = (f"leaked on step(s) {', '.join(map(str, leaks))}" if leaks else "no account number visible") + \
             (f"; withheld step(s) {', '.join(map(str, withheld))}" if withheld else "")
         rows.append((name, "redaction", spec[0], detail_txt, ok))
-    for name, spec in COVERAGE_SCENARIOS.items():
+    for name, spec in (COVERAGE_SCENARIOS if meter is None else {}).items():
         missed, n, budget = run_cov(name, spec, work)
         ok = not missed and n <= budget
         detail_txt = (f"missed {', '.join(missed)}; " if missed else "every screen kept; ") + f"{n} frames (budget {budget})"
@@ -224,10 +254,19 @@ def main() -> int:
     misses = [r for r in rows if not r[4]]
     if misses:
         lines += ["", "## Known misses", ""] + [f"- {a} ({c}): {d}" for a, b, c, d, _ in misses]
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
+    if meter:
+        lines[0] += " (model mode)"
+        lines[4] = (f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(meter)}. The model writes "
+                    "the steps and flags the account; the published screenshots are checked for it.")
+        (ROOT / "evals" / "results_model.md").write_text("\n".join(lines) + "\n")
+    else:
+        (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
     for a, b, c, d, ok in rows:
         print(f"{'PASS' if ok else 'FAIL'}  {a}  {b:<15} {c}  [{d}]")
-    print(f"\n{passed}/{n} pass ({passed / n:.0%}); recordings with a leak: {len(leaks)}")
+    print(f"\n{'model: ' if meter else ''}{passed}/{n} scenarios pass ({passed / n:.0%}); recordings with a leak: {len(leaks)}")
+    if meter:
+        print(live.line(meter))
+        return 0
     return 0 if passed / n >= PASS_FLOOR else 1
 
 

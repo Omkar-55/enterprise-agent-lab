@@ -80,6 +80,8 @@ Eval: verdict accuracy 1.0, incident recall 1.0, no false incidents, no missed n
 
 [`evals/run_evals.py`](evals/run_evals.py) renders 15 new clips on every run: a crowd of five, near misses that last one sampled frame or fall between two, a person walking just outside the lane, a forklift parked outside it, PPE lapses just under and over the 2-second rule, two people crossing paths, footage at half brightness, and model slips (a missed forklift, a hard-hat call that flickers, a wrong "no vest" in the dark). The model's readings are simulated from what was drawn plus those slips, so the eval measures sampling, zones, tracking, the pixel check and debouncing. It runs in CI and fails the build below 80%.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, 2 clips at one frame a second (about 40 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **Current result: 14/15 pass (93%).** The one miss is a person who darts across the lane in 0.6 s, between two frames sampled a second apart. Nothing in the frames shows it, so the fix is denser sampling near the lane (2 frames a second doubles the cost there) or an on-site detector. Full table in [`evals/results.md`](evals/results.md).
 
 The first version scored 11/15. The eval found three real gaps, now fixed:

@@ -6,6 +6,7 @@ at different heights, each region missing in turn, a stale refresh, a format bug
 The model's reading is simulated from what was drawn (plus the slips), so this measures the checks.
 
     python evals/run_evals.py            # prints the table, writes evals/results.md
+    python evals/run_evals.py --model    # 4 screenshots read by DeepSeek Flash instead of simulated (see evals/live.py)
 Exit code 1 if the pass rate drops below the floor in this file.
 """
 from __future__ import annotations
@@ -21,14 +22,17 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_dashboards as gen  # noqa: E402
 from dash_agent.qa import BLOCK, FIX, SEND, Dashboard, check, load_rules, load_source  # noqa: E402
 from dash_agent.pixels import bar_heights  # noqa: E402
 from dash_agent.schemas import DashboardReading  # noqa: E402
+from dash_agent.vision import ChatVision  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = 0.85
+EVAL_MODEL_CALLS = (4, 4)   # model mode, default sample
 PERIOD, OLD = "15-21 Dec 2026", "8-14 Dec 2026"
 REGIONS = ["North", "South", "East", "West"]
 
@@ -182,9 +186,22 @@ def main() -> int:
     t = rules["template"]
     order = [SEND, FIX, BLOCK]
     rows, paths = [], {}
-    for cid, group, why, exp, img, rd, src, prev in build(work):
+    cases = build(work)
+    meter = None
+    if live.MODEL:
+        live.load_env(ROOT)
+        keep = set(live.spread([c[0] for c in cases if c[1] != "model slips"], 4))
+        cases = [c for c in cases if c[0] in keep]
+        meter = live.Meter(ChatVision(live.provider(), live.model_name()), {"assess": 1})
+    for cid, group, why, exp, img, rd, src, prev in cases:
         paths[cid] = img
         d = Dashboard(cid, img.name, PERIOD, str(src), str(prev))
+        if meter is not None:
+            try:
+                rd = meter.assess(img, f"Dashboard {cid}.").assessment.model_dump()
+            except live.ModelFailed as e:
+                rows.append((cid, group, why + " (model answer unusable)", exp, "FAILED", False, str(e)[:60]))
+                continue
         heights = bar_heights(img, tuple(t["bar_rgb"]), t["rgb_tolerance"])
         f = check(d, DashboardReading.model_validate(rd), load_source(src), load_source(prev), rules, heights)
         got = max((x.route for x in f), key=order.index, default=SEND)
@@ -209,12 +226,21 @@ def main() -> int:
     if misses:
         lines += ["", "## Known misses", ""] + [f"- {c} ({w}): {g}, expected {e} ({code or 'no finding'})"
                                                  for c, _, w, e, g, ok, code in misses]
-    lines += ["", "![Some of the harder cases](hard_cases.png)"]
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
-    sheet(rows, paths)
+    if meter:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(meter)}")
+        (ROOT / "evals" / "results_model.md").write_text("\n".join(lines) + "\n")
+    else:
+        lines += ["", "![Some of the harder cases](hard_cases.png)"]
+        (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
+        sheet(rows, paths)
     for c, _, w, e, g, ok, code in rows:
         print(f"{'PASS' if ok else 'FAIL'}  {c}  {e:<5} {g:<5} {w}  {code}")
-    print(f"\n{passed}/{n} pass ({passed / n:.0%}); would-send-wrong {len(sent_wrong)}; false blocks {len(false_block)}")
+    print(f"\n{'model: ' if meter else ''}{passed}/{n} scenarios pass ({passed / n:.0%}); would-send-wrong {len(sent_wrong)}; "
+          f"false blocks {len(false_block)}")
+    if meter:
+        print(live.line(meter))
+        return 0
     return 0 if passed / n >= PASS_FLOOR else 1
 
 

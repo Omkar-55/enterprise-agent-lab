@@ -80,6 +80,8 @@ Eval: precision 1.0, recall 1.0
 
 [`evals/run_evals.py`](evals/run_evals.py) renders 20 ads on every run and samples key frames from the real video. Disclaimers are shown just under and over the time and size limits, in two parts, flashed for 0.3 s, and in low contrast. Banned claims come in capitals, without the hyphen, in the singular, and in other words. Return figures have a footnote missing or on a later screen, and some percentages are fees. There are also end cards, a 16:9 cut and a 32-second cut. The model's reading is simulated from what was drawn, so the eval measures the sampler and the rules. It runs in CI and fails the build below 80%.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, 2 ads as up to 16 frames in total (about 16 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **Current result: 19/20 pass (95%).** The miss is "Zero risk, steady growth". It means the same as "no risk", but it isn't on the banned list, so it passes. A word list only catches what compliance wrote down. The next step is having the model tag each claim's meaning (a risk promise, a return promise) and checking that against the list. Full table in [`evals/results.md`](evals/results.md).
 
 The first run passed 15 of 20 (with one scenario written wrong, since corrected). It found three real gaps, now fixed:

@@ -84,6 +84,8 @@ Eval: route accuracy 1.0, finding recall 1.0, nothing dispatched in error
 
 [`evals/run_evals.py`](evals/run_evals.py) generates 29 parcels on every run and checks them as one batch. They include typos, transposed digits and a letter O in tracking numbers, a three-way label swap, a tracking number that belongs to another parcel, names and pincodes written differently, and weights at the edge of tolerance. There are missing handling marks and an unserved pincode. Photos are taken in dim light, at 12° and 35°, slightly soft, with motion blur, with glare across the barcode or only on a corner, and with a smudge. The model's reading is simulated from what was printed, so the eval measures the rules and the pixel checks. It runs in CI and fails the build below 90%.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, 4 label photos (about 4 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **Current result: 28/29 pass (97%), and no bad label is cleared for pickup.** The one miss is a false hold. A label that says "Vik Pillai" for an order to Vikram Pillai is held as an address mismatch. Matching shortened names would also match Vikas, so a person checks it. Full table in [`evals/results.md`](evals/results.md).
 
 The first run passed 20 of 26 and found five real gaps, now fixed:

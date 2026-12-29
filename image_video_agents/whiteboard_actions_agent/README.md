@@ -86,6 +86,8 @@ Eval: 5/5 actions found, status, owner and due accuracy 1.0, unread note flagged
 
 `python evals/run_evals.py` runs 17 cases of what a model transcribes from action notes (owner and date as written) through the code that turns them into actions. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, 4 drawn whiteboards (about 4 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **First run, before any fixes: dev 5/9 (56%), held-out 5/8 (62%).** The dev misses were real gaps in how notes are written:
 - "Priya K" (first name and surname initial) wasn't matched to anyone, so the action had no owner.
 - "EOD Fri" and "next Mon" weren't read as dates.

@@ -80,6 +80,8 @@ Eval: verdict accuracy 1.0, no missed or extra findings
 
 `python evals/run_evals.py` builds 16 meter-replacement jobs (photos with EXIF time and GPS) in two sets. The model's reading of each photo is simulated from what was drawn; EXIF, the geofence, the time window, reuse hashing and sharpness run for real. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
 
+**Model mode.** `python evals/run_evals.py --model` sends a small sample, the photos of 2 jobs and their reference job (about 32 images), to DeepSeek Flash through the demo's own client and scores the answers with the same checks; unusable answers count as misses and one summary line gives the calls, images and cost. `EVAL_SAMPLE=N` or `--all` sends more, and results go to `evals/results_model.md`. It is tested against a local stand-in model (`../tools/test_model_mode.py`), not yet against the live one.
+
 **First run, before any fixes: dev 7/8 (88%), held-out 6/8 (75%).** The dev miss was real: a serial-plate photo copied from an earlier job and cropped by 7% on each side was not recognised as reused, because the whole-frame hash moved too far. Reuse now compares centre crops at six scales against the other photo.
 
 **Now: dev 8/8 (100%), held-out 6/8 (75%).**
