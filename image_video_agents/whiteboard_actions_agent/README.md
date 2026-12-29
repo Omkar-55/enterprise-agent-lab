@@ -82,6 +82,12 @@ Coverage (read / on the board): Went well 4/4, To improve 4/5, Actions 6/6
 Eval: 5/5 actions found, status, owner and due accuracy 1.0, unread note flagged
 ```
 
+## Scenario eval: harder notes
+
+`python evals/run_evals.py` runs 17 cases of what a model transcribes from action notes (owner and date as written) through the code that turns them into actions. The **held-out set was written and committed together with the dev set before any tuning** and is never used to tune.
+
+**First run, before any fixes: dev 5/9 (56%), held-out 5/8 (62%).** Full table: [`evals/results.md`](evals/results.md).
+
 ## PM notes
 
 ### Success metrics
