@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Field service dispatch agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Field service dispatch agent</h1>
+      <div class="sub">Plan the day's maintenance jobs across technicians by skill, travel and SLA, then re-plan when someone calls in sick or an emergency comes in, as an A2UI v1.0 surface.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Plan today">Plan today</button>
+          <button data-example="Ravi is off sick today">Ravi is off sick</button>
+          <button data-example="New P0 at 10:15: lift stuck at Prestige Tower, Hebbal, two people inside">P0: lift stuck, 10:15</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="Plan, someone's off, or a new job" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>
