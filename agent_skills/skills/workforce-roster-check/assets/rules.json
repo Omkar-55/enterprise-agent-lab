@@ -1,0 +1,43 @@
+{
+  "_note": "Configurable working-time rules. Defaults are typical policy values, not legal advice; set them to your jurisdiction's law and your agreements.",
+  "max_hours_per_day": 9,
+  "max_hours_per_week": 48,
+  "min_rest_between_shifts_hours": 11,
+  "max_consecutive_days": 6,
+  "overtime_multiplier": 2.0,
+  "coverage": [
+    {
+      "location": "BLR-DC1",
+      "shift": "morning",
+      "start": "06:00",
+      "end": "14:00",
+      "min_staff": 5,
+      "skills": {
+        "forklift": 2,
+        "first_aid": 1
+      }
+    },
+    {
+      "location": "BLR-DC1",
+      "shift": "evening",
+      "start": "14:00",
+      "end": "22:00",
+      "min_staff": 4,
+      "skills": {
+        "forklift": 2,
+        "first_aid": 1
+      }
+    },
+    {
+      "location": "BLR-DC1",
+      "shift": "night",
+      "start": "22:00",
+      "end": "06:00",
+      "min_staff": 2,
+      "skills": {
+        "forklift": 1,
+        "first_aid": 1
+      }
+    }
+  ]
+}

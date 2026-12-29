@@ -771,5 +771,48 @@
         "regex_a": true
       }
     ]
+  },
+  {
+    "id": "roster_compliance",
+    "skill": "workforce-roster-check",
+    "input_file": "examples/roster.csv",
+    "extra_files": [
+      "examples/staff.csv"
+    ],
+    "task": "Here is next week's roster for our Bangalore DC and the staff list. Rules: max 9 hours a day and 48 a week, 11 hours rest between shifts, at most 6 days in a row. Each morning needs 5 people (2 forklift, 1 first aider), evening 4 (2 forklift, 1 first aider), night 2 (1 forklift, 1 first aider). What's wrong with it?",
+    "graders": [
+      {
+        "type": "near",
+        "label": "Thursday morning has no first aider",
+        "a": "(?i)(2027-01-07|thursday|7 jan)",
+        "b": "(first.aid)",
+        "window": 250,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "Saturday evening short of forklift",
+        "a": "(?i)(2027-01-09|saturday|9 jan)",
+        "b": "(forklift)",
+        "window": 250,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "Joseph double shift / short rest",
+        "a": "(?i)(joseph|E05)",
+        "b": "(16|double|rest)",
+        "window": 250,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "Imran no weekly off",
+        "a": "(?i)(imran|E03)",
+        "b": "(7|seven|day off|consecutive|56)",
+        "window": 250,
+        "regex_a": true
+      }
+    ]
   }
 ]

@@ -805,3 +805,44 @@ def test_rn_lint():
     assert good["ready"] and not good["issues"]
     msgs = " ".join(i["issue"] for i in weak["issues"])
     assert not weak["ready"] and "#821" in msgs and "PAY-1182" in msgs and "TODO" in msgs
+
+
+# ---------- workforce roster check ----------
+wr = load("workforce-roster-check", "roster.py")
+WR_RULES = {"max_hours_per_day": 9, "max_hours_per_week": 48, "min_rest_between_shifts_hours": 11,
+            "max_consecutive_days": 6, "overtime_multiplier": 2.0, "coverage": []}
+WR_STAFF = [{"employee_id": "A", "name": "A", "skills": "forklift", "hourly_rate": "100"},
+            {"employee_id": "B", "name": "B", "skills": "", "hourly_rate": "100"}]
+
+
+def _sh(emp, d, s, e, loc="L"):
+    return {"employee_id": emp, "date": d, "shift": "x", "start": s, "end": e, "location": loc}
+
+
+def test_wr_night_shift_crosses_midnight_rest():
+    res = wr.check([_sh("A", "2027-01-04", "22:00", "06:00"), _sh("A", "2027-01-05", "14:00", "22:00")], WR_STAFF, WR_RULES)
+    assert [v["code"] for v in res["violations"]] == ["SHORT_REST"]  # 06:00 to 14:00 = 8 h
+
+
+def test_wr_overlap_and_daily_hours():
+    res = wr.check([_sh("A", "2027-01-04", "06:00", "14:00"), _sh("A", "2027-01-04", "13:00", "18:00")], WR_STAFF, WR_RULES)
+    assert {v["code"] for v in res["violations"]} == {"OVERLAP", "DAILY_HOURS"}
+
+
+def test_wr_coverage_skill_gap():
+    rules = dict(WR_RULES, coverage=[{"location": "L", "shift": "m", "start": "06:00", "end": "14:00", "min_staff": 2, "skills": {"forklift": 2}}])
+    res = wr.check([_sh("A", "2027-01-04", "06:00", "14:00"), _sh("B", "2027-01-04", "06:00", "14:00")], WR_STAFF, rules)
+    assert res["coverage_gaps"][0]["missing"] == ["1 with forklift, need 2"]
+
+
+def test_wr_partial_shift_does_not_count():
+    rules = dict(WR_RULES, coverage=[{"location": "L", "shift": "m", "start": "06:00", "end": "14:00", "min_staff": 1, "skills": {}}])
+    res = wr.check([_sh("B", "2027-01-04", "08:00", "14:00")], WR_STAFF, rules)
+    assert res["coverage_gaps"]
+
+
+def test_wr_example_story():
+    ex = SKILLS / "workforce-roster-check/examples"
+    res = wr.check(wr.read(ex / "roster.csv"), wr.read(ex / "staff.csv"), json.loads((SKILLS / "workforce-roster-check/assets/rules.json").read_text()))
+    assert {(g["date"], g["shift"]) for g in res["coverage_gaps"]} == {("2027-01-07", "morning"), ("2027-01-09", "evening")}
+    assert res["overtime_cost_total"] == 6240

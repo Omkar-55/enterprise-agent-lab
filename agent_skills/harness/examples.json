@@ -404,5 +404,16 @@
       "examples/notes_weak.md"
     ],
     "exit": 1
+  },
+  {
+    "id": "roster_week",
+    "skill": "workforce-roster-check",
+    "args": [
+      "scripts/roster.py",
+      "examples/roster.csv",
+      "--staff",
+      "examples/staff.csv"
+    ],
+    "exit": 1
   }
 ]
