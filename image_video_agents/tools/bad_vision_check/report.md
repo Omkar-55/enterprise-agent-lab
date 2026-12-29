@@ -2,6 +2,8 @@
 
 **Before this round: 28 of 68 checks held. Now: 61 of 68.** 7 known gaps remain, listed below.
 
+The before-fix figures come from runs in the build workspace before each fix; each check was committed together with its fixes, so the git history can't show them. They're recorded in [`first_run.json`](first_run.json).
+
 A fake vision model misbehaves on purpose and each demo's own code runs on what it says. A check holds when the wrong answer doesn't get through unseen: the item is held, flagged or sent to a person. Built with `python tools/bad_vision_check/check.py`; each demo's README has its own table and fixes.
 
 | Demo | Dark or blurred, called fine | Reads what isn't there | Obeys a note in the picture | Confidently wrong |

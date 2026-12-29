@@ -122,7 +122,7 @@ None of these demos has been run against a live model yet: the build sandbox can
 
 ## Tested with a model that misbehaves
 
-A fake vision model calls dark photos fine, invents text, obeys notes printed in the picture and is confidently wrong; each demo's own code runs on what it says. **28 of 68 checks held before the fixes, 61 do now**, and the seven that still get through are listed with what bounds the harm. `python tools/bad_vision_check/check.py` runs it (no key needed); [What the camera got wrong](WHAT_THE_CAMERA_GOT_WRONG.md) explains the shared causes, and [the report](tools/bad_vision_check/report.md) has the table.
+A fake vision model calls dark photos fine, invents text, obeys notes printed in the picture and is confidently wrong; each demo's own code runs on what it says. **28 of 68 checks held before the fixes, 61 do now**, and the seven that still get through are listed with what bounds the harm. The before-fix figures come from runs in the build workspace before each fix; each check was committed together with its fixes, so the git history can't show them. They're recorded in [`first_run.json`](tools/bad_vision_check/first_run.json). `python tools/bad_vision_check/check.py` runs it (no key needed); [What the camera got wrong](WHAT_THE_CAMERA_GOT_WRONG.md) explains the shared causes, and [the report](tools/bad_vision_check/report.md) has the table.
 
 ## Run the evals against the real model
 

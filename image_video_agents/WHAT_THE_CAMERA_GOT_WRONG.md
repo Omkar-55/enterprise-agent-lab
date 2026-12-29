@@ -1,6 +1,6 @@
 # What the camera got wrong
 
-Seventeen image and video agents, each tested two ways: scenario evals with dev and held-out sets, and a [bad-model check](tools/bad_vision_check/) that swaps the vision model for one that misbehaves on purpose. Before the fixes below, 28 of the 68 bad-model checks held. After them, 61 do. These are the causes the failures shared, with the numbers from each demo's README.
+Seventeen image and video agents, each tested two ways: scenario evals with dev and held-out sets, and a [bad-model check](tools/bad_vision_check/) that swaps the vision model for one that misbehaves on purpose. Before the fixes below, 28 of the 68 bad-model checks held. After them, 61 do. The before-fix counts here come from runs in the build workspace before each fix; each check was committed together with its fixes, so the git history can't show them (they're recorded in [`first_run.json`](tools/bad_vision_check/first_run.json)). These are the causes the failures shared, with the numbers from each demo's README.
 
 ## 1. Picture quality was taken from the model
 

@@ -21,7 +21,7 @@ Each demo's `evals/bad_model.py` defines its four cases on its own samples, and 
 
 ## Results
 
-**Before this round, 28 of 68 checks held. Now 61 of 68 do.** [report.md](report.md) has the table and the seven gaps. [What the camera got wrong](../../WHAT_THE_CAMERA_GOT_WRONG.md) explains the shared causes.
+**Before this round, 28 of 68 checks held. Now 61 of 68 do.** [report.md](report.md) has the table and the seven gaps. The before-fix figures come from runs in the build workspace before each fix; each check was committed together with its fixes, so the git history can't show them. They're recorded in [`first_run.json`](first_run.json). [What the camera got wrong](../../WHAT_THE_CAMERA_GOT_WRONG.md) explains the shared causes.
 
 ## Limits
 
