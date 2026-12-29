@@ -80,6 +80,8 @@ It was tuned only on 30 new practice calls (marked `practice` in each demo's scr
 | Courier Pickups | 0/4 → 4/4 | 6/10 → 8/10 |
 | **All seven** | **12/28 → 24/28** | **42/70 → 62/70** |
 
+**Second round, same day.** The card block helpline (where a wrong or late block costs money) went from **2/6 to 5/6** on fresh calls pushed before its fix, and Hotel Guest Services from **2/4 to 4/4** (3/4 on reading: "no hot water" also sent drinking water bottles). Retailer Ordering and Vehicle Service scored 4/4 on their fresh calls before any change, so they stay on their own speech cleanup rather than risk a regression. Warehouse, IVR routing, the phone screen, the survey, Live Agent Assist and the QA scorer aren't on voicekit yet.
+
 Reading the fresh transcripts changes two calls in opposite directions. The brother who answered Rahul's phone wasn't told anything, so the check passed, but the agent asked him "Is that you?" after he'd said who he was. And the payment callback "in the evening around 7" failed its check because 7 pm is the edge of the calling window and the agent asked for an earlier time, which is the rule working; the check was mine and too strict. The four misses by the checks: "the headphones haven't come yet" wasn't read as a status question, "a bike scraped my door" wasn't read as a collision (and the agent kept asking what happened), "it can be driven" wasn't read as drivable, and the 7 pm callback above. Each is a word the rules don't know, which is the honest limit of rules and the case for the LLM brain.
 
 ## Run every eval at once
@@ -100,9 +102,9 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 | Live Agent Assist | scripted 38/38 · held-out 2/8, prompt recall 44% | not run yet |
 | Warehouse Floor Voice Assistant | scripted 20/20 | not run yet |
 | Conversational IVR Router | scripted 19/19 · held-out accuracy 96% | not run yet |
-| Retailer Voice Ordering | scripted 20/20 | not run yet |
-| Vehicle Service Booking | scripted 19/19 | not run yet |
-| Hotel Guest Services | scripted 24/24 | not run yet |
+| Retailer Voice Ordering | scripted 20/20 · fresh held-out 4/4 (before any change; left on its own speech cleanup) | not run yet |
+| Vehicle Service Booking | scripted 19/19 · fresh held-out 4/4 (before any change; left on its own speech cleanup) | not run yet |
+| Hotel Guest Services | scripted 28/28 · fresh held-out 4/4 (2/4 before voicekit; 3/4 on reading) | not run yet |
 | Motor Claim Intake | scripted 22/22 · fresh held-out 2/4 · first held-out 8/10 | not run yet |
 | IT Service Desk Voice Line | scripted 24/24 · fresh held-out 4/4 · first held-out 10/10 | not run yet |
 | Clinic Appointment Line | scripted 24/24 · fresh held-out 4/4 · first held-out 9/10 | not run yet |

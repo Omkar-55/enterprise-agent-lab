@@ -9,6 +9,7 @@ import time
 
 from .data import H, HOTEL
 from .llm import detect_provider, load_config, make_client, to_openai_tools
+from .voicekit import prepare, turn_act
 from .session import GuestCall, ToolCall, Turn
 from .tools import TOOL_SCHEMAS, _ticket, run_tool
 
@@ -185,6 +186,7 @@ class MockBrain:
     name = "mock"
 
     def respond(self, s: GuestCall, text: str) -> tuple[str, list[ToolCall]]:
+        text = prepare(text)
         m, calls, low = s.memory, [], text.lower()
 
         def call(_tool, **args):
@@ -203,6 +205,10 @@ class MockBrain:
             return done("Please call 112 now. Tell me where you are in the resort and I'll send our staff straight away.")
 
         stage = m.get("stage")
+        if "abandon" in turn_act(text) and not re.search(r"\b(and|also|but)\b.{0,40}\b(send|bring|book|need|want)\b", low):
+            m["stage"] = None
+            m.pop("pending", None)
+            return done("No problem, I've left that. Anything else I can help with?")
         if stage == "surname":
             return self._verify(s, call, text, calls)
         if stage == "message":
@@ -255,6 +261,12 @@ class MockBrain:
         faults = [w for w in H["faults"]["urgent"] + H["faults"]["normal"] if re.search(rf"\b{re.escape(w)}\b", low)]
         if faults and re.search(r"\b(not|isn'?t|won'?t|doesn'?t|broken|stopped|leak\w*|no |problem|issue|spark\w*|smoke|smell|noise from)", low):
             res, _ = call("report_fault", description=text)
+            also = ""
+            if hk:      # two requests in one breath: don't drop the second
+                hres, _ = call("request_housekeeping", items=list(dict.fromkeys(hk)))
+                also = f" Housekeeping will also bring {' and '.join(dict.fromkeys(hk))} within {hres['sla_min']} minutes."
+                if res["priority"] != "urgent":
+                    return done(f"Sorry about that. Maintenance will be with you within {res['sla_min']} minutes.{also}")
             if res["priority"] == "urgent":
                 if res["offer_room_move"]:
                     m["stage"] = "move_offer"

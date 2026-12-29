@@ -101,6 +101,9 @@ def _number_run(m: re.Match) -> str:
     vals = [_num_words(g) for g in groups]
     if any(v is None for v in vals):
         return m.group(0)
+    # a clock time said as two numbers: "six thirty" -> 6:30, "seven fifteen" -> 7:15 (phone pairs like "twenty three forty five" stay digits)
+    if len(vals) == 2 and 1 <= vals[0] <= 12 and len(groups[0]) == 1 and groups[1][0] in list(_TENS) + list(_TEENS) and 10 <= vals[1] <= 59:
+        return f"{vals[0]}:{vals[1]:02d}"
     return "".join(str(v) for v in vals) if len(vals) > 1 else str(vals[0])
 
 
@@ -127,21 +130,36 @@ def spoken_numbers(text: str) -> str:
     return t
 
 
+_KINDS = [("number", r"\b\d[\d.:/-]*\b"), ("day", rf"\b(?:{_DAYS})\b"),
+          ("part", r"\b(?:subah|shaam|dopahar|morning|afternoon|evening|night)\b"), ("card", r"\b(?:credit|debit)\b"), ("place", r"\b(?:home|office)\b")]
+
+
+def _kind(token: str) -> str:
+    return next((k for k, p in _KINDS if re.fullmatch(p, token, flags=re.I)), "other")
+
+
 def apply_corrections(text: str) -> str:
-    """'born 1978, no sorry 1987' -> 'born 1987'; 'yesterday, no sorry, on Sunday' -> 'on Sunday'; 'subah, nahi nahi, shaam' -> 'shaam'."""
+    """'born 1978, no sorry 1987' -> 'born 1987'; 'yesterday, no sorry, on Sunday' -> 'on Sunday'; 'subah, nahi nahi, shaam' -> 'shaam'.
+    Only the corrected value is dropped (the last one of the same kind before the correction), so the rest of the sentence stays."""
+    text = re.sub(rf"\b(at|by|around|till|until)\s+({'|'.join(_UNITS)}|ten|eleven|twelve)\b",
+                  lambda m: f"{m.group(1)} {_UNITS.get(m.group(2).lower(), _TEENS.get(m.group(2).lower()))}", text, flags=re.I)
     for _ in range(3):
         m = re.search(_MARK, text, flags=re.I)
         if not m:
             break
-        before, after = text[: m.start()], re.sub(r"^[\s,]*(?:i mean|sorry|actually)\b[\s,]*", " ", text[m.end():], flags=re.I)
-        if not re.search(_VALUE, after[:40], flags=re.I):
+        before = text[: m.start()]
+        after = re.sub(r"^[\s,]*(?:i mean|sorry|actually)\b[\s,]*", " ", text[m.end():], flags=re.I)
+        new = re.search(_VALUE, after[:40], flags=re.I)
+        if not new:
             break
-        window = before[-45:]
-        vals = list(re.finditer(_VALUE, window, flags=re.I))
-        if not vals:
+        start = max(0, len(before) - 45)
+        vals = list(re.finditer(_VALUE, before[start:], flags=re.I))
+        same = [v for v in vals if _kind(v.group(0)) == _kind(new.group(0))] or vals
+        if not same:
             break
-        cut = len(before) - len(window) + vals[-1].start()
-        text = (text[:cut].rstrip(" ,") + " " + after.lstrip(" ,")).strip()
+        v = same[-1]
+        text = (before[: start + v.start()] + before[start + v.end():]).rstrip(" ,") + " " + after.lstrip(" ,")
+        text = re.sub(r"\s{2,}", " ", text).strip()
     return text
 
 
