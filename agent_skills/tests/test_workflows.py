@@ -69,6 +69,8 @@ def test_account_review_billing_comes_from_receivables(accounts):
     ("workflow_payment_run", WF / "weekly-payment-run" / "run_payment_run.py", ["--run-date", "2027-01-08"]),
     ("workflow_account_review", WF / "account-review" / "run_account_review.py", ["--as-of", "2026-12-29"]),
     ("workflow_launch_readiness", WF / "ai-launch-readiness" / "run_launch_readiness.py", []),
+    ("workflow_audit_readiness", WF / "audit-readiness" / "run_audit_readiness.py",
+     ["--start", "2026-07-01", "--end", "2026-12-31", "--as-of", "2027-01-15", "--fieldwork", "2027-02-01"]),
 ])
 def test_workflow_goldens(name, script, args):
     got = _run(script, *args)
@@ -104,3 +106,27 @@ def test_launch_readiness_goes_when_criteria_are_loosened(tmp_path):
     (d / "launch_criteria.json").write_text(json.dumps(crit))
     res = _run(WF / "ai-launch-readiness" / "run_launch_readiness.py", "--data", str(d))
     assert res["verdict"] == "go_with_conditions" and res["blockers"] == []
+
+
+AUDIT_ARGS = ["--start", "2026-07-01", "--end", "2026-12-31", "--as-of", "2027-01-15", "--fieldwork", "2027-02-01"]
+
+
+@pytest.fixture(scope="module")
+def audit():
+    return _run(WF / "audit-readiness" / "run_audit_readiness.py", *AUDIT_ARGS)
+
+
+def test_audit_population_gap_found(audit):
+    pop = [i for i in audit["fix_list"] if i["control"] == "population"]
+    assert len(pop) == 1 and "Neha Joshi" in pop[0]["issue"] and audit["leavers_in_window"] == 4
+
+
+def test_audit_merges_same_leaver_from_both_sources(audit):
+    li = [i for i in audit["fix_list"] if "li.wei" in i["issue"] and "aws" in i["issue"]]
+    assert len(li) == 1 and "removal log also" in li[0]["issue"]
+
+
+def test_audit_fix_by_dates_before_fieldwork_and_ordered(audit):
+    assert all(i["fix_by"] < audit["fieldwork"] for i in audit["fix_list"])
+    sev = [i["severity"] for i in audit["fix_list"]]
+    assert sev == sorted(sev, key=["high", "medium", "low"].index)

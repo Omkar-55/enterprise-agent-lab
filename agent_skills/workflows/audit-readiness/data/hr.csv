@@ -1,0 +1,12 @@
+user_id,name,status,termination_date,department,manager_id
+asha.menon,Asha Menon,active,,Finance,sanjay.k
+rohit.bansal,Rohit Bansal,active,,Finance,sanjay.k
+karan.shah,Karan Shah,active,,Engineering,leela.das
+divya.nair,Divya Nair,active,,Engineering,leela.das
+alex.chen,Alex Chen,terminated,2026-08-14,Engineering,leela.das
+maria.gomez,Maria Gomez,terminated,2026-10-31,Finance,sanjay.k
+li.wei,Li Wei,terminated,2026-12-11,Engineering,leela.das
+neha.joshi,Neha Joshi,terminated,2026-11-20,Finance,sanjay.k
+sanjay.k,Sanjay Kulkarni,active,,Finance,vivek.a
+leela.das,Leela Das,active,,Engineering,vivek.a
+vivek.a,Vivek Arora,active,,Leadership,

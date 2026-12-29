@@ -1,0 +1,246 @@
+{
+  "window": {
+    "start": "2026-07-01",
+    "end": "2026-12-31"
+  },
+  "as_of": "2027-01-15",
+  "fieldwork": "2027-02-01",
+  "days_to_fieldwork": 17,
+  "evidence_readiness_pct": 73.7,
+  "summary": {
+    "high": 16,
+    "medium": 2,
+    "low": 2
+  },
+  "leavers_in_window": 4,
+  "leavers_missing_from_offboarding_log": 1,
+  "by_control": {
+    "A1.2-BKP": {
+      "high": 1,
+      "medium": 0,
+      "low": 0
+    },
+    "CC6.1-MFA": {
+      "high": 1,
+      "medium": 0,
+      "low": 0
+    },
+    "CC6.2": {
+      "high": 4,
+      "medium": 0,
+      "low": 0
+    },
+    "CC6.3": {
+      "high": 2,
+      "medium": 1,
+      "low": 0
+    },
+    "CC7.2-VULN": {
+      "high": 2,
+      "medium": 1,
+      "low": 0
+    },
+    "deprovisioning": {
+      "high": 5,
+      "medium": 0,
+      "low": 0
+    },
+    "population": {
+      "high": 1,
+      "medium": 0,
+      "low": 0
+    },
+    "CC3.1-RSK": {
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "CC6.1": {
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    }
+  },
+  "fix_list": [
+    {
+      "severity": "high",
+      "control": "A1.2-BKP",
+      "source": "evidence check",
+      "issue": "no approver recorded (2026-Q3): restore_test_q3.pdf",
+      "fix": "fill the gap honestly or record an exception; never backdate",
+      "owner": "control owner",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "CC6.1-MFA",
+      "source": "evidence check",
+      "issue": "no evidence for this period (2026-09): MFA enforcement report, due 2026-10-15",
+      "fix": "fill the gap honestly or record an exception; never backdate",
+      "owner": "control owner",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "CC6.2",
+      "source": "access review",
+      "issue": "SELF_APPROVED rohit.bansal erp:journal_approve: access approved by the person who holds it",
+      "fix": "have the right approver confirm the access now, or remove it",
+      "owner": "IT access management",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "CC6.2",
+      "source": "access review",
+      "issue": "TERMINATED_ACTIVE li.wei aws:admin: Li Wei left on 2026-12-11; last login 2026-12-20, after leaving: treat as a possible security incident; the removal log also has no removal for it",
+      "fix": "remove the access now and keep the ticket as evidence",
+      "owner": "IT access management",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "CC6.2",
+      "source": "access review",
+      "issue": "TERMINATED_ACTIVE neha.joshi bank:view: Neha Joshi left on 2026-11-20; last login 2026-12-05, after leaving: treat as a possible security incident",
+      "fix": "remove the access now and keep the ticket as evidence",
+      "owner": "IT access management",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "CC6.2",
+      "source": "access review",
+      "issue": "TERMINATED_ACTIVE neha.joshi erp:vendor_create: Neha Joshi left on 2026-11-20",
+      "fix": "remove the access now and keep the ticket as evidence",
+      "owner": "IT access management",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "CC6.3",
+      "source": "access review",
+      "issue": "SOD_CONFLICT asha.menon erp:vendor_create + bank:release_payment: holds erp:vendor_create and bank:release_payment: a person can create a vendor and pay it",
+      "fix": "remove one role, document a compensating control, or approve a time-limited exception",
+      "owner": "control owner and finance",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "CC6.3",
+      "source": "access review",
+      "issue": "SOD_CONFLICT rohit.bansal erp:journal_post + erp:journal_approve: holds erp:journal_post and erp:journal_approve: a person can post and approve their own journal entries",
+      "fix": "remove one role, document a compensating control, or approve a time-limited exception",
+      "owner": "control owner and finance",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "CC7.2-VULN",
+      "source": "evidence check",
+      "issue": "approver is the control owner (segregation of duties) (2026-09): Sara Lim approved own evidence",
+      "fix": "fill the gap honestly or record an exception; never backdate",
+      "owner": "control owner",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "CC7.2-VULN",
+      "source": "evidence check",
+      "issue": "evidence not marked approved (2026-12): scan_dec.pdf",
+      "fix": "fill the gap honestly or record an exception; never backdate",
+      "owner": "control owner",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "deprovisioning",
+      "source": "evidence check",
+      "issue": "aws access never removed: neha.joshi left 2026-11-20",
+      "fix": "confirm in the system: if the access is still there, remove it now; record the removal date in the log",
+      "owner": "IT access management",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "deprovisioning",
+      "source": "evidence check",
+      "issue": "github access never removed: neha.joshi left 2026-11-20",
+      "fix": "confirm in the system: if the access is still there, remove it now; record the removal date in the log",
+      "owner": "IT access management",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "deprovisioning",
+      "source": "evidence check",
+      "issue": "github access removed 6 days after leaving (limit 1): maria.gomez left 2026-10-31, removed 2026-11-06",
+      "fix": "record a late-removal exception with the reason, and check activity in between",
+      "owner": "IT access management",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "deprovisioning",
+      "source": "evidence check",
+      "issue": "payroll access never removed: neha.joshi left 2026-11-20",
+      "fix": "confirm in the system: if the access is still there, remove it now; record the removal date in the log",
+      "owner": "IT access management",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "deprovisioning",
+      "source": "evidence check",
+      "issue": "sso access never removed: neha.joshi left 2026-11-20",
+      "fix": "confirm in the system: if the access is still there, remove it now; record the removal date in the log",
+      "owner": "IT access management",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "high",
+      "control": "population",
+      "source": "HR vs offboarding log",
+      "issue": "Neha Joshi left on 2026-11-20 but is not in the offboarding log, so the deprovisioning test would not cover them",
+      "fix": "add every HR leaver to the log and re-run the deprovisioning check on the full list",
+      "owner": "HR and IT",
+      "fix_by": "2027-01-19"
+    },
+    {
+      "severity": "medium",
+      "control": "CC6.3",
+      "source": "access review",
+      "issue": "SOD_CONFLICT karan.shah github:owner + aws:admin: holds github:owner and aws:admin: a person can change code and production with no second person",
+      "fix": "remove one role, document a compensating control, or approve a time-limited exception",
+      "owner": "control owner and finance",
+      "fix_by": "2027-01-23"
+    },
+    {
+      "severity": "medium",
+      "control": "CC7.2-VULN",
+      "source": "evidence check",
+      "issue": "collected 29 days after period end (grace 15) (2026-11): scan_nov.pdf",
+      "fix": "fill the gap honestly or record an exception; never backdate",
+      "owner": "control owner",
+      "fix_by": "2027-01-23"
+    },
+    {
+      "severity": "low",
+      "control": "CC3.1-RSK",
+      "source": "evidence check",
+      "issue": "evidence for a control not in the control set: risk_register.xlsx",
+      "fix": "fill the gap honestly or record an exception; never backdate",
+      "owner": "control owner",
+      "fix_by": "2027-01-30"
+    },
+    {
+      "severity": "low",
+      "control": "CC6.1",
+      "source": "access review",
+      "issue": "SERVICE_ACCOUNT svc-etl aws:admin: service account: needs a named owner and a key rotation date",
+      "fix": "name an owner, the reason for the access and a key rotation date",
+      "owner": "security",
+      "fix_by": "2027-01-30"
+    }
+  ]
+}

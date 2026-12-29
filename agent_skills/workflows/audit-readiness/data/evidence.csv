@@ -1,0 +1,20 @@
+control_id,period,collected_date,owner,approver,approved,file
+CC6.2-AR,2026-Q3,2026-10-08,Priya Nair,Daniel Okafor,yes,access_review_q3.xlsx
+CC6.2-AR,2026-Q4,2027-01-09,Priya Nair,Daniel Okafor,yes,access_review_q4.xlsx
+CC6.1-MFA,2026-07,2026-08-02,Ravi Menon,,,mfa_jul.pdf
+CC6.1-MFA,2026-08,2026-09-01,Ravi Menon,,,mfa_aug.pdf
+CC6.1-MFA,2026-10,2026-11-03,Ravi Menon,,,mfa_oct.pdf
+CC6.1-MFA,2026-11,2026-12-02,Ravi Menon,,,mfa_nov.pdf
+CC6.1-MFA,2026-12,2027-01-04,Ravi Menon,,,mfa_dec.pdf
+CC7.2-VULN,2026-07,2026-08-05,Sara Lim,Ravi Menon,yes,scan_jul.pdf
+CC7.2-VULN,2026-08,2026-09-04,Sara Lim,Ravi Menon,yes,scan_aug.pdf
+CC7.2-VULN,2026-09,2026-10-06,Sara Lim,Sara Lim,yes,scan_sep.pdf
+CC7.2-VULN,2026-10,2026-11-05,Sara Lim,Ravi Menon,yes,scan_oct.pdf
+CC7.2-VULN,2026-11,2026-12-29,Sara Lim,Ravi Menon,yes,scan_nov.pdf
+CC7.2-VULN,2026-12,2027-01-06,Sara Lim,Ravi Menon,no,scan_dec.pdf
+CC8.1-CHG,2026-Q3,2026-10-10,Tom Becker,Daniel Okafor,yes,changes_q3.csv
+CC8.1-CHG,2026-Q4,2027-01-12,Tom Becker,Daniel Okafor,yes,changes_q4.csv
+A1.2-BKP,2026-Q3,2026-09-28,Tom Becker,,yes,restore_test_q3.pdf
+CC9.2-VND,2026,2026-11-20,Daniel Okafor,Priya Nair,yes,vendor_reviews_2026.xlsx
+CC1.4-TRN,2026,2026-12-15,Priya Nair,,,training_2026.csv
+CC3.1-RSK,2026,2026-06-01,Daniel Okafor,Priya Nair,yes,risk_register.xlsx

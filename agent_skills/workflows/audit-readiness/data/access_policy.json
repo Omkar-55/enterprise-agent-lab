@@ -1,0 +1,12 @@
+{
+  "_about": "Example access policy. Role names, conflict pairs and limits are illustrative; replace with your own role catalogue.",
+  "dormant_days": 90,
+  "privileged_roles": ["erp:admin", "aws:admin", "github:owner", "hr:payroll_admin", "bank:release_payment"],
+  "sod_conflicts": [
+    {"roles": ["erp:vendor_create", "bank:release_payment"], "risk": "a person can create a vendor and pay it"},
+    {"roles": ["erp:journal_post", "erp:journal_approve"], "risk": "a person can post and approve their own journal entries"},
+    {"roles": ["hr:payroll_admin", "bank:release_payment"], "risk": "a person can change pay and release the payment"},
+    {"roles": ["github:owner", "aws:admin"], "risk": "a person can change code and production with no second person", "severity": "medium"}
+  ],
+  "service_account_prefixes": ["svc-", "bot-"]
+}

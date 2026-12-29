@@ -1,0 +1,15 @@
+{
+  "_note": "Example control set. Map these to your own control matrix; ids and wording here are illustrative, not an official SOC 2 list.",
+  "grace_days_after_period": 15,
+  "deprovision_max_days": 1,
+  "deprovision_systems": ["sso", "github", "aws", "payroll"],
+  "controls": [
+    {"id": "CC6.2-AR", "title": "Quarterly user access review", "frequency": "quarterly", "requires_approval": true, "criteria": "CC6.2"},
+    {"id": "CC6.1-MFA", "title": "MFA enforcement report", "frequency": "monthly", "requires_approval": false, "criteria": "CC6.1"},
+    {"id": "CC7.2-VULN", "title": "Vulnerability scan with remediation tickets", "frequency": "monthly", "requires_approval": true, "criteria": "CC7.2"},
+    {"id": "CC8.1-CHG", "title": "Change approvals sample", "frequency": "quarterly", "requires_approval": true, "criteria": "CC8.1"},
+    {"id": "A1.2-BKP", "title": "Backup restore test", "frequency": "quarterly", "requires_approval": true, "criteria": "A1.2"},
+    {"id": "CC9.2-VND", "title": "Vendor risk reviews", "frequency": "annual", "requires_approval": true, "criteria": "CC9.2"},
+    {"id": "CC1.4-TRN", "title": "Security awareness training completion", "frequency": "annual", "requires_approval": false, "criteria": "CC1.4"}
+  ]
+}
