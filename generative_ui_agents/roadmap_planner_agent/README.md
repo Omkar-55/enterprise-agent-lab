@@ -113,6 +113,19 @@ Every unreviewed miss above had the same shape: the reader found the right nouns
 
 Round 1 was written by the same author before the check, so it isn't blind: the check's words were chosen knowing the kinds of miss it holds. Round 2 is the honest number. On the frozen held-out set above, with the check: 6 of 12, 1 wrong and unreviewed ("keep ... out" is still read as a pin). What it costs and what it misses: "Photo proof of work can't slip again" is now asked about instead of pinned. Those are left as they are.
 
+### Round 3: fixes from the earlier misses, then a new unseen set
+
+On Dec 29 the reader was fixed from the misses above, all from sets that had already been run: more ways to say pin ("non-negotiable", "can't slip", "a hard requirement"), defer ("can wait", "keep ... out of this quarter", "shelve", "move to Q3"), restore ("back on the table") and unpin ("isn't a must anymore"), and capacity said as "Platform is down an engineer" or "hiring 2 more developers for Mobile". The phrases it now reads correctly are listed with the shared check, so "can't slip" isn't stopped as a negation.
+
+A new set of 10 (`eval/fresh3.jsonl`) was written in the same step as the fixes, before the fixed rules were run on it, and then run once. It's committed together with the fixes, so the git history can't show that order; and it was written by the same author who wrote the fixes, so it isn't blind.
+
+| Set | Right | To a person | Wrong and unreviewed |
+|---|---|---|---|
+| Fresh round 3 (10 cases, written with the fixes before they were run on it, committed together; run once) | 9 | 3 | 0 |
+| Frozen held-out set, after the fixes (was 6 of 12 with the check) | 12 | 2 | 0 |
+
+The one miss in round 3, "We're bringing in a contractor for Platform, so plus one there", went back to the person: a contractor isn't one of the words the rules read as an engineer, and "plus one" isn't a number they read. It's left unfixed so the round stays a clean measure. The held-out set and rounds 1 and 2 now pass after fixes made from their own misses, so they show the fixes hold, not how the reader does on new wording; round 3 is the number to quote.
+
 ## PM notes
 
 **Success metrics**

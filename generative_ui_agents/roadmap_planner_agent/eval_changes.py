@@ -48,4 +48,4 @@ def model(llm):
 
 
 if __name__ == "__main__":
-    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl", "fresh2.jsonl") if (HERE / "eval" / s).exists()))
+    evals.main(HERE, rules, model, sets=("cases.jsonl",) + tuple(s for s in ("test.jsonl", "fresh.jsonl", "fresh2.jsonl", "fresh3.jsonl") if (HERE / "eval" / s).exists()))

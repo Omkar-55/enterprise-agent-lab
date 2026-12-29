@@ -1,0 +1,10 @@
+{"id": "h01", "text": "Okta login is a hard requirement for the bank pilot", "expect": {"action": "pin", "item": "R2"}}
+{"id": "h02", "text": "The preventive maintenance schedules can go to next quarter", "expect": {"action": "drop", "item": "R14"}}
+{"id": "h03", "text": "Mobile is losing two engineers to the new payments team", "expect": {"action": "capacity", "team": "Mobile", "delta": -2}}
+{"id": "h04", "text": "Put the public API back in the plan", "expect": {"action": "restore", "item": "R7"}}
+{"id": "h05", "text": "The ERP sync doesn't have to be pinned now", "expect": {"action": "unpin", "item": "R6"}}
+{"id": "h06", "text": "Let's weight by ARR this quarter", "expect": {"action": "mode", "mode": "revenue"}}
+{"id": "h07", "text": "We're bringing in a contractor for Platform, so plus one there", "expect": {"action": "capacity", "team": "Platform", "delta": 1}}
+{"id": "h08", "text": "Don't defer the SLA alerts", "expect": {"action": ""}}
+{"id": "h09", "text": "Shelve the dashboard redesign", "expect": {"action": "drop", "item": "R10"}}
+{"id": "h10", "text": "What if Web lost an engineer?", "expect": {"action": ""}}

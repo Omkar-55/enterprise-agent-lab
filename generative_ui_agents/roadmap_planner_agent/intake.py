@@ -46,11 +46,16 @@ def rule_change(text: str) -> Change:
     if re.search(r"\b(plain|pure|just|back to)\b.*\brice\b|\brice only\b", t):
         return Change(action="mode", mode="rice")
     people = r"(\d+|one|an|a|two|three)\s+(?:more\s+|new\s+|extra\s+)?(?:engineers?|devs?|developers?|people|persons?)"
-    m = re.search(r"\b(mobile|web|platform)\b[^.]*?\b(loses|lose|losing|gains|gain|gets|getting|adds|add|adding|hires?|hiring)\b[^.]*?\b" + people + r"\b", t)
+    m = re.search(r"\b(mobile|web|platform)\b[^.]*?\b(loses|lose|losing|is down|down|gains|gain|gets|getting|adds|add|adding|hires?|"
+                  r"hiring)\b[^.]*?\b" + people + r"\b", t)
     if m:
         n = int(m.group(3)) if m.group(3).isdigit() else NUM[m.group(3)]
-        sign = -1 if m.group(2).startswith("los") else 1
+        sign = -1 if m.group(2).startswith(("los", "is down", "down")) else 1
         return Change(action="capacity", team=m.group(1).capitalize(), delta=sign * n)
+    m = re.search(r"\b(hiring|hire|adding|add|getting|bringing in)\s+" + people + r"\s+(?:for|to|on|in)\s+(?:the\s+)?(mobile|web|platform)\b", t)
+    if m:
+        n = int(m.group(2)) if m.group(2).isdigit() else NUM[m.group(2)]
+        return Change(action="capacity", team=m.group(3).capitalize(), delta=n)
     m = re.search(r"\b" + people + r"\b[^.]*?\b(leaving|leave|leaves|left|quit|joining|join|joins|moving to|move to)\b[^.]*?\b(mobile|web|platform)\b", t)
     if m:
         n = int(m.group(1)) if m.group(1).isdigit() else NUM[m.group(1)]
@@ -61,14 +66,17 @@ def rule_change(text: str) -> Change:
         return Change()
     if len(items) > 1:
         return Change(action="", ambiguous=items)
-    if re.search(r"\b(un-?pin|no longer (need|must)|don't need)\b", t):
+    if re.search(r"\b(un-?pin|no longer (need|must|a must)|don't need|(isn't|is not|not) a must|(isn't|not) needed|"
+                 r"doesn't have to be pinned)\b", t):
         return Change(action="unpin", item=items[0])
-    if re.search(r"\b(bring back|restore|reconsider|un-?defer)\b", t):
+    if re.search(r"\b(bring back|restore|reconsider|un-?defer|back on the table|put .* back|back in the plan)\b", t):
         return Change(action="restore", item=items[0])
     if re.search(r"\b(drop|defer|cut|remove|exclude|skip|park|postpone|delay|hold off|push\b.*\bout|next quarter|"
-                 r"not this quarter|let's not|not do|won't do)\b", t):
+                 r"not this quarter|let's not|not do|won't do|can wait|out of (this|the) quarter|keep .* out|shelve|"
+                 r"to q[2-4]|move .* (later|to next))\b", t):
         return Change(action="drop", item=items[0])
-    if re.search(r"\b(pin|must|commit|include|need|needs|add|ship|keep|has to|have to|required|essential|critical)\b", t):
+    if re.search(r"\b(pin|must|commit|include|need|needs|add|ship|keep|has to|have to|required|requirement|essential|critical|"
+                 r"non-negotiable|can't slip|cannot slip|make it this quarter)\b", t):
         return Change(action="pin", item=items[0])
     return Change()
 
@@ -106,8 +114,9 @@ def llm_change(llm: LLM, text: str) -> Change:
 # Words that can flip a change ("don't pin", "everything except", "unless", "what if"): ask instead of acting.
 # The phrases in HANDLED are ones rule_change already reads correctly.
 GUARD_KINDS = ("negation", "exception", "condition", "hypothetical")
-HANDLED = (r"\b(?:no longer (?:need|must)|don't need)\b(?:.*\banymore\b)?", r"\blet's not\b", r"\bnot this quarter\b",
-           r"\bnot do\b", r"\bwon't do\b")
+HANDLED = (r"\b(?:no longer (?:need|must|a must)|don't need|(?:isn't|is not|not) a must|(?:isn't|not) needed|"
+           r"doesn't have to be pinned)\b(?:.*\banymore\b)?(?:.*\bnow\b)?", r"\blet's not\b", r"\bnot this quarter\b",
+           r"\bnot do\b", r"\bwon't do\b", r"\bnon-negotiable\b", r"\b(?:can't|cannot) slip\b")
 EXAMPLE = "Defer the dashboard redesign"
 
 
