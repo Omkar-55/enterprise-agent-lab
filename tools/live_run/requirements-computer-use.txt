@@ -1,0 +1,2 @@
+# Only for --with-computer-use. Then download its browser:  python -m playwright install chromium
+-r ../../computer_use_agents/requirements.txt

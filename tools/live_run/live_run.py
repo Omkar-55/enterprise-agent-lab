@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run every theme's evals against a live model with one key, and write one comparison report.
 
+    python tools/live_run/live_run.py --check             # what's missing and what to type; installs nothing
     python tools/live_run/live_run.py --estimate          # what would run, and what it should cost; no calls
     python tools/live_run/live_run.py --cap 5             # smoke calls, then rules and model evals, stops at $5
     python tools/live_run/live_run.py --resume latest     # carry on after a failure or a stop at the cap
@@ -41,6 +42,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = Path(os.environ.get("LIVE_RUN_REPO", HERE.parents[1]))
+sys.path.insert(0, str(HERE))
+import first_run_check  # noqa: E402  (standard library only, so it works before anything is installed)
 RUNS = HERE / "runs"
 
 PROVIDERS = {
@@ -478,9 +481,48 @@ def rerender(rid: str) -> int:
     return 0
 
 
+def key_problem(provider: str, key: str) -> str | None:
+    """Ask the provider's free account endpoint whether it takes the key. No model call, no spend."""
+    label = first_run_check.KEY_NAMES[provider][2]
+    http = Http(PROVIDERS[provider]["base"], key, timeout=15)
+    try:
+        if provider == "openrouter":
+            d = http.call("GET", "/key", tries=2).get("data") or {}
+            left = d.get("limit_remaining")
+            if left is not None and float(left) <= 0:
+                return "it has no credit left. Add credit at https://openrouter.ai/settings/credits."
+        else:
+            d = http.call("GET", "/user/balance", tries=2)
+            if d.get("is_available") is False:
+                return "the DeepSeek account has no balance left. Top it up at https://platform.deepseek.com/top_up."
+    except AuthError:
+        return f"{label} refused it, so it was copied wrong or has been deleted."
+    except (CallError, MalformedAnswer, Exception):
+        return f"couldn't reach {label} to check it (no internet, or a firewall). The run checks again when it starts."
+    return None
+
+
+def first_run(args, online: bool) -> first_run_check.Report:
+    with_evals = {s.theme for s in build_plan(args.provider or "openrouter", args.model, args.themes, args.all_demos, None)
+                  if s.mode != "smoke"}   # image and video has only its smoke call until a demo's eval takes --model
+    return first_run_check.check(REPO, HERE, Path(args.env), args.themes, args.provider,
+                                 packages=not args.no_preflight, package_themes=sorted(with_evals),
+                                 online=key_problem if online else None)
+
+
 def run(args) -> int:
     if args.report_only:
         return rerender(args.report_only)
+    if args.check:
+        rep = first_run(args, online=True)
+        print(rep.text())
+        return 0 if rep.ready else 1
+    rep = first_run(args, online=False)
+    if rep.blocked:
+        print(rep.text("Before the run can start"))
+        return 1
+    if rep.missing_themes:
+        print(rep.text("Some themes can't run yet. They'll be skipped unless you install what's missing") + "\n")
     provider, key = load_key(Path(args.env), args.provider)
     cfg = PROVIDERS[provider]
     model = args.model or cfg["model"]
@@ -569,7 +611,7 @@ def run(args) -> int:
             continue
         miss = [] if args.no_preflight else missing_modules(s.needs)
         if miss:
-            rec.update(status="skipped", note=f"needs {', '.join(miss)}: install {s.cwd.split('/')[0]}'s requirements")
+            rec.update(status="skipped", note=f"needs {', '.join(miss)}: run live_run.py --check to see what to type")
             print(f"\n[{s.mode}] {s.id}: skipped, {rec['note']}")
             continue
         print(f"\n[{s.mode}] {s.id} …", flush=True)
@@ -804,6 +846,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--cap", type=float, default=7.0, help="stop before going past this many US dollars (default 7, "
                     "above the default run's high estimate; add about 7 with --with-computer-use)")
+    ap.add_argument("--check", action="store_true", help="first-run check: what's missing (Python, packages, key) and "
+                    "what to type; installs nothing, makes no model call")
     ap.add_argument("--estimate", action="store_true", help="print the plan and the cost range, make no calls")
     ap.add_argument("--yes", action="store_true", help="start without asking")
     ap.add_argument("--resume", nargs="?", const="latest", help="carry on a run (its id, or 'latest')")

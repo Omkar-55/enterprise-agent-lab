@@ -4,6 +4,35 @@ Every demo in this repo runs offline, and every eval has so far been run with ru
 cloud workspace that built them can't reach a model provider. This runner closes that gap on your laptop: one key, one
 command, a cost estimate before anything is spent, a hard spending cap, and one report that puts rules and model side by side.
 
+## First time? Start with the check
+
+Open a terminal in the `enterprise-agent-lab` folder and type:
+
+```bash
+python tools/live_run/live_run.py --check
+```
+
+(On a Mac, type `python3` if `python` isn't found; on Windows, `py`.) It looks at your Python version, the packages
+each theme needs and your key, and prints what's missing with the exact lines to type, in order. It installs nothing,
+changes nothing and makes no model call; to check the key it asks the provider's free account page whether the key is
+accepted. Run it again after each fix until it says everything is there. A real run does the same check first and stops
+with the same advice if the key or Python is missing.
+
+What it can tell you:
+
+| It says | What it means |
+|---|---|
+| Python 3.10 (or older) | The demos need 3.11 or newer; it says where to get it and how to run the check with the new one |
+| N packages missing | It names them and which themes can't run without them, and gives one `pip install -r tools/live_run/requirements.txt` line (plus `requirements-computer-use.txt` and the Playwright browser download with `--with-computer-use`) |
+| This Python won't install packages for everyone | Common with Homebrew Python on a Mac: it gives the two lines to make a separate `.venv` folder first |
+| No key yet | It gives the copy command for `.env.example` and where to paste the key |
+| The key doesn't look right, or the provider refused it | It says where to copy it again |
+| Not checked | It couldn't reach the provider (no internet or a firewall); the real run tries again |
+
+The key is never printed: the check only says which provider's key it found.
+
+## Running it
+
 ```bash
 cp tools/live_run/.env.example tools/live_run/.env     # put OPENROUTER_API_KEY (or DEEPSEEK_API_KEY) in it
 python tools/live_run/live_run.py --estimate           # the plan and the cost range; makes no model calls
@@ -12,8 +41,9 @@ python tools/live_run/live_run.py --with-computer-use --cap 14   # adds computer
 python tools/live_run/live_run.py --resume latest      # carries on after a failure or a stop at the cap
 ```
 
-Install each theme's requirements first (each folder's README says how). A theme whose packages aren't installed is
-skipped and listed as such in the report; the rest still run.
+`python -m pip install -r tools/live_run/requirements.txt` installs what the default run needs, in one go (the check
+says so if anything is missing). A theme whose packages aren't installed is skipped and listed as such in the report;
+the rest still run.
 
 ## What it runs
 
@@ -102,7 +132,7 @@ writes them (for example `voice_agents/tools/results/` and `computer_use_agents/
 ## Tests
 
 ```bash
-python -m pytest -q tools/live_run/tests                              # 8 tests, under a minute, no key, no network
+python -m pytest -q tools/live_run/tests                              # 20 tests, under a minute, no key, no network
 LIVE_RUN_INTEGRATION=1 python -m pytest -q tools/live_run/tests -k real   # the real generative UI and skills evals against the stand-in
 python tools/live_run/standin.py --port 8790                          # the stand-in on its own
 ```
@@ -116,9 +146,17 @@ run), a refused key (the run stops after one call), a cap smaller than the first
 the report's numbers for each theme's output format, and an image demo joining once its eval takes `--model`. The
 integration test runs the real generative UI and skills evals against it end to end.
 
+`tests/test_first_run_check.py` covers the first-run check: a fresh laptop with nothing installed and no key gets every
+step in order; a full setup is called ready and the key never appears; a refused, malformed or empty key; no network
+(counted as not checked, not as a problem); Python 3.9 (stops before any package advice); a Python that refuses pip
+installs (a virtual environment first); computer use's extra packages; running from another folder; the runner and the
+check still parse on Python 3.8, so an old Python gets the plain message and not a syntax error; and the requirements
+file covering every module the default themes need.
+
 The sample report is a full default run against the stand-in: all 17 voice demos' model mode, 9 generative UI model
 evals and both skills evals finished, each called through its own command.
 
-**Not tested:** against a real provider, since this workspace can't reach one; computer use against the stand-in (its
+**Not tested:** the first-run check on Windows and on a real Mac (its Windows commands and the Homebrew case are
+checked only by the tests above), and the key check against a real provider's account page. Also not tested: the run against a real provider, since this workspace can't reach one; computer use against the stand-in (its
 model client now takes `LLM_BASE_URL`, so the same test works where its packages are installed, but `anthropic` isn't
 installed here); and the provider spend endpoints, which the runner reads as documented but hasn't seen answer.
