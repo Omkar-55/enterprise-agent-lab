@@ -1,0 +1,37 @@
+{
+  "ready": false,
+  "issues": [
+    {
+      "severity": "high",
+      "issue": "heading should carry the version and the date (YYYY-MM-DD)"
+    },
+    {
+      "severity": "medium",
+      "issue": "internal reference '#821' in: - Renamed amount_paise (PAY-1182, #821)."
+    },
+    {
+      "severity": "medium",
+      "issue": "internal reference 'PAY-1182' in: - Renamed amount_paise (PAY-1182, #821)."
+    },
+    {
+      "severity": "medium",
+      "issue": "internal reference 'Refactor' in: - Refactor settlement batcher."
+    },
+    {
+      "severity": "medium",
+      "issue": "internal reference 'Bumped' in: - Bumped http client to 5.2."
+    },
+    {
+      "severity": "high",
+      "issue": "TODO left in the notes"
+    },
+    {
+      "severity": "high",
+      "issue": "1 breaking change(s) without a 'What you need to do' line"
+    },
+    {
+      "severity": "medium",
+      "issue": "breaking changes give no date or deadline"
+    }
+  ]
+}

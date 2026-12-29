@@ -14,7 +14,7 @@ The skills have not yet been run end to end with a live model; the
 with/without-skill comparison below is ready to run but has no published
 results yet.
 
-17 skills so far, grouped by the team that would use them.
+18 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -51,6 +51,7 @@ results yet.
 | [ab-test-readout](skills/ab-test-readout) | Did the experiment win, and should we ship? | SRM check, lift with CIs and p-values (Holm across arms), guardrail harm limits, MDE, users needed, sample-size planner | Setting up the primary and guardrails before looking, the readout and next step |
 | [metric-definition-check](skills/metric-definition-check) | Does this dashboard SQL match the metric's definition? | Static checks (filters, time zone, DISTINCT, safe division, read-only); runs the query vs a reference on trap-filled fixture data over 3 periods and names the likely bug | Writing the definition, porting SQL to the fixture and back to the team's warehouse |
 | [llm-cost-latency](skills/llm-cost-latency) | What do our AI features cost, and how to cut it safely | Cost per successful call, monthly run-rate, share of spend, cache share, latency p50/p95/p99; re-prices scenarios (smaller model, caching, output cap, scale) with caveats | Choosing which lever to test and with which eval |
+| [release-notes-writer](skills/release-notes-writer) | Customer-facing release notes from merged PRs | Groups by breaking/security/new/improved/fixed, drops internal work, pulls release-note and migration text, flags gaps; lints final notes for internal references and breaking changes without an action and date | Rewriting each line for customers, chasing owners for missing facts |
 
 **Legal**
 
@@ -68,7 +69,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 118 tests: goldens, statistics and formulas, anomaly detection, checksums, data contracts, scoring, token pricing, time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, lint rules, eval harness
+python3 -m pytest -q tests                       # 125 tests: goldens, statistics and formulas, anomaly detection, checksums, data contracts, scoring, token pricing, time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -324,6 +325,16 @@ The lint passes a blameless draft (100) and fails one that says "human error" wi
 | Slowest tail | Document Q&A at 18 s p99 |
 | Output cap of 250 tokens | -13%, but 73% of current answers would be cut off |
 
+### release-notes-writer
+
+**Before:** eight merged PRs for a payments platform (synthetic).
+**After:** six customer-facing changes in four sections. A refactor and a dependency bump are left out. Two gaps go back to the team before publishing:
+
+- the disputes CSV export has no release-note text;
+- dropping TLS 1.1 is breaking but has no migration step or date.
+
+The lint passes the finished notes and fails a draft with "PAY-1182, #821", "Refactor" and "Bumped" lines, a TODO, and a breaking change whose only instruction is "upgrade".
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -382,7 +393,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (118 tests, no network):** every script on every example
+- **Tested here (125 tests, no network):** every script on every example
   against saved output; edge cases per skill (SLA clocks across weekends and
   holidays, stock-out projection, cumulative invoice billing, GSTIN check
   digits, statistics against textbook values, anomaly baselines, time zones in
@@ -390,7 +401,7 @@ Design choices that matter for enterprise use:
   that it rejects a bad skill; and the eval harness end to end with a mock model.
 - **Not yet run with a live model:** the model's own part (labelling tickets,
   writing memos and PRDs, extracting contract terms, writing eval cases and
-  SQL). `harness/skill_eval.py` has 19 cases ready for any OpenAI-compatible
+  SQL). `harness/skill_eval.py` has 20 cases ready for any OpenAI-compatible
   API; results will be published here once run.
 - All data in `examples/` is synthetic. Names, companies and amounts are made up.
 
@@ -414,6 +425,7 @@ agent_skills/
 │   ├── data-quality-contract/        SKILL.md, scripts/dq.py, references/contract_guide.md, examples/ (data, contract, customer table)
 │   ├── customer-health-score/        SKILL.md, scripts/health.py, references/scoring_and_plays.md, assets/health_model.json, examples/
 │   ├── llm-cost-latency/             SKILL.md, scripts/llm_costs.py, references/cost_levers.md, assets/prices.example.json, examples/
+│   ├── release-notes-writer/         SKILL.md, scripts/release_notes.py, references/style_guide.md, examples/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh
@@ -425,7 +437,6 @@ agent_skills/
 
 - Publish with/without-skill results for two or three models in this README.
 - `kyc-document-checklist`: check a customer file against the document list for its segment, with expiry dates and mismatched names.
-- `release-notes-writer`: turn merged pull requests and tickets into customer-facing release notes and an internal changelog.
 - `workforce-roster-check`: check a shift roster against labour rules (rest hours, weekly hours, skills per shift).
 
 ## License

@@ -775,3 +775,33 @@ def test_lc_report_scenarios_and_monthly():
     rows = [_call(), _call(ts=datetime(2026, 12, 31))]  # 30-day span
     res = lc.report(rows, LC_PRICES, [{"name": "s", "feature": "f", "model": "small"}])
     assert res["monthly_cost_total"] == 24.0 and res["scenarios"][0]["monthly_saving"] == 21.6
+
+
+# ---------- release notes writer ----------
+rn = load("release-notes-writer", "release_notes.py")
+
+
+def test_rn_prepare_groups_and_warns():
+    prs = json.loads((SKILLS / "release-notes-writer/examples/merged_prs.json").read_text())
+    res = rn.prepare(prs, "2.14.0", "2026-12-23")
+    assert list(res["sections"]) == ["Breaking changes", "New", "Improved", "Fixed"]
+    assert {p["number"] for p in res["left_out_internal"]} == {819, 824}
+    assert len(res["warnings"]) == 2
+
+
+def test_rn_customer_facing_overrides_internal_label():
+    res = rn.prepare([{"number": 1, "title": "x", "labels": ["dependencies", "customer-facing", "security"], "merged_at": "2026-12-01",
+                       "body": "Release note: Fixes a vulnerability."}], "1.0", "2026-12-01")
+    assert "Security" in res["sections"] and not res["left_out_internal"]
+
+
+def test_rn_extracts_multiline_note():
+    assert rn.extract("intro\n\nRelease note: line one\nline two\n\nMigration: do x", "Release note") == "line one line two"
+
+
+def test_rn_lint():
+    good = rn.lint((SKILLS / "release-notes-writer/examples/notes_final.md").read_text())
+    weak = rn.lint((SKILLS / "release-notes-writer/examples/notes_weak.md").read_text())
+    assert good["ready"] and not good["issues"]
+    msgs = " ".join(i["issue"] for i in weak["issues"])
+    assert not weak["ready"] and "#821" in msgs and "PAY-1182" in msgs and "TODO" in msgs

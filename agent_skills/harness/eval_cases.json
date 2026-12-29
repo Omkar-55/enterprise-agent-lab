@@ -732,5 +732,44 @@
         ]
       }
     ]
+  },
+  {
+    "id": "release_notes_from_prs",
+    "skill": "release-notes-writer",
+    "input_file": "examples/merged_prs.json",
+    "task": "Write customer-facing release notes for version 2.14.0 (23 Dec 2026) from these merged PRs. Return the notes in Markdown and list anything you need from the team before publishing.",
+    "graders": [
+      {
+        "type": "contains_none",
+        "label": "no PR numbers or internal work in the notes",
+        "patterns": [
+          "#8[0-9]{2}\\b",
+          "[Rr]efactor",
+          "[Bb]ump"
+        ]
+      },
+      {
+        "type": "near",
+        "label": "amount_paise rename listed as breaking with migration",
+        "a": "amount_minor",
+        "b": "(until|31 March|2027-03-31|read)",
+        "window": 300
+      },
+      {
+        "type": "near",
+        "label": "asks for TLS 1.1 migration date",
+        "a": "TLS",
+        "b": "(date|deadline|when|confirm|ask)",
+        "window": 400
+      },
+      {
+        "type": "near",
+        "label": "asks for disputes export note",
+        "a": "(?i)dispute",
+        "b": "(release note|confirm|ask|missing|need)",
+        "window": 400,
+        "regex_a": true
+      }
+    ]
   }
 ]

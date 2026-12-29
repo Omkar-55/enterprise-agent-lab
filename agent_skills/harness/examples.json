@@ -370,5 +370,39 @@
       "100"
     ],
     "exit": 0
+  },
+  {
+    "id": "release_prepare",
+    "skill": "release-notes-writer",
+    "args": [
+      "scripts/release_notes.py",
+      "prepare",
+      "examples/merged_prs.json",
+      "--version",
+      "2.14.0",
+      "--date",
+      "2026-12-23"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "release_lint_good",
+    "skill": "release-notes-writer",
+    "args": [
+      "scripts/release_notes.py",
+      "lint",
+      "examples/notes_final.md"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "release_lint_weak",
+    "skill": "release-notes-writer",
+    "args": [
+      "scripts/release_notes.py",
+      "lint",
+      "examples/notes_weak.md"
+    ],
+    "exit": 1
   }
 ]

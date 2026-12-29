@@ -1,0 +1,64 @@
+{
+  "version": "2.14.0",
+  "date": "2026-12-23",
+  "sections": {
+    "Breaking changes": [
+      {
+        "number": 821,
+        "title": "Rename amount_paise to amount_minor in v2 payouts response",
+        "note": "In the v2 Payouts API the response field amount_paise is now amount_minor.",
+        "migration": "Read amount_minor instead of amount_paise. Both fields are returned until 31 March 2027."
+      },
+      {
+        "number": 829,
+        "title": "Drop support for TLS 1.1 on API endpoints",
+        "note": "API endpoints no longer accept TLS 1.1 connections.",
+        "migration": null
+      }
+    ],
+    "New": [
+      {
+        "number": 812,
+        "title": "Add UPI AutoPay mandates to subscriptions API",
+        "note": "Subscriptions can now collect recurring payments through UPI AutoPay mandates, up to INR 15,000 per debit without extra authentication.",
+        "migration": null
+      },
+      {
+        "number": 826,
+        "title": "Dashboard: export disputes as CSV",
+        "note": null,
+        "migration": null
+      }
+    ],
+    "Improved": [
+      {
+        "number": 831,
+        "title": "Speed up payment status lookups",
+        "note": "Payment status lookups are faster, with p95 latency down from 420 ms to 140 ms.",
+        "migration": null
+      }
+    ],
+    "Fixed": [
+      {
+        "number": 815,
+        "title": "Fix webhook retries stopping after 3 attempts",
+        "note": "Failed webhooks are now retried for up to 24 hours with backoff, as documented. Previously retries stopped after 3 attempts.",
+        "migration": null
+      }
+    ]
+  },
+  "left_out_internal": [
+    {
+      "number": 819,
+      "title": "Refactor settlement batcher into its own module"
+    },
+    {
+      "number": 824,
+      "title": "Bump http client to 5.2"
+    }
+  ],
+  "warnings": [
+    "PR 826 (Dashboard: export disputes as CSV) is customer-facing but has no 'Release note:' text; ask the author.",
+    "PR 829 (Drop support for TLS 1.1 on API endpoints) is breaking but has no 'Migration:' step or deadline."
+  ]
+}

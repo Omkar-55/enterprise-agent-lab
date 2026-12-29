@@ -1,0 +1,15 @@
+[
+  {"number": 812, "title": "Add UPI AutoPay mandates to subscriptions API", "labels": ["feature", "customer-facing"], "merged_at": "2026-12-16",
+   "body": "Adds create/cancel mandate endpoints.\n\nRelease note: Subscriptions can now collect recurring payments through UPI AutoPay mandates, up to INR 15,000 per debit without extra authentication."},
+  {"number": 815, "title": "Fix webhook retries stopping after 3 attempts", "labels": ["bug", "customer-facing"], "merged_at": "2026-12-17",
+   "body": "Retry scheduler used the wrong counter.\n\nRelease note: Failed webhooks are now retried for up to 24 hours with backoff, as documented. Previously retries stopped after 3 attempts."},
+  {"number": 819, "title": "Refactor settlement batcher into its own module", "labels": ["chore"], "merged_at": "2026-12-18", "body": "No behaviour change."},
+  {"number": 821, "title": "Rename amount_paise to amount_minor in v2 payouts response", "labels": ["breaking", "customer-facing"], "merged_at": "2026-12-19",
+   "body": "Consistent naming across currencies.\n\nRelease note: In the v2 Payouts API the response field amount_paise is now amount_minor.\n\nMigration: Read amount_minor instead of amount_paise. Both fields are returned until 31 March 2027."},
+  {"number": 824, "title": "Bump http client to 5.2", "labels": ["dependencies"], "merged_at": "2026-12-19", "body": "Security patch upstream."},
+  {"number": 826, "title": "Dashboard: export disputes as CSV", "labels": ["feature", "customer-facing"], "merged_at": "2026-12-20", "body": "Adds export button on disputes list."},
+  {"number": 829, "title": "Drop support for TLS 1.1 on API endpoints", "labels": ["breaking", "security", "customer-facing"], "merged_at": "2026-12-21",
+   "body": "Release note: API endpoints no longer accept TLS 1.1 connections."},
+  {"number": 831, "title": "Speed up payment status lookups", "labels": ["performance", "customer-facing"], "merged_at": "2026-12-22",
+   "body": "Index on (merchant_id, created_at).\n\nRelease note: Payment status lookups are faster, with p95 latency down from 420 ms to 140 ms."}
+]

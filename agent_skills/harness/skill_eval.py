@@ -243,6 +243,9 @@ class MockClient:
                 for e in ex:
                     e["file"] = Path(e["file"]).name
                 return self._call("write_file", {"path": "extractions.json", "content": json.dumps(ex)}), {}
+            if c["skill"] == "release-notes-writer":
+                return self._call("run_skill_script", {"skill": c["skill"], "script": "release_notes.py", "args": [
+                    "prepare", "input/merged_prs.json", "--version", "2.14.0", "--date", "2026-12-23", "--format", "md"]}), {}
             if c["skill"] == "llm-cost-latency" and self.step == 2:
                 prices = {"currency": "USD", "per_million_tokens": {
                     "model-large": {"input": 3.0, "cached_input": 0.3, "output": 15.0},
@@ -294,6 +297,9 @@ class MockClient:
         if c["skill"] == "support-ticket-triage":
             ref = list(csv.DictReader(open(SKILLS / c["skill"] / "examples/tickets_labelled.csv")))
             text += "\n```csv\nticket_id,category,priority\n" + "\n".join(f"{r['ticket_id']},{r['category']},{r['priority']}" for r in ref) + "\n```\nT-1007 is at risk."
+        if c["id"] == "release_notes_from_prs":
+            text = re.sub(r"<!--.*?-->", "", text).replace("TODO: migration step and deadline", "read `amount_minor`") 
+            text += "\nBefore publishing I need: the TLS 1.1 cut-off date to confirm, and a release note for the disputes export."
         if c["id"] == "dq_should_we_load":
             text += "\nBlock the load: duplicate loan id L50009, a 240% rate, a trailing space in 'DISBURSED ', and customer C9999 missing."
         if c["id"] == "ap_match_batch":
