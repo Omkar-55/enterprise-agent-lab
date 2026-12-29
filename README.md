@@ -6,16 +6,19 @@ Small, working AI agents for real enterprise jobs: support calls, invoice entry,
 
 Each demo starts from a business problem, runs on your laptop **without an API key**, and switches to a live model when you add a DeepSeek or OpenRouter key. The READMEs explain who each demo is for, how it is built, what could go wrong and how to measure it.
 
-| | |
-|---|---|
-| ![An agent registering an insurance claim in a green-screen terminal](computer_use_agents/legacy_desktop_agent/docs/claim_registration.gif) | ![Shelf photo with empty spaces boxed and the missing products named](image_video_agents/shelf_audit_agent/example_output/annotated/store_B_bay07.jpg) |
-| **[Legacy desktop agent](computer_use_agents/legacy_desktop_agent)** keys claims into a green-screen terminal from screenshots alone | **[Shelf audit agent](image_video_agents/shelf_audit_agent)** finds out-of-stocks against the shelf plan |
-| ![Six motor claims, each routed to fast-track, adjuster review or investigation](image_video_agents/claim_photo_triage/example_output/contact_sheet.png) | ![Six product photos before and after automatic checks and fixes](image_video_agents/catalog_image_agent/example_output/contact_sheet.png) |
-| **[Claim photo triage](image_video_agents/claim_photo_triage)** routes motor claims and shows why | **[Catalog image agent](image_video_agents/catalog_image_agent)** fixes listing photos and flags wrong ones |
-| ![A damaged-chair ticket with policy checks, a recommended partial refund and approve buttons](generative_ui_agents/refund_approval_agent/docs/screenshot.png) | ![Revenue by region with totals, a chart and filters](generative_ui_agents/sales_insights_agent/docs/screenshot.png) |
-| **[Refund approval agent](generative_ui_agents/refund_approval_agent)** prepares the case; a person decides | **[Sales insights agent](generative_ui_agents/sales_insights_agent)** answers a question with a live dashboard |
+## Start here
 
-*All six pictures come from offline runs on synthetic sample data.*
+One demo per theme, if you only have a few minutes.
+
+| Theme | See it work | Why this one |
+|---|---|---|
+| 🎙️ Voice | <a href="voice_agents/live_agent_assist"><img src="voice_agents/live_agent_assist/docs/screenshot.png" width="420" alt="A support call on the left and live prompts for the human agent on the right"></a> | **[Live agent assist](voice_agents/live_agent_assist)** listens to a support call and coaches the human agent line by line: what they must say, warning signs, and the summary at the end. |
+| 🖥️ Computer use | <a href="computer_use_agents/invoice_entry_agent"><img src="computer_use_agents/invoice_entry_agent/docs/run.gif" width="420" alt="The agent typing vendor invoices into an old finance portal"></a> | **[Invoice entry agent](computer_use_agents/invoice_entry_agent)** reads vendor PDFs and types them into an old finance portal that has no API. A person approves every submit. |
+| 🧰 Agent skills | *A 97-row bank statement goes in. Out comes: fixed obligations at 67.4% of income with the new loan, against a 55% limit, so refer to a credit officer.* | **[Bank statement underwriting](agent_skills/skills/bank-statement-underwriting)** shows the split that makes skills useful: a script gets every number right, and the model writes the credit memo. |
+| 🧩 Generative UI | <a href="generative_ui_agents/incident_war_room_agent"><img src="generative_ui_agents/incident_war_room_agent/docs/screenshot.png" width="420" alt="An incident screen with severity, error rate, evidence and tabs"></a> | **[Incident war room](generative_ui_agents/incident_war_room_agent)** turns a burst of alerts into one live screen that updates in place. People confirm the rollback. |
+| 🖼️ Image and video | <a href="image_video_agents/claim_photo_triage"><img src="image_video_agents/claim_photo_triage/example_output/contact_sheet.png" width="420" alt="Six motor claims, each routed to fast-track, adjuster review or investigation"></a> | **[Claim photo triage](image_video_agents/claim_photo_triage)** fast-tracks clean motor claims and sends reused or edited photos to an investigator, with the reason. |
+
+*Every picture comes from an offline run on synthetic sample data. The voice, generative UI, image and computer use demos have pictures or recordings in their own READMEs.*
 
 ## What the demos have in common
 
@@ -25,6 +28,8 @@ Each demo starts from a business problem, runs on your laptop **without an API k
 - **Evals come with the product.** Demos ship with scenarios, golden outputs or ground truth, so you can compare models instead of guessing.
 
 ## Gallery
+
+80 demos and skills: 10 voice, 11 computer use, 26 agent skills, 19 generative UI and 14 image and video.
 
 ### 🎙️ [Voice agents](voice_agents)
 
@@ -54,6 +59,8 @@ Each demo starts from a business problem, runs on your laptop **without an API k
 | [Access provisioning agent](computer_use_agents/access_provisioning_agent) | Some software has no admin API, so leavers keep access for days. Handles joiners, movers and leavers in the admin screens. |
 | [Compliance evidence collector](computer_use_agents/compliance_evidence_agent) | Security audits need proof from every admin console each quarter. Tests the settings and builds the evidence pack. |
 | [CRM duplicate cleanup](computer_use_agents/crm_dedupe_agent) | Duplicate accounts split deal history. Finds them by rules and merges them in the CRM's own screen. |
+| [Shipment exceptions agent](computer_use_agents/shipment_exceptions_agent) | Customers report late deliveries first. Tracks every open order across two carrier portals and says who has to act. |
+| [Job posting agent](computer_use_agents/job_posting_agent) | Copying one opening into several job boards invites slips. Fills each board from the approved spec and checks the preview before a person publishes. |
 
 ### 🧰 [Agent skills](agent_skills)
 
@@ -83,6 +90,10 @@ Folders in the open [Agent Skills](https://agentskills.io/specification) format 
 | [Data quality contract](agent_skills/skills/data-quality-contract) | Checks a dataset against its agreed rules and decides whether it can be published. |
 | [Incident postmortem](agent_skills/skills/incident-postmortem) | Merges alerts, deploys and chat into one timeline and drafts a blameless postmortem. |
 | [Release notes writer](agent_skills/skills/release-notes-writer) | Turns merged code changes into customer-facing notes and flags breaking changes with no migration step. |
+| [SOC 2 evidence check](agent_skills/skills/soc2-evidence-check) | Checks audit evidence for gaps, late collection, self-approval and leavers who kept access. |
+| [Sales commission calculator](agent_skills/skills/sales-commission-calc) | Works out commission per rep from deals and the pay plan, and lists what to fix before payroll. |
+| [Demand forecast backtest](agent_skills/skills/demand-forecast-backtest) | Compares past forecasts with actual sales and ranks the products whose errors cost the most. |
+| [RAG retrieval eval](agent_skills/skills/rag-retrieval-eval) | Measures whether an enterprise search finds the right documents, and compares two versions query by query. |
 
 ### 🧩 [Generative UI agents](generative_ui_agents)
 
@@ -106,6 +117,9 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Shift roster agent](generative_ui_agents/shift_roster_agent) | One absence can break a week's roster. Repairs it with the fewest moves, within labour rules. |
 | [Media mix planner](generative_ui_agents/media_mix_planner_agent) | Campaign budgets get split by habit. Splits spend by expected return and shows what a different split would cost. |
 | [Onboarding plan agent](generative_ui_agents/onboarding_plan_agent) | New starters arrive before their laptop does. Plans every team's tasks back from day one and flags what can't finish in time. |
+| [Access review agent](generative_ui_agents/access_review_agent) | Quarterly access reviews turn into rubber-stamping. Recommends keep or revoke with a reason for every item and blocks unsafe approvals. |
+| [Field service dispatch](generative_ui_agents/field_service_dispatch_agent) | One sick call can break the day's job plan. Plans jobs by skill, shift and parts, then re-plans on the same screen. |
+| [Travel request agent](generative_ui_agents/travel_request_agent) | Trips get rejected after booking for policy reasons. Marks each option against policy and shows who approves before anything is submitted. |
 
 ### 🖼️ [Image and video agents](image_video_agents)
 
@@ -124,6 +138,7 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Architecture diagram reviewer](image_video_agents/architecture_diagram_reviewer) | Design risks hide in diagrams. Reads the picture into a graph and checks it for security and reliability gaps. |
 | [UI accessibility audit](image_video_agents/ui_accessibility_audit) | Accessibility failures surface late. Measures contrast, tap targets and labels in a screenshot and gives the exact fix. |
 | [Whiteboard to action items](image_video_agents/whiteboard_actions_agent) | Workshop actions stay on the board. Reads every note and turns it into tickets with owners and working-day dates. |
+| [Packaging artwork proofing](image_video_agents/packaging_artwork_proofing) | A misprinted pack means a reprint or a recall. Checks each proof against the approved copy and finds changes nobody asked for. |
 
 ## Quick start
 
@@ -161,6 +176,8 @@ The `computer_use_agents` demos also need `--planner deepseek` or `--planner ope
 | Agent skills | Scripts compared with saved correct outputs, plus format checks on every skill |
 | Generative UI | Full user flows, with every screen validated by Google's `a2ui-core` library, plus renderer tests |
 | Image and video | The full pipeline on synthetic samples, scored against known answers |
+
+Several demos also run a set of harder scenarios. Their READMEs give the offline pass rate and list the known misses.
 
 ## What isn't proven yet
 
