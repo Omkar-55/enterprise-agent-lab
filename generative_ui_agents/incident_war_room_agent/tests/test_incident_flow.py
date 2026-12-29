@@ -145,3 +145,16 @@ def test_llm_impact_paths():
     text, src = comms.llm_impact(FakeLLM({"impact": "We expect a fix within 15 minutes."}), svcs, "Investigating", "SEV2")
     assert "filter" in src and "15" not in text
     assert "failed" in comms.llm_impact(FakeLLM(LLMError("timeout")), svcs, "Investigating", "SEV2")[1]
+
+
+def test_scenario_eval_and_caller_deploy_edge_case():
+    import eval_scenarios as ev
+    results = {sc["id"]: ev.check(sc)[0] for sc in ev.load()}
+    assert sum(results.values()) >= 11  # S11 (two sibling dependencies failing together) is a known limit
+    for sid in ("S01", "S03", "S06", "S09", "S12"):
+        assert results[sid], sid
+    alerts = [{"id": "a", "service": "payments-gateway", "minute": 10, "signal": "errors", "text": "", "state": "firing"},
+              {"id": "b", "service": "checkout-api", "minute": 11, "signal": "errors", "text": "", "state": "firing"}]
+    c = correlate(alerts, deploys=[{"service": "checkout-api", "minute": 0, "version": "v9", "previous": "v8",
+                                    "change": "x"}])[0]
+    assert c.suspect == "payments-gateway" and any("less likely" in e for e in c.evidence)

@@ -74,7 +74,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 121 Python tests across the sixteen demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all sixteen servers started and answered real HTTP requests.
+- **Tested in a sandbox:** 122 Python tests across the sixteen demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all sixteen servers started and answered real HTTP requests.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

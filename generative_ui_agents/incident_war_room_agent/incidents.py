@@ -23,13 +23,17 @@ from dataclasses import dataclass, field
 
 # Who calls whom. An error in a dependency shows up in its callers.
 DEPENDS_ON = {
-    "checkout-api": ["payments-gateway", "inventory-sync"],
+    "checkout-api": ["payments-gateway", "inventory-sync", "orders-db", "auth-service", "notifications"],
     "payments-gateway": [],
     "search-api": [],
     "inventory-sync": [],
-    "mobile-app": ["checkout-api", "search-api"],
+    "orders-db": [],
+    "auth-service": [],
+    "notifications": [],
+    "cdn": [],
+    "mobile-app": ["checkout-api", "search-api", "auth-service", "cdn"],
 }
-CUSTOMER_FACING = {"checkout-api", "payments-gateway", "search-api", "mobile-app"}
+CUSTOMER_FACING = {"checkout-api", "payments-gateway", "search-api", "mobile-app", "auth-service", "cdn"}
 OWNERS = {"payments-gateway": "Payments team", "checkout-api": "Checkout team",
           "search-api": "Search team", "inventory-sync": "Supply team"}
 
@@ -89,9 +93,9 @@ def visible_alerts(minute: int, rollback_at: int | None) -> list[dict]:
 
 
 # --------------------------------------------------------------- correlation
-def _related(a: str, b: str) -> bool:
+def _related(a: str, b: str, deps: dict | None = None) -> bool:
     """True if one service calls the other, directly or through others."""
-    return a == b or b in _all_deps(a) or a in _all_deps(b)
+    return a == b or b in _all_deps(a, deps) or a in _all_deps(b, deps)
 
 
 @dataclass
@@ -106,7 +110,8 @@ class Cluster:
         return sorted({a["service"] for a in self.alerts})
 
 
-def correlate(alerts: list[dict], window: int = 10) -> list[Cluster]:
+def correlate(alerts: list[dict], window: int = 10, deps: dict | None = None,
+              deploys: list[dict] | None = None) -> list[Cluster]:
     """Group alerts that are close in time and on services that call each other.
 
     An alert joins a group when its service is connected to the group's first
@@ -114,13 +119,17 @@ def correlate(alerts: list[dict], window: int = 10) -> list[Cluster]:
     `window` minutes of an alert already in the group. Two callers of
     different services (say, search and payments) stay apart.
 
-    The suspect is the service the others depend on; a deploy to a service in
-    the group shortly before the first alert is stronger evidence still.
+    The suspect is the service the others in the group depend on. A deploy up
+    to 30 minutes before the first alert is evidence, and it makes its service
+    the suspect only if nothing else in the group is deeper in the call chain:
+    a deploy to a caller doesn't explain a failure in what it calls.
     """
+    deps = DEPENDS_ON if deps is None else deps
+    deploys = DEPLOYS if deploys is None else deploys
     clusters: list[Cluster] = []
     for a in sorted(alerts, key=lambda x: x["minute"]):
         home = next((c for c in clusters
-                     if _related(a["service"], c.alerts[0]["service"])
+                     if _related(a["service"], c.alerts[0]["service"], deps)
                      and any(a["minute"] - x["minute"] <= window for x in c.alerts)), None)
         if home is None:
             home = Cluster(id=f"C{len(clusters) + 1}")
@@ -129,30 +138,38 @@ def correlate(alerts: list[dict], window: int = 10) -> list[Cluster]:
     for c in clusters:
         svcs = c.services
         first = min(c.alerts, key=lambda x: x["minute"])
-        deepest = [s for s in svcs if any(s in _all_deps(o) for o in svcs if o != s)]
-        deepest = [s for s in deepest if not (_all_deps(s) & set(svcs))]
+        deepest = [s for s in svcs if any(s in _all_deps(o, deps) for o in svcs if o != s)]
+        deepest = [s for s in deepest if not (_all_deps(s, deps) & set(svcs))]
+        first_seen = {s: min(a["minute"] for a in c.alerts if a["service"] == s) for s in svcs}
+        deepest.sort(key=lambda s: first_seen[s])  # two failing dependencies: the one that failed first
         c.suspect = deepest[0] if deepest else first["service"]
         if c.suspect == first["service"]:
             c.evidence.append(f"{c.suspect} alerted first")
         if deepest:
             callers = [s for s in svcs if s != c.suspect]
             c.evidence.append(f"{', '.join(callers)} call {c.suspect} and failed after it")
-        for d in DEPLOYS:
+        for d in deploys:
             if d["service"] in svcs and 0 <= first["minute"] - d["minute"] <= 30:
-                c.evidence.append(f"{d['service']} {d['version']} deployed {first['minute'] - d['minute']} min "
-                                  f"before the first alert ({d['change']})")
-                c.suspect = d["service"]
+                lag = first["minute"] - d["minute"]
+                if d["service"] == c.suspect or not deepest:
+                    c.evidence.append(f"{d['service']} {d['version']} deployed {lag} min before the first alert "
+                                      f"({d['change']})")
+                    c.suspect = d["service"]
+                else:
+                    c.evidence.append(f"{d['service']} {d['version']} also deployed {lag} min before, but it calls "
+                                      f"{c.suspect}, so it's less likely the cause")
     return clusters
 
 
-def _all_deps(x: str) -> set[str]:
+def _all_deps(x: str, deps: dict | None = None) -> set[str]:
+    deps = DEPENDS_ON if deps is None else deps
     out: set[str] = set()
-    stack = list(DEPENDS_ON.get(x, []))
+    stack = list(deps.get(x, []))
     while stack:
         d = stack.pop()
         if d not in out:
             out.add(d)
-            stack.extend(DEPENDS_ON.get(d, []))
+            stack.extend(deps.get(d, []))
     return out
 
 

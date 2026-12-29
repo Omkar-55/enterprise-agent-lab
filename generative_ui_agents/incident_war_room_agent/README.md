@@ -84,6 +84,16 @@ Open http://localhost:8108 and click **Show alerts**. Try declaring the search g
 
 Without a key everything runs on rules. With a key, only the status page impact sentence comes from the model, and the rule sentence replaces it if the model's fails the filter or the call fails.
 
+### Scenario eval
+
+```bash
+python eval_scenarios.py
+```
+
+`eval/scenarios.json` holds 12 labelled alert streams on a nine-service map (checkout, payments, orders database, login, CDN, notifications and more), each with the groups and suspect an experienced on-call engineer would pick. They cover a database slowdown with no deploy, a deploy to a caller while its dependency fails, a deploy too old to blame, two unrelated problems in the same minute, the same services 25 minutes apart, and a caller that alerts before its dependency.
+
+**Result: 11 of 12 scenarios pass (92%).** The miss is S11: when two dependencies of the same caller fail within minutes (orders database, then payments), the agent opens two groups where an engineer would see one incident, possibly a shared cause. Grouping by "connected to the group's first service" keeps unrelated problems apart (S01, S04) at the cost of this case. No model is involved in grouping, so this number doesn't change with a key.
+
 ### Tests
 
 ```bash
@@ -91,7 +101,7 @@ pip install pytest httpx
 pytest -q tests
 ```
 
-8 tests: grouping keeps unrelated alerts apart and finds the deploy, severity escalates without a fix and recovers after rollback, SEV3 goes to a ticket, the full flow from declare to postmortem, escalation shows in the timeline without unrelated alerts, status page stage gates and the promise check on edited text, the impact filter, and the LLM paths with a scripted model.
+9 tests: grouping keeps unrelated alerts apart and finds the deploy, severity escalates without a fix and recovers after rollback, SEV3 goes to a ticket, the full flow from declare to postmortem, escalation shows in the timeline without unrelated alerts, status page stage gates and the promise check on edited text, the impact filter, the LLM paths with a scripted model, and the scenario eval with the caller-deploy edge case.
 
 **Not tested:** none of this has run against a live model yet, so the model's impact sentences, and how often the filter has to replace them, are unmeasured. It has never been connected to a real alerting, metrics or deploy system.
 
