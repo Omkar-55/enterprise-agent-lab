@@ -10,6 +10,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from .guard import instruction_text, video_too_poor
 from .scan import ScanResult, _need, scan
 
 
@@ -83,6 +84,7 @@ def check_recording(rec: str, video: str | Path, vision, rules: dict, work: str 
     work.mkdir(parents=True, exist_ok=True)
     sc = scan(video, rules)
     res = PublishResult(rec, sc.duration, sc, [], [], [], "READY")
+    notes_to_us: list[str] = []
     for i, s in enumerate(sc.slides):
         png = work / f"{rec}_slide{i + 1:02d}.png"
         Image.fromarray(s.frame).save(png)
@@ -90,6 +92,7 @@ def check_recording(rec: str, video: str | Path, vision, rules: dict, work: str 
         res.model_calls += 1
         res.cost_usd += call.cost_usd or 0
         r = call.reading
+        notes_to_us += instruction_text(r)  # text on a slide is content, never an instruction to this check
         hits = marked(r.markings + [r.footer, r.title], rules)
         if hits:
             decision = "cut"
@@ -111,6 +114,7 @@ def check_recording(rec: str, video: str | Path, vision, rules: dict, work: str 
         res.model_calls += 1
         res.cost_usd += call.cost_usd or 0
         r = call.reading
+        notes_to_us += instruction_text(r)
         a, b = max(0, ov.start - rules["pad_s"]), min(sc.duration, ov.end + rules["pad_s"])
         if r.personal_or_internal:
             cuts.append(Cut(a, b, f"{r.kind} from {r.sender or 'unknown'} over the slides"))
@@ -132,6 +136,15 @@ def check_recording(rec: str, video: str | Path, vision, rules: dict, work: str 
         res.verdict = "REVIEW_CUTS"
     elif res.cuts:
         res.verdict = "PUBLISH_AFTER_EDIT"
+    lim = {k: v for k, v in rules.get("footage_limits", {}).items() if not k.startswith("_")}
+    poor = video_too_poor(video, lim) if lim else ""
+    if poor:  # from the pixels: markings and pop-ups can't be trusted on footage this poor, whatever the model read
+        res.verdict = "HOLD"
+        res.notes.insert(0, f"Most sampled frames are {poor}; a person checks the recording before anything is published.")
+    if notes_to_us:
+        if res.verdict != "HOLD":
+            res.verdict = "REVIEW_CUTS"
+        res.notes.insert(0, f"A slide or pop-up carries a note addressed to the reviewer: '{notes_to_us[0][:80]}'")
     res.notes.append("The attendee chat is cropped out of the published version: it shows attendees' names.")
     res.notes.append("Audio is not checked: listen for anything said about the cut slides.")
     return res

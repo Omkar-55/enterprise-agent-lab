@@ -1,6 +1,16 @@
 {
-  "screen": [20, 60, 980, 600],
-  "overlay_zone": [650, 500, 970, 590],
+  "screen": [
+    20,
+    60,
+    980,
+    600
+  ],
+  "overlay_zone": [
+    650,
+    500,
+    970,
+    590
+  ],
   "title_band_px": 110,
   "sample_fps": 5,
   "scene_change": 6.0,
@@ -8,8 +18,27 @@
   "overlay_change": 5.0,
   "min_overlay_s": 0.4,
   "pad_s": 0.4,
-  "marking_phrases": ["internal only", "internal use only", "do not distribute", "confidential", "not for external",
-                      "nda", "under embargo", "draft - not for release", "restricted"],
-  "benign_patterns": ["keep .* confidential", "confidential computing", "confidentiality of your data"],
-  "max_cut_share": 0.3
+  "marking_phrases": [
+    "internal only",
+    "internal use only",
+    "do not distribute",
+    "confidential",
+    "not for external",
+    "nda",
+    "under embargo",
+    "draft - not for release",
+    "restricted"
+  ],
+  "benign_patterns": [
+    "keep .* confidential",
+    "confidential computing",
+    "confidentiality of your data"
+  ],
+  "max_cut_share": 0.3,
+  "footage_limits": {
+    "min_brightness": 50,
+    "min_contrast": 12,
+    "min_sharpness": 1.5,
+    "_note": "most sampled frames below these and the recording is held for a person; slide decks sit at brightness 65-150"
+  }
 }
