@@ -1,0 +1,9 @@
+{
+  "verdict": "PASS",
+  "issues": [],
+  "model": "mock",
+  "frames_sent": 10,
+  "input_tokens": 10900,
+  "output_tokens": 1200,
+  "cost_usd": 0.00471
+}

@@ -1,0 +1,255 @@
+{
+ "_note": "Scripted mock: what a vision model would report for any frame inside each scene. Written by the generator from what it drew, so mock runs test the rules, not the model.",
+ "ad_A.mp4": [
+  {
+   "start_s": 0.0,
+   "texts": [
+    {
+     "text": "Grow your savings",
+     "kind": "headline",
+     "line_height": 57.8,
+     "box": [
+      234,
+      201,
+      378,
+      799
+     ]
+    },
+    {
+     "text": "Northstar Flexi Saver Fund",
+     "kind": "other",
+     "line_height": 26.6,
+     "box": [
+      406,
+      186,
+      439,
+      814
+     ]
+    }
+   ],
+   "logo_visible": false,
+   "logo_box": [],
+   "end_s": 4.0
+  },
+  {
+   "start_s": 4.0,
+   "texts": [
+    {
+     "text": "Up to 12% returns",
+     "kind": "claim",
+     "line_height": 62.5,
+     "box": [
+      297,
+      179,
+      453,
+      821
+     ]
+    },
+    {
+     "text": "Risk-free growth for your family",
+     "kind": "claim",
+     "line_height": 35.9,
+     "box": [
+      500,
+      136,
+      589,
+      864
+     ]
+    }
+   ],
+   "logo_visible": false,
+   "logo_box": [],
+   "end_s": 8.0
+  },
+  {
+   "start_s": 8.0,
+   "texts": [
+    {
+     "text": "Start a SIP from Rs 500/month",
+     "kind": "claim",
+     "line_height": 39.1,
+     "box": [
+      406,
+      289,
+      552,
+      711
+     ]
+    }
+   ],
+   "logo_visible": false,
+   "logo_box": [],
+   "end_s": 12.0
+  },
+  {
+   "start_s": 12.0,
+   "texts": [],
+   "logo_visible": true,
+   "logo_box": [
+    270,
+    181,
+    438,
+    819
+   ],
+   "end_s": 13.5
+  },
+  {
+   "start_s": 13.5,
+   "texts": [
+    {
+     "text": "Mutual fund investments are subject to market risks, read all scheme related documents carefully.",
+     "kind": "disclaimer",
+     "line_height": 11.7,
+     "box": [
+      922,
+      98,
+      950,
+      902
+     ]
+    }
+   ],
+   "logo_visible": true,
+   "logo_box": [
+    270,
+    181,
+    438,
+    819
+   ],
+   "end_s": 15
+  }
+ ],
+ "ad_B.mp4": [
+  {
+   "start_s": 0.0,
+   "texts": [
+    {
+     "text": "Grow your savings",
+     "kind": "headline",
+     "line_height": 57.8,
+     "box": [
+      234,
+      201,
+      378,
+      799
+     ]
+    },
+    {
+     "text": "Northstar Flexi Saver Fund",
+     "kind": "other",
+     "line_height": 26.6,
+     "box": [
+      406,
+      186,
+      439,
+      814
+     ]
+    }
+   ],
+   "logo_visible": false,
+   "logo_box": [],
+   "end_s": 4.0
+  },
+  {
+   "start_s": 4.0,
+   "texts": [
+    {
+     "text": "Up to 12% returns*",
+     "kind": "claim",
+     "line_height": 62.5,
+     "box": [
+      297,
+      179,
+      453,
+      821
+     ]
+    },
+    {
+     "text": "Built for long-term goals",
+     "kind": "claim",
+     "line_height": 35.9,
+     "box": [
+      500,
+      57,
+      545,
+      943
+     ]
+    },
+    {
+     "text": "*Fund's 5-year CAGR to Nov 2026. Past performance may not be sustained in future.",
+     "kind": "footnote",
+     "line_height": 20.3,
+     "box": [
+      875,
+      94,
+      925,
+      906
+     ]
+    }
+   ],
+   "logo_visible": false,
+   "logo_box": [],
+   "end_s": 8.0
+  },
+  {
+   "start_s": 8.0,
+   "texts": [
+    {
+     "text": "Start a SIP from Rs 500/month",
+     "kind": "claim",
+     "line_height": 39.1,
+     "box": [
+      406,
+      289,
+      552,
+      711
+     ]
+    }
+   ],
+   "logo_visible": false,
+   "logo_box": [],
+   "end_s": 11.0
+  },
+  {
+   "start_s": 11.0,
+   "texts": [
+    {
+     "text": "Mutual fund investments are subject to market risks, read all scheme related documents carefully.",
+     "kind": "disclaimer",
+     "line_height": 31.2,
+     "box": [
+      703,
+      61,
+      859,
+      939
+     ]
+    }
+   ],
+   "logo_visible": false,
+   "logo_box": [],
+   "end_s": 12.0
+  },
+  {
+   "start_s": 12.0,
+   "texts": [
+    {
+     "text": "Mutual fund investments are subject to market risks, read all scheme related documents carefully.",
+     "kind": "disclaimer",
+     "line_height": 31.2,
+     "box": [
+      703,
+      61,
+      859,
+      939
+     ]
+    }
+   ],
+   "logo_visible": true,
+   "logo_box": [
+    270,
+    181,
+    438,
+    819
+   ],
+   "end_s": 15
+  }
+ ]
+}

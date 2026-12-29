@@ -1,0 +1,5 @@
+{
+  "_note": "Rules each synthetic ad really breaks, from how the generator drew it (Instagram Reels channel).",
+  "ad_A.mp4": ["BANNED_CLAIM", "CLAIM_WITHOUT_FOOTNOTE", "DISCLAIMER_TOO_SHORT", "DISCLAIMER_TOO_SMALL"],
+  "ad_B.mp4": []
+}

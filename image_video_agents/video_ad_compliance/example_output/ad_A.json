@@ -1,0 +1,58 @@
+{
+  "verdict": "FIX_REQUIRED",
+  "issues": [
+    {
+      "severity": "fail",
+      "rule": "DISCLAIMER_TOO_SHORT",
+      "message": "Disclaimer on screen ~1.5s; needs 4s",
+      "at_s": 13.5,
+      "box": [
+        922,
+        98,
+        950,
+        902
+      ]
+    },
+    {
+      "severity": "fail",
+      "rule": "DISCLAIMER_TOO_SMALL",
+      "message": "Disclaimer text is 1.2% of frame height; needs 3.0%",
+      "at_s": 13.5,
+      "box": [
+        922,
+        98,
+        950,
+        902
+      ]
+    },
+    {
+      "severity": "fail",
+      "rule": "CLAIM_WITHOUT_FOOTNOTE",
+      "message": "\"Up to 12% returns\" states a return with no footnote marker",
+      "at_s": 4.0,
+      "box": [
+        297,
+        179,
+        453,
+        821
+      ]
+    },
+    {
+      "severity": "fail",
+      "rule": "BANNED_CLAIM",
+      "message": "\"Risk-free growth for your family\" uses banned wording \"risk free\"",
+      "at_s": 4.0,
+      "box": [
+        500,
+        136,
+        589,
+        864
+      ]
+    }
+  ],
+  "model": "mock",
+  "frames_sent": 10,
+  "input_tokens": 10900,
+  "output_tokens": 1200,
+  "cost_usd": 0.00471
+}

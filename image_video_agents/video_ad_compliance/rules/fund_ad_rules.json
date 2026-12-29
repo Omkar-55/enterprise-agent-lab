@@ -1,0 +1,18 @@
+{
+  "_note": "Illustrative rules for a video ad for a fictional mutual fund product. Real rules come from the regulator's advertising code and the brand guide; check them before relying on these.",
+  "brand": "Northstar Funds",
+  "channels": {
+    "instagram_reels": {"aspect_ratios": ["9:16"], "max_duration_s": 30, "min_height_px": 1280},
+    "youtube": {"aspect_ratios": ["16:9"], "max_duration_s": 60, "min_height_px": 720}
+  },
+  "mandatory_disclaimer": {
+    "text": "Mutual fund investments are subject to market risks, read all scheme related documents carefully.",
+    "match_words": ["subject to market risks", "read all scheme related documents"],
+    "min_seconds_on_screen": 4,
+    "min_text_height_pct": 3.0
+  },
+  "end_card": {"logo_in_last_s": 3},
+  "banned_claims": ["guaranteed returns", "guaranteed", "risk-free", "risk free", "no risk", "assured returns", "best fund", "100% safe"],
+  "number_claim_needs_footnote": true,
+  "footnote_markers": ["*", "^", "#"]
+}

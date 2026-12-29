@@ -4,6 +4,8 @@ A motor insurer receives claim photos from customers. The agent checks every pho
 
 ![Six sample claims and where the agent routed them](example_output/contact_sheet.png)
 
+> **Status:** runs end to end in mock mode and in the offline tests. It has **not yet been run against a live model**; that needs a `DEEPSEEK_API_KEY` (see Run it).
+
 ## The problem
 
 Most motor claims are small and honest, yet each one waits in the same queue for an adjuster. Meanwhile a few claims reuse a photo from someone else's claim, use a photo taken before the policy incident, or claim parts that are not damaged. Claims teams want the honest small claims paid in hours and the suspicious ones in front of an investigator, with the evidence.

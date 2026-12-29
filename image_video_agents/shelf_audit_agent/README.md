@@ -4,6 +4,8 @@ A store rep or merchandiser photographs a shelf bay. The agent compares it with 
 
 ![Store B: the agent boxes the empty spaces and names the missing SKUs](example_output/annotated/store_B_bay07.jpg)
 
+> **Status:** runs end to end in mock mode and in the offline tests. It has **not yet been run against a live model**; that needs a `DEEPSEEK_API_KEY` (see Run it).
+
 ## The problem
 
 CPG brands and retailers pay field teams to walk stores and check shelves against the planogram. A visit takes 20-40 minutes per store, findings land in a spreadsheet days later, and the lost sales from an empty slot are gone by then. Photo-recognition vendors exist, but they are expensive and need per-SKU image training.

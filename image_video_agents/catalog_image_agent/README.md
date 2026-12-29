@@ -4,6 +4,8 @@ Point it at a SKU sheet and a folder of product images. It checks every main ima
 
 ![Before and after for the six sample SKUs](example_output/contact_sheet.png)
 
+> **Status:** runs end to end in mock mode and in the offline tests. It has **not yet been run against a live model**; that needs a `DEEPSEEK_API_KEY` (see Run it).
+
 ## The problem
 
 Retail and CPG catalog teams push thousands of SKUs to marketplaces and their own site. Listings get suppressed for a grey background or a "50% OFF" badge; the wrong colour photo gets linked to a SKU and drives returns; and alt text is either missing or "image1.jpg", which is an accessibility and SEO gap. Today a merchandiser opens every image.

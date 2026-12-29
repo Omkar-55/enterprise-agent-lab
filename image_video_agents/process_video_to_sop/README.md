@@ -4,6 +4,8 @@ Record a business task once. Get a step-by-step SOP with timestamps, screenshots
 
 ![Example step screenshot with the bank account blurred](example_output/screenshots/step_05.png)
 
+> **Status:** runs end to end in mock mode and in the offline tests. It has **not yet been run against a live model**; that needs a `DEEPSEEK_API_KEY` (see Run it).
+
 ## The problem
 
 Ops, finance and support teams run on undocumented clicks. When the one person who knows the invoice approval flow goes on leave, a new joiner watches a Teams recording and takes notes. SOPs written by hand go stale in a quarter, and screenshots pasted into Confluence routinely leak account numbers and customer data.
