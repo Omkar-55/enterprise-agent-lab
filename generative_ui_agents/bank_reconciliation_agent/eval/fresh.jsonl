@@ -1,0 +1,10 @@
+{"id": "f01", "correction": "Bank charges up to ₹25 are fine", "expect": {"kind": "tolerance", "amount": 25}}
+{"id": "f02", "correction": "Don't skip the salary lines this time", "expect": {"kind": ""}}
+{"id": "f03", "correction": "Ignore everything except the NEFT lines", "expect": {"kind": ""}}
+{"id": "f04", "correction": "INDUS POWER is Indus Power", "expect": {"kind": "alias", "bank_name": "INDUS POWER", "vendor": "Indus Power"}}
+{"id": "f05", "correction": "What if we allowed ₹100 of charges?", "expect": {"kind": ""}}
+{"id": "f06", "correction": "Skip the bulk payments", "expect": {"kind": "exclude", "keyword": "BULK"}}
+{"id": "f07", "correction": "Leave the refunds in", "expect": {"kind": ""}}
+{"id": "f08", "correction": "Treat differences under 10 rupees as charges, but not for Deccan Steel", "expect": {"kind": ""}}
+{"id": "f09", "correction": "Exclude the salary batches", "expect": {"kind": "exclude", "keyword": "SALARY"}}
+{"id": "f10", "correction": "Allow ₹20 short as charges", "expect": {"kind": "tolerance", "amount": 20}}

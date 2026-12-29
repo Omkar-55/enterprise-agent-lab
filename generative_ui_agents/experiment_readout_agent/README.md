@@ -97,6 +97,8 @@ How well a product manager's question is placed: which experiment, and whether i
 | Practice (18 cases) | 18 | 1 | 0 |
 | Held out, frozen (12 cases, run once) | 6 | 4 | 3 |
 
+"To a person" counts every question sent back, including "thanks", where asking "Which experiment?" is the right answer; that one is also among the 6 right. So of the 12: 6 right, 3 sent back that could have been answered, and 3 answered wrongly with nobody asked.
+
 The practice set found one gap ("do we have enough data to decide?" wasn't read as an early decision), now fixed. The held-out set was written after that and run once. Three questions about the "reorder" or "home row" test, or "let's just go with it", didn't name the test in the words the rules know, so they went back to the person. Three were answered wrongly with nobody asked: two segment questions ("first-time buyers", "on Android") and "Can we wrap up the pricing test this week?" got the plain readout. In each of those the screen still shows the decision, the checks and the Segments tab, so the person isn't misled about the result, but they don't get the specific answer they asked for. All are left unfixed so the number stays honest. They're the case for the model reader, which picks from the same fixed list of experiments and questions.
 
 ## PM notes

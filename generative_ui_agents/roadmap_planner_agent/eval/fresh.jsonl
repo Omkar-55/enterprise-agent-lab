@@ -1,0 +1,10 @@
+{"id": "f01", "text": "Push the Hindi and Tamil work to next quarter", "expect": {"action": "drop", "item": "R12"}}
+{"id": "f02", "text": "Don't pin audit log export yet", "expect": {"action": ""}}
+{"id": "f03", "text": "Suppose we pinned offline mode, what drops?", "expect": {"action": ""}}
+{"id": "f04", "text": "Everything but the ERP sync can slip", "expect": {"action": ""}}
+{"id": "f05", "text": "The hospital deal fell through, so SAML isn't a must anymore", "expect": {"action": "unpin", "item": "R2"}}
+{"id": "f06", "text": "Web gets one more engineer from January", "expect": {"action": "capacity", "team": "Web", "delta": 1}}
+{"id": "f07", "text": "Customer self-booking is critical for the Q1 launch", "expect": {"action": "pin", "item": "R5"}}
+{"id": "f08", "text": "We won't lose anyone on Mobile after all", "expect": {"action": ""}}
+{"id": "f09", "text": "Defer the dashboard redesign unless design finishes by February", "expect": {"action": ""}}
+{"id": "f10", "text": "Bring back the public API", "expect": {"action": "restore", "item": "R7"}}

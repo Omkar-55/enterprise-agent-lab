@@ -1,0 +1,10 @@
+{"id": "f01", "text": "Read out the pricing test", "expect": {"experiment": "pricing", "intent": "readout"}}
+{"id": "f02", "text": "Is the checkout lift real for returning shoppers?", "expect": {"experiment": "checkout", "intent": "segments"}}
+{"id": "f03", "text": "We shouldn't ship the reorder row yet, right?", "expect": {"experiment": "recs", "intent": "stop_now"}}
+{"id": "f04", "text": "How does the checkout test look excluding bot traffic?", "expect": {"experiment": "", "intent": ""}}
+{"id": "f05", "text": "What would happen if we ended the pricing test today?", "expect": {"experiment": "pricing", "intent": "stop_now"}}
+{"id": "f06", "text": "Give me the checkout results for iOS only", "expect": {"experiment": "", "intent": ""}}
+{"id": "f07", "text": "Has the 'buy it again' test hit its planned sample size?", "expect": {"experiment": "recs", "intent": "stop_now"}}
+{"id": "f08", "text": "Checkout test readout please", "expect": {"experiment": "checkout", "intent": "readout"}}
+{"id": "f09", "text": "Is annual-first pricing better for new customers?", "expect": {"experiment": "pricing", "intent": "segments"}}
+{"id": "f10", "text": "List the experiments", "expect": {"experiment": "", "intent": "list"}}

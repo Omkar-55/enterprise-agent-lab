@@ -1,0 +1,10 @@
+{"id": "f01", "document": "SOC 2 Type II report arrived today", "expect": {"resolves": "security"}}
+{"id": "f02", "document": "Vendor says the DPA is with their legal team and should be signed next week", "expect": {"resolves": ""}}
+{"id": "f03", "document": "Cyber insurance renewed at ₹5 crore, certificate attached", "expect": {"resolves": "insurance"}}
+{"id": "f04", "document": "SOC 2 Type II is not available yet; they shared a bridge letter", "expect": {"resolves": ""}}
+{"id": "f05", "document": "Signed DPA received, except the sub-processor annex is missing", "expect": {"resolves": ""}}
+{"id": "f06", "document": "ISO 27001 certificate attached, but it expired in October", "expect": {"resolves": ""}}
+{"id": "f07", "document": "Pollution control board consent renewed for 2026", "expect": {"resolves": "media"}}
+{"id": "f08", "document": "They promise the SOC 2 Type II report by Friday", "expect": {"resolves": ""}}
+{"id": "f09", "document": "DPA countersigned and filed", "expect": {"resolves": "privacy"}}
+{"id": "f10", "document": "Insurance quote received for ₹5 crore cyber cover", "expect": {"resolves": ""}}

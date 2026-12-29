@@ -33,7 +33,7 @@ cd generative_ui_agents
 ./run_evals.sh --compare    # rules and your model side by side (put your key in generative_ui_agents/.env)
 ```
 
-Each eval has a development set (what the rules are improved against) and a frozen test set that never changes the rules. Four of them, where a wrong reading could lead to a wrong decision, also have an unseen set written after the last change and run once, and a **fail-safe**: when the reader isn't sure, the case goes to a person instead of being decided. For those four, two numbers matter: how often it's right, and how often it's wrong with nobody asked.
+Each eval has a development set (what the rules are improved against) and a frozen test set that never changes the rules. Four of them, where a wrong reading could lead to a wrong decision, also have an unseen set written after the last change and run once, and a **fail-safe**: when the reader isn't sure, the case goes to a person instead of being decided. For those four, two numbers matter: how often it's right, and how often it's wrong with nobody asked. Where a result also says how many went "to a person", that counts every case sent back, including ones where sending it back was the right answer (a "thanks" gets "Which one?"), so it can overlap with the right ones and the three numbers can add up to more than the total.
 
 | Demo | What's measured | Test set (frozen) | Unseen set: right · wrong and unreviewed |
 |---|---|---|---|
