@@ -12,13 +12,13 @@ One demo per theme, if you only have a few minutes.
 
 | See it work | Why start with this one |
 |---|---|
-| <a href="voice_agents/lpg_refill_hinglish_line"><img src="voice_agents/lpg_refill_hinglish_line/docs/screenshot.png" width="420" alt="A caller booking a gas refill in mixed Hindi and English, with the agent's actions alongside"></a> | 🎙️ **Voice**<br>**[Gas refill line](voice_agents/lpg_refill_hinglish_line)** books cooking gas for callers who mix Hindi and English in one sentence, and puts leak reports first.<br>**Held-out calls: 9 of 10** |
-| <a href="computer_use_agents/invoice_entry_agent"><img src="computer_use_agents/invoice_entry_agent/docs/run.gif" width="420" alt="The agent typing vendor invoices into an old finance portal"></a> | 🖥️ **Computer use**<br>**[Invoice entry agent](computer_use_agents/invoice_entry_agent)** reads vendor PDFs and types them into an old finance portal that has no API. A person approves every submit. |
+| <a href="voice_agents/lpg_refill_hinglish_line"><img src="voice_agents/lpg_refill_hinglish_line/docs/screenshot.png" width="420" alt="A caller booking a gas refill in mixed Hindi and English, with the agent's actions alongside"></a> | 🎙️ **Voice**<br>**[Gas refill line](voice_agents/lpg_refill_hinglish_line)** books cooking gas for callers who mix Hindi and English in one sentence, and puts leak reports first.<br>**Held-out calls: 8 of 10** |
+| <a href="computer_use_agents/invoice_entry_agent"><img src="computer_use_agents/invoice_entry_agent/docs/run.gif" width="420" alt="The agent typing vendor invoices into an old finance portal"></a> | 🖥️ **Computer use**<br>**[Invoice entry agent](computer_use_agents/invoice_entry_agent)** reads vendor PDFs and types them into an old finance portal that has no API. A person approves every submit.<br>**Injected failures recovered: 10 of 11** |
 | *A 97-row bank statement goes in. Out comes: fixed obligations at 67.4% of income with the new loan, against a 55% limit, so refer to a credit officer.* | 🧰 **Agent skills**<br>**[Bank statement underwriting](agent_skills/skills/bank-statement-underwriting)** shows the split that makes skills useful: a script gets every number right, and the model writes the credit memo. |
 | <a href="generative_ui_agents/incident_war_room_agent"><img src="generative_ui_agents/incident_war_room_agent/docs/demo.gif" width="420" alt="A burst of alerts becoming one incident screen that updates in place"></a> | 🧩 **Generative UI**<br>**[Incident war room](generative_ui_agents/incident_war_room_agent)** turns a burst of alerts into one live screen that updates in place. People confirm the rollback.<br>**Held-out alert scenarios: 6 of 6** |
 | <a href="image_video_agents/claim_photo_triage"><img src="image_video_agents/claim_photo_triage/example_output/contact_sheet.png" width="420" alt="Six motor claims, each routed to fast-track, adjuster review or investigation"></a> | 🖼️ **Image and video**<br>**[Claim photo triage](image_video_agents/claim_photo_triage)** fast-tracks clean motor claims and sends reused or edited photos to an investigator, with the reason. |
 
-*Held-out cases were written after the rules were finished and never used to improve it. These scores are for offline mode, without a model. The other three picks don't have a held-out set yet.*
+*Held-out cases were written after the rules were finished and never used to improve them. Injected failures include an expired session, a popup and a changed layout. All scores are for offline mode, without a model.*
 
 *Every picture comes from an offline run on synthetic sample data. The voice, generative UI, image and computer use demos have pictures or recordings in their own READMEs.*
 
@@ -31,9 +31,12 @@ One demo per theme, if you only have a few minutes.
 
 ## Gallery
 
-85 demos and skills: 12 voice, 11 computer use, 28 agent skills, 20 generative UI and 14 image and video.
+89 demos and skills: 14 voice, 11 computer use, 28 agent skills, 21 generative UI and 15 image and video.
 
 ### 🎙️ [Voice agents](voice_agents)
+
+<details>
+<summary><b>See all 14 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -49,8 +52,17 @@ One demo per theme, if you only have a few minutes.
 | [Candidate phone screen](voice_agents/candidate_phone_screen) | High-volume hiring stalls at the first call. Asks every applicant the same approved questions and books interviews; recruiters decide. |
 | [Gas refill line (Hindi and English)](voice_agents/lpg_refill_hinglish_line) | Indian callers mix Hindi and English in one sentence. Understands both scripts and odd spellings, books the refill and puts gas leaks first. |
 | [Hotel guest services](voice_agents/hotel_guest_services) | Room requests get lost between departments. Turns a guest's call into the right ticket or booking and never reveals who is staying. |
+| [Motor claim intake](voice_agents/motor_claim_intake) | The first call after an accident is stressful and repetitive. Checks everyone is safe, asks only what is missing, sends a tow truck and registers the claim. |
+| [IT service desk line](voice_agents/it_helpdesk_voice_line) | Password and access calls are a target for impersonators. Changes nothing until the employee approves it on their own registered phone. |
+
+</details>
 
 ### 🖥️ [Computer use agents](computer_use_agents)
+
+Agents that work through real screens. Three are tested with things going wrong: sessions that expire, popups, slow pages and planted instructions. Recovery from those failures: invoice entry 10 of 11, access provisioning 9 of 10, supplier prices 9 of 10.
+
+<details>
+<summary><b>See all 11 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -66,9 +78,14 @@ One demo per theme, if you only have a few minutes.
 | [Shipment exceptions agent](computer_use_agents/shipment_exceptions_agent) | Customers report late deliveries first. Tracks every open order across two carrier portals and says who has to act. |
 | [Job posting agent](computer_use_agents/job_posting_agent) | Copying one opening into several job boards invites slips. Fills each board from the approved spec and checks the preview before a person publishes. |
 
+</details>
+
 ### 🧰 [Agent skills](agent_skills)
 
 Folders in the open [Agent Skills](https://agentskills.io/specification) format that an agent loads on demand, usable in Claude Code.
+
+<details>
+<summary><b>See all 28 skills</b></summary>
 
 | Skill | Business problem it solves |
 |---|---|
@@ -101,9 +118,14 @@ Folders in the open [Agent Skills](https://agentskills.io/specification) format 
 | [Access review](agent_skills/skills/access-review) | Finds leavers, unowned accounts and risky combinations of access in an entitlements export. |
 | [Feedback theme coding](agent_skills/skills/feedback-theme-coding) | Turns open-text feedback into themes with reliable shares and shows which ones move customer scores. |
 
+</details>
+
 ### 🧩 [Generative UI agents](generative_ui_agents)
 
-Agents that answer with working screens instead of paragraphs, built on the [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/) protocol.
+Agents that answer with working screens instead of paragraphs, built on the [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/) protocol. [Bank reconciliation](generative_ui_agents/bank_reconciliation_agent) updates its screen live while a long job runs. The [quote comparison](generative_ui_agents/procurement_quote_agent#use-it-from-an-mcp-client) and [access review](generative_ui_agents/access_review_agent#use-it-from-an-mcp-client) demos also run as MCP servers that you can add to your own MCP client.
+
+<details>
+<summary><b>See all 21 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -127,8 +149,14 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [Field service dispatch](generative_ui_agents/field_service_dispatch_agent) | One sick call can break the day's job plan. Plans jobs by skill, shift and parts, then re-plans on the same screen. |
 | [Travel request agent](generative_ui_agents/travel_request_agent) | Trips get rejected after booking for policy reasons. Marks each option against policy and shows who approves before anything is submitted. |
 | [Quality deviation agent](generative_ui_agents/quality_deviation_agent) | A failed factory check needs fast containment. Traces the affected batches and plans the fix until the report can close. |
+| [Bank reconciliation](generative_ui_agents/bank_reconciliation_agent) | Month-end matching runs for hours with no visibility. Updates one screen live; the controller can pause it, correct a rule in plain words and resume. |
+
+</details>
 
 ### 🖼️ [Image and video agents](image_video_agents)
+
+<details>
+<summary><b>See all 15 demos</b></summary>
 
 | Demo | Business problem it solves |
 |---|---|
@@ -146,6 +174,9 @@ Agents that answer with working screens instead of paragraphs, built on the [A2U
 | [UI accessibility audit](image_video_agents/ui_accessibility_audit) | Accessibility failures surface late. Measures contrast, tap targets and labels in a screenshot and gives the exact fix. |
 | [Whiteboard to action items](image_video_agents/whiteboard_actions_agent) | Workshop actions stay on the board. Reads every note and turns it into tickets with owners and working-day dates. |
 | [Packaging artwork proofing](image_video_agents/packaging_artwork_proofing) | A misprinted pack means a reprint or a recall. Checks each proof against the approved copy and finds changes nobody asked for. |
+| [Packing-line downtime](image_video_agents/line_downtime_agent) | Short stops on a packing line rarely get logged. Finds every stop in camera footage, works out why and drafts the maintenance tickets. |
+
+</details>
 
 ## Quick start
 
@@ -160,6 +191,17 @@ uvicorn app:app --port 8103                          # open http://localhost:810
 ```
 
 Every other demo has its own quick start in its README. Three have extra needs: the browser demos under `computer_use_agents` need `python -m playwright install chromium`, the video demo needs `ffmpeg`, and the voice pages need Chrome or Edge for the microphone.
+
+### Install the skills
+
+The agent skills install straight from GitHub as Claude Code plugins:
+
+```bash
+claude plugin marketplace add Omkar-55/enterprise-agent-lab
+claude plugin install finance-skills@enterprise-agent-lab
+```
+
+The other bundles are `revenue-skills`, `operations-skills`, `product-ai-skills` and `compliance-skills`, or `enterprise-skills-all` for everything. [More on the skills](agent_skills#use-the-skills-in-claude-code).
 
 ### Use a live model
 
@@ -190,7 +232,7 @@ Several demos also run a set of harder scenarios. Their READMEs give the offline
 
 - **No demo has been run on a live model yet.** The model code is tested against stand-in models and mocked responses only. Offline mode uses rules, scripts or canned responses.
 - **Offline scores measure the code around the model, not the model.** Quality, speed and cost with a real model are still to be measured. Cost figures in the READMEs are estimates from published prices.
-- **Offline rules often miss wording they haven't seen.** On held-out cases, live agent assist passed 0 of 4 call replays and contract review read 0 of 6 clauses correctly. Closing that gap is the model's job, and it still has to be measured.
+- **Offline rules often miss wording they haven't seen.** On held-out cases, live agent assist passed 2 of 8 call replays and contract review read 0 of 6 clauses correctly. Closing that gap is the model's job, and it still has to be measured.
 - **Voice quality is untested.** The tests use text. Accents, background noise and interruptions need real calls.
 - **All data is synthetic**, and the business systems are mock apps. Targets in the "PM notes" are proposals, not results.
 
