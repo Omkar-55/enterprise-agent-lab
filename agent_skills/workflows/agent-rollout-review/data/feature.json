@@ -1,0 +1,14 @@
+{
+  "feature": "Returns agent: widen to all customers, keep building it, or move to a vendor",
+  "_note": "Synthetic figures in INR. Value per task is support time saved per return handled. Build quality is replaced by the pilot's measured share of conversations with no finding.",
+  "tasks_per_month": 30000,
+  "value_per_task_inr": 22,
+  "requirements": {"min_quality_pct": 88, "data_in_india": "yes", "launch_by_month": 4, "differentiating": "no"},
+  "options": {
+    "build": {"setup_cost_inr": 400000, "monthly_fixed_inr": 180000, "cost_per_task_inr": 3, "quality_pct": 92,
+              "months_to_launch": 1, "data_in_india": "yes"},
+    "buy": {"setup_cost_inr": 300000, "monthly_fixed_inr": 120000, "cost_per_task_inr": 7, "quality_pct": 90,
+            "months_to_launch": 3, "data_in_india": "yes", "exit_cost_inr": 200000},
+    "wait": {"months": 6, "expected_cost_drop_pct": 40, "applies_to": "buy"}
+  }
+}

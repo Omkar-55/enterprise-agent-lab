@@ -1,0 +1,8 @@
+action,undo,reaches,max_money_inr,data,per_day,eval_cases,error_rate_pct
+look_up_order,yes,self,0,personal,900,400,0.3
+book_return_pickup,within 24 hours,customer,0,personal,220,180,0.6
+send_return_label,yes,customer,0,personal,220,180,0.4
+issue_refund,no,customer,"₹8,000",personal,140,260,0.5
+add_store_credit,no,customer,"₹1,500",personal,60,40,1.2
+update_delivery_address,yes,internal,0,personal,35,120,0.8
+escalate_to_human,yes,internal,0,personal,90,150,0.2

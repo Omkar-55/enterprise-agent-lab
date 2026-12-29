@@ -12,6 +12,7 @@ their scripts, as an agent would, and adds only the joining logic.
 | [sales-quarter-close](sales-quarter-close) | pipeline-review, sales-commission-calc | The commission accrual range (booked, if commit closes, if best case closes) and the part riding on commit deals with hygiene flags |
 | [outage-follow-up](outage-follow-up) | incident-postmortem, support-ticket-triage, customer-health-score | SLA credit per affected account, counting earlier downtime this month, and who gets a call before renewal |
 | [ai-launch-readiness](ai-launch-readiness) | prd-launch-brief, eval-case-writer, rag-retrieval-eval, llm-cost-latency | Go, go with conditions, or no go for an AI feature leaving pilot, with the evidence, fix and owner per gate |
+| [agent-rollout-review](agent-rollout-review) | agent-autonomy-policy, ai-incident-review, ai-build-buy-wait | Whether a piloted AI agent goes to every customer: each action's level after the pilot's findings, the fixes to land first, and build, buy or wait on the quality the pilot measured |
 
 All run offline on synthetic data, and `tests/test_workflows.py` checks
 their decisions.

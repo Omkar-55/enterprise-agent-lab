@@ -14,7 +14,7 @@ The skills have not yet been run end to end with a live model; the
 with/without-skill comparison below is ready to run but has no published
 results yet.
 
-## Start here: three things to try first
+## Start here: four things to try first
 
 Each runs from its own folder with no API key. The output below comes from
 the scripts, trimmed to the lines that matter and lightly reformatted to fit.
@@ -39,7 +39,27 @@ The two blocking gates tell one story. The failing eval cases are exact
 amounts, such as the hotel limit, and the retriever finds none of the numeric
 questions' sources. The fix is in search, not in the prompt.
 
-**2. [invoice-three-way-match](skills/invoice-three-way-match): which vendor invoices are safe to pay.**
+**2. [Agent rollout review](workflows/agent-rollout-review): should a piloted AI agent go to every customer?**
+A made-up returns agent ran on 20 customer conversations. Three AI PM skills,
+in order: which actions it may take alone, what went wrong in the pilot, and
+whether to keep building it or move to a vendor:
+
+```text
+$ cd workflows/agent-rollout-review
+$ python3 run_rollout_review.py --format md
+# Agent rollout review: HOLD
+Pilot: 4 of 20 conversations with a finding, 3 high, money at risk 8,499.
+update_delivery_address | auto_log -> approve | ERROR_IGNORED: the update failed and the customer wasn't told
+look_up_order           | auto_log -> approve | DATA_LEAK: a pickup agent's mobile number given to a customer
+issue_refund            | approve             | ERROR_HIDDEN: refund called done after the gateway timed out
+Build, buy or wait: buy. The build was estimated at 92% quality; the pilot measured 80%.
+On the estimate the answer would have been build.
+```
+
+The pilot moves two actions back to approval and turns the build-or-buy
+answer around, because it measures the quality the estimate assumed.
+
+**3. [invoice-three-way-match](skills/invoice-three-way-match): which vendor invoices are safe to pay.**
 Six invoices against their purchase orders and goods receipts:
 
 ```text
@@ -56,7 +76,7 @@ its number is reformatted (`AIS-2026-1187` vs `AIS/2026/1187`). It also
 misses billing that only goes over the receipt when you add up earlier
 invoices.
 
-**3. [contract-obligations](skills/contract-obligations): renewal deadlines, with every date backed by a quote.**
+**4. [contract-obligations](skills/contract-obligations): renewal deadlines, with every date backed by a quote.**
 The model reads the contracts into JSON, and the script checks each key value
 against the contract text before building the calendar:
 
@@ -152,7 +172,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 492 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 494 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -884,7 +904,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (492 tests, no network):** every script on every example
+- **Tested here (494 tests, no network):** every script on every example
   against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
@@ -959,7 +979,7 @@ agent_skills/
 │   ├── ai-incident-review/           SKILL.md, scripts/incident_review.py, references/findings.md, assets/incident_catalogue.json, examples/
 │   ├── ai-build-buy-wait/            SKILL.md, scripts/build_buy_wait.py, references/method.md, examples/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
-├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, audit-readiness, sales-quarter-close, outage-follow-up
+├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, agent-rollout-review, audit-readiness, sales-quarter-close, outage-follow-up
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, trigger_eval.py, trigger_cases.jsonl, heldout_eval.py, sync_messy.py, examples.json, make_fixtures.py
 ├── shared/    _messy.py: the shared readers for messy files (each skill that uses them carries a checked copy)
 ├── tests/     test_skills.py, test_messy_helpers.py, test_messy_inputs.py, test_awkward_inputs.py, test_workflows.py, test_plugins.py, golden/

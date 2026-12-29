@@ -74,6 +74,7 @@ def test_account_review_billing_comes_from_receivables(accounts):
     ("workflow_sales_quarter_close", WF / "sales-quarter-close" / "run_quarter_close.py",
      ["--as-of", "2026-12-29", "--quarter-start", "2026-10-01", "--quarter-end", "2026-12-31"]),
     ("workflow_outage_follow_up", WF / "outage-follow-up" / "run_outage_follow_up.py", ["--as-of", "2026-12-29"]),
+    ("workflow_agent_rollout_review", WF / "agent-rollout-review" / "run_rollout_review.py", []),
 ])
 def test_workflow_goldens(name, script, args):
     got = _run(script, *args)
@@ -181,3 +182,13 @@ def test_outage_credits_and_actions(outage):
 def test_outage_missed_ticket_sla_is_shown(outage):
     kestrel = next(a for a in outage["accounts"] if a["account_id"] == "A-301")
     assert kestrel["ticket_sla_missed"] is True
+
+
+def test_agent_rollout_review_joins_the_three_skills():
+    r = _run(WF / "agent-rollout-review" / "run_rollout_review.py")
+    lv = {a["action"]: (a["planned_level"], a["level"]) for a in r["actions"]}
+    assert r["verdict"] == "hold" and r["pilot"]["affected"] == 4 and r["pilot"]["high"] == 3
+    assert lv["update_delivery_address"] == ("auto_log", "approve") and lv["look_up_order"] == ("auto_log", "approve")
+    assert lv["issue_refund"] == ("approve", "approve") and lv["book_return_pickup"] == ("auto_log", "auto_log")
+    assert r["build_quality"]["measured_in_pilot_pct"] == 80.0
+    assert r["build_buy_wait"]["option_on_estimated_quality"] == "build" and r["build_buy_wait"]["option"] == "buy"
