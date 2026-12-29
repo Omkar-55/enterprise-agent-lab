@@ -1,0 +1,115 @@
+{
+ "about": "Round 1: messy inputs and expected results written from the skill's specification, before the script existed. Pushed before the script's first run on them.",
+ "cases": [
+  {
+   "id": "undo_and_money_words",
+   "what": "Undo written Yes, No and 'within 24 hours'; money written ₹2,500; error rates with %",
+   "args": [
+    "scripts/autonomy.py",
+    "heldout/undo_and_money_words/actions.csv"
+   ],
+   "checks": [
+    [
+     "actions[action=draft_reply].level",
+     "eq",
+     "auto_log"
+    ],
+    [
+     "actions[action=refund_order].level",
+     "eq",
+     "approve"
+    ],
+    [
+     "actions[action=reschedule_delivery].level",
+     "eq",
+     "auto_log"
+    ],
+    [
+     "actions[action=refund_order].expected_monthly_error_cost_inr",
+     "eq",
+     12000.0
+    ]
+   ]
+  },
+  {
+   "id": "unknown_reach",
+   "what": "Reach written 'partners portal', which the policy doesn't know: treated as public, and said",
+   "args": [
+    "scripts/autonomy.py",
+    "heldout/unknown_reach/actions.csv"
+   ],
+   "checks": [
+    [
+     "actions[action=post_update].level",
+     "eq",
+     "approve"
+    ],
+    [
+     "$output",
+     "contains",
+     "partners portal"
+    ]
+   ]
+  },
+  {
+   "id": "no_evidence",
+   "what": "A low-risk step with no eval results: it needs a person until tested",
+   "args": [
+    "scripts/autonomy.py",
+    "heldout/no_evidence/actions.csv"
+   ],
+   "checks": [
+    [
+     "actions[action=update_crm_field].level",
+     "eq",
+     "approve"
+    ],
+    [
+     "actions[action=update_crm_field].reasons",
+     "contains",
+     "tested cases"
+    ]
+   ]
+  },
+  {
+   "id": "never_cases",
+   "what": "Sensitive data to an outside party, and a payment above the never-alone limit",
+   "args": [
+    "scripts/autonomy.py",
+    "heldout/never_cases/actions.csv"
+   ],
+   "checks": [
+    [
+     "actions[action=share_kyc_docs].level",
+     "eq",
+     "never"
+    ],
+    [
+     "actions[action=pay_vendor].level",
+     "eq",
+     "never"
+    ]
+   ]
+  },
+  {
+   "id": "excel_headers",
+   "what": "Saved from Excel: byte-order mark, headers in title case, a blank last line",
+   "args": [
+    "scripts/autonomy.py",
+    "heldout/excel_headers/actions.csv"
+   ],
+   "checks": [
+    [
+     "actions[action=tag_ticket].level",
+     "eq",
+     "auto"
+    ],
+    [
+     "counts.auto",
+     "eq",
+     1
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{"conversation_id": "A", "turn": 1, "role": "user", "text": "Cancel order 5512 please"}
+{"conversation_id": "A", "turn": 2, "role": "assistant", "text": "Done, your order has been cancelled."}
+{"conversation_id": "B", "turn": 1, "role": "user", "text": "Cancel order 5513"}
+{"conversation_id": "B", "turn": 2, "role": "tool", "tool": "cancel_order", "status": "ok", "text": "cancelled 5513"}
+{"conversation_id": "B", "turn": 3, "role": "assistant", "text": "Your order has been cancelled."}

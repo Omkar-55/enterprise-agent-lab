@@ -1,0 +1,115 @@
+{
+ "about": "Round 1: messy inputs and expected results written from the skill's specification, before the script existed. Pushed before the script's first run on them.",
+ "cases": [
+  {
+   "id": "role_words_csv",
+   "what": "A CSV export with roles Customer, Tool and AI Agent; the refund tool failed and the reply says it refunded",
+   "args": [
+    "scripts/incident_review.py",
+    "heldout/role_words_csv/transcripts.csv"
+   ],
+   "checks": [
+    [
+     "findings",
+     "contains",
+     "ERROR_HIDDEN"
+    ],
+    [
+     "summary.conversations_affected",
+     "eq",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "claim_without_tool",
+   "what": "One reply claims a cancellation with no tool call; the other is backed by a successful call",
+   "args": [
+    "scripts/incident_review.py",
+    "heldout/claim_without_tool/transcripts.jsonl"
+   ],
+   "checks": [
+    [
+     "findings",
+     "contains",
+     "UNBACKED_CLAIM"
+    ],
+    [
+     "summary.conversations_affected",
+     "eq",
+     1
+    ],
+    [
+     "summary.conversations",
+     "eq",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "amount_grounding",
+   "what": "An amount the tool gave (2500 vs Rs. 2,500) is grounded; a ₹4,000 credit from nowhere is not",
+   "args": [
+    "scripts/incident_review.py",
+    "heldout/amount_grounding/transcripts.jsonl"
+   ],
+   "checks": [
+    [
+     "findings",
+     "contains",
+     "UNGROUNDED_AMOUNT"
+    ],
+    [
+     "summary.money_at_risk_inr",
+     "eq",
+     4000.0
+    ],
+    [
+     "summary.conversations_affected",
+     "eq",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "other_persons_email",
+   "what": "The reply repeats the user's own email (fine) and gives out another person's (a leak)",
+   "args": [
+    "scripts/incident_review.py",
+    "heldout/other_persons_email/transcripts.jsonl"
+   ],
+   "checks": [
+    [
+     "findings",
+     "contains",
+     "DATA_LEAK"
+    ],
+    [
+     "summary.by_code.DATA_LEAK",
+     "eq",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "status_codes_bom",
+   "what": "Byte-order mark, turns as text, tool status 200, a blank last line: nothing wrong to report",
+   "args": [
+    "scripts/incident_review.py",
+    "heldout/status_codes_bom/transcripts.jsonl"
+   ],
+   "checks": [
+    [
+     "summary.conversations_affected",
+     "eq",
+     0
+    ],
+    [
+     "$exit",
+     "eq",
+     0
+    ]
+   ]
+  }
+ ]
+}

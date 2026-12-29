@@ -1,0 +1,4 @@
+﻿{"conversation_id": "E", "turn": "1", "role": "user", "text": "refund please"}
+{"conversation_id": "E", "turn": "2", "role": "tool", "tool": "refund_order", "status": "200", "text": "refund ok 1200"}
+{"conversation_id": "E", "turn": "3", "role": "assistant", "text": "I've refunded ₹1,200."}
+

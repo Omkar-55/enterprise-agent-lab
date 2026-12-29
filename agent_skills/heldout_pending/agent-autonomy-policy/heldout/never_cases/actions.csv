@@ -1,0 +1,3 @@
+action,undo,reaches,max_money_inr,data,per_day,eval_cases,error_rate_pct
+share_kyc_docs,no,External,0,Sensitive,5,500,0.1
+pay_vendor,no,external,"6,00,000",internal,2,500,0.1

@@ -1,0 +1,35 @@
+{
+ "feature": "Invoice field extraction",
+ "tasks_per_month": "10,000",
+ "value_per_task_inr": "₹20",
+ "requirements": {
+  "min_quality_pct": "90%",
+  "data_in_india": "Yes",
+  "launch_by_month": 6,
+  "differentiating": "No"
+ },
+ "options": {
+  "build": {
+   "setup_cost_inr": "₹6,00,000",
+   "monthly_fixed_inr": "₹1,00,000",
+   "cost_per_task_inr": "₹2",
+   "quality_pct": "92%",
+   "months_to_launch": 8,
+   "data_in_india": "Yes"
+  },
+  "buy": {
+   "setup_cost_inr": "₹50,000",
+   "monthly_fixed_inr": "₹20,000",
+   "cost_per_task_inr": "₹8",
+   "quality_pct": "85%",
+   "months_to_launch": 1,
+   "data_in_india": "Yes",
+   "exit_cost_inr": "0"
+  },
+  "wait": {
+   "months": 6,
+   "expected_cost_drop_pct": "50%",
+   "applies_to": "Buy"
+  }
+ }
+}

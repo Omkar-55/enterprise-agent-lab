@@ -1,0 +1,4 @@
+action,undo,reaches,max_money_inr,data,per_day,eval_cases,error_rate_pct
+draft_reply,Yes,Self,,Personal,400,120,0.5%
+refund_order,No,Customer,"₹2,500",Personal,40,300,0.4%
+reschedule_delivery,within 24 hours,Customer,₹0,Personal,100,80,0.9%

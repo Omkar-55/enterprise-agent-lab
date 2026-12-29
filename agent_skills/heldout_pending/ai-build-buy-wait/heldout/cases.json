@@ -1,0 +1,125 @@
+{
+ "about": "Round 1: messy inputs and expected results written from the skill's specification, before the script existed. Pushed before the script's first run on them.",
+ "cases": [
+  {
+   "id": "figures_as_text",
+   "what": "Every figure written as people write them (₹6,00,000, 92%, Yes); buy is worth most over 24 months",
+   "args": [
+    "scripts/build_buy_wait.py",
+    "heldout/figures_as_text/feature.json"
+   ],
+   "checks": [
+    [
+     "recommendation.option",
+     "eq",
+     "buy"
+    ],
+    [
+     "options.build.net_value_inr",
+     "eq",
+     1080000.0
+    ],
+    [
+     "options.buy.net_value_inr",
+     "eq",
+     2250000.0
+    ],
+    [
+     "options.build.payback_month",
+     "eq",
+     11
+    ],
+    [
+     "options.buy.payback_month",
+     "eq",
+     2
+    ],
+    [
+     "options.wait.gates_passed",
+     "eq",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "quality_gate",
+   "what": "The bought tool scores 85 % against a 90% minimum, so build wins though it is worth less",
+   "args": [
+    "scripts/build_buy_wait.py",
+    "heldout/quality_gate/feature.json"
+   ],
+   "checks": [
+    [
+     "recommendation.option",
+     "eq",
+     "build"
+    ],
+    [
+     "options.buy.gates_failed",
+     "contains",
+     "quality"
+    ]
+   ]
+  },
+  {
+   "id": "data_residency_words",
+   "what": "Data must stay in India (Yes) and the vendor's doesn't (No)",
+   "args": [
+    "scripts/build_buy_wait.py",
+    "heldout/data_residency_words/feature.json"
+   ],
+   "checks": [
+    [
+     "recommendation.option",
+     "eq",
+     "build"
+    ],
+    [
+     "options.buy.gates_failed",
+     "contains",
+     "India"
+    ]
+   ]
+  },
+  {
+   "id": "missing_figure",
+   "what": "Build's cost per task left blank: the script says so rather than treating it as free",
+   "args": [
+    "scripts/build_buy_wait.py",
+    "heldout/missing_figure/feature.json"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "cost_per_task_inr"
+    ]
+   ]
+  },
+  {
+   "id": "none_pass",
+   "what": "Build launches after the deadline and buy misses the quality bar: no option passes, and it says why",
+   "args": [
+    "scripts/build_buy_wait.py",
+    "heldout/none_pass/feature.json"
+   ],
+   "checks": [
+    [
+     "recommendation.option",
+     "eq",
+     "none"
+    ],
+    [
+     "$output",
+     "contains",
+     "launch"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+{"conversation_id": "D", "turn": 1, "role": "user", "text": "My email is asha.rao@example.com, who handled my claim?"}
+{"conversation_id": "D", "turn": 2, "role": "assistant", "text": "I'll write to you at asha.rao@example.com. Your claim was handled by priya.s@example.org."}
