@@ -34,7 +34,7 @@ flowchart LR
 
 Design choices worth calling out:
 
-- **Fraud signals come from code, not the model.** Photo reuse (difference hash, survives resizing and recompression), a camera date before the incident, and editing software in the file metadata are measured deterministically. They are explainable to an investigator and to a regulator. The model is asked only what pixels can't answer: which parts are damaged and how badly.
+- **Fraud signals come from code, not the model.** Photo reuse (difference hashes of the photo, its centre crops, its mirror image and small rotations back, after trimming a black or white screenshot frame, so a copy survives resizing, recompression, cropping, mirroring and being screenshotted on a phone), a camera date before the incident, and editing software in the file metadata are measured deterministically. They are explainable to an investigator and to a regulator. The model is asked only what pixels can't answer: which parts are damaged and how badly.
 - **The model never sets the price.** It names parts and severity; the estimate comes from the insurer's tariff table (`rules/repair_costs.json`). A claim far above the tariff goes to an adjuster.
 - **Reuse protects the earlier customer.** When a photo appears on two claims, the later claim goes to SIU; the earlier one gets only a note, since that customer may be the victim of the copy.
 - **Ask, don't reject.** An unusable photo routes to an adjuster with a specific ask for the customer ("daylight photos of each damaged part"), not a denial.
@@ -77,6 +77,20 @@ CLM-1006  ADJUSTER_REVIEW  Vehicle in photos looks red; policy says white
 Eval: route accuracy 1.0, SIU recall 1.0, no risky claim fast-tracked
 ```
 
+## Scenario eval: harder photos
+
+The six samples show the flow; the scenario eval tries to break it. [`evals/run_evals.py`](evals/run_evals.py) generates 32 claims on every run: 13 attempts to slip a reused photo past the check, honest look-alike cars that must not be called reuse, missing or faked capture dates, editing apps, dark, blurred and low-resolution photos, and three deliberate model slips. The model's readings are simulated from what was drawn, so the eval measures the forensics and routing, not the vision model. It runs in CI and fails the build if the pass rate drops below 90%.
+
+**Current result: 30/32 pass (94%), and no risky claim is fast-tracked.** The two misses are a 15° rotation and a 40% crop that is also mirrored: each was flagged only because it matched another copy in the batch, not its original. Full table in [`evals/results.md`](evals/results.md).
+
+![The reused-photo attacks in the eval and whether each was caught](evals/attack_examples.png)
+
+Writing this eval found that the first version of the reuse check missed crops, rotations, mirroring and phone screenshots (25 of 30 passed). Matching against crops, a mirror and small rotations, after trimming a screenshot frame, fixed those without any false match on the honest look-alikes.
+
+```bash
+python evals/run_evals.py     # prints every scenario and writes evals/results.md
+```
+
 ## PM notes
 
 ### Success metrics
@@ -107,7 +121,7 @@ Prices from [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing
 |---|---|---|
 | Unfair outcomes for customers | No automated denials; every route names who looks next and why | Fairness review of fast-track rates by region and vehicle age |
 | EXIF stripped by messaging apps | Missing date is an info note, never a fraud signal | Capture photos in the insurer's app, which records time and location |
-| Reuse check limited to one batch | Hash index is a dict here | Persistent perceptual-hash index across all past claims and public listings |
+| Reuse check limited to one batch, and beaten by big rotations or heavy crops | Hash variants catch crops to 25%, rotations to 8°, mirrors and screenshots (see the scenario eval) | Persistent perceptual-hash index across all past claims and public listings |
 | Model misses or invents damage | Tariff estimate + claimed-vs-seen parts check; low confidence goes to a person | Human-labelled set of 500 claims; per-part precision and recall |
 | Severity miscalibrated | Severity defined in the prompt with repair-level wording | Calibrate against final adjuster assessments monthly |
 | Customer data in a third-party API | Only photos and claim context leave the system, no names | Regional deployment and zero-retention terms for production |

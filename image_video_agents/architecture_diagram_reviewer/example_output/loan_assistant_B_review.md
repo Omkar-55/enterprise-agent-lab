@@ -4,6 +4,8 @@
 
 Source diagram: `loan_assistant_B.png`. Check the graph below first: it is what the model read from the image, and every risk is computed from it.
 
+![Risk card](loan_assistant_B_risk_card.png)
+
 ## The graph as read (risky components in red)
 
 ```mermaid

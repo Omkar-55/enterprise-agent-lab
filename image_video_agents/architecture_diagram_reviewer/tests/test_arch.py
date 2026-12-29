@@ -70,6 +70,7 @@ def test_mermaid_and_report(tmp_path):
     mm = to_mermaid(dg, risks)
     assert mm.startswith("flowchart LR") and "class n2,n3,n4,n5 hot" in mm
     paths = write_review(S / "loan_assistant_A.png", dg, risks, {"model": "mock", "cost_usd": 0.0}, tmp_path)
+    assert paths["card"].exists() and paths["card"].stat().st_size > 10_000
     assert "```mermaid" in paths["markdown"].read_text()
     assert json.loads(paths["json"].read_text())["risk_score"] == risk_score(risks)
 

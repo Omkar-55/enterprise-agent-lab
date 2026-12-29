@@ -2,7 +2,7 @@
 
 Give it an architecture diagram: a draw.io or slide export, or a whiteboard photo. The model **reads it into a typed graph** of components, zones, replicas and labelled connections. Then **rules in code** find design risks: a database reachable from the public zone, plain HTTP across a trust boundary, no authentication in front of the services, customer data sent to a third-party LLM with no redaction, single points of failure, and no monitoring. It also redraws the graph as Mermaid, so the reviewer can check what the model read.
 
-![The draft design the sample review runs on](samples/loan_assistant_A.png)
+![The risk card the agent produces for the sample draft design](example_output/loan_assistant_A_risk_card.png)
 
 > **Status:** runs end to end in mock mode and in the offline tests. It has **not yet been run against a live model**; that needs a `DEEPSEEK_API_KEY` (see Run it).
 
@@ -56,7 +56,7 @@ streamlit run app.py
 pytest -q
 ```
 
-Output in `outputs/design_review/`: a Markdown review with the Mermaid graph and the risk register, and JSON. See [`example_output/loan_assistant_A_review.md`](example_output/loan_assistant_A_review.md). The reviewed design is in [`samples/loan_assistant_B.png`](samples/loan_assistant_B.png).
+Output in `outputs/design_review/`: a risk card image (the diagram next to the risks found), a Markdown review with the Mermaid graph and the risk register, and JSON. See [`example_output/loan_assistant_A_review.md`](example_output/loan_assistant_A_review.md). The reviewed design is in [`samples/loan_assistant_B.png`](samples/loan_assistant_B.png).
 
 Both diagrams are **synthetic**, for a fictional bank's AI loan assistant (`scripts/make_sample_diagrams.py`).
 
