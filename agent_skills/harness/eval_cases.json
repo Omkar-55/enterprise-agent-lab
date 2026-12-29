@@ -987,5 +987,57 @@
         ]
       }
     ]
+  },
+  {
+    "id": "forecast_accuracy",
+    "skill": "demand-forecast-backtest",
+    "input_file": "examples/actuals.csv",
+    "extra_files": [
+      "examples/forecasts.csv",
+      "examples/skus.csv"
+    ],
+    "task": "Here are weekly actuals and our 1-week-ahead forecasts for six SKUs, plus unit costs. How accurate is our forecast overall, is the planning process adding value over a naive forecast, and which SKUs should the planners fix first?",
+    "graders": [
+      {
+        "type": "number_near",
+        "label": "portfolio WAPE about 15.9%",
+        "target": 15.9,
+        "tol": 0.03,
+        "percent": true
+      },
+      {
+        "type": "near",
+        "label": "protein bar / SKU-C under-forecast first",
+        "a": "(?i)(SKU-C|protein)",
+        "b": "(under|trend|first|biggest|most)",
+        "window": 250,
+        "regex_a": true
+      },
+      {
+        "type": "near",
+        "label": "shampoo / SKU-B over-forecast",
+        "a": "(?i)(SKU-B|shampoo)",
+        "b": "(over|bias|high)",
+        "window": 250,
+        "regex_a": true
+      },
+      {
+        "type": "contains_any",
+        "label": "says naive beats the process",
+        "patterns": [
+          "(?i)naive",
+          "(?i)FVA",
+          "(?i)value added"
+        ]
+      },
+      {
+        "type": "near",
+        "label": "spare part judged differently",
+        "a": "(?i)(SKU-D|seal|spare)",
+        "b": "(intermittent|lumpy|zero|MAPE|availability)",
+        "window": 250,
+        "regex_a": true
+      }
+    ]
   }
 ]

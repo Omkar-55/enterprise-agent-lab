@@ -467,5 +467,17 @@
       "examples/removals.csv"
     ],
     "exit": 1
+  },
+  {
+    "id": "forecast_backtest",
+    "skill": "demand-forecast-backtest",
+    "args": [
+      "scripts/backtest.py",
+      "examples/actuals.csv",
+      "examples/forecasts.csv",
+      "--items",
+      "examples/skus.csv"
+    ],
+    "exit": 0
   }
 ]

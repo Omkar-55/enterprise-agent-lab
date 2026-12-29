@@ -14,7 +14,7 @@ The skills have not yet been run end to end with a live model; the
 with/without-skill comparison below is ready to run but has no published
 results yet.
 
-23 skills so far, grouped by the team that would use them.
+24 skills so far, grouped by the team that would use them.
 
 **Finance, lending and procurement**
 
@@ -45,6 +45,7 @@ results yet.
 | [incident-postmortem](skills/incident-postmortem) | Timeline, measures and a blameless postmortem after an outage | Merges events across sources and time zones, impact start and recovery from the SLO metric, time to detect/ack/mitigate, error-budget burn, suspected change; lints drafts for blame and ownerless actions | Root-cause narrative and actions, written blamelessly |
 | [data-quality-contract](skills/data-quality-contract) | Can this extract be loaded? Checks against a data contract | Keys, required fields, types, exact allowed values, ranges, patterns, references, freshness, row-count change; publish / warn / block with example rows; drafts a contract from a sample | Turning a profile into business rules, explaining causes to the producer |
 | [workforce-roster-check](skills/workforce-roster-check) | Is next week's shift roster compliant and fully covered? | Daily and weekly hours, rest between shifts (across midnight), consecutive days, overlaps, overtime cost; headcount and skill coverage per shift | Proposing swaps that fix gaps without new breaks |
+| [demand-forecast-backtest](skills/demand-forecast-backtest) | How good is our forecast, and which SKUs to fix first | WAPE, value-weighted WAPE, MAPE without zero periods, bias, tracking signal, value added over a naive forecast, error drift, demand class | Likely causes as questions for planners; which items to judge differently |
 
 **Product and AI**
 
@@ -74,7 +75,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 212 tests: goldens, messy real-world CSV exports, statistics and formulas, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 220 tests: goldens, messy real-world CSV exports, statistics and formulas, forecast accuracy, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -400,6 +401,18 @@ The lint passes the finished notes and fails a draft with "PAY-1182, #821", "Ref
 - **Leavers:** li.wei still has AWS access; maria.gomez lost GitHub access 6 days after leaving.
 - **Question:** a risk register is filed against a control that isn't in the matrix.
 
+### demand-forecast-backtest
+
+**Before:** 13 weeks of weekly actuals and 12 weeks of forecasts for six SKUs, with unit costs (synthetic).
+**After:** portfolio WAPE 15.9% against 6.1% for a naive forecast, so the process is losing 9.8 points.
+
+| Focus | SKU | Finding |
+|---|---|---|
+| 1 | Protein bar | Under-forecast 35% while demand trends up; half the error value |
+| 2 | Shampoo | Over-forecast 25% every week (tracking signal 13) |
+| 3 | Pump seal kit | Intermittent spare part: judge on availability, not MAPE |
+| - | Oat milk | New item, short history: use an analogue |
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -458,7 +471,7 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (212 tests, no network):** every script on every example
+- **Tested here (220 tests, no network):** every script on every example
   against saved output; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; edge cases per skill (SLA clocks across weekends and
@@ -468,7 +481,7 @@ Design choices that matter for enterprise use:
   that it rejects a bad skill; and the eval harness end to end with a mock model.
 - **Not yet run with a live model:** the model's own part (labelling tickets,
   writing memos and PRDs, extracting contract terms, writing eval cases and
-  SQL). `harness/skill_eval.py` has 25 cases ready for any OpenAI-compatible
+  SQL). `harness/skill_eval.py` has 26 cases ready for any OpenAI-compatible
   API; results will be published here once run.
 - All data in `examples/` is synthetic. Names, companies and amounts are made up.
 
@@ -498,6 +511,7 @@ agent_skills/
 │   ├── expense-claim-audit/          SKILL.md, scripts/audit.py, references/audit_guide.md, assets/expense_policy.json, examples/
 │   ├── collections-prioritiser/      SKILL.md, scripts/ar_worklist.py, references/collections_playbook.md, assets/collections_policy.json, examples/
 │   ├── soc2-evidence-check/          SKILL.md, scripts/evidence_check.py, references/auditor_expectations.md, assets/controls.json, examples/
+│   ├── demand-forecast-backtest/     SKILL.md, scripts/backtest.py, references/reading_a_backtest.md, assets/backtest_policy.json, examples/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh

@@ -1062,3 +1062,43 @@ def test_descriptions_point_only_to_skills_that_exist():
         desc = next(l for l in md.read_text().splitlines() if l.startswith("description: "))
         refs = _re.findall(r"(?:use |go to |\()([a-z0-9]+(?:-[a-z0-9]+)+)", desc)
         assert refs == [r for r in refs if r in names], (p.name, refs)
+
+
+# ---------- demand forecast backtest ----------
+fb = load("demand-forecast-backtest", "backtest.py")
+FB_POL = json.loads((SKILLS / "demand-forecast-backtest/assets/backtest_policy.json").read_text())
+
+
+def _fb_series(item, values, start=0):
+    return {(item, f"2026-W{w:02d}"): float(v) for w, v in enumerate(values, start=start + 1)}
+
+
+def test_backtest_wape_bias_and_naive():
+    act = _fb_series("X", [100, 100, 100, 100])
+    fc = _fb_series("X", [110, 90, 120], start=1)
+    r = fb.backtest(act, fc, FB_POL)["items"][0]
+    assert r["wape_pct"] == 13.3 and r["bias_pct"] == 6.7 and r["naive_wape_pct"] == 0.0 and r["fva_points"] == -13.3
+
+
+def test_backtest_mape_skips_zero_actuals_and_classifies_intermittent():
+    act = _fb_series("S", [0, 5, 0, 0, 7, 0, 0, 6, 0, 0])
+    fc = _fb_series("S", [2] * 9, start=1)
+    r = fb.backtest(act, fc, FB_POL)["items"][0]
+    assert r["mape_periods_skipped_zero_actual"] == 6 and r["demand_class"] == "intermittent"
+    assert "INTERMITTENT_DEMAND" in r["flags"]
+
+
+def test_backtest_persistent_over_forecast_flagged():
+    act = _fb_series("B", [100] * 10)
+    fc = _fb_series("B", [125, 122, 128, 124, 126, 123, 127, 125, 124], start=1)
+    assert "OVER_FORECAST" in fb.backtest(act, fc, FB_POL)["items"][0]["flags"]
+
+
+def test_backtest_value_ranking_and_column_aliases(tmp_path):
+    (tmp_path / "a.csv").write_text("Week,SKU,Sales\nw1,A,10\nw2,A,10\nw1,B,100\nw2,B,100\n")
+    (tmp_path / "f.csv").write_text("week,sku,fcst\nw2,A,20\nw2,B,105\n")
+    (tmp_path / "i.csv").write_text("sku,unit_cost\nA,1000\nB,1\n")
+    out = subprocess.run([sys.executable, str(SKILLS / "demand-forecast-backtest/scripts/backtest.py"),
+                          str(tmp_path / "a.csv"), str(tmp_path / "f.csv"), "--items", str(tmp_path / "i.csv")],
+                         capture_output=True, text=True)
+    assert json.loads(out.stdout)["focus_order"] == ["A", "B"]

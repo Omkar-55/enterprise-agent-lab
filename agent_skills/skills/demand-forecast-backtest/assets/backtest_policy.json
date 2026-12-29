@@ -1,0 +1,10 @@
+{
+  "_about": "Thresholds for the forecast backtest. Tune per business; these are common planning defaults.",
+  "tracking_signal_limit": 4,
+  "bias_alert_pct": 10,
+  "min_periods": 8,
+  "drift_alert_points": 20,
+  "adi_cutoff": 1.32,
+  "cv2_cutoff": 0.49,
+  "currency": "INR"
+}
