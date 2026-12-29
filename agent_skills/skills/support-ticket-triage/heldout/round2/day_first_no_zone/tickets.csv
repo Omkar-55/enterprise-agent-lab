@@ -1,0 +1,2 @@
+ticket_id,created_at,customer_tier,subject,category,priority,first_response_at,rationale
+U-4,28-12-2026 08:40,enterprise,UPI failing,payments_failure,P1,,Checkout down

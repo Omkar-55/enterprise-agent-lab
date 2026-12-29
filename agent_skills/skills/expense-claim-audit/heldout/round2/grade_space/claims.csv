@@ -1,0 +1,2 @@
+claim_id,employee_id,grade,expense_date,submitted_date,category,amount,merchant,receipt,description,trip_id,attendees,preapproval_id
+Y-4,E403,G 3,2026-12-09,2026-12-12,hotel,13000,Harbour Grand,yes,1 night,T-7,,

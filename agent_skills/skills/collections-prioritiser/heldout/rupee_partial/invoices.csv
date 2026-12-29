@@ -1,0 +1,2 @@
+invoice_id,customer_id,invoice_date,due_date,amount,paid,disputed
+I-1,C-11,2026-10-01,2026-10-31,"Rs. 2,50,000","Rs. 1,00,000",no

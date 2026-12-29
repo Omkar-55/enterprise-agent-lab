@@ -1,0 +1,82 @@
+{
+ "about": "Round 2: four new vendor requests, written and pushed with round 1, before any fix.",
+ "cases": [
+  {
+   "id": "gstin_inner_spaces",
+   "what": "GSTIN written in groups with spaces inside it",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/round2/gstin_inner_spaces/requests.csv",
+    "--master",
+    "heldout/round2/gstin_inner_spaces/master.csv",
+    "--watchlist",
+    "heldout/round2/gstin_inner_spaces/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].status",
+     "eq",
+     "ready"
+    ]
+   ]
+  },
+  {
+   "id": "dashed_bank_account",
+   "what": "Bank account written with dashes, the same as one already on file",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/round2/dashed_bank_account/requests.csv",
+    "--master",
+    "heldout/round2/dashed_bank_account/master.csv",
+    "--watchlist",
+    "heldout/round2/dashed_bank_account/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].findings",
+     "contains",
+     "DUPLICATE_VENDOR"
+    ]
+   ]
+  },
+  {
+   "id": "ms_prefix",
+   "what": "Account name M/s Kestrel Fabrication Pvt Ltd",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/round2/ms_prefix/requests.csv",
+    "--master",
+    "heldout/round2/ms_prefix/master.csv",
+    "--watchlist",
+    "heldout/round2/ms_prefix/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].findings",
+     "not_contains",
+     "ACCOUNT_NAME_MISMATCH"
+    ]
+   ]
+  },
+  {
+   "id": "watchlist_surname_first",
+   "what": "A watchlist director written surname first: Lokande, Arvind",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/round2/watchlist_surname_first/requests.csv",
+    "--master",
+    "heldout/round2/watchlist_surname_first/master.csv",
+    "--watchlist",
+    "heldout/round2/watchlist_surname_first/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].findings",
+     "contains",
+     "WATCHLIST_HIT"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 4"
+}

@@ -1,0 +1,160 @@
+{
+  "round1": [
+    {
+      "id": "lowercase_ids",
+      "what": "PAN and GSTIN typed in lower case with spaces around them",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].status eq \"ready\"",
+          "ok": true,
+          "got": "ready"
+        }
+      ]
+    },
+    {
+      "id": "ifsc_lower",
+      "what": "IFSC in lower case with a trailing space",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].findings not_contains \"IFSC_FORMAT\"",
+          "ok": true,
+          "got": []
+        },
+        {
+          "check": "vendors[0].status eq \"ready\"",
+          "ok": true,
+          "got": "ready"
+        }
+      ]
+    },
+    {
+      "id": "shared_bank_account",
+      "what": "Bank account already on file for a different vendor",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].findings contains \"DUPLICATE_VENDOR\"",
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "code": "DUPLICATE_VENDOR",
+              "detail": "Same bank account as existing vendor V-2001 (Pinewood Interiors LLP)."
+            }
+          ]
+        },
+        {
+          "check": "vendors[0].status ne \"ready\"",
+          "ok": true,
+          "got": "needs_review"
+        }
+      ]
+    },
+    {
+      "id": "abbreviated_account_name",
+      "what": "Account name KESTREL FABRICATION PVT. LTD. for Kestrel Fabrication Private Limited",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].findings not_contains \"ACCOUNT_NAME_MISMATCH\"",
+          "ok": true,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "watchlist_spacing",
+      "what": "A director on the watchlist, written in lower case with a double space",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].findings contains \"WATCHLIST_HIT\"",
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "code": "WATCHLIST_HIT",
+              "detail": "'arvind  lokande' is close to watchlist entry 'Arvind Lokande' (internal: past invoice fraud case (synthetic)); compliance must clear it."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "gstin_inner_spaces",
+      "what": "GSTIN written in groups with spaces inside it",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].status eq \"ready\"",
+          "ok": false,
+          "got": "needs_review"
+        }
+      ]
+    },
+    {
+      "id": "dashed_bank_account",
+      "what": "Bank account written with dashes, the same as one already on file",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].findings contains \"DUPLICATE_VENDOR\"",
+          "ok": false,
+          "got": [
+            {
+              "severity": "high",
+              "code": "ACCOUNT_FORMAT",
+              "detail": "Bank account number should be 9 to 18 digits."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ms_prefix",
+      "what": "Account name M/s Kestrel Fabrication Pvt Ltd",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].findings not_contains \"ACCOUNT_NAME_MISMATCH\"",
+          "ok": true,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "watchlist_surname_first",
+      "what": "A watchlist director written surname first: Lokande, Arvind",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "vendors[0].findings contains \"WATCHLIST_HIT\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    }
+  ]
+}

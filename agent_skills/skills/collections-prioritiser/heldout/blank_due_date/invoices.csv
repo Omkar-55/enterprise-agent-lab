@@ -1,0 +1,2 @@
+invoice_id,customer_id,invoice_date,due_date,amount,paid,disputed
+I-5,C-11,2026-11-01,,40000,0,no

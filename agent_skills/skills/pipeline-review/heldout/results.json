@@ -1,0 +1,157 @@
+{
+  "round1": [
+    {
+      "id": "rupee_amount",
+      "what": "Amount written \u20b922,00,000",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "team.closed_won eq 2200000",
+          "ok": true,
+          "got": 2200000.0
+        }
+      ]
+    },
+    {
+      "id": "stage_title_case",
+      "what": "Stages written Closed Won and Negotiation",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: D-1: unknown stage 'Closed Won'; known: ['closed_lost', 'closed_won', 'discovery', 'negotiation', 'proposal', 'solutioning']\n"
+        },
+        {
+          "check": "team.closed_won eq 2200000",
+          "ok": false,
+          "got": null
+        },
+        {
+          "check": "team.commit eq 1000000",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "forecast_caps",
+      "what": "Forecast category written Commit",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "team.commit eq 1000000",
+          "ok": false,
+          "got": 0.0
+        }
+      ]
+    },
+    {
+      "id": "day_first_dates",
+      "what": "Close and activity dates written day first",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "team.closed_won eq 2200000",
+          "ok": true,
+          "got": 2200000.0
+        }
+      ]
+    },
+    {
+      "id": "owner_trailing_space",
+      "what": "Owner written 'Ananya ' in the CRM export",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "reps[owner=Ananya].quota eq 6000000",
+          "ok": true,
+          "got": 6000000.0
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "stage_slash",
+      "what": "Stage written Closed/Won and closed-won",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "team.closed_won eq 2700000",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "amount_millions",
+      "what": "Amount written 1.8M",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: could not convert string to float: '1.8M'\n"
+        },
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"amount\"",
+          "ok": false,
+          "got": "error: could not convert string to float: '1.8M'\n"
+        }
+      ]
+    },
+    {
+      "id": "owner_lower",
+      "what": "Owner written ananya, quota file says Ananya",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "reps[0].quota eq 6000000",
+          "ok": true,
+          "got": 6000000.0
+        }
+      ]
+    },
+    {
+      "id": "next_step_na",
+      "what": "Next step written N/A on a commit deal",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "deal_issues[deal_id=D-2].flags contains \"NO_NEXT_STEP\"",
+          "ok": false,
+          "got": null
+        }
+      ]
+    }
+  ]
+}

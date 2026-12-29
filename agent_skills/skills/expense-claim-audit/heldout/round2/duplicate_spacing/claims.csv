@@ -1,0 +1,3 @@
+claim_id,employee_id,grade,expense_date,submitted_date,category,amount,merchant,receipt,description,trip_id,attendees,preapproval_id
+Y-2,E402,G2,2026-12-09,2026-12-12,hotel,7000,Lake View Residency,yes,1 night,T-8,,
+Y-3,E402,G2,2026-12-09,2026-12-14,hotel,7000,Lakeview Residency,yes,1 night,T-8,,

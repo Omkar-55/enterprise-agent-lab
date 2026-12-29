@@ -1,0 +1,2 @@
+ticket_id,created_at,customer_tier,subject,category,priority,first_response_at,rationale
+U-1,2026-12-28T09:30:00+05:30,enterprise,Refund stuck,payments_failure,P2 ,,Partial failures

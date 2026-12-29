@@ -1,0 +1,2 @@
+claim_id,employee_id,grade,expense_date,submitted_date,category,amount,merchant,receipt,description,trip_id,attendees,preapproval_id
+Y-5,E404,G2,2026-12-09,2026-12-12,Taxi,700,City Cabs,yes,Client visit,T-6,,

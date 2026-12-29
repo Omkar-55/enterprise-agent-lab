@@ -1,0 +1,136 @@
+{
+ "about": "Five CRM exports with the formatting slips real ones have, written and pushed before any fix.",
+ "cases": [
+  {
+   "id": "rupee_amount",
+   "what": "Amount written \u20b922,00,000",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/rupee_amount/deals.csv",
+    "--quotas",
+    "heldout/rupee_amount/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "team.closed_won",
+     "eq",
+     2200000
+    ]
+   ]
+  },
+  {
+   "id": "stage_title_case",
+   "what": "Stages written Closed Won and Negotiation",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/stage_title_case/deals.csv",
+    "--quotas",
+    "heldout/stage_title_case/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "team.closed_won",
+     "eq",
+     2200000
+    ],
+    [
+     "team.commit",
+     "eq",
+     1000000
+    ]
+   ]
+  },
+  {
+   "id": "forecast_caps",
+   "what": "Forecast category written Commit",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/forecast_caps/deals.csv",
+    "--quotas",
+    "heldout/forecast_caps/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "team.commit",
+     "eq",
+     1000000
+    ]
+   ]
+  },
+  {
+   "id": "day_first_dates",
+   "what": "Close and activity dates written day first",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/day_first_dates/deals.csv",
+    "--quotas",
+    "heldout/day_first_dates/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "team.closed_won",
+     "eq",
+     2200000
+    ]
+   ]
+  },
+  {
+   "id": "owner_trailing_space",
+   "what": "Owner written 'Ananya ' in the CRM export",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/owner_trailing_space/deals.csv",
+    "--quotas",
+    "heldout/owner_trailing_space/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "reps[owner=Ananya].quota",
+     "eq",
+     6000000
+    ]
+   ]
+  }
+ ],
+ "first_run": "3 of 5"
+}

@@ -1,0 +1,2 @@
+claim_id,employee_id,grade,expense_date,submitted_date,category,amount,merchant,receipt,description,trip_id,attendees,preapproval_id
+Y-1,E401,G1,2026-12-09,2026-12-12,local_transport,900,Metro Cabs,FALSE,Station to office,T-9,,

@@ -1,0 +1,71 @@
+{
+ "about": "Round 2: four new claim exports, written and pushed with round 1, before any fix.",
+ "cases": [
+  {
+   "id": "receipt_false",
+   "what": "Receipt marked FALSE for a 900 claim",
+   "args": [
+    "scripts/audit.py",
+    "heldout/round2/receipt_false/claims.csv"
+   ],
+   "checks": [
+    [
+     "claims[0].findings",
+     "contains",
+     "NO_RECEIPT"
+    ]
+   ]
+  },
+  {
+   "id": "duplicate_spacing",
+   "what": "The same hotel night, merchant written Lake View Residency and Lakeview Residency",
+   "args": [
+    "scripts/audit.py",
+    "heldout/round2/duplicate_spacing/claims.csv"
+   ],
+   "checks": [
+    [
+     "claims[claim_id=Y-3].findings",
+     "contains",
+     "DUPLICATE"
+    ]
+   ]
+  },
+  {
+   "id": "grade_space",
+   "what": "Grade written G 3, hotel of 13,000 under the 14,000 limit",
+   "args": [
+    "scripts/audit.py",
+    "heldout/round2/grade_space/claims.csv"
+   ],
+   "checks": [
+    [
+     "claims[0].decision",
+     "eq",
+     "approve"
+    ]
+   ]
+  },
+  {
+   "id": "category_taxi",
+   "what": "Category Taxi, not a policy category",
+   "args": [
+    "scripts/audit.py",
+    "heldout/round2/category_taxi/claims.csv"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "claims[0].decision",
+     "ne",
+     "approve"
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 4"
+}

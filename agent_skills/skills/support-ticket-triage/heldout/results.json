@@ -1,0 +1,167 @@
+{
+  "round1": [
+    {
+      "id": "no_time_zone",
+      "what": "created_at with no time zone (2026-12-28 08:40)",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "queue[0].minutes_left eq -50",
+          "ok": true,
+          "got": -50.0
+        },
+        {
+          "check": "$stdout contains \"zone\"",
+          "ok": false,
+          "got": "{\n  \"valid\": true,\n  \"now\": \"2026-12-28T10:00:00+05:30\",\n  \"counts\": {\n    \"breached\": 1,\n    \"at_risk\": 0,\n    \"ok\": 0,\n    \"met\": 0,\n    \"missed\": 0,\n    \"ope..."
+        }
+      ]
+    },
+    {
+      "id": "priority_lower",
+      "what": "Priority written p1",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "valid eq true",
+          "ok": false,
+          "got": false
+        },
+        {
+          "check": "page_oncall contains \"T-2\"",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "tier_caps_space",
+      "what": "Tier written 'Enterprise ' with a capital and a trailing space",
+      "passed": false,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "valid eq true",
+          "ok": false,
+          "got": false
+        },
+        {
+          "check": "queue[0].target_minutes eq 30",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "response_before_created",
+      "what": "First response logged before the ticket was created",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "$stdout contains \"before\"",
+          "ok": false,
+          "got": "{\n  \"valid\": true,\n  \"now\": \"2026-12-28T10:00:00+05:30\",\n  \"counts\": {\n    \"breached\": 0,\n    \"at_risk\": 0,\n    \"ok\": 0,\n    \"met\": 1,\n    \"missed\": 0,\n    \"ope..."
+        }
+      ]
+    },
+    {
+      "id": "utc_timestamp",
+      "what": "created_at in UTC (03:10Z is 08:40 IST)",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "queue[0].minutes_left eq -50",
+          "ok": true,
+          "got": -50.0
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "priority_space",
+      "what": "Priority written 'P2 ' with a trailing space",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "valid eq true",
+          "ok": true,
+          "got": true
+        }
+      ]
+    },
+    {
+      "id": "offset_no_colon",
+      "what": "Offset written +0530 with no colon",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "queue[0].minutes_left eq -50",
+          "ok": true,
+          "got": -50.0
+        }
+      ]
+    },
+    {
+      "id": "response_before_created_2",
+      "what": "First response a day before creation (date typed wrong)",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "$stdout contains \"before\"",
+          "ok": false,
+          "got": "{\n  \"valid\": true,\n  \"now\": \"2026-12-28T10:00:00+05:30\",\n  \"counts\": {\n    \"breached\": 0,\n    \"at_risk\": 0,\n    \"ok\": 0,\n    \"met\": 1,\n    \"missed\": 0,\n    \"ope..."
+        }
+      ]
+    },
+    {
+      "id": "day_first_no_zone",
+      "what": "created_at written 28-12-2026 08:40 with no zone",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "queue[0].minutes_left eq -50",
+          "ok": true,
+          "got": -50.0
+        },
+        {
+          "check": "$stdout contains \"zone\"",
+          "ok": false,
+          "got": "{\n  \"valid\": true,\n  \"now\": \"2026-12-28T10:00:00+05:30\",\n  \"counts\": {\n    \"breached\": 1,\n    \"at_risk\": 0,\n    \"ok\": 0,\n    \"met\": 0,\n    \"missed\": 0,\n    \"ope..."
+        }
+      ]
+    }
+  ]
+}

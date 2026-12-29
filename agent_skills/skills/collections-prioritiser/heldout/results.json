@@ -1,0 +1,273 @@
+{
+  "round1": [
+    {
+      "id": "rupee_partial",
+      "what": "Amounts with Rs. and lakh grouping, part paid",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "total_open eq 150000",
+          "ok": true,
+          "got": 150000.0
+        }
+      ]
+    },
+    {
+      "id": "dispute_words",
+      "what": "Disputed written Y, Yes and TRUE by different people",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "dispute_queue contains \"I-2\"",
+          "ok": true,
+          "got": [
+            {
+              "invoice_id": "I-2",
+              "amount": 40000.0,
+              "days_overdue": 29,
+              "customer_id": "C-11"
+            },
+            {
+              "invoice_id": "I-3",
+              "amount": 30000.0,
+              "days_overdue": 29,
+              "customer_id": "C-11"
+            },
+            {
+              "invoice_id": "I-4",
+              "amount": 20000.0,
+              "days_overdue": 29,
+              "customer_id": "C-12"
+            }
+          ]
+        },
+        {
+          "check": "dispute_queue contains \"I-3\"",
+          "ok": true,
+          "got": [
+            {
+              "invoice_id": "I-2",
+              "amount": 40000.0,
+              "days_overdue": 29,
+              "customer_id": "C-11"
+            },
+            {
+              "invoice_id": "I-3",
+              "amount": 30000.0,
+              "days_overdue": 29,
+              "customer_id": "C-11"
+            },
+            {
+              "invoice_id": "I-4",
+              "amount": 20000.0,
+              "days_overdue": 29,
+              "customer_id": "C-12"
+            }
+          ]
+        },
+        {
+          "check": "dispute_queue contains \"I-4\"",
+          "ok": true,
+          "got": [
+            {
+              "invoice_id": "I-2",
+              "amount": 40000.0,
+              "days_overdue": 29,
+              "customer_id": "C-11"
+            },
+            {
+              "invoice_id": "I-3",
+              "amount": 30000.0,
+              "days_overdue": 29,
+              "customer_id": "C-11"
+            },
+            {
+              "invoice_id": "I-4",
+              "amount": 20000.0,
+              "days_overdue": 29,
+              "customer_id": "C-12"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blank_due_date",
+      "what": "One invoice has no due date",
+      "passed": true,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: invoice I-5 due_date is blank\n"
+        },
+        {
+          "check": "$exit eq 2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "$stderr contains \"due_date\"",
+          "ok": true,
+          "got": "error: invoice I-5 due_date is blank\n"
+        }
+      ]
+    },
+    {
+      "id": "unknown_customer",
+      "what": "An invoice for a customer missing from the customer file",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "total_open eq 130000",
+          "ok": true,
+          "got": 130000.0
+        },
+        {
+          "check": "worklist[customer_id=C-99] exists",
+          "ok": true,
+          "got": {
+            "customer_id": "C-99",
+            "name": "",
+            "risk": "medium",
+            "open": 90000.0,
+            "overdue": 90000.0,
+            "oldest_days_overdue": 59,
+            "worst_bucket": "31-60",
+            "priority_score": 7.96,
+            "next_action": "call the accounts payable contact",
+            "contacted_recently": false,
+            "flags": [],
+            "disputed": [],
+            "buckets": {
+              "31-60": 90000.0
+            },
+            "invoices": [
+              {
+                "invoice_id": "I-7",
+                "open": 90000.0,
+                "days_overdue": 59,
+                "bucket": "31-60"
+              }
+            ],
+            "avg_days_late_12m": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "fully_paid",
+      "what": "A fully paid invoice still in the export",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "total_open eq 20000",
+          "ok": true,
+          "got": 20000.0
+        },
+        {
+          "check": "worklist[customer_id=C-11] absent",
+          "ok": true,
+          "got": null
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "dispute_word_disputed",
+      "what": "Disputed written as Disputed and y",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "dispute_queue contains \"J-1\"",
+          "ok": false,
+          "got": [
+            {
+              "invoice_id": "J-2",
+              "amount": 10000.0,
+              "days_overdue": 29,
+              "customer_id": "C-12"
+            }
+          ]
+        },
+        {
+          "check": "dispute_queue contains \"J-2\"",
+          "ok": true,
+          "got": [
+            {
+              "invoice_id": "J-2",
+              "amount": 10000.0,
+              "days_overdue": 29,
+              "customer_id": "C-12"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overpaid",
+      "what": "One invoice paid more than its amount",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "total_open eq 20000",
+          "ok": true,
+          "got": 20000.0
+        },
+        {
+          "check": "$stdout contains \"overpaid\"",
+          "ok": false,
+          "got": "{\n  \"as_of\": \"2026-12-29\",\n  \"total_open\": 20000.0,\n  \"aging\": {\n    \"current\": 0.0,\n    \"1-30\": 20000.0,\n    \"31-60\": 0.0,\n    \"61-90\": 0.0,\n    \"90+\": 0.0\n  }..."
+        }
+      ]
+    },
+    {
+      "id": "customer_id_case",
+      "what": "Invoice says c-12, the customer file says C-12",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "worklist[0].name eq \"Granite Works\"",
+          "ok": false,
+          "got": ""
+        }
+      ]
+    },
+    {
+      "id": "contact_day_first",
+      "what": "Last contact written 27/12/2026, two days ago",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "worklist[0].contacted_recently eq true",
+          "ok": true,
+          "got": true
+        }
+      ]
+    }
+  ]
+}

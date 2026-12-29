@@ -1,0 +1,92 @@
+{
+ "about": "Round 2: four new exports, written and pushed with round 1, before any fix.",
+ "cases": [
+  {
+   "id": "dispute_word_disputed",
+   "what": "Disputed written as Disputed and y",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/round2/dispute_word_disputed/invoices.csv",
+    "--customers",
+    "heldout/round2/dispute_word_disputed/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "dispute_queue",
+     "contains",
+     "J-1"
+    ],
+    [
+     "dispute_queue",
+     "contains",
+     "J-2"
+    ]
+   ]
+  },
+  {
+   "id": "overpaid",
+   "what": "One invoice paid more than its amount",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/round2/overpaid/invoices.csv",
+    "--customers",
+    "heldout/round2/overpaid/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "total_open",
+     "eq",
+     20000
+    ],
+    [
+     "$stdout",
+     "contains",
+     "overpaid"
+    ]
+   ]
+  },
+  {
+   "id": "customer_id_case",
+   "what": "Invoice says c-12, the customer file says C-12",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/round2/customer_id_case/invoices.csv",
+    "--customers",
+    "heldout/round2/customer_id_case/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "worklist[0].name",
+     "eq",
+     "Granite Works"
+    ]
+   ]
+  },
+  {
+   "id": "contact_day_first",
+   "what": "Last contact written 27/12/2026, two days ago",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/round2/contact_day_first/invoices.csv",
+    "--customers",
+    "heldout/round2/contact_day_first/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "worklist[0].contacted_recently",
+     "eq",
+     true
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 4"
+}

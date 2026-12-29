@@ -1,0 +1,111 @@
+{
+ "about": "Five three-month salary statements in the formats banks really export, written and pushed before any fix.",
+ "cases": [
+  {
+   "id": "indian_grouping",
+   "what": "Amounts with Indian digit grouping, 1,42,500.00",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/indian_grouping/statement.csv",
+    "--proposed-emi",
+    "15000"
+   ],
+   "checks": [
+    [
+     "monthly_income_estimate",
+     "eq",
+     142500
+    ],
+    [
+     "transactions",
+     "eq",
+     12
+    ]
+   ]
+  },
+  {
+   "id": "two_digit_year",
+   "what": "Dates as 01-06-26 with a two-digit year",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/two_digit_year/statement.csv",
+    "--proposed-emi",
+    "15000"
+   ],
+   "checks": [
+    [
+     "period.from",
+     "eq",
+     "2026-06-01"
+    ],
+    [
+     "transactions",
+     "eq",
+     12
+    ]
+   ]
+  },
+  {
+   "id": "emi_bounce",
+   "what": "An EMI returned for insufficient funds, with a charge",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/emi_bounce/statement.csv",
+    "--proposed-emi",
+    "15000"
+   ],
+   "checks": [
+    [
+     "bounces",
+     "ne",
+     []
+    ]
+   ]
+  },
+  {
+   "id": "bank_preamble",
+   "what": "Four lines of account details above the header row",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/bank_preamble/statement.csv",
+    "--proposed-emi",
+    "15000"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "transactions",
+     "eq",
+     12
+    ]
+   ]
+  },
+  {
+   "id": "salary_drift",
+   "what": "Salary of slightly different amounts on different days of the month",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/salary_drift/statement.csv",
+    "--proposed-emi",
+    "15000"
+   ],
+   "checks": [
+    [
+     "monthly_income_estimate",
+     "gte",
+     142000
+    ],
+    [
+     "recurring_income",
+     "ne",
+     []
+    ]
+   ]
+  }
+ ],
+ "first_run": "3 of 5"
+}

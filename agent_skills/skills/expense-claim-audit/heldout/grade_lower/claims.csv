@@ -1,0 +1,2 @@
+claim_id,employee_id,grade,expense_date,submitted_date,category,amount,merchant,receipt,description,trip_id,attendees,preapproval_id
+X-5,E303,g2,2026-12-09,2026-12-12,meals,2600,Spice Route,yes,Dinner,T-3,,

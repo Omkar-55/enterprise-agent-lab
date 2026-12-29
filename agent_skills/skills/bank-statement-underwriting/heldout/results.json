@@ -1,0 +1,188 @@
+{
+  "round1": [
+    {
+      "id": "indian_grouping",
+      "what": "Amounts with Indian digit grouping, 1,42,500.00",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "monthly_income_estimate eq 142500",
+          "ok": true,
+          "got": 142500.0
+        },
+        {
+          "check": "transactions eq 12",
+          "ok": true,
+          "got": 12
+        }
+      ]
+    },
+    {
+      "id": "two_digit_year",
+      "what": "Dates as 01-06-26 with a two-digit year",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "period.from eq \"2026-06-01\"",
+          "ok": false,
+          "got": null
+        },
+        {
+          "check": "transactions eq 12",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "emi_bounce",
+      "what": "An EMI returned for insufficient funds, with a charge",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "bounces ne []",
+          "ok": true,
+          "got": [
+            {
+              "date": "2026-07-06",
+              "narration": "ACH RTN-ASPEN HOME LOANS-INSUFFICIENT FUNDS",
+              "amount": 20000.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank_preamble",
+      "what": "Four lines of account details above the header row",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: Could not find column(s) ['date', 'narration', 'debit', 'credit']. Found headers: ['Account Statement']. Expected something like: date, narration, debit,..."
+        },
+        {
+          "check": "transactions eq 12",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "salary_drift",
+      "what": "Salary of slightly different amounts on different days of the month",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "monthly_income_estimate gte 142000",
+          "ok": true,
+          "got": 142900.0
+        },
+        {
+          "check": "recurring_income ne []",
+          "ok": true,
+          "got": [
+            {
+              "counterparty": "ORCHID SYSTEMS PVT LTD",
+              "months_seen": 3,
+              "monthly_amount": 142900.0,
+              "amount_cv": 0.002,
+              "detected_by": "keyword+recurring",
+              "sample_narration": "NEFT-ORCHID SYSTEMS PVT LTD-SALARY"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "extra_columns",
+      "what": "Reference and value-date columns between the usual ones",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "transactions eq 12",
+          "ok": true,
+          "got": 12
+        },
+        {
+          "check": "monthly_income_estimate eq 142500",
+          "ok": true,
+          "got": 142500.0
+        }
+      ]
+    },
+    {
+      "id": "month_names",
+      "what": "Dates written 01 Jun 2026",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "period.from eq \"2026-06-01\"",
+          "ok": true,
+          "got": "2026-06-01"
+        }
+      ]
+    },
+    {
+      "id": "preamble_and_footer",
+      "what": "Account details above the header and closing lines below the data",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": "error: Could not find column(s) ['date', 'narration', 'debit', 'credit']. Found headers: ['ORCHID BANK']. Expected something like: date, narration, debit, credi..."
+        },
+        {
+          "check": "transactions eq 12",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "cheque_return",
+      "what": "A cheque returned unpaid",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "bounces ne []",
+          "ok": true,
+          "got": [
+            {
+              "date": "2026-08-09",
+              "narration": "CHQ RET UNPAID 000412",
+              "amount": 15000.0
+            },
+            {
+              "date": "2026-08-09",
+              "narration": "CHQ RETURN CHG",
+              "amount": 350.0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

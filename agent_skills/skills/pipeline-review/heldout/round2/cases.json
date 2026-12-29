@@ -1,0 +1,108 @@
+{
+ "about": "Round 2: four new exports, written and pushed with round 1, before any fix.",
+ "cases": [
+  {
+   "id": "stage_slash",
+   "what": "Stage written Closed/Won and closed-won",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/round2/stage_slash/deals.csv",
+    "--quotas",
+    "heldout/round2/stage_slash/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "team.closed_won",
+     "eq",
+     2700000
+    ]
+   ]
+  },
+  {
+   "id": "amount_millions",
+   "what": "Amount written 1.8M",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/round2/amount_millions/deals.csv",
+    "--quotas",
+    "heldout/round2/amount_millions/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "amount"
+    ]
+   ]
+  },
+  {
+   "id": "owner_lower",
+   "what": "Owner written ananya, quota file says Ananya",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/round2/owner_lower/deals.csv",
+    "--quotas",
+    "heldout/round2/owner_lower/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "reps[0].quota",
+     "eq",
+     6000000
+    ]
+   ]
+  },
+  {
+   "id": "next_step_na",
+   "what": "Next step written N/A on a commit deal",
+   "args": [
+    "scripts/pipeline.py",
+    "heldout/round2/next_step_na/deals.csv",
+    "--quotas",
+    "heldout/round2/next_step_na/quotas.csv",
+    "--as-of",
+    "2026-12-29",
+    "--quarter-start",
+    "2026-10-01",
+    "--quarter-end",
+    "2026-12-31"
+   ],
+   "checks": [
+    [
+     "deal_issues[deal_id=D-2].flags",
+     "contains",
+     "NO_NEXT_STEP"
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 4"
+}

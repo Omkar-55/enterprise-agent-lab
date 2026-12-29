@@ -1,0 +1,84 @@
+{
+ "about": "Round 2: four new statements, written and pushed with round 1, before any fix.",
+ "cases": [
+  {
+   "id": "extra_columns",
+   "what": "Reference and value-date columns between the usual ones",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/round2/extra_columns/statement.csv",
+    "--proposed-emi",
+    "15000"
+   ],
+   "checks": [
+    [
+     "transactions",
+     "eq",
+     12
+    ],
+    [
+     "monthly_income_estimate",
+     "eq",
+     142500
+    ]
+   ]
+  },
+  {
+   "id": "month_names",
+   "what": "Dates written 01 Jun 2026",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/round2/month_names/statement.csv",
+    "--proposed-emi",
+    "15000"
+   ],
+   "checks": [
+    [
+     "period.from",
+     "eq",
+     "2026-06-01"
+    ]
+   ]
+  },
+  {
+   "id": "preamble_and_footer",
+   "what": "Account details above the header and closing lines below the data",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/round2/preamble_and_footer/statement.csv",
+    "--proposed-emi",
+    "15000"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "transactions",
+     "eq",
+     12
+    ]
+   ]
+  },
+  {
+   "id": "cheque_return",
+   "what": "A cheque returned unpaid",
+   "args": [
+    "scripts/analyze_statement.py",
+    "heldout/round2/cheque_return/statement.csv",
+    "--proposed-emi",
+    "15000"
+   ],
+   "checks": [
+    [
+     "bounces",
+     "ne",
+     []
+    ]
+   ]
+  }
+ ],
+ "first_run": "3 of 4"
+}

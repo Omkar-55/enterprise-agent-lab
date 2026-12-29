@@ -1,0 +1,134 @@
+{
+ "about": "Five receivables exports with the slips real AR ledgers have, written and pushed before any fix.",
+ "cases": [
+  {
+   "id": "rupee_partial",
+   "what": "Amounts with Rs. and lakh grouping, part paid",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/rupee_partial/invoices.csv",
+    "--customers",
+    "heldout/rupee_partial/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "total_open",
+     "eq",
+     150000
+    ]
+   ]
+  },
+  {
+   "id": "dispute_words",
+   "what": "Disputed written Y, Yes and TRUE by different people",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/dispute_words/invoices.csv",
+    "--customers",
+    "heldout/dispute_words/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "dispute_queue",
+     "contains",
+     "I-2"
+    ],
+    [
+     "dispute_queue",
+     "contains",
+     "I-3"
+    ],
+    [
+     "dispute_queue",
+     "contains",
+     "I-4"
+    ]
+   ]
+  },
+  {
+   "id": "blank_due_date",
+   "what": "One invoice has no due date",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/blank_due_date/invoices.csv",
+    "--customers",
+    "heldout/blank_due_date/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "due_date"
+    ]
+   ]
+  },
+  {
+   "id": "unknown_customer",
+   "what": "An invoice for a customer missing from the customer file",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/unknown_customer/invoices.csv",
+    "--customers",
+    "heldout/unknown_customer/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "total_open",
+     "eq",
+     130000
+    ],
+    [
+     "worklist[customer_id=C-99]",
+     "exists"
+    ]
+   ]
+  },
+  {
+   "id": "fully_paid",
+   "what": "A fully paid invoice still in the export",
+   "args": [
+    "scripts/ar_worklist.py",
+    "heldout/fully_paid/invoices.csv",
+    "--customers",
+    "heldout/fully_paid/customers.csv",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "total_open",
+     "eq",
+     20000
+    ],
+    [
+     "worklist[customer_id=C-11]",
+     "absent"
+    ]
+   ]
+  }
+ ],
+ "first_run": "5 of 5"
+}

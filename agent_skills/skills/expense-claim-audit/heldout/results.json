@@ -1,0 +1,166 @@
+{
+  "round1": [
+    {
+      "id": "rupee_amount",
+      "what": "Amount written \u20b92,400 for a G2 meal claim",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[0].decision eq \"approve\"",
+          "ok": true,
+          "got": "approve"
+        }
+      ]
+    },
+    {
+      "id": "receipt_N",
+      "what": "Receipt marked N for a 1,200 taxi ride",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[0].findings contains \"NO_RECEIPT\"",
+          "ok": true,
+          "got": [
+            {
+              "severity": "query",
+              "code": "NO_RECEIPT",
+              "detail": "no receipt for 1,200 (required above 500)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duplicate_case",
+      "what": "The same hotel night claimed twice, merchant once in capitals",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[claim_id=X-4].findings contains \"DUPLICATE\"",
+          "ok": true,
+          "got": [
+            {
+              "severity": "reject",
+              "code": "DUPLICATE",
+              "detail": "same employee, date, amount and merchant as X-3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grade_lower",
+      "what": "Grade written g2, meal of 2,600 against the 2,500 limit",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[0].findings contains \"OVER_DAILY_LIMIT\"",
+          "ok": false,
+          "got": []
+        }
+      ]
+    },
+    {
+      "id": "unknown_category",
+      "what": "Category Food, which is not in the policy",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "claims[0].decision ne \"approve\"",
+          "ok": false,
+          "got": "approve"
+        }
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "receipt_false",
+      "what": "Receipt marked FALSE for a 900 claim",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[0].findings contains \"NO_RECEIPT\"",
+          "ok": true,
+          "got": [
+            {
+              "severity": "query",
+              "code": "NO_RECEIPT",
+              "detail": "no receipt for 900 (required above 500)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duplicate_spacing",
+      "what": "The same hotel night, merchant written Lake View Residency and Lakeview Residency",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[claim_id=Y-3].findings contains \"DUPLICATE\"",
+          "ok": false,
+          "got": [
+            {
+              "severity": "query",
+              "code": "OVER_DAILY_LIMIT",
+              "detail": "hotel on 2026-12-09 totals 14,000 vs daily limit 9,000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grade_space",
+      "what": "Grade written G 3, hotel of 13,000 under the 14,000 limit",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "claims[0].decision eq \"approve\"",
+          "ok": true,
+          "got": "approve"
+        }
+      ]
+    },
+    {
+      "id": "category_taxi",
+      "what": "Category Taxi, not a policy category",
+      "passed": false,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "claims[0].decision ne \"approve\"",
+          "ok": false,
+          "got": "approve"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+ "about": "Five vendor requests with the slips onboarding forms really have, written and pushed before any fix.",
+ "cases": [
+  {
+   "id": "lowercase_ids",
+   "what": "PAN and GSTIN typed in lower case with spaces around them",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/lowercase_ids/requests.csv",
+    "--master",
+    "heldout/lowercase_ids/master.csv",
+    "--watchlist",
+    "heldout/lowercase_ids/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].status",
+     "eq",
+     "ready"
+    ]
+   ]
+  },
+  {
+   "id": "ifsc_lower",
+   "what": "IFSC in lower case with a trailing space",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/ifsc_lower/requests.csv",
+    "--master",
+    "heldout/ifsc_lower/master.csv",
+    "--watchlist",
+    "heldout/ifsc_lower/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].findings",
+     "not_contains",
+     "IFSC_FORMAT"
+    ],
+    [
+     "vendors[0].status",
+     "eq",
+     "ready"
+    ]
+   ]
+  },
+  {
+   "id": "shared_bank_account",
+   "what": "Bank account already on file for a different vendor",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/shared_bank_account/requests.csv",
+    "--master",
+    "heldout/shared_bank_account/master.csv",
+    "--watchlist",
+    "heldout/shared_bank_account/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].findings",
+     "contains",
+     "DUPLICATE_VENDOR"
+    ],
+    [
+     "vendors[0].status",
+     "ne",
+     "ready"
+    ]
+   ]
+  },
+  {
+   "id": "abbreviated_account_name",
+   "what": "Account name KESTREL FABRICATION PVT. LTD. for Kestrel Fabrication Private Limited",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/abbreviated_account_name/requests.csv",
+    "--master",
+    "heldout/abbreviated_account_name/master.csv",
+    "--watchlist",
+    "heldout/abbreviated_account_name/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].findings",
+     "not_contains",
+     "ACCOUNT_NAME_MISMATCH"
+    ]
+   ]
+  },
+  {
+   "id": "watchlist_spacing",
+   "what": "A director on the watchlist, written in lower case with a double space",
+   "args": [
+    "scripts/check_vendors.py",
+    "heldout/watchlist_spacing/requests.csv",
+    "--master",
+    "heldout/watchlist_spacing/master.csv",
+    "--watchlist",
+    "heldout/watchlist_spacing/watchlist.csv"
+   ],
+   "checks": [
+    [
+     "vendors[0].findings",
+     "contains",
+     "WATCHLIST_HIT"
+    ]
+   ]
+  }
+ ],
+ "first_run": "5 of 5"
+}

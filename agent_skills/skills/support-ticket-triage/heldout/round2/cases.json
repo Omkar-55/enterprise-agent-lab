@@ -1,0 +1,89 @@
+{
+ "about": "Round 2: four new exports, written and pushed with round 1, before any fix.",
+ "cases": [
+  {
+   "id": "priority_space",
+   "what": "Priority written 'P2 ' with a trailing space",
+   "args": [
+    "scripts/sla_queue.py",
+    "heldout/round2/priority_space/tickets.csv",
+    "--now",
+    "2026-12-28T10:00:00+05:30"
+   ],
+   "checks": [
+    [
+     "valid",
+     "eq",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "offset_no_colon",
+   "what": "Offset written +0530 with no colon",
+   "args": [
+    "scripts/sla_queue.py",
+    "heldout/round2/offset_no_colon/tickets.csv",
+    "--now",
+    "2026-12-28T10:00:00+05:30"
+   ],
+   "checks": [
+    [
+     "queue[0].minutes_left",
+     "eq",
+     -50
+    ]
+   ]
+  },
+  {
+   "id": "response_before_created_2",
+   "what": "First response a day before creation (date typed wrong)",
+   "args": [
+    "scripts/sla_queue.py",
+    "heldout/round2/response_before_created_2/tickets.csv",
+    "--now",
+    "2026-12-28T10:00:00+05:30"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$stdout",
+     "contains",
+     "before"
+    ]
+   ]
+  },
+  {
+   "id": "day_first_no_zone",
+   "what": "created_at written 28-12-2026 08:40 with no zone",
+   "args": [
+    "scripts/sla_queue.py",
+    "heldout/round2/day_first_no_zone/tickets.csv",
+    "--now",
+    "2026-12-28T10:00:00+05:30"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "queue[0].minutes_left",
+     "eq",
+     -50
+    ],
+    [
+     "$stdout",
+     "contains",
+     "zone"
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 4"
+}
