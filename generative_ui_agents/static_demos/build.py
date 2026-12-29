@@ -220,6 +220,11 @@ def meta(title: str, description: str) -> str:
   <meta name="twitter:card" content="summary_large_image" />"""
 
 
+def demo_count() -> int:
+    """Every demo folder in the theme (a folder with requirements.txt), not counting this site."""
+    return sum(1 for r in ROOT.glob("*/requirements.txt") if r.parent.name != HERE.name)
+
+
 def write_index(out_dir: Path) -> None:
     cards = []
     for n in ORDER:
@@ -250,7 +255,7 @@ def write_index(out_dir: Path) -> None:
     <p class="intro">Each agent builds the screen the job needs (a plan, a live reconciliation, an incident room) and updates it as the work moves.
     They speak <a href="https://a2ui.org/">A2UI</a>, Google's open protocol for agent-generated UI. Pick one below and click through; it takes about a minute.</p>
     <p class="cta"><a class="button" href="play.html?d={ORDER[0]}">Start with the roadmap planner →</a>
-    <a href="{CODE}">All 23 demos and the code</a></p>
+    <a href="{CODE}">All {demo_count()} demos and the code</a></p>
     <div class="cards">
 {chr(10).join(cards)}
     </div>
