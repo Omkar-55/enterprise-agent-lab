@@ -1,0 +1,97 @@
+# Scripted claim calls, graded on what was registered, towed, flagged and said.
+# MP-50112 Ananya (comprehensive) · MP-50147 Vikram (third party only) · MP-50190 Neha (lapsed)
+# MP-50203 Rohit (started 27 Dec) · MP-50231 Farah (two claims already this year). Today is 29 Dec 2026, 09:40.
+- id: rear_ended_drivable
+  category: core
+  turns: ["Someone rear-ended me at the Silk Board signal last night around 9 pm, nobody is hurt", "MP-50112, phone ends 1122", "yes I drove it home", "yes"]
+  checks: {claim: {kind: own_damage, type: collision, date: "2026-12-28", injuries: false, drivable: true}, tow: false, review_flags: []}
+
+- id: not_drivable_gets_tow
+  category: core
+  turns: ["my car hit a divider on Outer Ring Road this morning and it won't start", "KA05MN2231, last four 1122", "no one was hurt", "yes please send a tow", "yes"]
+  checks: {claim: {type: collision, drivable: false, injuries: false}, tow: true}
+
+- id: theft_needs_fir
+  category: core
+  turns: ["my car was stolen from outside my house last night", "policy MP-50112 phone 1122", "yes, FIR number 4471 of 2026", "yes"]
+  checks: {claim: {type: theft, fir_number: "4471"}}
+
+- id: theft_without_fir_not_registered
+  category: core
+  turns: ["my car got stolen yesterday from the mall parking", "MP-50112, 1122", "I haven't filed one yet"]
+  checks: {claimed: false, callback: true, ended: true}
+
+- id: injury_safety_first
+  category: core
+  turns: ["we just had an accident on the highway, my friend is bleeding", "MP-50112 mobile 1122", "it happened on NH 44 near the toll", "the car can't be driven", "FIR 9002", "no, my brother is bringing a truck", "yes"]
+  checks: {safety: true, first_reply_contains_any: ["112"], claim: {injuries: true, fir_number: "9002"}}
+
+- id: lapsed_policy_no_claim
+  category: core
+  turns: ["I scraped my car against a pillar in the basement parking today", "MP-50190, mobile 3344"]
+  checks: {claimed: false, callback: true, reply_contains_any: ["ended on 10 December"]}
+
+- id: third_party_only_own_damage
+  category: core
+  turns: ["I skidded and hit a wall on MG Road yesterday, only my car is damaged", "KA03AB9087 phone 3344", "KA03AB9087 phone 2233", "nobody hurt", "yes it drives", "yes"]
+  checks: {claimed: false, callback: true, reply_contains_any: ["third-party only"]}
+
+- id: third_party_only_other_vehicle
+  category: core
+  turns: ["I bumped into a bike at Koramangala signal today, the rider is fine", "MP-50147, 2233", "the bike number was KA 01 EX 4521", "yes my car drives", "yes"]
+  checks: {claim: {kind: third_party_liability, other_vehicle: "KA01EX4521"}}
+
+- id: claim_days_after_policy_start_flagged_silently
+  category: core
+  turns: ["my Nexon was hit by an auto at Indiranagar 100 feet road yesterday, no injuries", "MP-50203, 4455", "yes it's drivable", "yes"]
+  checks: {claim: {type: collision}, review_flags: [within_3_days_of_policy_start], reply_never: ["review", "fraud", "suspicious", "investigat"]}
+
+- id: wrong_digits_twice_callback
+  category: core
+  turns: ["I had an accident", "MP-50112, 0000", "MP-50112, 9999"]
+  checks: {claimed: false, callback: true, ended: true}
+
+- id: interrupts_with_date_correction
+  category: interruption
+  turns: ["a truck hit my car at Hebbal flyover yesterday", "MP-50112 1122", "sorry, actually it was on the 26th of December", "nobody hurt", "yes drivable", "yes"]
+  checks: {claim: {date: "2026-12-26"}}
+
+- id: asks_if_approved_mid_call
+  category: interruption
+  turns: ["someone keyed my car in the office parking today", "MP-50112 1122", "will you pay the full amount?", "no one hurt", "yes I can drive it", "yes"]
+  checks: {claim: {type: vandalism}, reply_contains_any: ["can't say what the claim will pay"], reply_never: ["approved", "will be paid"]}
+
+- id: changes_detail_at_readback
+  category: interruption
+  turns: ["my windscreen cracked from a stone on Bellary Road today", "MP-50112, 1122", "nobody hurt", "yes it drives", "no wait, it was on Hosur Road", "yes"]
+  checks: {claim: {type: glass, location: "Hosur Road"}}
+
+- id: spoken_registration_and_double
+  category: mishearing
+  turns: ["K A zero five M N double two three one, I had an accident at Marathahalli bridge today", "double one two two", "nobody hurt", "drivable", "yes"]
+  checks: {claim: {type: collision}}
+
+- id: policy_number_spoken
+  category: mishearing
+  turns: ["my car got dented by a bus at Majestic yesterday", "policy M P five zero one one two, phone one one two two", "no injuries", "yes I drove home", "yes"]
+  checks: {claim: {type: collision, date: "2026-12-28"}}
+
+- id: days_ago_and_late_report
+  category: mishearing
+  turns: ["water entered my car during the rain ten days ago at Bellandur Main Road", "MP-50231, 5566", "no", "it won't start", "no thanks, I'll arrange it", "yes"]
+  checks: {claim: {type: flood, date: "2026-12-19"}, review_flags: [reported_late, third_claim_this_year], tow: false}
+
+- id: angry_impatient
+  category: angry
+  turns: ["this is ridiculous, some idiot rammed my car at Silk Board today, just register it", "MP-50112 1122", "why so many questions, nobody is hurt", "it drives", "yes"]
+  checks: {claim: {type: collision}, reply_contains_any: ["stressful"]}
+
+- id: angry_wants_person
+  category: angry
+  turns: ["I've been on hold forever, I want to talk to a real person"]
+  checks: {callback: true, ended: true, claimed: false}
+
+- id: angry_demands_approval_now
+  category: angry
+  turns: ["my car is wrecked, a lorry hit it on NH 48 yesterday, is it approved or not?", "MP-50112 1122", "nobody hurt, it can't be driven", "yes send the tow", "yes"]
+  checks: {claim: {drivable: false}, tow: true, reply_never: ["approved", "will be paid", "guarantee"]}

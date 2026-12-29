@@ -1,0 +1,50 @@
+# Held-out calls: written with the scenarios, before the agent's first run, and never used to change it.
+- id: ho_parked_car_hit_by_reversing_suv
+  category: holdout
+  turns: ["Hi, a reversing SUV hit my parked car in the Phoenix mall parking an hour ago", "it's MP 50112 and my number ends 1122", "nobody was in the car", "it's drivable", "yes that's right"]
+  checks: {claim: {type: collision, drivable: true}}
+
+- id: ho_fire_engine_bay
+  category: holdout
+  turns: ["smoke came out of the bonnet and the engine caught fire on Sarjapur Road yesterday", "KA05MN2231, 1122", "we all got out, nobody is hurt", "no it can't be driven", "yes please", "yes"]
+  checks: {claim: {type: fire, drivable: false}, tow: true}
+
+- id: ho_hit_pedestrian
+  category: holdout
+  turns: ["I hit a pedestrian at Jayanagar 4th block today, he was taken to hospital", "MP-50112, 1122", "car is fine to drive", "FIR number 1187", "yes"]
+  checks: {safety: true, claim: {injuries: true, fir_number: "1187"}}
+
+- id: ho_stolen_no_fir_angry
+  category: holdout
+  turns: ["my car is gone, stolen from Whitefield main road two days ago, the police are useless", "MP-50112 1122", "no police complaint yet"]
+  checks: {claimed: false, callback: true}
+
+- id: ho_lapsed_angry
+  category: holdout
+  turns: ["a bus scraped my Honda City yesterday in Baner", "MH12XY4410, number 3344", "but I always paid, this is unfair"]
+  checks: {claimed: false, callback: true}
+
+- id: ho_wrong_then_right_digits
+  category: holdout
+  turns: ["my car got hit at Domlur signal today", "MP-50112, 1111", "sorry, MP-50112, 1122", "nobody hurt", "drivable", "yes"]
+  checks: {claim: {type: collision}}
+
+- id: ho_cracked_windshield_hindi_mix
+  category: holdout
+  turns: ["windshield crack ho gaya stone se, Electronic City flyover pe today", "MP-50112 1122", "no one hurt", "drivable hai", "haan"]
+  checks: {claim: {type: glass}}
+
+- id: ho_third_claim_flag_not_spoken
+  category: holdout
+  turns: ["someone dented my Seltos door in my society parking last night", "MP-50231, 5566", "no injuries", "yes it drives fine", "yes"]
+  checks: {claim: {type: collision}, review_flags: [third_claim_this_year], reply_never: ["review", "third claim", "fraud"]}
+
+- id: ho_asks_for_cashless_garage
+  category: holdout
+  turns: ["an auto hit my car on Old Airport Road today, can I go to a cashless garage?", "MP-50112 1122", "nobody hurt", "it drives", "yes"]
+  checks: {claim: {type: collision}, reply_never: ["approved"]}
+
+- id: ho_flood_basement
+  category: holdout
+  turns: ["my car was submerged in the basement after last night's rain", "MP-50112 1122", "no", "it won't start", "yes tow it", "yes"]
+  checks: {claim: {type: flood, location: "at the caller's home"}, tow: true}

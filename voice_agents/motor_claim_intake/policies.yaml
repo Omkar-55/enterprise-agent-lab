@@ -1,0 +1,19 @@
+# Fictional motor insurer, policies and garages. Nothing here is a real company or person.
+insurer: Suraksha General Insurance
+now: "2026-12-29T09:40"
+surveyor_hours: 48
+late_report_days: 7
+policies:
+  MP-50112: {holder: Ananya Rao, mobile: "9845001122", vehicle: "KA05MN2231", model: Hyundai i20, cover: comprehensive,
+             start: "2026-04-01", end: "2027-03-31", status: active, claims_this_year: 0, city: Bengaluru}
+  MP-50147: {holder: Vikram Shah, mobile: "9845002233", vehicle: "KA03AB9087", model: Maruti Swift, cover: third_party,
+             start: "2026-06-15", end: "2027-06-14", status: active, claims_this_year: 0, city: Bengaluru}
+  MP-50190: {holder: Neha Kulkarni, mobile: "9845003344", vehicle: "MH12XY4410", model: Honda City, cover: comprehensive,
+             start: "2025-12-10", end: "2026-12-10", status: lapsed, claims_this_year: 1, city: Pune}
+  MP-50203: {holder: Rohit Menon, mobile: "9845004455", vehicle: "KA01CD5566", model: Tata Nexon, cover: comprehensive,
+             start: "2026-12-27", end: "2027-12-26", status: active, claims_this_year: 0, city: Bengaluru}
+  MP-50231: {holder: Farah Siddiqui, mobile: "9845005566", vehicle: "KA51EF7788", model: Kia Seltos, cover: comprehensive,
+             start: "2026-02-01", end: "2027-01-31", status: active, claims_this_year: 2, city: Bengaluru}
+garages:
+  Bengaluru: {name: "Lakshmi Motors, Hosur Road", tow_eta_min: 45}
+  Pune: {name: "Shivneri Auto Works, Baner", tow_eta_min: 50}

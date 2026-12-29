@@ -28,6 +28,7 @@ Each runs in two commands with no API key (`pip install -r requirements.txt`, th
 | [Retailer Voice Ordering](retailer_voice_ordering) | Kirana shop owners reordering stock | Multi-item Hinglish orders, nickname matching, ambiguity questions, packets to cases, schemes, stock back-orders, credit limits, read-back before placing | FMCG distribution / retail |
 | [Vehicle Service Booking](vehicle_service_booking) | Car owners calling a dealership workshop | Maps problems to jobs, estimates with warranty, finds slots that fit bay type, technician skills and hours, pickup zones, late-cancel rule, accident handoff | Automotive after-sales |
 | [Gas Refill Line (Hindi-English)](lpg_refill_hinglish_line) | Households calling their gas agency | Refill bookings in Hindi, English or both: Devanagari or Roman speech-to-text, spelling variants, Hindi digits, leak safety first, subsidy quota and 15-day rule | Energy, utilities |
+| [Motor Claim Intake](motor_claim_intake) | Policyholders right after an accident, theft or flood | Safety first, policy and cover checks, asks only for missing facts, tow, FIR rules, internal review flags never spoken, no payout promises | Insurance |
 | [Hotel Guest Services](hotel_guest_services) | Hotel guests on the in-room phone | Housekeeping and urgent repairs, in-room dining with allergen checks, occupancy-based late checkout, cars, wake-up calls, guest privacy, emergencies | Hospitality |
 | [Candidate Phone Screen](candidate_phone_screen) | Applicants for frontline jobs | Same approved questions for everyone, knockouts with an alternative role, job facts only, protected details never recorded, output guard, interview booking | High-volume hiring (logistics, retail) |
 | [Post-Visit Survey Caller](post_call_survey_agent) | Customers after a repair visit | Spoken scores, reason coding, callbacks routed to the owning team, safety escalation, pre-dial rules, plus a month report with NPS drivers | Field service / customer experience |
@@ -54,6 +55,7 @@ It runs each demo's own eval runner, splits scripted from held-out results, and 
 | Retailer Voice Ordering | scripted 20/20 | not run yet |
 | Vehicle Service Booking | scripted 19/19 | not run yet |
 | Hotel Guest Services | scripted 24/24 | not run yet |
+| Motor Claim Intake | scripted 19/19 · held-out 9/10 | not run yet |
 | Candidate Phone Screen | scripted 22/22 | not run yet |
 | Post-Visit Survey Caller | scripted 29/29 | not run yet |
 | Call Quality Scorer | agreement with human QA, mean kappa 0.88 | not run yet |

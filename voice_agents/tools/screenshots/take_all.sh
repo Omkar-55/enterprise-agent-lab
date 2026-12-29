@@ -27,6 +27,7 @@ run live_agent_assist 8007 '[{"eval":"document.querySelector(\"#voice\").checked
 run candidate_phone_screen 8008 "[{\"select\":[\"#jobSel\",\"C-302\"]},$S,{\"say\":\"yes\"},{\"say\":\"sure\"},{\"say\":\"yes\"},{\"say\":\"no, I do not have a licence yet\"},{\"say\":\"yes please\"},{\"say\":\"yes\"},{\"say\":\"yes. I am married with two kids, is that a problem?\"},{\"say\":\"6 months in a supermarket\"}]"
 run hotel_guest_services 8009 "[{\"select\":[\"#jobSel\",\"209\"]},$S,{\"say\":\"I'm allergic to nuts. Can I get the chicken xacuti?\"},{\"say\":\"okay, a masala dosa then\"},{\"say\":\"Kapoor\"},{\"say\":\"yes\"},{\"say\":\"also there is water leaking from the bathroom ceiling\"}]"
 run lpg_refill_hinglish_line 8010 "[{\"select\":[\"#jobSel\",\"\"]},$S,{\"say\":\"सिलेंडर बुक करना है\"},{\"say\":\"chaar chaar ek shunya shunya do teen\"},{\"say\":\"kal subha\"},{\"say\":\"nahi nahi, शाम को कर दो\"},{\"say\":\"हाँ जी\"}]"
+run motor_claim_intake 8011 "[$S,{\"say\":\"a lorry hit my car on NH 48 yesterday around 7 pm, nobody is hurt but it won't start\"},{\"say\":\"MP-50112, phone ends 1122\"},{\"say\":\"yes please send a tow\"},{\"say\":\"is it approved?\"}]"
 # The call quality scorer has no live page; shoot its team report instead.
 (cd "$V/call_quality_scorer" && python score.py >/dev/null)
 mkdir -p "$V/call_quality_scorer/docs"
