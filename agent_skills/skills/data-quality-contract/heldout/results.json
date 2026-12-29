@@ -173,5 +173,65 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "header_title_case_bom",
+      "what": "Header written Loan Id, Customer Id, saved with a byte-order mark",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "decision eq \"block\"",
+          "ok": true,
+          "got": "block"
+        },
+        {
+          "check": "checks_run eq 27",
+          "ok": true,
+          "got": 27
+        },
+        {
+          "check": "failed[check=primary_key_unique].failed_rows eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "rows eq 180",
+          "ok": true,
+          "got": 180
+        }
+      ]
+    },
+    {
+      "id": "trailing_comma_column",
+      "what": "Every line ends with an extra comma (an empty last column)",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "decision eq \"block\"",
+          "ok": true,
+          "got": "block"
+        },
+        {
+          "check": "checks_run eq 27",
+          "ok": true,
+          "got": 27
+        },
+        {
+          "check": "failed[check=primary_key_unique].failed_rows eq 1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "rows eq 180",
+          "ok": true,
+          "got": 180
+        }
+      ]
+    }
   ]
 }

@@ -1,0 +1,7 @@
+resource_id,project,type,avg_cpu_pct_14d,attached,age_days,monthly_cost,requests_14d
+vm-search-batch-07,search-prod,VM,2.1,,210,412,
+gpu-sandbox-01,sandbox,VM,0.8,,9,5400,
+disk-old-etl-3,data-platform,Disk,,no,140,86,
+snap-checkout-2025-08,checkout-prod,Snapshot,,,380,64,
+vm-checkout-api-01,checkout-prod,VM,46,,300,530,
+lb-legacy-promo,shared,Load_Balancer,,,400,22,0

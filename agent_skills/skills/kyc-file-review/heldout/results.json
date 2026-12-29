@@ -242,5 +242,103 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "doc_type_spellings",
+      "what": "Document types written Aadhar, Pan, Driving License, PASSPORT",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "counts eq {\"complete\": 1, \"action_needed\": 1, \"blocked\": 4}",
+          "ok": true,
+          "got": {
+            "complete": 1,
+            "action_needed": 1,
+            "blocked": 4
+          }
+        },
+        {
+          "check": "files[customer_id=CU-201].status eq \"complete\"",
+          "ok": true,
+          "got": "complete"
+        },
+        {
+          "check": "files[customer_id=CU-202].status eq \"blocked\"",
+          "ok": true,
+          "got": "blocked"
+        },
+        {
+          "check": "files[customer_id=CU-203].status eq \"blocked\"",
+          "ok": true,
+          "got": "blocked"
+        },
+        {
+          "check": "files[customer_id=CU-204].status eq \"blocked\"",
+          "ok": true,
+          "got": "blocked"
+        },
+        {
+          "check": "files[customer_id=CU-205].status eq \"blocked\"",
+          "ok": true,
+          "got": "blocked"
+        },
+        {
+          "check": "files[customer_id=CU-206].status eq \"action_needed\"",
+          "ok": true,
+          "got": "action_needed"
+        }
+      ]
+    },
+    {
+      "id": "dates_month_name",
+      "what": "Dates written 21-Jul-1988",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "counts eq {\"complete\": 1, \"action_needed\": 1, \"blocked\": 4}",
+          "ok": true,
+          "got": {
+            "complete": 1,
+            "action_needed": 1,
+            "blocked": 4
+          }
+        },
+        {
+          "check": "files[customer_id=CU-201].status eq \"complete\"",
+          "ok": true,
+          "got": "complete"
+        },
+        {
+          "check": "files[customer_id=CU-202].status eq \"blocked\"",
+          "ok": true,
+          "got": "blocked"
+        },
+        {
+          "check": "files[customer_id=CU-203].status eq \"blocked\"",
+          "ok": true,
+          "got": "blocked"
+        },
+        {
+          "check": "files[customer_id=CU-204].status eq \"blocked\"",
+          "ok": true,
+          "got": "blocked"
+        },
+        {
+          "check": "files[customer_id=CU-205].status eq \"blocked\"",
+          "ok": true,
+          "got": "blocked"
+        },
+        {
+          "check": "files[customer_id=CU-206].status eq \"action_needed\"",
+          "ok": true,
+          "got": "action_needed"
+        }
+      ]
+    }
   ]
 }

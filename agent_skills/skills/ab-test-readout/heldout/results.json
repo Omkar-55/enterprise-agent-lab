@@ -128,5 +128,63 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "counts_as_floats",
+      "what": "Counts exported as 50112.0",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "decisions eq {\"treatment\": {\"decision\": \"ship_with_caution\", \"primary_significant_after_correction\": true, \"reasons\": [\"order_conversion +9.4% (95% CI +3.3% to +15.4%)\", \"guardrail return_rate not yet ruled out: could be up to 17.8% worse\"]}}",
+          "ok": true,
+          "got": {
+            "treatment": {
+              "decision": "ship_with_caution",
+              "primary_significant_after_correction": true,
+              "reasons": [
+                "order_conversion +9.4% (95% CI +3.3% to +15.4%)",
+                "guardrail return_rate not yet ruled out: could be up to 17.8% worse"
+              ]
+            }
+          }
+        },
+        {
+          "check": "srm.mismatch eq false",
+          "ok": true,
+          "got": false
+        }
+      ]
+    },
+    {
+      "id": "split_as_text",
+      "what": "Expected split written \"50%\"",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "decisions eq {\"treatment\": {\"decision\": \"ship_with_caution\", \"primary_significant_after_correction\": true, \"reasons\": [\"order_conversion +9.4% (95% CI +3.3% to +15.4%)\", \"guardrail return_rate not yet ruled out: could be up to 17.8% worse\"]}}",
+          "ok": true,
+          "got": {
+            "treatment": {
+              "decision": "ship_with_caution",
+              "primary_significant_after_correction": true,
+              "reasons": [
+                "order_conversion +9.4% (95% CI +3.3% to +15.4%)",
+                "guardrail return_rate not yet ruled out: could be up to 17.8% worse"
+              ]
+            }
+          }
+        },
+        {
+          "check": "srm.mismatch eq false",
+          "ok": true,
+          "got": false
+        }
+      ]
+    }
   ]
 }

@@ -30,3 +30,16 @@ First run, before any fix: 2 of 2.
 | lower_case_keywords | Correct query written in lower case | pass |
 
 Rounds 1 and 2 were both used to make fixes: the skill now reads its inputs through the shared readers in agent_skills/shared/_messy.py (names, codes, dates, times, amounts, yes/no), plus fixes for the misses here. Both rounds now count as seen, so their after-fix scores are on the files the fixes were made from and are not a fresh test.
+
+## Round 3: 2 of 2 pass
+
+Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.
+
+First run, before any fix: 2 of 2.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| block_comment_tabs | Correct query with a /* */ header comment and tab indents | pass |
+| bare_fences | Correct query pasted inside ``` fences with no language | pass |
+
+Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test.

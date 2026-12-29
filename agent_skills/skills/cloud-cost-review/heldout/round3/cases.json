@@ -1,0 +1,82 @@
+{
+ "about": "Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.",
+ "cases": [
+  {
+   "id": "budget_headers_title",
+   "what": "Budget headers written Team and Monthly Budget",
+   "args": [
+    "scripts/cost_review.py",
+    "heldout/round3/budget_headers_title/daily_costs.csv",
+    "--as-of",
+    "2026-12-28",
+    "--resources",
+    "heldout/round3/budget_headers_title/resources.csv",
+    "--budgets",
+    "heldout/round3/budget_headers_title/budgets.csv"
+   ],
+   "checks": [
+    [
+     "budgets",
+     "eq",
+     [
+      {
+       "team": "data",
+       "mtd": 12701.92,
+       "projected_month_end": 14292.44,
+       "budget": 14500.0,
+       "projected_vs_budget": -0.014,
+       "status": "at_risk"
+      },
+      {
+       "team": "discovery",
+       "mtd": 16282.89,
+       "projected_month_end": 19019.06,
+       "budget": 17500.0,
+       "projected_vs_budget": 0.087,
+       "status": "over"
+      },
+      {
+       "team": "payments",
+       "mtd": 18363.16,
+       "projected_month_end": 20316.55,
+       "budget": 21500.0,
+       "projected_vs_budget": -0.055,
+       "status": "ok"
+      },
+      {
+       "team": "unallocated",
+       "mtd": 4307.76,
+       "projected_month_end": 5052.83,
+       "budget": 3500.0,
+       "projected_vs_budget": 0.444,
+       "status": "over"
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "resource_type_capitals",
+   "what": "Resource types written VM, Disk, Snapshot",
+   "args": [
+    "scripts/cost_review.py",
+    "heldout/round3/resource_type_capitals/daily_costs.csv",
+    "--as-of",
+    "2026-12-28",
+    "--resources",
+    "heldout/round3/resource_type_capitals/resources.csv",
+    "--budgets",
+    "heldout/round3/resource_type_capitals/budgets.csv"
+   ],
+   "checks": [
+    [
+     "monthly_waste_total",
+     "eq",
+     5984.0
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2",
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test."
+}

@@ -1,0 +1,76 @@
+{
+ "about": "Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.",
+ "cases": [
+  {
+   "id": "sentiment_capitalised",
+   "what": "Sentiment written Negative, Positive, Mixed",
+   "args": [
+    "scripts/themes.py",
+    "heldout/round3/sentiment_capitalised/responses.csv",
+    "--codebook",
+    "heldout/round3/sentiment_capitalised/codebook.json",
+    "--coding",
+    "heldout/round3/sentiment_capitalised/coding_model.csv",
+    "--compare",
+    "heldout/round3/sentiment_capitalised/coding_human_sample.csv",
+    "--segment-col",
+    "segment"
+   ],
+   "checks": [
+    [
+     "themes[theme=pricing].sentiment",
+     "eq",
+     {
+      "negative": 12,
+      "positive": 2,
+      "mixed": 1
+     }
+    ],
+    [
+     "themes[theme=reporting].sentiment",
+     "eq",
+     {
+      "mixed": 2,
+      "negative": 8,
+      "positive": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "themes_trailing_dots",
+   "what": "Themes written with spaces and a full stop (pricing ; reporting.)",
+   "args": [
+    "scripts/themes.py",
+    "heldout/round3/themes_trailing_dots/responses.csv",
+    "--codebook",
+    "heldout/round3/themes_trailing_dots/codebook.json",
+    "--coding",
+    "heldout/round3/themes_trailing_dots/coding_model.csv",
+    "--compare",
+    "heldout/round3/themes_trailing_dots/coding_human_sample.csv",
+    "--segment-col",
+    "segment"
+   ],
+   "checks": [
+    [
+     "coded_pct",
+     "eq",
+     97.6
+    ],
+    [
+     "themes[theme=pricing].responses",
+     "eq",
+     15
+    ],
+    [
+     "themes[theme=reporting].responses",
+     "eq",
+     11
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2",
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test."
+}

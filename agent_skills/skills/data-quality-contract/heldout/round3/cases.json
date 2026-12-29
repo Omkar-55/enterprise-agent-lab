@@ -1,0 +1,81 @@
+{
+ "about": "Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.",
+ "cases": [
+  {
+   "id": "header_title_case_bom",
+   "what": "Header written Loan Id, Customer Id, saved with a byte-order mark",
+   "args": [
+    "scripts/dq.py",
+    "check",
+    "heldout/round3/header_title_case_bom/loan_disbursals.csv",
+    "--contract",
+    "heldout/round3/header_title_case_bom/loan_disbursals.contract.json",
+    "--previous",
+    "heldout/round3/header_title_case_bom/previous_run.json",
+    "--as-of",
+    "2026-12-29T09:00:00+05:30"
+   ],
+   "checks": [
+    [
+     "decision",
+     "eq",
+     "block"
+    ],
+    [
+     "checks_run",
+     "eq",
+     27
+    ],
+    [
+     "failed[check=primary_key_unique].failed_rows",
+     "eq",
+     1
+    ],
+    [
+     "rows",
+     "eq",
+     180
+    ]
+   ]
+  },
+  {
+   "id": "trailing_comma_column",
+   "what": "Every line ends with an extra comma (an empty last column)",
+   "args": [
+    "scripts/dq.py",
+    "check",
+    "heldout/round3/trailing_comma_column/loan_disbursals.csv",
+    "--contract",
+    "heldout/round3/trailing_comma_column/loan_disbursals.contract.json",
+    "--previous",
+    "heldout/round3/trailing_comma_column/previous_run.json",
+    "--as-of",
+    "2026-12-29T09:00:00+05:30"
+   ],
+   "checks": [
+    [
+     "decision",
+     "eq",
+     "block"
+    ],
+    [
+     "checks_run",
+     "eq",
+     27
+    ],
+    [
+     "failed[check=primary_key_unique].failed_rows",
+     "eq",
+     1
+    ],
+    [
+     "rows",
+     "eq",
+     180
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2",
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test."
+}

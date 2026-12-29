@@ -147,5 +147,58 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "sentiment_capitalised",
+      "what": "Sentiment written Negative, Positive, Mixed",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "themes[theme=pricing].sentiment eq {\"negative\": 12, \"positive\": 2, \"mixed\": 1}",
+          "ok": true,
+          "got": {
+            "negative": 12,
+            "positive": 2,
+            "mixed": 1
+          }
+        },
+        {
+          "check": "themes[theme=reporting].sentiment eq {\"mixed\": 2, \"negative\": 8, \"positive\": 1}",
+          "ok": true,
+          "got": {
+            "mixed": 2,
+            "negative": 8,
+            "positive": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "themes_trailing_dots",
+      "what": "Themes written with spaces and a full stop (pricing ; reporting.)",
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "coded_pct eq 97.6",
+          "ok": true,
+          "got": 97.6
+        },
+        {
+          "check": "themes[theme=pricing].responses eq 15",
+          "ok": true,
+          "got": 15
+        },
+        {
+          "check": "themes[theme=reporting].responses eq 11",
+          "ok": true,
+          "got": 11
+        }
+      ]
+    }
   ]
 }

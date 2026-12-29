@@ -72,5 +72,35 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "block_comment_tabs",
+      "what": "Correct query with a /* */ header comment and tab indents",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "verdict eq \"pass\"",
+          "ok": true,
+          "got": "pass"
+        }
+      ]
+    },
+    {
+      "id": "bare_fences",
+      "what": "Correct query pasted inside ``` fences with no language",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "verdict eq \"pass\"",
+          "ok": true,
+          "got": "pass"
+        }
+      ]
+    }
   ]
 }

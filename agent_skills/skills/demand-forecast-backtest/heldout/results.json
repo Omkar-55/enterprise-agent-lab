@@ -117,5 +117,61 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "weeks_month_name",
+      "what": "Weeks written 05-Oct-2026 in both files",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "portfolio eq {\"items\": 6, \"wape_pct\": 15.9, \"value_weighted_wape_pct\": 21.5, \"bias_pct\": -2.9, \"naive_wape_pct\": 6.1, \"fva_points\": -9.8}",
+          "ok": true,
+          "got": {
+            "items": 6,
+            "wape_pct": 15.9,
+            "value_weighted_wape_pct": 21.5,
+            "bias_pct": -2.9,
+            "naive_wape_pct": 6.1,
+            "fva_points": -9.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "item_file_messy",
+      "what": "Item file SKUs in lower case and unit cost written \u20b9180",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "portfolio eq {\"items\": 6, \"wape_pct\": 15.9, \"value_weighted_wape_pct\": 21.5, \"bias_pct\": -2.9, \"naive_wape_pct\": 6.1, \"fva_points\": -9.8}",
+          "ok": true,
+          "got": {
+            "items": 6,
+            "wape_pct": 15.9,
+            "value_weighted_wape_pct": 21.5,
+            "bias_pct": -2.9,
+            "naive_wape_pct": 6.1,
+            "fva_points": -9.8
+          }
+        },
+        {
+          "check": "focus_order eq [\"SKU-C\", \"SKU-B\", \"SKU-D\", \"SKU-E\", \"SKU-A\", \"SKU-F\"]",
+          "ok": true,
+          "got": [
+            "SKU-C",
+            "SKU-B",
+            "SKU-D",
+            "SKU-E",
+            "SKU-A",
+            "SKU-F"
+          ]
+        }
+      ]
+    }
   ]
 }

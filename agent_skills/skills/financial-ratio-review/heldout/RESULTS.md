@@ -30,3 +30,16 @@ First run, before any fix: 1 of 2.
 | bom_crlf_blank_lines | Saved from Excel: byte-order mark, Windows line ends, blank lines between blocks | pass |
 
 Rounds 1 and 2 were both used to make fixes: the skill now reads its inputs through the shared readers in agent_skills/shared/_messy.py (names, codes, dates, times, amounts, yes/no), plus fixes for the misses here. Both rounds now count as seen, so their after-fix scores are on the files the fixes were made from and are not a fresh test.
+
+## Round 3: 2 of 2 pass
+
+Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.
+
+First run, before any fix: 2 of 2.
+
+| Case | What is messy about it | Result |
+|---|---|---|
+| year_headers_spaced | Year headers written FY 2024, FY 2025, FY 2026 | pass |
+| labels_with_colons | Line items indented and ending in a colon (  Revenue:) | pass |
+
+Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test.

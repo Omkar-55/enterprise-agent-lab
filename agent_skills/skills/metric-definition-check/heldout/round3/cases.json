@@ -1,0 +1,43 @@
+{
+ "about": "Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.",
+ "cases": [
+  {
+   "id": "block_comment_tabs",
+   "what": "Correct query with a /* */ header comment and tab indents",
+   "args": [
+    "scripts/check_metric.py",
+    "--metric",
+    "completed_revenue",
+    "--sql",
+    "heldout/round3/block_comment_tabs/candidate.sql"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "id": "bare_fences",
+   "what": "Correct query pasted inside ``` fences with no language",
+   "args": [
+    "scripts/check_metric.py",
+    "--metric",
+    "completed_revenue",
+    "--sql",
+    "heldout/round3/bare_fences/candidate.sql"
+   ],
+   "checks": [
+    [
+     "verdict",
+     "eq",
+     "pass"
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2",
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test."
+}

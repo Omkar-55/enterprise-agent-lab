@@ -1,0 +1,137 @@
+{
+ "about": "Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.",
+ "cases": [
+  {
+   "id": "labels_prefixed",
+   "what": "Labels written with a prefix (type: bug, type: feature)",
+   "args": [
+    "scripts/release_notes.py",
+    "prepare",
+    "heldout/round3/labels_prefixed/merged_prs.json",
+    "--version",
+    "2.14.0",
+    "--date",
+    "2026-12-23"
+   ],
+   "checks": [
+    [
+     "sections",
+     "eq",
+     {
+      "Breaking changes": [
+       {
+        "number": 821,
+        "title": "Rename amount_paise to amount_minor in v2 payouts response",
+        "note": "In the v2 Payouts API the response field amount_paise is now amount_minor.",
+        "migration": "Read amount_minor instead of amount_paise. Both fields are returned until 31 March 2027."
+       },
+       {
+        "number": 829,
+        "title": "Drop support for TLS 1.1 on API endpoints",
+        "note": "API endpoints no longer accept TLS 1.1 connections.",
+        "migration": null
+       }
+      ],
+      "New": [
+       {
+        "number": 812,
+        "title": "Add UPI AutoPay mandates to subscriptions API",
+        "note": "Subscriptions can now collect recurring payments through UPI AutoPay mandates, up to INR 15,000 per debit without extra authentication.",
+        "migration": null
+       },
+       {
+        "number": 826,
+        "title": "Dashboard: export disputes as CSV",
+        "note": null,
+        "migration": null
+       }
+      ],
+      "Improved": [
+       {
+        "number": 831,
+        "title": "Speed up payment status lookups",
+        "note": "Payment status lookups are faster, with p95 latency down from 420 ms to 140 ms.",
+        "migration": null
+       }
+      ],
+      "Fixed": [
+       {
+        "number": 815,
+        "title": "Fix webhook retries stopping after 3 attempts",
+        "note": "Failed webhooks are now retried for up to 24 hours with backoff, as documented. Previously retries stopped after 3 attempts.",
+        "migration": null
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "id": "marker_hyphenated",
+   "what": "Marker written Release-note:",
+   "args": [
+    "scripts/release_notes.py",
+    "prepare",
+    "heldout/round3/marker_hyphenated/merged_prs.json",
+    "--version",
+    "2.14.0",
+    "--date",
+    "2026-12-23"
+   ],
+   "checks": [
+    [
+     "sections",
+     "eq",
+     {
+      "Breaking changes": [
+       {
+        "number": 821,
+        "title": "Rename amount_paise to amount_minor in v2 payouts response",
+        "note": "In the v2 Payouts API the response field amount_paise is now amount_minor.",
+        "migration": "Read amount_minor instead of amount_paise. Both fields are returned until 31 March 2027."
+       },
+       {
+        "number": 829,
+        "title": "Drop support for TLS 1.1 on API endpoints",
+        "note": "API endpoints no longer accept TLS 1.1 connections.",
+        "migration": null
+       }
+      ],
+      "New": [
+       {
+        "number": 812,
+        "title": "Add UPI AutoPay mandates to subscriptions API",
+        "note": "Subscriptions can now collect recurring payments through UPI AutoPay mandates, up to INR 15,000 per debit without extra authentication.",
+        "migration": null
+       },
+       {
+        "number": 826,
+        "title": "Dashboard: export disputes as CSV",
+        "note": null,
+        "migration": null
+       }
+      ],
+      "Improved": [
+       {
+        "number": 831,
+        "title": "Speed up payment status lookups",
+        "note": "Payment status lookups are faster, with p95 latency down from 420 ms to 140 ms.",
+        "migration": null
+       }
+      ],
+      "Fixed": [
+       {
+        "number": 815,
+        "title": "Fix webhook retries stopping after 3 attempts",
+        "note": "Failed webhooks are now retried for up to 24 hours with backoff, as documented. Previously retries stopped after 3 attempts.",
+        "migration": null
+       }
+      ]
+     }
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 2",
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test. Both misses are open. Labels with a prefix (type: bug) are not read, so the two breaking changes and the fix land under Improved: a reader could miss a breaking change, so this one would mislead. The marker Release-note: is not read either; that one fails safe, because every PR without a note is listed in warnings for its author."
+}

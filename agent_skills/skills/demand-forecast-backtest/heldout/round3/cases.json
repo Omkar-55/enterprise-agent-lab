@@ -1,0 +1,69 @@
+{
+ "about": "Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.",
+ "cases": [
+  {
+   "id": "weeks_month_name",
+   "what": "Weeks written 05-Oct-2026 in both files",
+   "args": [
+    "scripts/backtest.py",
+    "heldout/round3/weeks_month_name/actuals.csv",
+    "heldout/round3/weeks_month_name/forecasts.csv",
+    "--items",
+    "heldout/round3/weeks_month_name/skus.csv"
+   ],
+   "checks": [
+    [
+     "portfolio",
+     "eq",
+     {
+      "items": 6,
+      "wape_pct": 15.9,
+      "value_weighted_wape_pct": 21.5,
+      "bias_pct": -2.9,
+      "naive_wape_pct": 6.1,
+      "fva_points": -9.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "item_file_messy",
+   "what": "Item file SKUs in lower case and unit cost written ₹180",
+   "args": [
+    "scripts/backtest.py",
+    "heldout/round3/item_file_messy/actuals.csv",
+    "heldout/round3/item_file_messy/forecasts.csv",
+    "--items",
+    "heldout/round3/item_file_messy/skus.csv"
+   ],
+   "checks": [
+    [
+     "portfolio",
+     "eq",
+     {
+      "items": 6,
+      "wape_pct": 15.9,
+      "value_weighted_wape_pct": 21.5,
+      "bias_pct": -2.9,
+      "naive_wape_pct": 6.1,
+      "fva_points": -9.8
+     }
+    ],
+    [
+     "focus_order",
+     "eq",
+     [
+      "SKU-C",
+      "SKU-B",
+      "SKU-D",
+      "SKU-E",
+      "SKU-A",
+      "SKU-F"
+     ]
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2",
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test."
+}

@@ -141,5 +141,40 @@
         }
       ]
     }
+  ],
+  "round3": [
+    {
+      "id": "shipment_dates_day_first",
+      "what": "Shipment ETAs and last scan written day first (27/12/2026 18:00)",
+      "passed": false,
+      "crashed": false,
+      "exit": 2,
+      "checks": [
+        {
+          "check": "counts eq {\"critical\": 2, \"high\": 2, \"medium\": 3, \"low\": 2}",
+          "ok": false,
+          "got": null
+        }
+      ]
+    },
+    {
+      "id": "inventory_grouped",
+      "what": "Inventory figures written 1,100",
+      "passed": true,
+      "crashed": false,
+      "exit": 0,
+      "checks": [
+        {
+          "check": "counts eq {\"critical\": 2, \"high\": 2, \"medium\": 3, \"low\": 2}",
+          "ok": true,
+          "got": {
+            "critical": 2,
+            "high": 2,
+            "medium": 3,
+            "low": 2
+          }
+        }
+      ]
+    }
   ]
 }

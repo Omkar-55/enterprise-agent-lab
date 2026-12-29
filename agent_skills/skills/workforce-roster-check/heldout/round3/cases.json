@@ -1,0 +1,183 @@
+{
+ "about": "Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.",
+ "cases": [
+  {
+   "id": "times_four_digit",
+   "what": "Shift times written 0600 and 1400",
+   "args": [
+    "scripts/roster.py",
+    "heldout/round3/times_four_digit/roster.csv",
+    "--staff",
+    "heldout/round3/times_four_digit/staff.csv"
+   ],
+   "checks": [
+    [
+     "overtime_cost_total",
+     "eq",
+     6240.0
+    ],
+    [
+     "violations",
+     "eq",
+     [
+      {
+       "employee_id": "E03",
+       "name": "Imran",
+       "code": "NO_WEEKLY_OFF",
+       "detail": "7 consecutive working days (max 6)"
+      },
+      {
+       "employee_id": "E03",
+       "name": "Imran",
+       "code": "WEEKLY_HOURS",
+       "detail": "56 h in week 2027-W01 (limit 48)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "DAILY_HOURS",
+       "detail": "16 h on 2027-01-08 (limit 9)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "SHORT_REST",
+       "detail": "8 h rest between 2027-01-08 evening and 2027-01-09 morning (min 11)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "WEEKLY_HOURS",
+       "detail": "56 h in week 2027-W01 (limit 48)"
+      }
+     ]
+    ],
+    [
+     "coverage_gaps",
+     "eq",
+     [
+      {
+       "date": "2027-01-07",
+       "location": "BLR-DC1",
+       "shift": "morning",
+       "on_shift": [
+        "E02",
+        "E03",
+        "E05",
+        "E06"
+       ],
+       "missing": [
+        "4 staff, need 5",
+        "0 with first_aid, need 1"
+       ]
+      },
+      {
+       "date": "2027-01-09",
+       "location": "BLR-DC1",
+       "shift": "evening",
+       "on_shift": [
+        "E08",
+        "E09",
+        "E11"
+       ],
+       "missing": [
+        "3 staff, need 4",
+        "1 with forklift, need 2"
+       ]
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "dates_month_name",
+   "what": "Roster dates written 04-Jan-2027",
+   "args": [
+    "scripts/roster.py",
+    "heldout/round3/dates_month_name/roster.csv",
+    "--staff",
+    "heldout/round3/dates_month_name/staff.csv"
+   ],
+   "checks": [
+    [
+     "overtime_cost_total",
+     "eq",
+     6240.0
+    ],
+    [
+     "violations",
+     "eq",
+     [
+      {
+       "employee_id": "E03",
+       "name": "Imran",
+       "code": "NO_WEEKLY_OFF",
+       "detail": "7 consecutive working days (max 6)"
+      },
+      {
+       "employee_id": "E03",
+       "name": "Imran",
+       "code": "WEEKLY_HOURS",
+       "detail": "56 h in week 2027-W01 (limit 48)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "DAILY_HOURS",
+       "detail": "16 h on 2027-01-08 (limit 9)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "SHORT_REST",
+       "detail": "8 h rest between 2027-01-08 evening and 2027-01-09 morning (min 11)"
+      },
+      {
+       "employee_id": "E05",
+       "name": "Joseph",
+       "code": "WEEKLY_HOURS",
+       "detail": "56 h in week 2027-W01 (limit 48)"
+      }
+     ]
+    ],
+    [
+     "coverage_gaps",
+     "eq",
+     [
+      {
+       "date": "2027-01-07",
+       "location": "BLR-DC1",
+       "shift": "morning",
+       "on_shift": [
+        "E02",
+        "E03",
+        "E05",
+        "E06"
+       ],
+       "missing": [
+        "4 staff, need 5",
+        "0 with first_aid, need 1"
+       ]
+      },
+      {
+       "date": "2027-01-09",
+       "location": "BLR-DC1",
+       "shift": "evening",
+       "on_shift": [
+        "E08",
+        "E09",
+        "E11"
+       ],
+       "missing": [
+        "3 staff, need 4",
+        "1 with forklift, need 2"
+       ]
+      }
+     ]
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2",
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test."
+}

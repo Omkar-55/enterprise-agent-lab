@@ -1,0 +1,74 @@
+{
+ "about": "Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.",
+ "cases": [
+  {
+   "id": "year_headers_spaced",
+   "what": "Year headers written FY 2024, FY 2025, FY 2026",
+   "args": [
+    "scripts/ratios.py",
+    "heldout/round3/year_headers_spaced/financials.csv",
+    "--sector",
+    "manufacturing"
+   ],
+   "checks": [
+    [
+     "review.ratings",
+     "eq",
+     {
+      "gross_margin": "amber",
+      "ebitda_margin": "amber",
+      "pat_margin": "red",
+      "roce": "amber",
+      "current_ratio": "amber",
+      "quick_ratio": "amber",
+      "debt_to_equity": "amber",
+      "net_debt_to_ebitda": "amber",
+      "interest_coverage": "red",
+      "dscr": "amber",
+      "dso_days": "red",
+      "cash_conversion_cycle_days": "red",
+      "cfo_to_ebitda": "red"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "labels_with_colons",
+   "what": "Line items indented and ending in a colon (  Revenue:)",
+   "args": [
+    "scripts/ratios.py",
+    "heldout/round3/labels_with_colons/financials.csv",
+    "--sector",
+    "manufacturing"
+   ],
+   "checks": [
+    [
+     "ratios.FY2026.interest_coverage",
+     "eq",
+     1.713
+    ],
+    [
+     "review.ratings",
+     "eq",
+     {
+      "gross_margin": "amber",
+      "ebitda_margin": "amber",
+      "pat_margin": "red",
+      "roce": "amber",
+      "current_ratio": "amber",
+      "quick_ratio": "amber",
+      "debt_to_equity": "amber",
+      "net_debt_to_ebitda": "amber",
+      "interest_coverage": "red",
+      "dscr": "amber",
+      "dso_days": "red",
+      "cash_conversion_cycle_days": "red",
+      "cfo_to_ebitda": "red"
+     }
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2",
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test."
+}

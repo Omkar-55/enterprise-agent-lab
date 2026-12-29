@@ -1,0 +1,175 @@
+[
+ {
+  "customer_id": "CU-201",
+  "segment": "individual",
+  "risk": "low",
+  "name": "Meera Raghavan",
+  "last_kyc_date": "2019-03-12",
+  "documents": [
+   {
+    "type": "Aadhar",
+    "name": "Meera Raghavan",
+    "dob": "1988-07-21",
+    "verified": true
+   },
+   {
+    "type": "Pan",
+    "name": "Meera Raghavan",
+    "dob": "1988-07-21",
+    "verified": true
+   },
+   {
+    "type": "Photograph",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "customer_id": "CU-202",
+  "segment": "individual",
+  "risk": "high",
+  "name": "Farid Qureshi",
+  "last_kyc_date": "2024-05-02",
+  "documents": [
+   {
+    "type": "PASSPORT",
+    "name": "Farid Qureshi",
+    "dob": "1979-11-03",
+    "expiry_date": "2027-01-20",
+    "verified": true
+   },
+   {
+    "type": "Pan",
+    "name": "Fareed Qureshi",
+    "dob": "1979-11-30",
+    "verified": true
+   },
+   {
+    "type": "Photograph",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "customer_id": "CU-203",
+  "segment": "individual",
+  "risk": "medium",
+  "name": "Ananya Bose",
+  "last_kyc_date": "2022-08-19",
+  "documents": [
+   {
+    "type": "Driving License",
+    "name": "Ananya Bose",
+    "dob": "1995-02-14",
+    "expiry_date": "2026-11-30",
+    "verified": true
+   },
+   {
+    "type": "Pan",
+    "name": "Ananya Bose",
+    "dob": "1995-02-14",
+    "verified": false
+   }
+  ]
+ },
+ {
+  "customer_id": "CU-204",
+  "segment": "sole_proprietor",
+  "risk": "medium",
+  "name": "Kumar Hardware Stores",
+  "proprietor": "Sanjay Kumar",
+  "last_kyc_date": "2023-01-10",
+  "documents": [
+   {
+    "type": "Aadhar",
+    "name": "Sanjay Kumar",
+    "verified": true
+   },
+   {
+    "type": "Pan",
+    "name": "Sanjay Kumar",
+    "verified": true
+   },
+   {
+    "type": "gst_certificate",
+    "name": "Kumar Hardware Stores",
+    "verified": true
+   },
+   {
+    "type": "Photograph",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "customer_id": "CU-205",
+  "segment": "private_company",
+  "risk": "high",
+  "name": "Tidewater Exports Pvt Ltd",
+  "last_kyc_date": "2025-06-30",
+  "beneficial_owners": [
+   {
+    "name": "Rohit Malhotra",
+    "stake_pct": 55,
+    "kyc_on_file": true
+   },
+   {
+    "name": "Elena Varga",
+    "stake_pct": 30,
+    "kyc_on_file": false
+   },
+   {
+    "name": "Arun Pillai",
+    "stake_pct": 8,
+    "kyc_on_file": false
+   }
+  ],
+  "documents": [
+   {
+    "type": "certificate_of_incorporation",
+    "name": "Tidewater Exports Private Limited",
+    "verified": true
+   },
+   {
+    "type": "moa_aoa",
+    "name": "Tidewater Exports Private Limited",
+    "verified": true
+   },
+   {
+    "type": "Pan",
+    "name": "Tidewater Exports Pvt Ltd",
+    "verified": true
+   },
+   {
+    "type": "beneficial_owner_declaration",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "customer_id": "CU-206",
+  "segment": "individual",
+  "risk": "medium",
+  "name": "Priyanka Deshmukh",
+  "last_kyc_date": "2019-02-15",
+  "documents": [
+   {
+    "type": "PASSPORT",
+    "name": "Priyanka Deshmukh",
+    "dob": "1991-09-09",
+    "expiry_date": "2027-02-10",
+    "verified": true
+   },
+   {
+    "type": "Pan",
+    "name": "Priyanka Deshmukh",
+    "dob": "1991-09-09",
+    "verified": true
+   },
+   {
+    "type": "Photograph",
+    "verified": true
+   }
+  ]
+ }
+]

@@ -1,0 +1,18 @@
+{
+  "dataset": "loan_disbursals",
+  "owner": "lending-data",
+  "description": "One row per loan disbursal event, loaded daily for the risk and finance dashboards.",
+  "primary_key": ["loan_id"],
+  "freshness": {"column": "disbursed_at", "max_age_hours": 26},
+  "row_count": {"min": 100, "max_change_vs_previous_pct": 30},
+  "columns": {
+    "loan_id":           {"type": "string",  "required": true,  "pattern": "^L[0-9]{5}$"},
+    "customer_id":       {"type": "string",  "required": true,  "references": {"file": "customers.csv", "column": "customer_id"}},
+    "amount_inr":        {"type": "number",  "required": true,  "min": 10000, "max": 5000000},
+    "tenure_months":     {"type": "integer", "required": true,  "allowed": [3, 6, 9, 12, 18, 24, 36, 48, 60]},
+    "interest_rate_pct": {"type": "number",  "required": true,  "min": 8, "max": 36, "severity": "blocking"},
+    "status":            {"type": "string",  "required": true,  "allowed": ["DISBURSED", "PENDING", "CANCELLED"]},
+    "ifsc":              {"type": "string",  "required": true,  "pattern": "^[A-Z]{4}0[A-Z0-9]{6}$", "severity": "warning"},
+    "disbursed_at":      {"type": "datetime", "required": true}
+  }
+}

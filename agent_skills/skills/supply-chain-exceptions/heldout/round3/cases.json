@@ -1,0 +1,61 @@
+{
+ "about": "Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.",
+ "cases": [
+  {
+   "id": "shipment_dates_day_first",
+   "what": "Shipment ETAs and last scan written day first (27/12/2026 18:00)",
+   "args": [
+    "scripts/exceptions.py",
+    "--pos",
+    "heldout/round3/shipment_dates_day_first/purchase_orders.csv",
+    "--inventory",
+    "heldout/round3/shipment_dates_day_first/inventory.csv",
+    "--shipments",
+    "heldout/round3/shipment_dates_day_first/shipments.csv",
+    "--as-of",
+    "2026-12-28"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "critical": 2,
+      "high": 2,
+      "medium": 3,
+      "low": 2
+     }
+    ]
+   ]
+  },
+  {
+   "id": "inventory_grouped",
+   "what": "Inventory figures written 1,100",
+   "args": [
+    "scripts/exceptions.py",
+    "--pos",
+    "heldout/round3/inventory_grouped/purchase_orders.csv",
+    "--inventory",
+    "heldout/round3/inventory_grouped/inventory.csv",
+    "--shipments",
+    "heldout/round3/inventory_grouped/shipments.csv",
+    "--as-of",
+    "2026-12-28"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "critical": 2,
+      "high": 2,
+      "medium": 3,
+      "low": 2
+     }
+    ]
+   ]
+  }
+ ],
+ "first_run": "1 of 2",
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test. The one miss fails safe: a last-scan time written 27/12/2026 18:00 stops the run with a one-line error naming the shipment, instead of being read."
+}

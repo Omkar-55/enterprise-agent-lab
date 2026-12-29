@@ -1,0 +1,67 @@
+{
+ "about": "Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.",
+ "cases": [
+  {
+   "id": "counts_as_floats",
+   "what": "Counts exported as 50112.0",
+   "args": [
+    "scripts/readout.py",
+    "readout",
+    "heldout/round3/counts_as_floats/experiment.json"
+   ],
+   "checks": [
+    [
+     "decisions",
+     "eq",
+     {
+      "treatment": {
+       "decision": "ship_with_caution",
+       "primary_significant_after_correction": true,
+       "reasons": [
+        "order_conversion +9.4% (95% CI +3.3% to +15.4%)",
+        "guardrail return_rate not yet ruled out: could be up to 17.8% worse"
+       ]
+      }
+     }
+    ],
+    [
+     "srm.mismatch",
+     "eq",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "split_as_text",
+   "what": "Expected split written \"50%\"",
+   "args": [
+    "scripts/readout.py",
+    "readout",
+    "heldout/round3/split_as_text/experiment.json"
+   ],
+   "checks": [
+    [
+     "decisions",
+     "eq",
+     {
+      "treatment": {
+       "decision": "ship_with_caution",
+       "primary_significant_after_correction": true,
+       "reasons": [
+        "order_conversion +9.4% (95% CI +3.3% to +15.4%)",
+        "guardrail return_rate not yet ruled out: could be up to 17.8% worse"
+       ]
+      }
+     }
+    ],
+    [
+     "srm.mismatch",
+     "eq",
+     false
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2",
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test."
+}

@@ -1,0 +1,109 @@
+{
+ "about": "Round 3: new slips, written after the fixes from rounds 1 and 2. It was run once, locally, before this push, and nothing has been fixed since. Same method: the expected answer is the clean run's answer.",
+ "cases": [
+  {
+   "id": "doc_type_spellings",
+   "what": "Document types written Aadhar, Pan, Driving License, PASSPORT",
+   "args": [
+    "scripts/kyc_review.py",
+    "heldout/round3/doc_type_spellings/customer_files.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "complete": 1,
+      "action_needed": 1,
+      "blocked": 4
+     }
+    ],
+    [
+     "files[customer_id=CU-201].status",
+     "eq",
+     "complete"
+    ],
+    [
+     "files[customer_id=CU-202].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-203].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-204].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-205].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-206].status",
+     "eq",
+     "action_needed"
+    ]
+   ]
+  },
+  {
+   "id": "dates_month_name",
+   "what": "Dates written 21-Jul-1988",
+   "args": [
+    "scripts/kyc_review.py",
+    "heldout/round3/dates_month_name/customer_files.json",
+    "--as-of",
+    "2026-12-29"
+   ],
+   "checks": [
+    [
+     "counts",
+     "eq",
+     {
+      "complete": 1,
+      "action_needed": 1,
+      "blocked": 4
+     }
+    ],
+    [
+     "files[customer_id=CU-201].status",
+     "eq",
+     "complete"
+    ],
+    [
+     "files[customer_id=CU-202].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-203].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-204].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-205].status",
+     "eq",
+     "blocked"
+    ],
+    [
+     "files[customer_id=CU-206].status",
+     "eq",
+     "action_needed"
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 2",
+ "notes": "Run once, after the fixes from rounds 1 and 2; no fixes made since. Written by the same person who wrote the fixes, so it is new files rather than a blind test."
+}
