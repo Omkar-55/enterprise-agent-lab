@@ -1,0 +1,12 @@
+{
+  "name": "AI search re-ranking, two models vs current",
+  "control": "control",
+  "expected_split": {"control": 0.3334, "model_a": 0.3333, "model_b": 0.3333},
+  "primary": "search_to_order",
+  "target_rel_lift": 0.05,
+  "variants": {
+    "control": {"users": 6012, "metrics": {"search_to_order": {"type": "proportion", "successes": 361}}},
+    "model_a": {"users": 5981, "metrics": {"search_to_order": {"type": "proportion", "successes": 383}}},
+    "model_b": {"users": 6007, "metrics": {"search_to_order": {"type": "proportion", "successes": 349}}}
+  }
+}

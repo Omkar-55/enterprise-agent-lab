@@ -1,0 +1,10 @@
+{
+  "name": "New checkout copy (assignment bug)",
+  "control": "control",
+  "expected_split": {"control": 0.5, "treatment": 0.5},
+  "primary": "order_conversion",
+  "variants": {
+    "control": {"users": 52400, "metrics": {"order_conversion": {"type": "proportion", "successes": 2150}}},
+    "treatment": {"users": 47600, "metrics": {"order_conversion": {"type": "proportion", "successes": 2140}}}
+  }
+}

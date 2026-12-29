@@ -1,0 +1,8 @@
+{
+  "baseline": 0.042,
+  "relative_mde": 0.05,
+  "alpha_per_comparison": 0.05,
+  "power": 0.8,
+  "users_per_arm": 146642,
+  "total_users": 293284
+}

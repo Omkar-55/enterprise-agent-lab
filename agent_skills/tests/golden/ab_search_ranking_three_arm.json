@@ -1,0 +1,72 @@
+{
+  "name": "AI search re-ranking, two models vs current",
+  "alpha": 0.05,
+  "srm": {
+    "chi2": 0.085,
+    "p_value": 0.9581527891933482,
+    "mismatch": false,
+    "observed_share": {
+      "control": 0.334,
+      "model_a": 0.3323,
+      "model_b": 0.3337
+    }
+  },
+  "results": {
+    "model_a": {
+      "search_to_order": {
+        "control": 0.060047,
+        "treatment": 0.064036,
+        "abs_diff": 0.00399,
+        "rel_lift": 0.0664,
+        "ci_abs": [
+          -0.004645,
+          0.012624
+        ],
+        "ci_rel": [
+          -0.0774,
+          0.2102
+        ],
+        "z": 0.906,
+        "p_value": 0.3651438775298441,
+        "mde_rel_80pct_power": 0.2024
+      }
+    },
+    "model_b": {
+      "search_to_order": {
+        "control": 0.060047,
+        "treatment": 0.058099,
+        "abs_diff": -0.001948,
+        "rel_lift": -0.0324,
+        "ci_abs": [
+          -0.010377,
+          0.006482
+        ],
+        "ci_rel": [
+          -0.1728,
+          0.1079
+        ],
+        "z": -0.453,
+        "p_value": 0.6506594549060183,
+        "mde_rel_80pct_power": 0.2022
+      }
+    }
+  },
+  "decisions": {
+    "model_a": {
+      "decision": "keep_running",
+      "primary_significant_after_correction": false,
+      "reasons": [
+        "search_to_order +6.6% not significant (p=0.37); this test can detect about 20.2% at 80% power",
+        "to detect +5% needs about 121,811 users per arm (have 5,981)"
+      ]
+    },
+    "model_b": {
+      "decision": "keep_running",
+      "primary_significant_after_correction": false,
+      "reasons": [
+        "search_to_order -3.2% not significant (p=0.65); this test can detect about 20.2% at 80% power",
+        "to detect +5% needs about 121,811 users per arm (have 6,007)"
+      ]
+    }
+  }
+}

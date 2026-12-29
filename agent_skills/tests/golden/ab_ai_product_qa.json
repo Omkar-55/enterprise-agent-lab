@@ -1,0 +1,78 @@
+{
+  "name": "AI product Q&A on product pages",
+  "alpha": 0.05,
+  "srm": {
+    "chi2": 0.502,
+    "p_value": 0.4787278126181188,
+    "mismatch": false,
+    "observed_share": {
+      "control": 0.5011,
+      "treatment": 0.4989
+    }
+  },
+  "results": {
+    "treatment": {
+      "order_conversion": {
+        "control": 0.041986,
+        "treatment": 0.045923,
+        "abs_diff": 0.003937,
+        "rel_lift": 0.0938,
+        "ci_abs": [
+          0.001396,
+          0.006478
+        ],
+        "ci_rel": [
+          0.0332,
+          0.1543
+        ],
+        "z": 3.037,
+        "p_value": 0.002391644903795509,
+        "mde_rel_80pct_power": 0.0846
+      },
+      "return_rate": {
+        "control": 0.079848,
+        "treatment": 0.078132,
+        "abs_diff": -0.001716,
+        "rel_lift": -0.0215,
+        "ci_abs": [
+          -0.017682,
+          0.01425
+        ],
+        "ci_rel": [
+          -0.2214,
+          0.1785
+        ],
+        "z": -0.211,
+        "p_value": 0.8330816063761564,
+        "mde_rel_80pct_power": 0.2869
+      },
+      "page_load_ms": {
+        "control": 1840,
+        "treatment": 1868,
+        "abs_diff": 28,
+        "rel_lift": 0.0152,
+        "ci_abs": [
+          20.189302,
+          35.810698
+        ],
+        "ci_rel": [
+          0.011,
+          0.0195
+        ],
+        "z": 7.026,
+        "p_value": 2.1234125568980744e-12,
+        "mde_rel_80pct_power": 0.006
+      }
+    }
+  },
+  "decisions": {
+    "treatment": {
+      "decision": "ship_with_caution",
+      "primary_significant_after_correction": true,
+      "reasons": [
+        "order_conversion +9.4% (95% CI +3.3% to +15.4%)",
+        "guardrail return_rate not yet ruled out: could be up to 17.8% worse"
+      ]
+    }
+  }
+}

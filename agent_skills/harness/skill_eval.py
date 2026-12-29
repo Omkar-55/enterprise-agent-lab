@@ -239,6 +239,9 @@ class MockClient:
                 for e in ex:
                     e["file"] = Path(e["file"]).name
                 return self._call("write_file", {"path": "extractions.json", "content": json.dumps(ex)}), {}
+            if c["skill"] == "ab-test-readout":
+                return self._call("run_skill_script", {"skill": c["skill"], "script": "readout.py", "args": [
+                    "readout", f"input/{Path(c['input_file']).name}", "--format", "md"]}), {}
             if c["skill"] == "metric-definition-check":
                 fixed = ("SELECT COUNT(DISTINCT o.user_id) FROM orders o JOIN users u ON u.user_id = o.user_id "
                          "WHERE u.is_test = 0 AND o.status = 'completed' AND datetime(o.created_at, '+330 minutes') >= :start "

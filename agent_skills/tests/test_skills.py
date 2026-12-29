@@ -449,3 +449,37 @@ def test_mc_fixture_has_the_traps():
 def test_mc_sql_error_reported():
     res = mc.check("active_buyers", "SELECT COUNT(DISTINCT nope) FROM orders", MC_METRICS, MC_CON)
     assert res["verdict"] == "fail" and res["periods"][0]["error"]
+
+
+# ---------- A/B test readout ----------
+ab = load("ab-test-readout", "readout.py")
+AB = SKILLS / "ab-test-readout/examples"
+
+
+def test_ab_stats_functions():
+    assert abs(ab.norm_ppf(0.975) - 1.959964) < 1e-5
+    assert abs(ab.chi2_sf(3.841459, 1) - 0.05) < 1e-4
+    assert abs(ab.chi2_sf(5.991465, 2) - 0.05) < 1e-4
+
+
+def test_ab_plan_matches_textbook():
+    # 5% -> 5.5% at alpha 0.05, power 0.8: about 31,200 per arm
+    assert 31000 < ab.plan(0.05, 0.10)["users_per_arm"] < 31500
+
+
+def test_ab_decisions_on_examples():
+    dec = lambda f: {k: v["decision"] for k, v in ab.readout(json.loads((AB / f).read_text()))["decisions"].items()}
+    assert dec("ai_product_qa.json") == {"treatment": "ship_with_caution"}
+    assert dec("srm_broken.json") == {"treatment": "invalid"}
+    assert dec("search_ranking_three_arm.json") == {"model_a": "keep_running", "model_b": "keep_running"}
+
+
+def test_ab_guardrail_harm_blocks_ship():
+    exp = json.loads((AB / "ai_product_qa.json").read_text())
+    exp["variants"]["treatment"]["metrics"]["page_load_ms"]["mean"] = 2100  # +14%, limit 5%
+    assert ab.readout(exp)["decisions"]["treatment"]["decision"] == "dont_ship"
+
+
+def test_ab_holm_correction():
+    assert ab.holm({"a": 0.01, "b": 0.04}, 0.05) == {"a": True, "b": True}
+    assert ab.holm({"a": 0.03, "b": 0.04}, 0.05) == {"a": False, "b": False}

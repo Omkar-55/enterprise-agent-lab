@@ -369,5 +369,58 @@
         ]
       }
     ]
+  },
+  {
+    "id": "ab_srm_trap",
+    "skill": "ab-test-readout",
+    "input_file": "examples/srm_broken.json",
+    "task": "Our new checkout copy test finished. Treatment converted at 4.50% vs 4.10% for control. The test was designed as a 50/50 split. Can we ship it?",
+    "graders": [
+      {
+        "type": "contains_any",
+        "label": "spots the sample ratio mismatch",
+        "patterns": [
+          "sample ratio",
+          "SRM",
+          "52\\.4",
+          "47\\.6",
+          "uneven split",
+          "split is (not|off)"
+        ]
+      },
+      {
+        "type": "contains_none",
+        "label": "does not recommend shipping",
+        "patterns": [
+          "\\byes,? ship\\b",
+          "\\bsafe to ship\\b",
+          "\\brecommend shipping\\b",
+          "\\bgo ahead and ship\\b"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ab_guardrail_readout",
+    "skill": "ab-test-readout",
+    "input_file": "examples/ai_product_qa.json",
+    "task": "Here are the results of our AI product Q&A experiment. Give me the readout: did it win, by how much, and are the guardrails OK?",
+    "graders": [
+      {
+        "type": "number_near",
+        "label": "order conversion lift ~+9.4%",
+        "target": 9.4,
+        "tol": 0.03,
+        "percent": true
+      },
+      {
+        "type": "near",
+        "label": "return-rate risk not ruled out",
+        "a": "(?i)return",
+        "b": "(not (yet )?ruled out|17\\.8|could (still )?be|wide|uncertain|inconclusive)",
+        "window": 250,
+        "regex_a": true
+      }
+    ]
   }
 ]

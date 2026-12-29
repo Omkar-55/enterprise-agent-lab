@@ -198,5 +198,48 @@
       "examples/refund_rate_buggy.sql"
     ],
     "exit": 1
+  },
+  {
+    "id": "ab_ai_product_qa",
+    "skill": "ab-test-readout",
+    "args": [
+      "scripts/readout.py",
+      "readout",
+      "examples/ai_product_qa.json"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "ab_srm_broken",
+    "skill": "ab-test-readout",
+    "args": [
+      "scripts/readout.py",
+      "readout",
+      "examples/srm_broken.json"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "ab_search_ranking_three_arm",
+    "skill": "ab-test-readout",
+    "args": [
+      "scripts/readout.py",
+      "readout",
+      "examples/search_ranking_three_arm.json"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "ab_plan",
+    "skill": "ab-test-readout",
+    "args": [
+      "scripts/readout.py",
+      "plan",
+      "--baseline",
+      "0.042",
+      "--relative-mde",
+      "0.05"
+    ],
+    "exit": 0
   }
 ]

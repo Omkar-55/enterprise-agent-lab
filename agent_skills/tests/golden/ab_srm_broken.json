@@ -1,0 +1,43 @@
+{
+  "name": "New checkout copy (assignment bug)",
+  "alpha": 0.05,
+  "srm": {
+    "chi2": 230.4,
+    "p_value": 1.2656542480726785e-14,
+    "mismatch": true,
+    "observed_share": {
+      "control": 0.524,
+      "treatment": 0.476
+    }
+  },
+  "results": {
+    "treatment": {
+      "order_conversion": {
+        "control": 0.041031,
+        "treatment": 0.044958,
+        "abs_diff": 0.003927,
+        "rel_lift": 0.0957,
+        "ci_abs": [
+          0.001408,
+          0.006447
+        ],
+        "ci_rel": [
+          0.0343,
+          0.1571
+        ],
+        "z": 3.061,
+        "p_value": 0.002205522440070551,
+        "mde_rel_80pct_power": 0.0857
+      }
+    }
+  },
+  "decisions": {
+    "treatment": {
+      "decision": "invalid",
+      "primary_significant_after_correction": true,
+      "reasons": [
+        "sample ratio mismatch (p=1.3e-14); fix assignment before reading results"
+      ]
+    }
+  }
+}

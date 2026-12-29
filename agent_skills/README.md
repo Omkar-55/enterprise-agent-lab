@@ -20,6 +20,7 @@ below can be reproduced on a laptop with no API key.
 | [invoice-three-way-match](skills/invoice-three-way-match) | Accounts payable: which invoices are safe to pay | PO vs receipt vs invoice per line, cumulative billing, price/tax tolerance, duplicate numbers in any format, amount at risk | Explaining holds, spotting fraud patterns, vendor queries |
 | [contract-obligations](skills/contract-obligations) | Renewal deadlines and obligations across vendor contracts | Notice deadlines (including already-missed ones that roll to the next term), escalations, recurring deliverables; every key value checked against a verbatim quote from the contract | Reading the clauses into the schema, flagging unclear terms for legal |
 | [metric-definition-check](skills/metric-definition-check) | Does this dashboard SQL match the metric's definition? | Static checks (filters, time zone, DISTINCT, safe division, read-only); runs the query vs a reference on trap-filled fixture data over 3 periods and names the likely bug | Writing the definition, porting SQL to the fixture and back to the team's warehouse |
+| [ab-test-readout](skills/ab-test-readout) | Did the experiment win, and should we ship? | SRM check, lift with CIs and p-values (Holm across arms), guardrail harm limits, MDE, users needed, sample-size planner | Setting up the primary and guardrails before looking, the readout and next step |
 
 More are planned in this folder through early January 2027 (see the roadmap at
 the end).
@@ -31,7 +32,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 66 tests: goldens, formulas, date and SLA clock edge cases, matching and quote checks, metric bug detection, eval-set rules, lint rules, eval harness
+python3 -m pytest -q tests                       # 75 tests: goldens, statistics and formulas, date and SLA clock edge cases, matching and quote checks, metric bug detection, eval-set rules, lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -187,6 +188,14 @@ payment terms fails because the contract's text says sixty days.
 | refund rate | fail: 7.05% vs 7.80% | cancelled orders in the denominator |
 | corrected revenue | pass on a day, a week and a month | - |
 
+### ab-test-readout
+
+| Experiment | Decision | Why |
+|---|---|---|
+| AI product Q&A on product pages | ship with caution | Orders +9.4% (95% CI +3.3% to +15.4%); returns could still be up to 17.8% worse |
+| New checkout copy | invalid | Looks like +9.6%, but users split 52.4/47.6 on a 50/50 design (p = 1e-14) |
+| AI search re-ranking, 3 arms | keep running | Neither model significant; the test can only detect about 20% and needs about 1,22,000 users per arm to see 5% |
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -265,6 +274,7 @@ agent_skills/
 │   ├── invoice-three-way-match/      SKILL.md, scripts/match.py, references/exception_codes.md, assets/match_policy.json, examples/
 │   ├── contract-obligations/         SKILL.md, scripts/obligations.py, references/extraction_schema.md, examples/contracts/
 │   ├── metric-definition-check/      SKILL.md, scripts/check_metric.py, references/metric_pitfalls.md, assets/metrics.json, examples/fixture/
+│   ├── ab-test-readout/              SKILL.md, scripts/readout.py, references/reading_experiments.md, examples/
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh
