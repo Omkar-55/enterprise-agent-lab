@@ -26,3 +26,4 @@ run shift_roster_agent 8110 '[{"say":"Build next week'"'"'s roster","wait":2000}
 run deal_desk_agent 8111 '[{"say":"Northwind Foods wants 6 sites, 180 users, analytics and premium support, 1 year, and 25% off. They have a quote from Stackly.","wait":2000},{"tab":"Options","wait":800}]'
 run contract_review_agent 8112 '[{"say":"Review the contract against our playbook","wait":2000}]'
 run replenishment_planner_agent 8113 '[{"say":"Plan next week","wait":2000}]'
+run media_mix_planner_agent 8114 '[{"say":"Plan ₹50 lakh for the Diwali launch of our millet snack in South India. Goal is trial among 25 to 40 year olds, 6 weeks.","wait":3000}]'

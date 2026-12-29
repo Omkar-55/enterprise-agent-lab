@@ -1,6 +1,6 @@
 # Generative UI agents
 
-Agents that answer with **interface, not just text**: forms, dashboards, approval cards, war rooms and planning screens built for the person in front of them, and updated in place as the work moves. Thirteen enterprise use cases, from insurance claims to incident response to contract review. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
+Agents that answer with **interface, not just text**: forms, dashboards, approval cards, war rooms and planning screens built for the person in front of them, and updated in place as the work moves. Fourteen enterprise use cases, from insurance claims to incident response to contract review. All demos speak [A2UI v1.0](https://a2ui.org/specification/v1.0-a2ui/), Google's open protocol for agent-generated UI, and all run without any API key.
 
 ## Start here
 
@@ -31,6 +31,7 @@ Every demo folder has a screenshot at the top of its README, taken from the runn
 | [Deal desk](./deal_desk_agent) | B2B sales and finance | Quote from a sentence, automatic discounts, margin floor and approval tiers, sliders, and alternative deal structures that need less approval | 8111 |
 | [Contract review](./contract_review_agent) | Procurement and legal | Vendor clauses graded against a playbook, a decision per clause card, reds only legal can accept, a negotiation pack; model values need an evidence quote | 8112 |
 | [Replenishment planner](./replenishment_planner_agent) | Supply chain planning | Safety stock and reorder points by service level, spikes left out, case packs, minimums, shelf life and space caps, decision cards and PO drafts | 8113 |
+| [Media mix planner](./media_mix_planner_agent) | Marketing | A campaign budget split across channels on diminishing-returns curves, two Vega charts, sliders to compare your own split, brand-safety and CMO reviews | 8114 |
 
 Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator that runs Google's reference `a2ui-core` library in strict mode, a provider-neutral LLM call, and a small browser renderer with a **protocol inspector** that shows every A2UI message on the wire.
 
@@ -40,7 +41,7 @@ Shared code lives in [`a2ui_kit`](./a2ui_kit): message builders, a validator tha
 cd generative_ui_agents/claims_intake_agent      # or any other demo folder
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app:app --port 8101                      # ports 8101 to 8113, see the table
+uvicorn app:app --port 8101                      # ports 8101 to 8114, see the table
 ```
 
 Mock mode needs no key. To use a model, copy `.env.example` to `.env` and set `OPENROUTER_API_KEY` (default model `deepseek/deepseek-v4.1-flash`) or `DEEPSEEK_API_KEY`. Anthropic, Gemini and OpenAI also work through `LLM_PROVIDER`.
@@ -71,7 +72,7 @@ There are three layers people often mix up. They complement each other.
 
 ## What is and isn't tested
 
-- **Tested in a sandbox:** 97 Python tests across the thirteen demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all thirteen servers started and answered real HTTP requests.
+- **Tested in a sandbox:** 105 Python tests across the fourteen demos (mock mode plus scripted fake models for the LLM paths), 14 browser tests in jsdom (A2UI renderer and the MCP App view) (`cd a2ui_kit/web && npm install && npm test`), all fourteen servers started and answered real HTTP requests.
 - **Screenshots:** taken in headless Chromium from each running app in mock mode (`a2ui_kit/web/tools/screenshots`). The Vega chart library was served from npm for the screenshot because the build sandbox can't reach the CDN; the apps themselves load it from the CDN.
 - **Not tested here:** live calls to OpenRouter, DeepSeek or other providers, so the composer's eval has only run in mock mode (no keys in the build sandbox).
 

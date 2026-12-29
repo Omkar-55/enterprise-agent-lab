@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Media mix planner agent · A2UI</title>
+  <link rel="stylesheet" href="/kit/app.css" />
+  <!-- Vega-Lite renders the official A2UI VegaChart component. Without internet the table tab still works. -->
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Media mix planner agent</h1>
+      <div class="sub">A campaign brief in, a budget split across channels out, with response curves and your own split to compare, as an A2UI v1.0 surface.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="provider">…</span>
+    <button id="toggle-inspector" type="button">Protocol inspector</button>
+  </header>
+  <main>
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div>
+        <div id="examples">
+          <button data-example="Plan ₹50 lakh for the Diwali launch of our millet snack in South India. Goal is trial among 25 to 40 year olds, 6 weeks.">₹50 lakh, trial</button>
+          <button data-example="Optimise for reach instead">Optimise for reach</button>
+        </div>
+        <form id="composer">
+          <input id="prompt" autocomplete="off" placeholder="Paste the campaign brief" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <aside id="inspector">
+      <h2>A2UI messages on the wire</h2>
+      <div id="inspector-log"></div>
+    </aside>
+  </main>
+  <script type="module" src="/kit/shell.js"></script>
+</body>
+</html>
+
