@@ -86,7 +86,9 @@ def run(detector: str = "mock", folder: str = "calls") -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--detector", default="mock", choices=["mock", "llm", "auto"], help="intent detection: keyword (mock) or LLM")
+    ap.add_argument("--mode", choices=["mock", "llm", "auto"], help="same flag as the other voice demos; overrides --detector")
     a = ap.parse_args()
+    a.detector = a.mode or a.detector
     rep = run(a.detector)
     for r in rep["calls"]:
         print(f"{r['id']:32} {r['variant']:9} {'PASS' if r['passed'] else 'FAIL'}  {r['hits']}/{r['expected']} prompts on time")

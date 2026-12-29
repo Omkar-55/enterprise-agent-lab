@@ -83,7 +83,10 @@ def dialogs(router: Router) -> list[dict]:
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--classifier", default="naive_bayes", choices=["naive_bayes", "llm", "auto"])
+    p.add_argument("--mode", choices=["mock", "llm", "auto"], help="same flag as the other voice demos; mock = naive_bayes")
     a = p.parse_args()
+    if a.mode:
+        a.classifier = {"mock": "naive_bayes"}.get(a.mode, a.mode)
     tx = load_taxonomy()
     clf = make_classifier(tx, a.classifier)
     cls = classification(clf, tx["confidence_threshold"])
