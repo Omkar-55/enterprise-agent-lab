@@ -71,6 +71,9 @@ def test_account_review_billing_comes_from_receivables(accounts):
     ("workflow_launch_readiness", WF / "ai-launch-readiness" / "run_launch_readiness.py", []),
     ("workflow_audit_readiness", WF / "audit-readiness" / "run_audit_readiness.py",
      ["--start", "2026-07-01", "--end", "2026-12-31", "--as-of", "2027-01-15", "--fieldwork", "2027-02-01"]),
+    ("workflow_sales_quarter_close", WF / "sales-quarter-close" / "run_quarter_close.py",
+     ["--as-of", "2026-12-29", "--quarter-start", "2026-10-01", "--quarter-end", "2026-12-31"]),
+    ("workflow_outage_follow_up", WF / "outage-follow-up" / "run_outage_follow_up.py", ["--as-of", "2026-12-29"]),
 ])
 def test_workflow_goldens(name, script, args):
     got = _run(script, *args)
@@ -130,3 +133,51 @@ def test_audit_fix_by_dates_before_fieldwork_and_ordered(audit):
     assert all(i["fix_by"] < audit["fieldwork"] for i in audit["fix_list"])
     sev = [i["severity"] for i in audit["fix_list"]]
     assert sev == sorted(sev, key=["high", "medium", "low"].index)
+
+
+QC_ARGS = ["--as-of", "2026-12-29", "--quarter-start", "2026-10-01", "--quarter-end", "2026-12-31"]
+
+
+@pytest.fixture(scope="module")
+def quarter():
+    return _run(WF / "sales-quarter-close" / "run_quarter_close.py", *QC_ARGS)
+
+
+def test_quarter_close_accrual_range(quarter):
+    a = quarter["accrual"]
+    assert a["low_booked_only"] < a["expected_with_commit"] < a["high_with_best_case"]
+    assert (a["low_booked_only"], a["expected_with_commit"], a["to_question_flagged_commit"]) == (552000, 1054000, 228000)
+
+
+def test_quarter_close_flags_only_high_severity_commit(quarter):
+    flagged = {d["deal_id"] for r in quarter["reps"] for d in r["flagged_commit_deals"]}
+    assert flagged == {"D-303", "D-306"}
+
+
+def test_quarter_close_accelerators_make_payout_nonlinear(quarter):
+    leela = next(r for r in quarter["reps"] if r["rep"] == "Leela")
+    extra_bookings = leela["best_case"]
+    extra_payout = leela["payout_if_best_case_closes"] - leela["payout_if_commit_closes"]
+    assert extra_payout > 0.08 * extra_bookings  # above the base rate because of the 1.5x and 2x tiers
+
+
+@pytest.fixture(scope="module")
+def outage():
+    return _run(WF / "outage-follow-up" / "run_outage_follow_up.py", "--as-of", "2026-12-29")
+
+
+def test_outage_counts_earlier_downtime_this_month(outage):
+    i = outage["incident"]
+    assert (i["impact_min"], i["month_downtime_min"]) == (44.0, 58.0)
+
+
+def test_outage_credits_and_actions(outage):
+    acts = {a["account_id"]: (a["action"], a["credit"]) for a in outage["accounts"]}
+    assert acts == {"A-301": ("credit_and_call", 60000.0), "A-303": ("credit_and_call", 30000.0),
+                    "A-302": ("credit", 40000.0), "A-305": ("note", 0.0), "A-304": ("not_affected", 0.0)}
+    assert outage["credits_owed"] == 130000.0
+
+
+def test_outage_missed_ticket_sla_is_shown(outage):
+    kestrel = next(a for a in outage["accounts"] if a["account_id"] == "A-301")
+    assert kestrel["ticket_sla_missed"] is True

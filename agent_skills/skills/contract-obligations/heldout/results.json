@@ -1,0 +1,179 @@
+[
+  {
+    "id": "leap_year",
+    "what": "Term ends on 29 February; the quote spans a line break",
+    "passed": true,
+    "crashed": false,
+    "exit": 0,
+    "checks": [
+      {
+        "check": "issues eq []",
+        "ok": true,
+        "got": []
+      },
+      {
+        "check": "calendar[kind=renewal_decision].date eq \"2028-01-30\"",
+        "ok": true,
+        "got": "2028-01-30"
+      }
+    ]
+  },
+  {
+    "id": "paraphrased_quote",
+    "what": "The notice quote is a paraphrase, not the contract's words",
+    "passed": true,
+    "crashed": false,
+    "exit": 1,
+    "checks": [
+      {
+        "check": "issues contains \"non_renewal_notice_days\"",
+        "ok": true,
+        "got": [
+          {
+            "contract_id": "HO-201",
+            "severity": "high",
+            "message": "quote for evidence.non_renewal_notice_days is not in the contract text: \"at least thirty days prior to the end of the term\""
+          }
+        ]
+      },
+      {
+        "check": "register[0].unsupported_fields contains \"non_renewal_notice_days\"",
+        "ok": true,
+        "got": [
+          "evidence.non_renewal_notice_days"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "value_disagrees_with_quote",
+    "what": "The quote is real but says 30 days while the field says 60",
+    "passed": false,
+    "crashed": false,
+    "exit": 0,
+    "checks": [
+      {
+        "check": "issues contains \"non_renewal_notice_days\"",
+        "ok": false,
+        "got": []
+      }
+    ]
+  },
+  {
+    "id": "non_iso_date",
+    "what": "end_date written as 29/02/2028",
+    "passed": true,
+    "crashed": false,
+    "exit": 1,
+    "checks": [
+      {
+        "check": "$stderr not_contains \"Traceback\"",
+        "ok": true,
+        "got": ""
+      },
+      {
+        "check": "issues contains \"end_date\"",
+        "ok": true,
+        "got": [
+          {
+            "contract_id": "HO-201",
+            "severity": "high",
+            "message": "end_date is not a date: '29/02/2028'"
+          },
+          {
+            "contract_id": "HO-201",
+            "severity": "high",
+            "message": "no end date; cannot plan renewal"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "string_boolean",
+    "what": "auto_renew given as the string \"yes\"",
+    "passed": false,
+    "crashed": false,
+    "exit": 0,
+    "checks": [
+      {
+        "check": "$stderr not_contains \"Traceback\"",
+        "ok": true,
+        "got": ""
+      },
+      {
+        "check": "issues contains \"auto_renew\"",
+        "ok": false,
+        "got": []
+      }
+    ]
+  },
+  {
+    "id": "missing_file",
+    "what": "The extraction points at a contract file that is not there",
+    "passed": true,
+    "crashed": false,
+    "exit": 1,
+    "checks": [
+      {
+        "check": "$stderr not_contains \"Traceback\"",
+        "ok": true,
+        "got": ""
+      },
+      {
+        "check": "issues contains \"HO-201_northwind_analytics_v2.txt\"",
+        "ok": true,
+        "got": [
+          {
+            "contract_id": "HO-201",
+            "severity": "high",
+            "message": "contract file not found: contracts/HO-201_northwind_analytics_v2.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "string_amount",
+    "what": "Fee amount as the string 9,60,000",
+    "passed": true,
+    "crashed": false,
+    "exit": 0,
+    "checks": [
+      {
+        "check": "$stderr not_contains \"Traceback\"",
+        "ok": true,
+        "got": ""
+      },
+      {
+        "check": "$exit ne 2",
+        "ok": true,
+        "got": 0
+      }
+    ]
+  },
+  {
+    "id": "curly_quotes_fixed_term",
+    "what": "Curly quotes in the contract, straight quotes in the extraction; fixed term that ends in two days",
+    "passed": true,
+    "crashed": false,
+    "exit": 0,
+    "checks": [
+      {
+        "check": "issues eq []",
+        "ok": true,
+        "got": []
+      },
+      {
+        "check": "urgent[0].kind eq \"expiry\"",
+        "ok": true,
+        "got": "expiry"
+      },
+      {
+        "check": "calendar[kind=renewal_decision] absent",
+        "ok": true,
+        "got": null
+      }
+    ]
+  }
+]

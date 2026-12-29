@@ -1,0 +1,116 @@
+[
+  {
+    "id": "bom_blank_lines",
+    "what": "The reviewed case file saved with a byte-order mark, Windows line endings and blank lines",
+    "passed": false,
+    "crashed": false,
+    "exit": 2,
+    "checks": [
+      {
+        "check": "cases eq 20",
+        "ok": false,
+        "got": null
+      },
+      {
+        "check": "errors eq []",
+        "ok": false,
+        "got": null
+      }
+    ]
+  },
+  {
+    "id": "json_array",
+    "what": "The same cases as one pretty-printed JSON array instead of one per line",
+    "passed": false,
+    "crashed": false,
+    "exit": 2,
+    "checks": [
+      {
+        "check": "$stderr not_contains \"Traceback\"",
+        "ok": true,
+        "got": "error: json_array.json line 1: not valid JSON (Expecting value)\n"
+      },
+      {
+        "check": "cases eq 20",
+        "ok": false,
+        "got": null
+      }
+    ]
+  },
+  {
+    "id": "code_fence",
+    "what": "A model's output pasted with its ```json fence still around it",
+    "passed": false,
+    "crashed": false,
+    "exit": 2,
+    "checks": [
+      {
+        "check": "$stderr not_contains \"Traceback\"",
+        "ok": true,
+        "got": "error: code_fence.jsonl line 1: not valid JSON (Expecting value)\n"
+      },
+      {
+        "check": "cases eq 20",
+        "ok": false,
+        "got": null
+      }
+    ]
+  },
+  {
+    "id": "requirement_string",
+    "what": "One case gives its requirement as \"R1\" rather than [\"R1\"]",
+    "passed": true,
+    "crashed": false,
+    "exit": 0,
+    "checks": [
+      {
+        "check": "$stderr not_contains \"Traceback\"",
+        "ok": true,
+        "got": ""
+      },
+      {
+        "check": "errors eq []",
+        "ok": true,
+        "got": []
+      }
+    ]
+  },
+  {
+    "id": "trailing_comma",
+    "what": "A hand-edited line with a trailing comma (invalid JSON)",
+    "passed": true,
+    "crashed": false,
+    "exit": 2,
+    "checks": [
+      {
+        "check": "$stderr not_contains \"Traceback\"",
+        "ok": true,
+        "got": "error: trailing_comma.jsonl line 3: not valid JSON (Illegal trailing comma before end of object)\n"
+      },
+      {
+        "check": "$exit ne 0",
+        "ok": true,
+        "got": 2
+      },
+      {
+        "check": "$stderr contains \"line 3\"",
+        "ok": true,
+        "got": "error: trailing_comma.jsonl line 3: not valid JSON (Illegal trailing comma before end of object)\n"
+      }
+    ]
+  },
+  {
+    "id": "near_duplicate_ids",
+    "what": "Two cases whose ids differ only in case and a trailing space",
+    "passed": false,
+    "crashed": false,
+    "exit": 0,
+    "checks": [
+      {
+        "check": "errors contains \"duplicate\"",
+        "ok": false,
+        "got": []
+      }
+    ]
+  }
+]

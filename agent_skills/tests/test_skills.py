@@ -1338,3 +1338,31 @@ def test_trigger_eval_runs_offline():
     r = subprocess.run([sys.executable, str(ROOT / "harness" / "trigger_eval.py"), "--provider", "mock", "--no-save", "--limit", "10"],
                        capture_output=True, text=True, timeout=60)
     assert r.returncode == 0 and "10 requests" in r.stdout
+
+
+# ---- held-out messy inputs: the recorded results must match what the scripts do now ----
+
+def _heldout():
+    sys.path.insert(0, str(ROOT / "harness"))
+    import heldout_eval
+    return heldout_eval
+
+
+def test_heldout_results_are_current():
+    he = _heldout()
+    names = he.featured()
+    assert len(names) >= 6
+    for name in names:
+        spec, res = he.skill_results(name)
+        saved = json.loads((SKILLS / name / "heldout" / "results.json").read_text())
+        assert [(r["id"], r["passed"]) for r in res] == [(r["id"], r["passed"]) for r in saved], (
+            f"{name}: held-out results changed; rerun harness/heldout_eval.py --write and update the README numbers")
+        assert not any(r["crashed"] for r in res), f"{name}: a held-out input crashed the script"
+
+
+def test_heldout_cases_are_not_in_goldens():
+    he = _heldout()
+    examples = json.loads((ROOT / "harness" / "examples.json").read_text())
+    used = {a for c in examples for a in c["args"]}
+    for name in he.featured():
+        assert not any("heldout/" in a for a in used), "held-out files must not be used as golden examples"

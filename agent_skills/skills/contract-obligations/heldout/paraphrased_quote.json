@@ -1,0 +1,60 @@
+[
+ {
+  "contract_id": "HO-201",
+  "file": "contracts/HO-201_northwind_analytics.txt",
+  "counterparty": "Northwind Analytics Pvt Ltd",
+  "contract_type": "Software licence",
+  "start_date": "2027-03-01",
+  "end_date": "2028-02-29",
+  "auto_renew": true,
+  "renewal_term_months": 12,
+  "non_renewal_notice_days": 30,
+  "termination_convenience_notice_days": null,
+  "payment_terms_days": 15,
+  "fee": {
+   "amount": 960000,
+   "period": "year",
+   "currency": "INR"
+  },
+  "price_changes": [
+   {
+    "type": "cap",
+    "pct": null,
+    "when": {
+     "event": "each renewal"
+    },
+    "quote": "revise the fee at each renewal by no more than the CPI"
+   }
+  ],
+  "slas": [
+   {
+    "metric": "Severity 1 response",
+    "target": "1 hour",
+    "remedy": null,
+    "quote": "respond to Severity 1 issues within one (1) hour"
+   }
+  ],
+  "obligations": [
+   {
+    "party": "them",
+    "what": "Quarterly usage report",
+    "when": {
+     "recurrence": "quarterly",
+     "dates": [
+      "01-01",
+      "04-01",
+      "07-01",
+      "10-01"
+     ]
+    },
+    "quote": "deliver a quarterly usage report on 1 January, 1 April, 1 July and 1 October"
+   }
+  ],
+  "evidence": {
+   "end_date": "ends on 29 February 2028",
+   "auto_renew": "shall\nrenew automatically for further terms of twelve (12) months each",
+   "non_renewal_notice_days": "at least thirty days prior to the end of the term",
+   "payment_terms_days": "payable within fifteen (15) days of receipt"
+  }
+ }
+]

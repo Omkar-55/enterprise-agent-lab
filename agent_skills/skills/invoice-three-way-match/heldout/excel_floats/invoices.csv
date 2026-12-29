@@ -1,0 +1,2 @@
+invoice_id,vendor,invoice_date,po_id,po_line,qty,unit_price,tax_rate,invoice_total
+LC/1043, Lotus Cables Pvt Ltd ,2026-12-09, PO-7001 ,1.0,200.0,2450,0.18,578200

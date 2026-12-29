@@ -49,6 +49,9 @@ def test_bundles_match_readme_groups():
     readme = (ROOT / "README.md").read_text()
     groups, cur = {}, None
     for line in readme.splitlines():
+        if line.startswith("#"):
+            cur = None  # the groups live under "All skills"; other tables link skills too
+            continue
         m = re.match(r"^\*\*(.+?)\*\*$", line.strip())
         if m:
             cur = m.group(1)

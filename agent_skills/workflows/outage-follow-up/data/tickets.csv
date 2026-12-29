@@ -1,0 +1,5 @@
+ticket_id,account_id,created_at,customer_tier,subject,category,priority,first_response_at,rationale
+T-2101,A-301,2026-12-18T14:12:00+05:30,enterprise,Card payments failing at checkout,payments_failure,P1,2026-12-18T14:58:00+05:30,Production checkout failing for enterprise
+T-2102,A-303,2026-12-18T14:20:00+05:30,enterprise,Payment API timeouts,payments_failure,P1,2026-12-18T14:41:00+05:30,Timeouts on live payments
+T-2103,A-305,2026-12-18T14:35:00+05:30,standard,Some payments stuck in pending,payments_failure,P2,2026-12-18T16:40:00+05:30,Partial failures for a standard customer
+T-2104,A-302,2026-12-18T15:05:00+05:30,business,Were we affected by today's incident?,how_to,P3,2026-12-18T17:30:00+05:30,Question after the incident

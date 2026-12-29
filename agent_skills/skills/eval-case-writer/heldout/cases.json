@@ -1,0 +1,138 @@
+{
+ "about": "Six case files as they arrive from people and models: re-saved, wrapped, hand-edited and re-keyed versions of the reviewed refund-assistant set.",
+ "cases": [
+  {
+   "id": "bom_blank_lines",
+   "what": "The reviewed case file saved with a byte-order mark, Windows line endings and blank lines",
+   "args": [
+    "scripts/check_eval_set.py",
+    "heldout/bom_blank_lines.jsonl",
+    "--requirements",
+    "examples/refund_assistant_spec.md"
+   ],
+   "checks": [
+    [
+     "cases",
+     "eq",
+     20
+    ],
+    [
+     "errors",
+     "eq",
+     []
+    ]
+   ]
+  },
+  {
+   "id": "json_array",
+   "what": "The same cases as one pretty-printed JSON array instead of one per line",
+   "args": [
+    "scripts/check_eval_set.py",
+    "heldout/json_array.json",
+    "--requirements",
+    "examples/refund_assistant_spec.md"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "cases",
+     "eq",
+     20
+    ]
+   ]
+  },
+  {
+   "id": "code_fence",
+   "what": "A model's output pasted with its ```json fence still around it",
+   "args": [
+    "scripts/check_eval_set.py",
+    "heldout/code_fence.jsonl",
+    "--requirements",
+    "examples/refund_assistant_spec.md"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "cases",
+     "eq",
+     20
+    ]
+   ]
+  },
+  {
+   "id": "requirement_string",
+   "what": "One case gives its requirement as \"R1\" rather than [\"R1\"]",
+   "args": [
+    "scripts/check_eval_set.py",
+    "heldout/requirement_string.jsonl",
+    "--requirements",
+    "examples/refund_assistant_spec.md"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "errors",
+     "eq",
+     []
+    ]
+   ]
+  },
+  {
+   "id": "trailing_comma",
+   "what": "A hand-edited line with a trailing comma (invalid JSON)",
+   "args": [
+    "scripts/check_eval_set.py",
+    "heldout/trailing_comma.jsonl",
+    "--requirements",
+    "examples/refund_assistant_spec.md"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$exit",
+     "ne",
+     0
+    ],
+    [
+     "$stderr",
+     "contains",
+     "line 3"
+    ]
+   ]
+  },
+  {
+   "id": "near_duplicate_ids",
+   "what": "Two cases whose ids differ only in case and a trailing space",
+   "args": [
+    "scripts/check_eval_set.py",
+    "heldout/near_duplicate_ids.jsonl",
+    "--requirements",
+    "examples/refund_assistant_spec.md"
+   ],
+   "checks": [
+    [
+     "errors",
+     "contains",
+     "duplicate"
+    ]
+   ]
+  }
+ ],
+ "notes": "Four real gaps, all of which fail safely with a one-line error or a missed warning, never a crash. A case file saved with a byte-order mark is refused, as is the same set written as one JSON array or still wrapped in a ```json fence from a model's answer; all three should be read. And two ids that differ only in case and a trailing space are not reported as duplicates. The byte-order mark is the cheapest fix and the most common on Windows. No script was changed for these files."
+}

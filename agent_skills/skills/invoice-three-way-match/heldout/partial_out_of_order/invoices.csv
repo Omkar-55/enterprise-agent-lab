@@ -1,0 +1,3 @@
+invoice_id,vendor,invoice_date,po_id,po_line,qty,unit_price,tax_rate,invoice_total
+LC/1047,Lotus Cables Pvt Ltd,20/12/2026,PO-7001,1,60,2450.00,0.18,173460.00
+LC/1046,Lotus Cables Pvt Ltd,06/12/2026,PO-7001,1,80,2450.00,0.18,231280.00

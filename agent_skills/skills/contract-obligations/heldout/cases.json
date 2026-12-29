@@ -1,0 +1,213 @@
+{
+ "about": "Eight extractions of two new synthetic contracts, with the mistakes and format slips a model makes when it extracts terms.",
+ "cases": [
+  {
+   "id": "leap_year",
+   "what": "Term ends on 29 February; the quote spans a line break",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/leap_year.json",
+    "--as-of",
+    "2028-01-10",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout"
+   ],
+   "checks": [
+    [
+     "issues",
+     "eq",
+     []
+    ],
+    [
+     "calendar[kind=renewal_decision].date",
+     "eq",
+     "2028-01-30"
+    ]
+   ]
+  },
+  {
+   "id": "paraphrased_quote",
+   "what": "The notice quote is a paraphrase, not the contract's words",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/paraphrased_quote.json",
+    "--as-of",
+    "2028-01-10",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout"
+   ],
+   "checks": [
+    [
+     "issues",
+     "contains",
+     "non_renewal_notice_days"
+    ],
+    [
+     "register[0].unsupported_fields",
+     "contains",
+     "non_renewal_notice_days"
+    ]
+   ]
+  },
+  {
+   "id": "value_disagrees_with_quote",
+   "what": "The quote is real but says 30 days while the field says 60",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/value_disagrees_with_quote.json",
+    "--as-of",
+    "2028-01-10",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout"
+   ],
+   "checks": [
+    [
+     "issues",
+     "contains",
+     "non_renewal_notice_days"
+    ]
+   ]
+  },
+  {
+   "id": "non_iso_date",
+   "what": "end_date written as 29/02/2028",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/non_iso_date.json",
+    "--as-of",
+    "2028-01-10",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "issues",
+     "contains",
+     "end_date"
+    ]
+   ]
+  },
+  {
+   "id": "string_boolean",
+   "what": "auto_renew given as the string \"yes\"",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/string_boolean.json",
+    "--as-of",
+    "2028-01-10",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "issues",
+     "contains",
+     "auto_renew"
+    ]
+   ]
+  },
+  {
+   "id": "missing_file",
+   "what": "The extraction points at a contract file that is not there",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/missing_file.json",
+    "--as-of",
+    "2028-01-10",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "issues",
+     "contains",
+     "HO-201_northwind_analytics_v2.txt"
+    ]
+   ]
+  },
+  {
+   "id": "string_amount",
+   "what": "Fee amount as the string 9,60,000",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/string_amount.json",
+    "--as-of",
+    "2028-01-10",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "$exit",
+     "ne",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "curly_quotes_fixed_term",
+   "what": "Curly quotes in the contract, straight quotes in the extraction; fixed term that ends in two days",
+   "args": [
+    "scripts/obligations.py",
+    "heldout/curly_quotes_fixed_term.json",
+    "--as-of",
+    "2026-12-29",
+    "--horizon-days",
+    "120",
+    "--contracts-dir",
+    "heldout"
+   ],
+   "checks": [
+    [
+     "issues",
+     "eq",
+     []
+    ],
+    [
+     "urgent[0].kind",
+     "eq",
+     "expiry"
+    ],
+    [
+     "calendar[kind=renewal_decision]",
+     "absent"
+    ]
+   ]
+  }
+ ],
+ "notes": "One expectation was corrected after the first run because the case was wrong: curly_quotes_fixed_term expected nothing urgent, but the courier contract ends on 31 December, two days after the as-of date, so flagging its expiry as urgent is right. It now checks that.\n\nTwo real gaps remain. A field whose quote exists in the contract but says something else (the quote says 30 days, the field says 60) passes, because the script checks that the quote is in the contract, not that the number in the quote matches the field. That is the more serious gap, since a wrong notice period moves the renewal deadline. And auto_renew given as the string \"yes\" is read as true without a warning, where the schema asks for a boolean. No script was changed for these files."
+}

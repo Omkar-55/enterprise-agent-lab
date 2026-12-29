@@ -1,0 +1,6 @@
+account_id,name,arr,renewal_date,seats_purchased,seats_active_30d,seats_active_prev_30d,core_feature_adoption_pct,tickets_90d,p1_tickets_90d,nps,champion_left,days_since_exec_meeting,invoice_days_overdue,services,uptime_commitment_pct,monthly_fee
+A-301,Kestrel Travel,7200000,2027-02-28,300,200,262,50,22,2,5,no,120,0,payments-api;reporting,99.95,600000
+A-302,Pinecrest Retail,4800000,2027-06-30,200,188,180,76,6,0,9,no,30,0,payments-api,99.9,400000
+A-303,Marigold Health,3600000,2027-01-31,150,90,121,44,15,1,4,yes,140,20,payments-api,99.9,300000
+A-304,Redwood Logistics,2400000,2027-09-30,100,92,90,70,4,0,8,no,45,0,reporting,99.5,200000
+A-305,Seabright Foods,1800000,2027-03-15,80,70,72,66,5,0,7,no,60,0,payments-api,99.5,150000

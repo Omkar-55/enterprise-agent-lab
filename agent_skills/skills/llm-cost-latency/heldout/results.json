@@ -1,0 +1,121 @@
+[
+  {
+    "id": "tokens_grouped",
+    "what": "Token counts exported with thousands separators (10,000)",
+    "passed": true,
+    "crashed": false,
+    "exit": 0,
+    "checks": [
+      {
+        "check": "$exit eq 0",
+        "ok": true,
+        "got": 0
+      },
+      {
+        "check": "features.faq_bot.calls eq 2",
+        "ok": true,
+        "got": 2
+      },
+      {
+        "check": "features.faq_bot.cost_total eq 0.0042",
+        "ok": true,
+        "got": 0.0042
+      }
+    ]
+  },
+  {
+    "id": "success_variants",
+    "what": "success written as TRUE, Y, 0 and error by different services",
+    "passed": false,
+    "crashed": false,
+    "exit": 0,
+    "checks": [
+      {
+        "check": "features.faq_bot.success_rate eq 0.5",
+        "ok": false,
+        "got": 0.25
+      }
+    ]
+  },
+  {
+    "id": "unknown_model",
+    "what": "A model that is not in the price table",
+    "passed": true,
+    "crashed": false,
+    "exit": 2,
+    "checks": [
+      {
+        "check": "$exit eq 2",
+        "ok": true,
+        "got": 2
+      },
+      {
+        "check": "$stderr contains \"model-xl\"",
+        "ok": true,
+        "got": "error: \"no price for model 'model-xl'; add it to the price file\"\n"
+      }
+    ]
+  },
+  {
+    "id": "latency_seconds",
+    "what": "Latency logged in seconds under latency_s",
+    "passed": true,
+    "crashed": false,
+    "exit": 2,
+    "checks": [
+      {
+        "check": "$exit eq 2",
+        "ok": true,
+        "got": 2
+      },
+      {
+        "check": "$stderr contains \"latency_ms\"",
+        "ok": true,
+        "got": "error: 'latency_ms'\n"
+      },
+      {
+        "check": "$stderr not_contains \"Traceback\"",
+        "ok": true,
+        "got": "error: 'latency_ms'\n"
+      }
+    ]
+  },
+  {
+    "id": "repeated_header",
+    "what": "Two log files concatenated, so the header row appears again mid-file",
+    "passed": false,
+    "crashed": false,
+    "exit": 2,
+    "checks": [
+      {
+        "check": "$stderr not_contains \"Traceback\"",
+        "ok": true,
+        "got": "error: Invalid isoformat string: 'timestamp'\n"
+      },
+      {
+        "check": "features.faq_bot.calls eq 2",
+        "ok": false,
+        "got": null
+      }
+    ]
+  },
+  {
+    "id": "cached_exceeds_input",
+    "what": "A broken row reports more cached tokens than input tokens",
+    "passed": false,
+    "crashed": false,
+    "exit": 0,
+    "checks": [
+      {
+        "check": "$stderr not_contains \"Traceback\"",
+        "ok": true,
+        "got": ""
+      },
+      {
+        "check": "features.faq_bot.cost_total gte 0.0042",
+        "ok": false,
+        "got": 0.0026
+      }
+    ]
+  }
+]

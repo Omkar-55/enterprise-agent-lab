@@ -1,0 +1,31 @@
+[
+ {
+  "contract_id": "HO-202",
+  "file": "contracts/HO-202_greenline_couriers.txt",
+  "counterparty": "Greenline Couriers LLP",
+  "contract_type": "Courier services",
+  "start_date": "2026-01-01",
+  "end_date": "2026-12-31",
+  "auto_renew": false,
+  "renewal_term_months": null,
+  "non_renewal_notice_days": null,
+  "termination_convenience_notice_days": null,
+  "payment_terms_days": 30,
+  "fee": null,
+  "price_changes": [],
+  "slas": [
+   {
+    "metric": "delivery success rate",
+    "target": "98%",
+    "remedy": null,
+    "quote": "delivery success rate of at least 98% each month"
+   }
+  ],
+  "obligations": [],
+  "evidence": {
+   "end_date": "This contract runs from 1 January 2026 to 31 December 2026",
+   "auto_renew": "It does not renew",
+   "payment_terms_days": "within \"thirty (30) days\" of the invoice date"
+  }
+ }
+]

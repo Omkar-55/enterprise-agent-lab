@@ -1,0 +1,121 @@
+{
+  "incident": {
+    "service": "payments-api",
+    "impact_start": "2026-12-18 14:06",
+    "recovered": "2026-12-18 14:50",
+    "impact_min": 44.0,
+    "month_downtime_min": 58.0,
+    "error_budget_burned_pct": 101.9,
+    "first_ticket": "2026-12-18T14:12:00+05:30"
+  },
+  "credits_owed": 130000.0,
+  "arr_affected": 17400000.0,
+  "arr_affected_and_at_risk": 10800000.0,
+  "accounts": [
+    {
+      "account_id": "A-301",
+      "name": "Kestrel Travel",
+      "arr": 7200000.0,
+      "tier": "amber",
+      "days_to_renewal": 61,
+      "renewal_at_risk": true,
+      "affected": true,
+      "tickets": [
+        {
+          "ticket_id": "T-2101",
+          "priority": "P1",
+          "first_response": "missed"
+        }
+      ],
+      "downtime_min": 58.0,
+      "availability_pct": 99.87,
+      "commitment_pct": 99.95,
+      "credit_pct": 10,
+      "credit": 60000.0,
+      "ticket_sla_missed": true,
+      "action": "credit_and_call"
+    },
+    {
+      "account_id": "A-303",
+      "name": "Marigold Health",
+      "arr": 3600000.0,
+      "tier": "red",
+      "days_to_renewal": 33,
+      "renewal_at_risk": true,
+      "affected": true,
+      "tickets": [
+        {
+          "ticket_id": "T-2102",
+          "priority": "P1",
+          "first_response": "met"
+        }
+      ],
+      "downtime_min": 58.0,
+      "availability_pct": 99.87,
+      "commitment_pct": 99.9,
+      "credit_pct": 10,
+      "credit": 30000.0,
+      "ticket_sla_missed": false,
+      "action": "credit_and_call"
+    },
+    {
+      "account_id": "A-302",
+      "name": "Pinecrest Retail",
+      "arr": 4800000.0,
+      "tier": "green",
+      "days_to_renewal": 183,
+      "renewal_at_risk": false,
+      "affected": true,
+      "tickets": [
+        {
+          "ticket_id": "T-2104",
+          "priority": "P3",
+          "first_response": "met"
+        }
+      ],
+      "downtime_min": 58.0,
+      "availability_pct": 99.87,
+      "commitment_pct": 99.9,
+      "credit_pct": 10,
+      "credit": 40000.0,
+      "ticket_sla_missed": false,
+      "action": "credit"
+    },
+    {
+      "account_id": "A-305",
+      "name": "Seabright Foods",
+      "arr": 1800000.0,
+      "tier": "green",
+      "days_to_renewal": 76,
+      "renewal_at_risk": false,
+      "affected": true,
+      "tickets": [
+        {
+          "ticket_id": "T-2103",
+          "priority": "P2",
+          "first_response": "met"
+        }
+      ],
+      "downtime_min": 58.0,
+      "availability_pct": 99.87,
+      "commitment_pct": 99.5,
+      "credit_pct": 0,
+      "credit": 0.0,
+      "ticket_sla_missed": false,
+      "action": "note"
+    },
+    {
+      "account_id": "A-304",
+      "name": "Redwood Logistics",
+      "arr": 2400000.0,
+      "tier": "green",
+      "days_to_renewal": 275,
+      "renewal_at_risk": false,
+      "affected": false,
+      "tickets": [],
+      "action": "not_affected",
+      "credit": 0.0,
+      "availability_pct": null
+    }
+  ]
+}

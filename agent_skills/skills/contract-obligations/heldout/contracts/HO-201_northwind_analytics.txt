@@ -1,0 +1,16 @@
+SOFTWARE LICENCE AND SUPPORT AGREEMENT
+
+Between Riverbend Retail Ltd (the "Customer") and Northwind Analytics Pvt Ltd (the "Supplier").
+
+1. Term. The initial term begins on 1 March 2027 and ends on 29 February 2028. Thereafter the agreement shall
+renew automatically for further terms of twelve (12) months each, unless either party serves written notice of
+non-renewal not less than thirty (30) days before the expiry of the current term.
+
+2. Fees. The annual licence fee is INR 9,60,000, invoiced annually in advance. The Supplier may revise the fee
+at each renewal by no more than the CPI published for the preceding year.
+
+3. Payment. Invoices are payable within fifteen (15) days of receipt.
+
+4. Support. The Supplier shall respond to Severity 1 issues within one (1) hour, 24 hours a day.
+
+5. Reports. The Supplier shall deliver a quarterly usage report on 1 January, 1 April, 1 July and 1 October.

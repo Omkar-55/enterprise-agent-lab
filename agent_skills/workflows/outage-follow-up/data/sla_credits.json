@@ -1,0 +1,9 @@
+{
+  "_about": "Illustrative SLA credit schedule: credit as a share of the monthly fee when monthly availability falls below the customer's commitment. Use your own contract terms.",
+  "month": "2026-12",
+  "tiers": [
+    {"below_commitment_by_pct_points": 0.0, "credit_pct": 10},
+    {"below_commitment_by_pct_points": 0.4, "credit_pct": 25},
+    {"below_commitment_by_pct_points": 0.9, "credit_pct": 50}
+  ]
+}

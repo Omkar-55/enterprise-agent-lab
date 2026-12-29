@@ -1,0 +1,3 @@
+grn_id,po_id,po_line,qty_received,received_date
+GRN-7101,PO-7001,1.0,200.0,2026-12-08
+GRN-7102,PO-7001,2.0,100.0,2026-12-08

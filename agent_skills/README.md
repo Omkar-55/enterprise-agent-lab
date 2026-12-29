@@ -75,8 +75,9 @@ support is caught before anyone relies on it.
 
 **Then see the other workflows:** [workflows/](workflows) also chains vendor
 checks with invoice matching into a weekly payment run, customer health with
-receivables into one plan per account, and SOC 2 evidence with access review
-into one audit fix list.
+receivables into one plan per account, SOC 2 evidence with access review
+into one audit fix list, the forecast call with the commission accrual at
+quarter close, and an outage with SLA credits and renewal calls.
 
 ## All skills
 
@@ -145,7 +146,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 420 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
+python3 -m pytest -q tests                       # 430 tests: goldens, messy real-world CSV exports, chained workflows, statistics and formulas, retrieval and forecast accuracy, coding agreement, commission tiers and clawbacks, access and SoD rules, anomaly detection, checksums, data contracts, scoring, token pricing, policy rules (expenses, collections, rostering, KYC, SOC 2 evidence), time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, document lint rules, validator, eval harness
 ```
 
 Run one skill by hand:
@@ -288,12 +289,16 @@ The checker also rejects a weak 4-case set for duplicate ids, a made-up
 requirement, four uncovered requirements, vague rubric items like "Correct",
 and 75% happy paths.
 
+**Held-out messy inputs:** 2 of 6 pass on files it was not built against. The misses: a byte-order mark, a JSON array, a leftover ```json fence, and ids that differ only in case. See [heldout/RESULTS.md](skills/eval-case-writer/heldout/RESULTS.md).
+
 ### prd-launch-brief
 
 | File | Score | Top issue |
 |---|---|---|
 | `weak_prd.md` ("we need a chatbot") | 30 / 100 | No eval plan, no guardrails, targets TBD, launch to everyone at once |
 | `good_prd.md` (AI dispute copilot) | 100 / 100 | None: 400-case eval with a pass bar, guardrail metric, staged rollout, kill switch |
+
+**Held-out messy inputs:** 4 of 7 pass on files it was not built against. The misses: bold lines used as headings, KPI/Current/Goal column names, and a User stories heading counted as the users section. See [heldout/RESULTS.md](skills/prd-launch-brief/heldout/RESULTS.md).
 
 ### invoice-three-way-match
 
@@ -307,6 +312,8 @@ and 75% happy paths.
 | SL-220 | Hydraulic oil at 4,450/unit vs PO 4,200 | 8,850 |
 | QX-77 | Cites a PO that does not exist | 29,500 |
 | NIT-0093 | Clean match, but above the auto-approval limit | 0 |
+
+**Held-out messy inputs:** 5 of 8 pass on files it was not built against. The misses: rupee signs in amounts, Excel's 1.0 line numbers and a Total row. See [heldout/RESULTS.md](skills/invoice-three-way-match/heldout/RESULTS.md).
 
 ### contract-obligations
 
@@ -322,6 +329,8 @@ and 75% happy paths.
 
 The quote check also catches a made-up value: an extraction that says 30-day
 payment terms fails because the contract's text says sixty days.
+
+**Held-out messy inputs:** 6 of 8 pass on files it was not built against. The misses: a real quote that contradicts the extracted number, and "yes" for a boolean. See [heldout/RESULTS.md](skills/contract-obligations/heldout/RESULTS.md).
 
 ### metric-definition-check
 
@@ -435,6 +444,8 @@ The lint passes a blameless draft (100) and fails one that says "human error" wi
 | Slowest tail | Document Q&A at 18 s p99 |
 | Output cap of 250 tokens | -13%, but 73% of current answers would be cut off |
 
+**Held-out messy inputs:** 3 of 6 pass on files it was not built against. The misses: success written as Y, a repeated header row, and cached tokens above input tokens (priced too low). See [heldout/RESULTS.md](skills/llm-cost-latency/heldout/RESULTS.md).
+
 ### release-notes-writer
 
 **Before:** eight merged PRs for a payments platform (synthetic).
@@ -530,6 +541,8 @@ The lint passes the finished notes and fails a draft with "PAY-1182, #821", "Ref
 
 The average hasn't moved (interval spans 0), but the new retriever drops every exact-amount question. Keep a keyword path before shipping.
 
+**Held-out messy inputs:** 5 of 6 pass on files it was not built against. The misses: labels in lower case against upper-case retriever ids. See [heldout/RESULTS.md](skills/rag-retrieval-eval/heldout/RESULTS.md).
+
 ### sales-commission-calc
 
 **Before:** 16 deal lines for four AEs in Q4 2026 and a plan with accelerators, clawbacks and draws (synthetic).
@@ -559,6 +572,35 @@ The average hasn't moved (interval spans 0), but the new retriever drops every e
 - **Agreement:** 61% exact match with the analyst; kappa 0 for reports and for speed, because the model filed every speed complaint under reports.
 - **Effect:** without the check, the mid-market's top complaint reads as reports (50% vs 12% in SMB, p = 0.007) when it is speed.
 - **Coding issue:** one response coded "billing", which isn't in the codebook.
+
+## Held-out messy inputs: what the goldens don't show
+
+The golden tests check the scripts on the examples they were built with. To see how the featured skills cope with
+data they have not seen, each has a `heldout/` folder of messy inputs written the way real exports arrive (rupee
+signs, Excel artefacts, re-keyed duplicates, bold-text headings, model output still in a code fence). The expected
+result for each was written before the script was run on it, and no script was changed afterwards to pass them.
+Three expectations were corrected after the first run because the case itself was wrong, and each RESULTS.md says which.
+
+**25 of 41 pass.** No input crashes a script. Most misses fail safe: a one-line error, an invoice
+held, or a warning not given. Four give a wrong answer with no warning (in three skills), and those are the first fixes.
+
+| Skill | Pass | What it misses |
+|---|---|---|
+| [rag-retrieval-eval](skills/rag-retrieval-eval/heldout/RESULTS.md) | 5 of 6 | Labels in lower case against upper-case retriever ids |
+| [contract-obligations](skills/contract-obligations/heldout/RESULTS.md) | 6 of 8 | A real quote that contradicts the extracted number, and "yes" for a boolean |
+| [invoice-three-way-match](skills/invoice-three-way-match/heldout/RESULTS.md) | 5 of 8 | Rupee signs in amounts, Excel's 1.0 line numbers and a Total row |
+| [prd-launch-brief](skills/prd-launch-brief/heldout/RESULTS.md) | 4 of 7 | Bold lines used as headings, KPI/Current/Goal column names, and a User stories heading counted as the users section |
+| [llm-cost-latency](skills/llm-cost-latency/heldout/RESULTS.md) | 3 of 6 | Success written as Y, a repeated header row, and cached tokens above input tokens (priced too low) |
+| [eval-case-writer](skills/eval-case-writer/heldout/RESULTS.md) | 2 of 6 | A byte-order mark, a JSON array, a leftover ```json fence, and ids that differ only in case |
+
+The four silent ones:
+
+- **contract-obligations:** a quote that is in the contract but says 30 days while the field says 60 passes, so the renewal deadline is wrong.
+- **llm-cost-latency:** a row with more cached tokens than input tokens is priced too low, and success written as Y counts as a failure.
+- **rag-retrieval-eval:** labels in a different case from the retriever's ids score every metric as 0.
+
+Each fix gets new held-out files rather than being tested against these, so the number stays honest. Run them with
+`python3 harness/heldout_eval.py`.
 
 ## Measure the lift: with skill vs without
 
@@ -650,8 +692,8 @@ Design choices that matter for enterprise use:
 
 ## What is and is not tested
 
-- **Tested here (420 tests, no network):** every script on every example
-  against saved output; both workflows' decisions; every CSV example again as a messy export (title-case
+- **Tested here (430 tests, no network):** every script on every example
+  against saved output; every workflow's decisions; every CSV example again as a messy export (title-case
   headers with spaces, a BOM with Windows line endings, numbers with thousands
   separators) that must give the same result; day-first and timestamped dates
   for the eight date-reading skills; empty, header-only and broken files for the
@@ -659,7 +701,7 @@ Design choices that matter for enterprise use:
   holidays, stock-out projection, cumulative invoice billing, GSTIN check
   digits, statistics against textbook values, anomaly baselines, time zones in
   incident timelines, data-contract rules); the format validator, including
-  that it rejects a bad skill; and the eval harness end to end with a mock model.
+  that it rejects a bad skill; the eval harness end to end with a mock model; and that the held-out messy-input results recorded for six featured skills still match what the scripts do (25 of 41 pass, see above).
 - **Not yet run with a live model:** the model's own part (labelling tickets,
   writing memos and PRDs, extracting contract terms, writing eval cases and
   SQL). `harness/skill_eval.py` has 30 cases ready for any OpenAI-compatible
@@ -674,9 +716,9 @@ agent_skills/
 │   ├── bank-statement-underwriting/  SKILL.md, scripts/, references/, assets/policy.json, examples/
 │   ├── support-ticket-triage/        SKILL.md, scripts/, references/taxonomy.md, assets/sla_policy.json, examples/
 │   ├── supply-chain-exceptions/      SKILL.md, scripts/exceptions.py, references/exception_playbook.md, assets/thresholds.json, examples/
-│   ├── prd-launch-brief/             SKILL.md, scripts/prd_lint.py, assets/ templates, references/, examples/
-│   ├── invoice-three-way-match/      SKILL.md, scripts/match.py, references/exception_codes.md, assets/match_policy.json, examples/
-│   ├── contract-obligations/         SKILL.md, scripts/obligations.py, references/extraction_schema.md, examples/contracts/
+│   ├── prd-launch-brief/             SKILL.md, scripts/prd_lint.py, assets/ templates, references/, examples/, heldout/
+│   ├── invoice-three-way-match/      SKILL.md, scripts/match.py, references/exception_codes.md, assets/match_policy.json, examples/, heldout/
+│   ├── contract-obligations/         SKILL.md, scripts/obligations.py, references/extraction_schema.md, examples/contracts/, heldout/
 │   ├── metric-definition-check/      SKILL.md, scripts/check_metric.py, references/metric_pitfalls.md, assets/metrics.json, examples/fixture/
 │   ├── ab-test-readout/              SKILL.md, scripts/readout.py, references/reading_experiments.md, examples/
 │   ├── vendor-onboarding-checks/     SKILL.md, scripts/check_vendors.py, references/identifier_rules.md, assets/reference_data.json, examples/
@@ -685,7 +727,7 @@ agent_skills/
 │   ├── incident-postmortem/          SKILL.md, scripts/timeline.py, references/blameless_guide.md, assets/ (SLO, template), examples/
 │   ├── data-quality-contract/        SKILL.md, scripts/dq.py, references/contract_guide.md, examples/ (data, contract, customer table)
 │   ├── customer-health-score/        SKILL.md, scripts/health.py, references/scoring_and_plays.md, assets/health_model.json, examples/
-│   ├── llm-cost-latency/             SKILL.md, scripts/llm_costs.py, references/cost_levers.md, assets/prices.example.json, examples/
+│   ├── llm-cost-latency/             SKILL.md, scripts/llm_costs.py, references/cost_levers.md, assets/prices.example.json, examples/, heldout/
 │   ├── release-notes-writer/         SKILL.md, scripts/release_notes.py, references/style_guide.md, examples/
 │   ├── workforce-roster-check/       SKILL.md, scripts/roster.py, references/rules_and_fixes.md, assets/rules.json, examples/
 │   ├── kyc-file-review/              SKILL.md, scripts/kyc_review.py, references/kyc_notes.md, assets/requirements.json, examples/
@@ -693,12 +735,13 @@ agent_skills/
 │   ├── collections-prioritiser/      SKILL.md, scripts/ar_worklist.py, references/collections_playbook.md, assets/collections_policy.json, examples/
 │   ├── soc2-evidence-check/          SKILL.md, scripts/evidence_check.py, references/auditor_expectations.md, assets/controls.json, examples/
 │   ├── demand-forecast-backtest/     SKILL.md, scripts/backtest.py, references/reading_a_backtest.md, assets/backtest_policy.json, examples/
-│   ├── rag-retrieval-eval/           SKILL.md, scripts/retrieval_eval.py, references/retrieval_metrics.md, examples/
+│   ├── rag-retrieval-eval/           SKILL.md, scripts/retrieval_eval.py, references/retrieval_metrics.md, examples/, heldout/
 │   ├── access-review/                SKILL.md, scripts/access_review.py, references/review_guide.md, assets/access_policy.json, examples/
 │   ├── feedback-theme-coding/        SKILL.md, scripts/themes.py, references/coding_guide.md, examples/
+│   ├── eval-case-writer/             SKILL.md, scripts/check_eval_set.py, scripts/score_outputs.py, references/, examples/, heldout/
 │   └── sales-commission-calc/        SKILL.md, scripts/commissions.py, references/statement_review.md, assets/comp_plan.json, examples/
-├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, audit-readiness
-├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, trigger_eval.py, trigger_cases.jsonl, examples.json, make_fixtures.py
+├── workflows/                    skills chained into one job: weekly-payment-run, account-review, ai-launch-readiness, audit-readiness, sales-quarter-close, outage-follow-up
+├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, trigger_eval.py, trigger_cases.jsonl, heldout_eval.py, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, test_messy_inputs.py, test_awkward_inputs.py, test_workflows.py, test_plugins.py, golden/
 ├── install.sh
 ├── .env.example

@@ -1,0 +1,3 @@
+service,date,minutes,note
+payments-api,2026-12-03,14,planned failover overran
+reporting,2026-12-09,25,report queue stalled

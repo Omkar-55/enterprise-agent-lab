@@ -1,0 +1,139 @@
+{
+ "about": "Six small label and run files with the mismatches that show up when relevance labels and retriever logs come from different systems.",
+ "cases": [
+  {
+   "id": "id_case_and_spaces",
+   "what": "Labels use kb-001, the retriever logs ' KB-001#1 ' with spaces",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/case_qrels.csv",
+    "heldout/case_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "runs.case_run.overall.hit@5",
+     "eq",
+     1.0
+    ],
+    [
+     "runs.case_run.overall.mrr",
+     "eq",
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "rows_out_of_rank_order",
+   "what": "Run rows are not sorted by rank; the relevant chunk is at rank 3",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/order_qrels.csv",
+    "heldout/order_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "runs.order_run.overall.mrr",
+     "eq",
+     0.3333
+    ]
+   ]
+  },
+  {
+   "id": "repeat_chunks",
+   "what": "Three chunks of the same relevant document fill the top of the list",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/repeat_qrels.csv",
+    "heldout/repeat_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "runs.repeat_run.overall.recall@5",
+     "eq",
+     1.0
+    ],
+    [
+     "runs.repeat_run.overall.repeat_share",
+     "eq",
+     0.4
+    ]
+   ]
+  },
+  {
+   "id": "unjudged_query",
+   "what": "The run has a query with no relevance labels",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/unjudged_qrels.csv",
+    "heldout/unjudged_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "runs.unjudged_run.queries_scored",
+     "eq",
+     1
+    ],
+    [
+     "runs.unjudged_run.unjudged_queries",
+     "contains",
+     "Q2"
+    ]
+   ]
+  },
+  {
+   "id": "zero_relevance_rows",
+   "what": "Labels include relevance 0 rows (judged not relevant)",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/zero_qrels.csv",
+    "heldout/zero_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "runs.zero_run.overall.mrr",
+     "eq",
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "trec_headers",
+   "what": "Labels exported with TREC column names (qid, docno, rel)",
+   "args": [
+    "scripts/retrieval_eval.py",
+    "heldout/trec_qrels.csv",
+    "heldout/trec_run.csv",
+    "--k",
+    "5"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "query_id"
+    ],
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ]
+   ]
+  }
+ ],
+ "notes": "One gap. Labels written as kb-001 do not match retriever ids KB-001#1, so a relevant chunk scores as a miss and every metric reads 0. Document ids can be case sensitive in some systems, so this is a judgement call, but at minimum the script should warn when no labelled document id appears in the run at all. No script was changed for these files."
+}

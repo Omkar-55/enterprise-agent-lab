@@ -1,0 +1,143 @@
+{
+ "about": "Six request-log exports with the slips real logging pipelines produce, priced with the placeholder price table.",
+ "cases": [
+  {
+   "id": "tokens_grouped",
+   "what": "Token counts exported with thousands separators (10,000)",
+   "args": [
+    "scripts/llm_costs.py",
+    "heldout/tokens_grouped.csv",
+    "--prices",
+    "assets/prices.example.json"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     0
+    ],
+    [
+     "features.faq_bot.calls",
+     "eq",
+     2
+    ],
+    [
+     "features.faq_bot.cost_total",
+     "eq",
+     0.0042
+    ]
+   ]
+  },
+  {
+   "id": "success_variants",
+   "what": "success written as TRUE, Y, 0 and error by different services",
+   "args": [
+    "scripts/llm_costs.py",
+    "heldout/success_variants.csv",
+    "--prices",
+    "assets/prices.example.json"
+   ],
+   "checks": [
+    [
+     "features.faq_bot.success_rate",
+     "eq",
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "unknown_model",
+   "what": "A model that is not in the price table",
+   "args": [
+    "scripts/llm_costs.py",
+    "heldout/unknown_model.csv",
+    "--prices",
+    "assets/prices.example.json"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "model-xl"
+    ]
+   ]
+  },
+  {
+   "id": "latency_seconds",
+   "what": "Latency logged in seconds under latency_s",
+   "args": [
+    "scripts/llm_costs.py",
+    "heldout/latency_seconds.csv",
+    "--prices",
+    "assets/prices.example.json"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "latency_ms"
+    ],
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ]
+   ]
+  },
+  {
+   "id": "repeated_header",
+   "what": "Two log files concatenated, so the header row appears again mid-file",
+   "args": [
+    "scripts/llm_costs.py",
+    "heldout/repeated_header.csv",
+    "--prices",
+    "assets/prices.example.json"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "features.faq_bot.calls",
+     "eq",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "cached_exceeds_input",
+   "what": "A broken row reports more cached tokens than input tokens",
+   "args": [
+    "scripts/llm_costs.py",
+    "heldout/cached_exceeds_input.csv",
+    "--prices",
+    "assets/prices.example.json"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "features.faq_bot.cost_total",
+     "gte",
+     0.0042
+    ]
+   ]
+  }
+ ],
+ "notes": "Three real gaps. A success value of Y is counted as a failure, because only true, 1 and yes are read as success, so the success rate halves and cost per successful call doubles. Two concatenated logs with a repeated header row stop the run with an unclear error (it names the bad timestamp, not the repeated header). And a broken row with more cached tokens than input tokens is priced below its own uncached twin instead of being flagged, which understates cost. The first two fail loudly or visibly; the third is the one that matters, because it is silent. No script was changed for these files."
+}

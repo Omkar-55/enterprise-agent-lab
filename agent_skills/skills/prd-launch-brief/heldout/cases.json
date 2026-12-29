@@ -1,0 +1,126 @@
+{
+ "about": "Seven PRD drafts: the reviewed good example reformatted the ways documents arrive (pasted, numbered, Windows-saved), plus small realistic slips.",
+ "cases": [
+  {
+   "id": "bold_headings",
+   "what": "The good PRD pasted from a doc editor, with bold lines instead of markdown headings",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/bold_headings.md"
+   ],
+   "checks": [
+    [
+     "score",
+     "gte",
+     90
+    ]
+   ]
+  },
+  {
+   "id": "numbered_headings",
+   "what": "The good PRD with numbered headings (## 1. Problem, ## 2. Users)",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/numbered_headings.md"
+   ],
+   "checks": [
+    [
+     "score",
+     "eq",
+     100
+    ]
+   ]
+  },
+  {
+   "id": "bom_crlf",
+   "what": "The good PRD saved with a byte-order mark and Windows line endings",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/bom_crlf.md"
+   ],
+   "checks": [
+    [
+     "score",
+     "eq",
+     100
+    ]
+   ]
+  },
+  {
+   "id": "synonym_metric_columns",
+   "what": "Metrics table headed KPI, Current, Goal, Measured by",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/synonym_metric_columns.md"
+   ],
+   "checks": [
+    [
+     "issues",
+     "not_contains",
+     "Metrics table has no"
+    ]
+   ]
+  },
+  {
+   "id": "placeholder_target",
+   "what": "One metric target left as TBD",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/placeholder_target.md"
+   ],
+   "checks": [
+    [
+     "issues",
+     "contains",
+     "TBD"
+    ],
+    [
+     "score",
+     "lte",
+     99
+    ]
+   ]
+  },
+  {
+   "id": "user_stories_only",
+   "what": "A short PRD whose only user content is a User stories heading",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/user_stories_only.md"
+   ],
+   "checks": [
+    [
+     "sections_found.users",
+     "eq",
+     null
+    ],
+    [
+     "sections_found.requirements",
+     "eq",
+     "User stories"
+    ]
+   ]
+  },
+  {
+   "id": "empty_file",
+   "what": "An empty file",
+   "args": [
+    "scripts/prd_lint.py",
+    "heldout/empty.md"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "score",
+     "eq",
+     0
+    ]
+   ]
+  }
+ ],
+ "notes": "Three real gaps. A PRD pasted from a doc editor with bold lines for headings scores 0, because sections are found only from markdown headings; that is the most likely way a real draft arrives, so it is the first fix. A metrics table headed KPI, Current, Goal is told it has no baseline or target column. And a User stories heading counts as the users section as well as requirements, so a PRD that never names its user is not told so. No script was changed for these files."
+}

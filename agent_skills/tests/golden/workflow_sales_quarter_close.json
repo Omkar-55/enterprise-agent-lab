@@ -1,0 +1,84 @@
+{
+  "as_of": "2026-12-29",
+  "quarter": {
+    "start": "2026-10-01",
+    "end": "2026-12-31"
+  },
+  "team_call": {
+    "quota": 16500000.0,
+    "closed_won": 6900000.0,
+    "commit": 5900000.0,
+    "forecast_call": 12800000.0,
+    "risk_adjusted_call": 10100000.0
+  },
+  "accrual": {
+    "low_booked_only": 552000.0,
+    "expected_with_commit": 1054000.0,
+    "high_with_best_case": 1960000.0,
+    "to_question_flagged_commit": 228000.0
+  },
+  "reps": [
+    {
+      "rep": "Ananya",
+      "quota": 6000000.0,
+      "booked": 2200000.0,
+      "commit": 3300000.0,
+      "best_case": 0.0,
+      "risk_adjusted_call": 4000000.0,
+      "payout_booked": 176000.0,
+      "payout_if_commit_closes": 458000.0,
+      "payout_if_best_case_closes": 458000.0,
+      "commission_on_flagged_commit": 120000.0,
+      "flagged_commit_deals": [
+        {
+          "deal_id": "D-303",
+          "amount": 1500000.0,
+          "flags": [
+            "STALE",
+            "EARLY_COMMIT"
+          ]
+        }
+      ],
+      "accelerator_reached_if_commit_closes": false
+    },
+    {
+      "rep": "Farhan",
+      "quota": 5000000.0,
+      "booked": 1600000.0,
+      "commit": 1200000.0,
+      "best_case": 700000.0,
+      "risk_adjusted_call": 1600000.0,
+      "payout_booked": 128000.0,
+      "payout_if_commit_closes": 236000.0,
+      "payout_if_best_case_closes": 292000.0,
+      "commission_on_flagged_commit": 108000.0,
+      "flagged_commit_deals": [
+        {
+          "deal_id": "D-306",
+          "amount": 1200000.0,
+          "flags": [
+            "CLOSE_DATE_PASSED",
+            "STALE",
+            "PUSHED"
+          ]
+        }
+      ],
+      "accelerator_reached_if_commit_closes": false
+    },
+    {
+      "rep": "Leela",
+      "quota": 5500000.0,
+      "booked": 3100000.0,
+      "commit": 1400000.0,
+      "best_case": 6500000.0,
+      "risk_adjusted_call": 4500000.0,
+      "payout_booked": 248000.0,
+      "payout_if_commit_closes": 360000.0,
+      "payout_if_best_case_closes": 1210000.0,
+      "commission_on_flagged_commit": 0.0,
+      "flagged_commit_deals": [],
+      "accelerator_reached_if_commit_closes": false
+    }
+  ],
+  "commission_data_exceptions": []
+}

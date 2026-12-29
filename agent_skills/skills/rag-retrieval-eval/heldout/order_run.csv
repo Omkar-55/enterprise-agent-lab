@@ -1,0 +1,4 @@
+query_id,rank,chunk_id,score
+Q1,3,D1#1,0.2
+Q1,1,D9#1,0.9
+Q1,2,D8#1,0.5

@@ -1,0 +1,235 @@
+{
+ "about": "Eight vendor invoice exports written the way real ones arrive, against one purchase order for cables and lugs.",
+ "cases": [
+  {
+   "id": "rupee_symbols",
+   "what": "Rupee signs and Indian digit grouping in amounts, quoted cells, tax as 18%",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/rupee_symbols/pos.csv",
+    "--grns",
+    "heldout/rupee_symbols/grns.csv",
+    "--invoices",
+    "heldout/rupee_symbols/invoices.csv"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     0
+    ],
+    [
+     "invoices[invoice_id=LC/1042].decision",
+     "eq",
+     "approve"
+    ],
+    [
+     "invoices[invoice_id=LC/1042].issues",
+     "eq",
+     []
+    ]
+   ]
+  },
+  {
+   "id": "excel_floats",
+   "what": "Excel wrote line numbers and quantities as 1.0 and 200.0; ids padded with spaces",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/excel_floats/pos.csv",
+    "--grns",
+    "heldout/excel_floats/grns.csv",
+    "--invoices",
+    "heldout/excel_floats/invoices.csv"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     0
+    ],
+    [
+     "invoices[0].issues",
+     "not_contains",
+     "NO_PO"
+    ],
+    [
+     "invoices[0].issues",
+     "not_contains",
+     "NO_RECEIPT"
+    ]
+   ]
+  },
+  {
+   "id": "rekeyed_duplicate",
+   "what": "The same invoice keyed twice with a different case, a trailing space and a day apart",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/rekeyed_duplicate/pos.csv",
+    "--grns",
+    "heldout/rekeyed_duplicate/grns.csv",
+    "--invoices",
+    "heldout/rekeyed_duplicate/invoices.csv"
+   ],
+   "checks": [
+    [
+     "invoices[1].decision",
+     "eq",
+     "hold"
+    ],
+    [
+     "invoices[1].issues",
+     "contains",
+     "DUPLICATE"
+    ]
+   ]
+  },
+  {
+   "id": "totals_row",
+   "what": "Blank rows and a Total row at the bottom of the export",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/totals_row/pos.csv",
+    "--grns",
+    "heldout/totals_row/grns.csv",
+    "--invoices",
+    "heldout/totals_row/invoices.csv"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     0
+    ],
+    [
+     "invoices[invoice_id=Total]",
+     "absent"
+    ],
+    [
+     "invoices[invoice_id=LC/1045].decision",
+     "eq",
+     "approve"
+    ]
+   ]
+  },
+  {
+   "id": "partial_out_of_order",
+   "what": "Two partial invoices listed out of date order, day-first dates; the later one bills past the receipt",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/partial_out_of_order/pos.csv",
+    "--grns",
+    "heldout/partial_out_of_order/grns.csv",
+    "--invoices",
+    "heldout/partial_out_of_order/invoices.csv"
+   ],
+   "checks": [
+    [
+     "invoices[invoice_id=LC/1046].decision",
+     "eq",
+     "approve"
+    ],
+    [
+     "invoices[invoice_id=LC/1047].decision",
+     "eq",
+     "hold"
+    ],
+    [
+     "invoices[invoice_id=LC/1047].issues",
+     "contains",
+     "QTY_OVER_RECEIPT"
+    ]
+   ]
+  },
+  {
+   "id": "price_rounding",
+   "what": "Vendor rounds 2,449.75 to 2,450 (within tolerance); another line is 5% over the PO price",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/price_rounding/pos.csv",
+    "--grns",
+    "heldout/price_rounding/grns.csv",
+    "--invoices",
+    "heldout/price_rounding/invoices.csv"
+   ],
+   "checks": [
+    [
+     "invoices[invoice_id=LC/1048].issues",
+     "not_contains",
+     "PRICE_VARIANCE"
+    ],
+    [
+     "invoices[invoice_id=LC/1049].issues",
+     "contains",
+     "PRICE_VARIANCE"
+    ]
+   ]
+  },
+  {
+   "id": "other_erp_headers",
+   "what": "Another ERP's column names (Invoice No, Supplier, Rate, GST %)",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/other_erp_headers/pos.csv",
+    "--grns",
+    "heldout/other_erp_headers/grns.csv",
+    "--invoices",
+    "heldout/other_erp_headers/invoices.csv"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "eq",
+     2
+    ],
+    [
+     "$stderr",
+     "contains",
+     "invoice_id"
+    ],
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ]
+   ]
+  },
+  {
+   "id": "credit_note",
+   "what": "A credit note with a negative quantity against an invoice already billed",
+   "args": [
+    "scripts/match.py",
+    "--pos",
+    "heldout/credit_note/pos.csv",
+    "--grns",
+    "heldout/credit_note/grns.csv",
+    "--invoices",
+    "heldout/credit_note/invoices.csv"
+   ],
+   "checks": [
+    [
+     "$exit",
+     "ne",
+     2
+    ],
+    [
+     "invoices[invoice_id=LC/1051].decision",
+     "eq",
+     "approve"
+    ],
+    [
+     "invoices[invoice_id=LC/CN/1051].issues",
+     "not_contains",
+     "QTY_OVER_RECEIPT"
+    ]
+   ]
+  }
+ ],
+ "notes": "Two expectations were corrected after the first run, because the cases were wrong, not the script: excel_floats and price_rounding expected approve for invoices of 578,200, which is above the 500,000 auto-approve limit, so hold is the right decision. Those two cases now check only what they were written to test (the PO line is found; the rounded price is not flagged). No script was changed.\n\nThe failures left are real gaps. Amounts with a rupee sign stop the run with a one-line error instead of being read. An Excel line number written as 1.0 does not match PO line 1, so the invoice is held as having no PO. A Total row at the bottom of the export stops the run instead of being skipped. Each fails safe (an error or a hold, never an approval), and each is the next fix to make, tested against new held-out files rather than these."
+}

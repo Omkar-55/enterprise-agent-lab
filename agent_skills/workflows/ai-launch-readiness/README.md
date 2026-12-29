@@ -62,3 +62,10 @@ prompt. Cost and latency pass, but latency is close to its limit.
 - Gates measure what was tested. A pass is not proof the feature is safe:
   read the failures, and look at a production sample after launch.
 - All data is synthetic.
+
+## How far to trust the inputs
+
+The four skills this workflow chains each have held-out messy inputs, written before the scripts were run on them:
+prd-launch-brief 4 of 7, eval-case-writer 2 of 6, rag-retrieval-eval 5 of 6, llm-cost-latency 3 of 6. The misses
+matter here: a PRD pasted with bold-text headings scores 0, and a cost log with more cached tokens than input tokens
+is priced too low. See [Held-out messy inputs](../../README.md#held-out-messy-inputs-what-the-goldens-dont-show).
