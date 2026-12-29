@@ -23,6 +23,9 @@ from cua_kit.scripted import ScriptedPlanner, StepFailed
 from .policy import APP_NAMES, Step
 
 
+RECOVERIES: list[str] = []  # recoveries made by the scripted planner in this process (read by the report)
+
+
 @dataclass
 class Readings:
     employees: list[dict] = field(default_factory=list)
@@ -59,6 +62,7 @@ def read_scripted(browser: Any, urls: dict[str, str]) -> Readings:
     for m in re.finditer(r"^(\S+@\S+) · (\w+)", bot.must("get_page_text"), re.MULTILINE):
         r.accounts["tracklane"].append({"email": m.group(1), "role": m.group(2), "status": "Active"})
     r.actions = bot.calls
+    RECOVERIES.extend(bot.recoveries)
     return r
 
 
@@ -67,12 +71,22 @@ def read_scripted(browser: Any, urls: dict[str, str]) -> Readings:
 def act_scripted(browser: Any, urls: dict[str, str], steps: list[Step]) -> int:
     bot = ScriptedPlanner(browser)
     for s in steps:
-        try:
-            _do(bot, urls, s)
-        except StepFailed as exc:
-            # A refusal by the gate (not in plan, or declined) also lands here; the gate records why.
-            if s.outcome in ("pending", "submitted"):
-                s.outcome = "failed: " + str(exc)[:120]
+        for attempt in (1, 2):
+            try:
+                _do(bot, urls, s)
+                break
+            except StepFailed as exc:
+                # A refusal by the gate (not in plan, or declined) also lands here; the gate records why.
+                if attempt == 1 and "session had expired" in str(exc) and s.outcome in ("pending", "submitted"):
+                    s.outcome = "pending"  # it may not have landed: redo it; the console refuses a duplicate, and the end state is checked
+                    bot.recoveries.append(f"{s.id}: session expired, signed in again and redid the step")
+                    continue
+                if attempt == 1 and s.outcome == "pending":
+                    bot.recoveries.append(f"{s.id}: restarted after: {str(exc)[:80]}")
+                    continue
+                if s.outcome in ("pending", "submitted"):
+                    s.outcome = "failed: " + str(exc)[:120]
+    RECOVERIES.extend(bot.recoveries)
     return bot.calls
 
 

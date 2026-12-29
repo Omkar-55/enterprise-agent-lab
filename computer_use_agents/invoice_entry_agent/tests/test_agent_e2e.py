@@ -64,3 +64,19 @@ def test_full_batch_cli(tmp_path, chromium_path):
     report = (tmp_path / "report.md").read_text()
     assert "| Posted | 2 |" in report and "MOS-11902" in report
     assert (tmp_path / "audit.jsonl").read_text().count('"kind": "approval"') == 2
+
+
+@needs_browser
+def test_session_lost_at_submit_is_checked_not_rekeyed(tmp_path, monkeypatch):
+    """The session runs out just as Submit for payment is pressed. The harness signs in again and the agent looks the
+    invoice up in the register instead of keying it again, so it is posted once, not twice."""
+    import json
+
+    from invoice_entry_agent.run import main
+
+    monkeypatch.setenv("CUA_FAULTS", json.dumps([{"kind": "timeout", "after": 4, "times": 1}]))
+    main(["--approval", "approve", "--out", str(tmp_path)])
+    outcomes = {o["invoice_number"]: o for o in json.loads((tmp_path / "outcomes.json").read_text())}
+    first = outcomes["INV-BP-4471"]
+    assert first["status"] == "posted" and "confirmed in the register" in first["notes"]
+    assert outcomes["CCL/26-27/0932"]["status"] == "posted"

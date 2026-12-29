@@ -73,6 +73,15 @@ def _login(base: str, supplier: str) -> httpx.Cookies:
         return r.cookies
 
 
+def _renewer(supplier: str, base: str, cookies: dict):
+    """Sign in again for the browser and for the harness's own re-reads (they share the session)."""
+    def renew() -> dict:
+        cookies[supplier] = _login(base, supplier)
+        name = LOGINS[supplier][0]
+        return {"name": name, "value": cookies[supplier].get(name), "url": base}
+    return renew
+
+
 def verify_all(got: Collected, portals: dict[str, str], cookies: dict[str, httpx.Cookies]) -> dict[tuple[str, str], list[str]]:
     """Re-fetch every page the agent cited and check its values are on it (same session, no browser)."""
     out: dict[tuple[str, str], list[str]] = {}
@@ -82,7 +91,7 @@ def verify_all(got: Collected, portals: dict[str, str], cookies: dict[str, httpx
             out[(supplier, sku)] = [f"cited page {lst.url} is not on {SUPPLIERS[supplier]}"]
             continue
         try:
-            raw = httpx.get(lst.url, cookies=cookies[supplier], timeout=10).text
+            raw = httpx.get(lst.url, cookies=cookies[supplier], timeout=30).text
         except httpx.HTTPError as exc:
             out[(supplier, sku)] = [f"could not re-read {lst.url}: {exc.__class__.__name__}"]
             continue
@@ -119,7 +128,8 @@ def main(argv: list[str] | None = None) -> int:
         browser_cookies = [{"name": LOGINS[s][0], "value": cookies[s].get(LOGINS[s][0]), "url": b} for s, b in portals.items()]
         with PlaywrightBrowser(allowed_origins=list(portals.values()), audit=audit, headless=not args.headed,
                                executable_path=default_executable(), slow_mo_ms=args.slow_mo, cookies=browser_cookies,
-                               url_policy=make_url_policy(list(portals.values())), confirm=guard) as browser:
+                               url_policy=make_url_policy(list(portals.values())), confirm=guard,
+                               relogin={b: _renewer(s, b, cookies) for s, b in portals.items()}) as browser:
             guard.browser = browser
             print(f"\n[1/3] Reading {len(wanted)} listings on {len(portals)} supplier portals with the {args.planner} planner")
             if args.planner == "scripted":

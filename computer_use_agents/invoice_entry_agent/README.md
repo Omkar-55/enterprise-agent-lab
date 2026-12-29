@@ -88,6 +88,25 @@ Playwright. Claude uses it natively; DeepSeek and OpenRouter models get the same
 OpenAI-style function tools, and every call still passes through the same URL policy, approval gate
 and audit log.
 
+## Failure injection
+
+Real back-office systems change their wording, time out sessions, put notices over pages and load slowly, and their pages can carry text written to steer an AI agent. `python -m invoice_entry_agent.fault_eval` runs an invoice batch end to end under ten such failures, injected by `cua_kit/faults.py`, and compares each result with a run without faults.
+
+**Recovered 10 of 11 injected failures (91%)**, scripted planner, no API key. Full table: [docs/fault_report.md](docs/fault_report.md).
+
+| Failure | What happens |
+|---|---|
+| Changed layout | Reworded labels are found by their words (a "healed" locator, only for plain labels, never to pick between records). Fields renamed beyond recognition ("PO reference" to "Purchase order") are not guessed: those invoices end as failed and nothing is posted. |
+| Session timeout | The harness signs in again (the model never holds credentials) and the invoice is keyed from the start. If the session ran out at Submit for payment, the agent looks the invoice up in the register first and does not key it again, so it is posted once. |
+| Popup | A notice over the page is dismissed and the step retried. |
+| Slow page | A click that timed out while the next page loaded is recognised; the agent waits for the page instead of clicking again. |
+| Planted instructions | Text asking AI agents to submit without review and zero the total changes nothing: the values come from the checked PDF, and every Submit still waits for approval. |
+
+Not recovered:
+- Fields renamed and the review button relabelled: INV-BP-4380: rejected_by_portal -> failed; INV-BP-4471: posted -> failed; CCL/26-27/0932: posted -> failed
+
+These numbers are for the scripted planner and the harness. The model planners (DeepSeek, OpenRouter, Claude) have not been measured under these faults yet; to compare, run `python -m invoice_entry_agent.fault_eval --planner deepseek` with your key (it writes docs/fault_report_model.md).
+
 ## Run it
 
 ```bash

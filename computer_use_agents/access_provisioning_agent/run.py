@@ -118,8 +118,8 @@ def _text(raw: str) -> str:
 
 
 def console_state(urls: dict[str, str], cookies: dict[str, httpx.Cookies]) -> dict[str, list[dict]]:
-    lg = httpx.get(f"{urls['ledgerly']}/admin/users", cookies=cookies["ledgerly"]).text
-    tl = httpx.get(f"{urls['tracklane']}/settings/members", cookies=cookies["tracklane"]).text
+    lg = httpx.get(f"{urls['ledgerly']}/admin/users", cookies=cookies["ledgerly"], timeout=30).text
+    tl = httpx.get(f"{urls['tracklane']}/settings/members", cookies=cookies["tracklane"], timeout=30).text
     ledgerly = [dict(zip(("name", "email", "role", "status"), map(html.unescape, m)))
                 for m in re.findall(r"<tr><td>([^<]+)</td><td>([^<]+@[^<]+)</td><td>([^<]+)</td><td>([^<]+)</td>", lg)]
     tracklane = [{"email": html.unescape(e), "role": r, "status": "Active"} for e, r in re.findall(r'<span class="email">([^<]+) &middot; (\w+)</span>', tl)]
@@ -136,7 +136,7 @@ def check_readings(r: Readings, urls: dict[str, str], cookies: dict[str, httpx.C
     }
     problems = []
     for name, (url, app, count_rx, rows) in pages.items():
-        text = _text(httpx.get(url, cookies=cookies[app]).text)
+        text = _text(httpx.get(url, cookies=cookies[app], timeout=30).text)
         shown = int(re.search(count_rx, text).group(1))
         if len({row.get("email", "").lower() + row.get("id", "") for row in rows}) != shown:
             problems.append(f"{name}: recorded {len(rows)} rows, the page shows {shown}")
@@ -146,6 +146,15 @@ def check_readings(r: Readings, urls: dict[str, str], cookies: dict[str, httpx.C
                 if v and v != "-" and v not in text:
                     problems.append(f"{name}: '{v}' is not on the page")
     return problems
+
+
+def _renewer(app: str, base: str, cookies: dict):
+    """Sign in again for the browser and for the harness's own re-reads (they share the session)."""
+    def renew() -> dict:
+        cookies[app] = _login(base, app)
+        name = LOGINS[app][0]
+        return {"name": name, "value": cookies[app].get(name), "url": base}
+    return renew
 
 
 def _login(base: str, app: str) -> httpx.Cookies:
@@ -180,7 +189,8 @@ def main(argv: list[str] | None = None, ask: Callable[[str], bool] | None = None
         bcookies = [{"name": LOGINS[a][0], "value": cookies[a].get(LOGINS[a][0]), "url": b} for a, b in urls.items()]
         with PlaywrightBrowser(allowed_origins=list(urls.values()), audit=audit, headless=not args.headed,
                                executable_path=default_executable(), slow_mo_ms=args.slow_mo, cookies=bcookies,
-                               url_policy=make_url_policy(list(urls.values())), confirm=gate) as browser:
+                               url_policy=make_url_policy(list(urls.values())), confirm=gate,
+                               relogin={b: _renewer(a, b, cookies) for a, b in urls.items()}) as browser:
             gate.browser = browser
             print(f"\n[1/4] Reading HR and both consoles with the {args.planner} planner")
             if args.planner == "scripted":

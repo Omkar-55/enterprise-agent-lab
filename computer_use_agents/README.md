@@ -4,6 +4,29 @@ Agents that operate web applications through a real browser, for the back-office
 enterprises still run without usable APIs. Each demo ships its own mock application, so it runs end
 to end on a laptop, with an offline mode that needs no API key.
 
+## Start here
+
+Three demos show the whole pattern. Each runs in a minute on a laptop with no API key, and each has been run under ten
+injected failures (changed layout, expired session, a popup, a slow page, text planted to steer an AI agent).
+
+| Try first | Why it's worth a look | Under injected failures |
+|---|---|---|
+| [invoice_entry_agent](invoice_entry_agent) | The classic back-office job: PDF invoices keyed into an AP portal with no API, checked in code, every posting approved by a person. When a session dies at Submit, it checks the register instead of posting twice. | [Recovered 10 of 11](invoice_entry_agent/docs/fault_report.md) |
+| [access_provisioning_agent](access_provisioning_agent) | Joiners, movers and leavers carried out in two SaaS consoles from a role-based policy. A plan gate judges every submit by what the form would send, so planted instructions can't grant admin rights. | [Recovered 9 of 10](access_provisioning_agent/docs/fault_report.md) |
+| [supplier_price_monitor](supplier_price_monitor) | Read-only monitoring of two distributor catalogs against contract prices. Every value is checked against the page it came from before it can drive a finding. | [Recovered 9 of 10](supplier_price_monitor/docs/fault_report.md) |
+
+```bash
+cd computer_use_agents
+python -m pip install -r requirements.txt && python -m playwright install chromium
+python -m invoice_entry_agent.run                 # you approve each posting
+python -m invoice_entry_agent.fault_eval          # the failure-injection run
+```
+
+The recovery numbers are for the scripted planner and the shared harness; the model planners have not been measured
+under these faults yet. What failed is listed in each report: renamed fields are not guessed, so those runs stop safely.
+
+## All demos
+
 | Demo | Job it does | Human in the loop | Status |
 |---|---|---|---|
 | [invoice_entry_agent](invoice_entry_agent) | Reads vendor invoice PDFs, checks them, keys clean ones into a legacy AP portal with no API | Approves every "Submit for payment" after a PDF-vs-portal diff | Working |
@@ -37,7 +60,8 @@ The web demos drive a real browser through one small harness built on Anthropic'
 | `audit.py` | Append-only JSONL log of every action, approval and blocked request |
 | `llm_agent.py` | Runs DeepSeek or any OpenRouter model (OpenAI-compatible tool calling) on the same driver and guardrails |
 | `claude_agent.py` | Runs Claude on the native toolset with the Anthropic SDK tool runner |
-| `scripted.py` | Offline planner that sends the same tool calls, for keyless runs, tests and a baseline |
+| `scripted.py` | Offline planner that sends the same tool calls, for keyless runs, tests and a baseline; it dismisses notices, waits for slow pages and heals reworded labels |
+| `faults.py`, `fault_eval.py` | Failure injection for the mock apps (layout, session timeout, popup, slow page, planted text) and the eval that measures recovery |
 
 Models: DeepSeek Flash by default (`DEEPSEEK_API_KEY`, or `deepseek/deepseek-v4.1-flash` via
 `OPENROUTER_API_KEY`). Any OpenRouter model with tool calling works through `OPENROUTER_MODEL`.

@@ -36,6 +36,8 @@ class Outcome:
     actions: int = 0
     seconds: float = 0.0
     tokens: dict[str, int] = field(default_factory=dict)
+    recoveries: list[str] = field(default_factory=list)
+    attempts: int = 1
 
 
 def portal_record(checked: Checked) -> dict[str, Any]:
@@ -204,6 +206,7 @@ def key_scripted(browser: Any, base_url: str, checked: Checked) -> Outcome:
     record = portal_record(checked)
     outcome = Outcome(invoice_number=record["invoice_number"])
     bot = ScriptedPlanner(browser)
+    submitted = False
     try:
         bot.must("navigate", url=f"{base_url}/invoices/new")
         page = bot.must("read_page", filter="interactive")
@@ -234,10 +237,28 @@ def key_scripted(browser: Any, base_url: str, checked: Checked) -> Outcome:
             outcome.status, outcome.notes = "rejected_by_portal", "; ".join(errors) or "Portal rejected the invoice."
             return outcome
 
-        result = bot.call("left_click", target=bot.target(bot.ref("button", r"^Submit for payment$")))
-        if result.get("is_error"):
-            outcome.status, outcome.notes = "declined_by_approver", result_text(result)
-            return outcome
+        submit = bot.ref("button", r"^Submit for payment$")
+        try:
+            submitted = True  # from here on, never re-key: a retry could post twice (the portal would reject it as E201)
+            bot.must("left_click", target=bot.target(submit))
+        except StepFailed as exc:
+            if "did not grant permission" in str(exc):
+                outcome.status, outcome.notes = "declined_by_approver", str(exc)
+                return outcome
+            if "session had expired" not in str(exc):
+                raise
+            # The session ran out around the click, so the posting may or may not have gone through. Never key it again
+            # blind: look it up in the invoice register first (a non-repeatable action is checked, not retried).
+            bot.recoveries.append(f"session expired at submit; checked the register for {record['invoice_number']}")
+            bot.must("navigate", url=f"{base_url}/invoices")
+            m = re.search(rf"(AP-\d{{2}}-\d{{6}})\t{re.escape(record['vendor_id'])}\t{re.escape(record['invoice_number'])}\t",
+                          bot.must("get_page_text"))
+            if m:
+                outcome.status, outcome.document_number = "posted", m.group(1)
+                outcome.notes = "posted; confirmed in the register after the session expired"
+                return outcome
+            submitted = False  # not in the register: it didn't post, so keying it again is safe
+            raise
         text = bot.must("get_page_text")
         m = re.search(r"Document number:\s*(AP-\d{2}-\d{6})", text)
         if not m:
@@ -246,8 +267,9 @@ def key_scripted(browser: Any, base_url: str, checked: Checked) -> Outcome:
         outcome.status, outcome.document_number = "posted", m.group(1)
         return outcome
     except StepFailed as exc:
-        outcome.status, outcome.notes = "failed", str(exc)
+        outcome.status, outcome.notes = "failed", ("after submit: " if submitted else "") + str(exc)
         return outcome
     finally:
+        outcome.recoveries = list(bot.recoveries)
         outcome.actions = bot.calls
         outcome.seconds = round(time.monotonic() - started, 1)

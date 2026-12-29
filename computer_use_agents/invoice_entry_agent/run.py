@@ -107,6 +107,7 @@ def main(argv: list[str] | None = None) -> int:
             slow_mo_ms=args.slow_mo,
             url_policy=make_url_policy([base_url]),
             confirm=gate,
+            relogin={base_url: lambda: portal_session_cookie(base_url, user, USERS[user])[0]},
         ) as browser:
             gate.browser = browser
             for c in ready:
@@ -118,6 +119,12 @@ def main(argv: list[str] | None = None) -> int:
                     o = key_with_llm(browser, base_url, c, provider=args.planner, model=args.model)
                 else:
                     o = key_scripted(browser, base_url, c)
+                    if o.status == "failed" and not o.notes.startswith("after submit"):
+                        # Start this invoice again once: a lost session or a half-loaded page leaves an empty form.
+                        first = o
+                        o = key_scripted(browser, base_url, c)
+                        o.recoveries = first.recoveries + [f"restarted the invoice after: {first.notes[:80]}"] + o.recoveries
+                        o.attempts = 2
                 browser.save_screenshot(out / "screenshots" / f"final_{_slug(o.invoice_number)}.png")
                 outcomes.append(o)
                 print(f"    {o.status}{' ' + o.document_number if o.document_number else ''}  ({o.actions} actions, {o.seconds}s) {o.notes}")

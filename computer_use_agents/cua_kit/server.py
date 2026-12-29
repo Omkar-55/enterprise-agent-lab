@@ -21,6 +21,10 @@ def free_port() -> int:
 @contextmanager
 def serve(app, port: int | None = None) -> Iterator[str]:
     port = port or free_port()
+    from .faults import FaultInjector, faults_from_env
+
+    if (faults := faults_from_env()) and not isinstance(app, FaultInjector):
+        app = FaultInjector(app, faults)
     config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning")
     server = uvicorn.Server(config)
     thread = threading.Thread(target=server.run, daemon=True)

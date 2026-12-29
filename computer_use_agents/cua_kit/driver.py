@@ -18,6 +18,7 @@ from __future__ import annotations
 import base64
 import io
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -106,6 +107,7 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         cookies: list[dict[str, Any]] | None = None,
         executable_path: str | None = None,
         slow_mo_ms: int = 0,
+        relogin: dict[str, Callable[[], dict[str, Any]]] | None = None,
         **options: Any,
     ) -> None:
         super().__init__(**options)
@@ -128,6 +130,10 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         self._active = self._open_tab()
         self._target: str | None = None  # the tab the current call names, if any
         self.closed = False
+        # origin -> function that signs the harness in again and returns a fresh session cookie. The model never
+        # holds credentials; when a page says the session expired, the harness renews it (see _renew_session).
+        self._relogin = {o.rstrip("/"): f for o, f in (relogin or {}).items()}
+        self.renewals: list[str] = []
         self._record_to = os.environ.get("CUA_RECORD") or None
         self._frames: list[bytes] = []
 
@@ -276,9 +282,45 @@ class PlaywrightBrowser(BetaAbstractBrowserToolset20260801):
         finally:
             url = self._page.url
             self._target = None
+        if name in ("navigate", "left_click", "double_click", "key") and self._session_expired():
+            if self._renew_session():
+                if name == "navigate" and getattr(input, "url", "") not in ("back", "forward"):
+                    self._page.reload(wait_until="domcontentloaded")  # a GET: safe to load again
+                    result = self._browser_state_result(name, result)
+                else:
+                    self.audit.call(call_id, name, logged, ok=False, ms=_ms(started), error="session expired", url=url)
+                    raise ToolError("The session had expired during this action, so it may or may not have gone through. "
+                                    "The harness has signed in again. Check whether it took effect before you redo it.")
         self.audit.call(call_id, name, logged, ok=True, ms=_ms(started), url=url)
         if self._record_to and name in self._RECORDED:
             self._frame()
+        return result
+
+    _EXPIRED = re.compile(r"session (has )?expired|session timed out|sign in again|log in again", re.I)
+
+    def _session_expired(self) -> bool:
+        try:
+            head = self._page.locator("body").inner_text(timeout=1000)[:400]
+        except Exception:
+            return False
+        return bool(self._EXPIRED.search(head))
+
+    def _renew_session(self) -> bool:
+        origin = _origin(self._page.url)
+        fn = self._relogin.get(origin)
+        if fn is None:
+            return False
+        self._context.add_cookies([fn()])
+        self.renewals.append(origin)
+        self.audit.event("session_renewed", origin=origin)
+        from .faults import RECOVERY_LOG
+
+        RECOVERY_LOG.append(f"session expired on {origin}; harness signed in again")
+        return True
+
+    def _browser_state_result(self, name: str, result: Any) -> Any:
+        if name == "navigate" and hasattr(result, "url"):
+            return BetaBrowserNavigateResult(url=self._page.url, status=200, title=self._page.title())
         return result
 
     # Set CUA_RECORD=path.gif to save a short GIF of a run (one frame after each step that changes the page).
@@ -515,3 +557,8 @@ def default_executable() -> str | None:
 
 
 ConfirmFn = Callable[..., bool]
+
+
+def _origin(url: str) -> str:
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc}"

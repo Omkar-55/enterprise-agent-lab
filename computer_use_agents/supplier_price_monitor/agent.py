@@ -25,6 +25,7 @@ from .monitor import Listing
 class Collected:
     listings: dict[tuple[str, str], Listing] = field(default_factory=dict)
     rejected: list[str] = field(default_factory=list)
+    recoveries: list[str] = field(default_factory=list)
     actions: int = 0
     tokens: dict[str, int] = field(default_factory=dict)
 
@@ -59,6 +60,12 @@ def _indus(bot: ScriptedPlanner, base: str, sku: str) -> dict[str, Any]:
         return {"url": bot.browser.page.url, "status": "not_listed"}
     bot.must("left_click", target=bot.target(link))
     text = bot.must("get_page_text")
+    for _ in range(3):  # make sure the page read is this product's page, not the results still showing (a slow load)
+        if f"SKU: {sku}" in text:
+            break
+        bot.call("wait", duration=3)
+        bot.recoveries.append(f"waited for the {sku} product page to load")
+        text = bot.must("get_page_text")
     url = bot.browser.page.url
     if m := re.search(r"Status: Discontinued\. Replacement: (\S+)", text):
         return {"url": url, "status": "discontinued", "replacement": m.group(1)}
@@ -92,12 +99,19 @@ def collect_scripted(browser: Any, portals: dict[str, str], wanted: list[tuple[s
     out = Collected()
     readers = {"indus": _indus, "saffron": _saffron}
     for supplier, sku in wanted:
-        try:
-            row = readers[supplier](bot, portals[supplier], sku)
-        except StepFailed as exc:
-            out.rejected.append(f"{supplier} {sku}: {exc}")
-            continue
-        out.add(supplier, sku, row)
+        for attempt in (1, 2):  # read-only, so starting a listing again is always safe
+            try:
+                row = readers[supplier](bot, portals[supplier], sku)
+                break
+            except StepFailed as exc:
+                if attempt == 2:
+                    out.rejected.append(f"{supplier} {sku}: {exc}")
+                    row = None
+                else:
+                    bot.recoveries.append(f"restarted {supplier} {sku} after: {str(exc)[:80]}")
+        if row is not None:
+            out.add(supplier, sku, row)
+    out.recoveries = list(bot.recoveries)
     out.actions = bot.calls
     return out
 
