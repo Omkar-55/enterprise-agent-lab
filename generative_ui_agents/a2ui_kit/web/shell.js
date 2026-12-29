@@ -119,9 +119,12 @@ form.addEventListener("submit", (e) => {
   send({ message: text });
 });
 
+// Example chips send straight away, so a first-time visitor sees the agent respond to one click.
 document.querySelectorAll("[data-example]").forEach((b) =>
-  b.addEventListener("click", () => { input.value = b.dataset.example; input.focus(); }),
+  b.addEventListener("click", () => { input.value = b.dataset.example; form.requestSubmit(); }),
 );
+// On a phone the inspector would push the chat off screen; keep it behind its button there.
+if (window.innerWidth < 640) document.body.classList.remove("show-inspector");
 
 $("#toggle-inspector")?.addEventListener("click", () => document.body.classList.toggle("show-inspector"));
 

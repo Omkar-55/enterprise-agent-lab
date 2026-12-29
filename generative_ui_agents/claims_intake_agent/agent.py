@@ -15,6 +15,8 @@ error text, and replaced by the compiled form if still invalid.
 
 from __future__ import annotations
 
+import re
+
 import json
 import os
 import random
@@ -26,7 +28,7 @@ from a2ui_kit.server import Session, Turn
 from a2ui_kit.validator import catalog_instructions, SurfaceValidator
 
 from fields import CLAIM_TYPES, Field, fields_for
-from planner import Plan, llm_plan, rule_plan
+from planner import TYPE_KEYWORDS, Plan, llm_plan, rule_plan
 
 FAST_TRACK_LIMIT = 50_000  # ₹; a business rule owned by claims ops, not by the model
 
@@ -57,6 +59,12 @@ class ClaimsIntakeAgent:
     def _on_message(self, session: Session, llm: LLM, text: str) -> Turn:
         notes: list[str] = []
         plan: Plan
+        open_claim = session.state.get("claim_type") and session.state.get("stage") in {"form", "review"}
+        if not open_claim and not any(re.search(p, text.lower()) for p in TYPE_KEYWORDS.values()):
+            # Nothing that sounds like an incident yet: ask, rather than open an empty motor claim.
+            return Turn(reply="Tell me what happened, in your own words: what, when and where. For example "
+                              "*\"My car was rear-ended at Silk Board junction yesterday\"* or *\"My father was "
+                              "admitted to hospital on Monday\"*.")
         if llm.is_mock:
             plan = rule_plan(text, self._today())
         else:

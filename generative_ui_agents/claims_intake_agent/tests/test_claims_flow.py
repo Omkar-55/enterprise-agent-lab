@@ -143,3 +143,9 @@ def test_scenario_eval_dev_set_and_heldout_floor():
     assert dev["passed"] == dev["n"], dev["misses"]
     held = evals.run(evals.load(ev.HERE / "eval" / "test.jsonl"), ev.rules)
     assert held["fields"] >= 0.9  # the rules only generalise so far; see the README
+
+
+def test_a_greeting_asks_what_happened_instead_of_opening_an_empty_claim():
+    c = TestClient(create_app(ClaimsIntakeAgent(), HERE / "static"))
+    out = c.post("/api/turn", json={"sessionId": "hi", "message": "hello"}).json()
+    assert out["messages"] == [] and out["reply"].startswith("Tell me what happened")

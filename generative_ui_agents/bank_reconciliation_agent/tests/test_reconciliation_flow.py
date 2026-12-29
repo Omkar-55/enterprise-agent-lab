@@ -165,8 +165,9 @@ def test_stream_pause_correct_resume_end_to_end():
 def test_running_without_a_pause_and_guards():
     c = Client("g")
     assert c.c.get("/api/stream?sessionId=nobody").status_code == 404
+    assert c.say("hello")["reply"].startswith('Say "Start the reconciliation"')
     c.say("Start the reconciliation")
-    assert c.say("Allow ₹50 bank charges")["reply"].startswith("Pause first")
+    assert c.say("Allow ₹50 bank charges")["reply"].startswith("I'm still running")
     assert c.press("resume")["reply"] == "It's already running."
     c.listen()
     assert c.replies[-1].startswith("Done: 32 of 47 lines matched, 0 excluded, 15 for a person")

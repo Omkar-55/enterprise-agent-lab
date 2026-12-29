@@ -54,8 +54,11 @@ class BankReconciliationAgent:
             return Turn(reply=f"I don't know how to handle '{name}'.")
         text = (message or "").strip()
         t = text.lower()
-        if "run" not in st or any(w in t for w in ("start", "restart", "begin", "reconcile")):
+        if any(w in t for w in ("start", "restart", "begin", "reconcile", "run it")):
             return self._start(session)
+        if "run" not in st:
+            return Turn(reply="Say \"Start the reconciliation\" and I'll match the December statement against open "
+                              "invoices, live. You can pause me to correct a rule.")
         if t in ("pause", "stop", "hold on", "wait"):
             return self._pause(session)
         if t in ("resume", "continue", "carry on", "go on"):
@@ -225,7 +228,8 @@ class BankReconciliationAgent:
         st = session.state
         run = st["run"]
         if not run["paused"] and not run["done"]:
-            return Turn(reply="Pause first, then tell me the change, so no batch is decided under half the rules.")
+            return Turn(reply="I'm still running. To change a rule, press Pause first, so no batch is decided under "
+                              "half the rules.")
         narrations = [x.narration for x in run["bank"]]
         notes: list[str] = []
         if llm.is_mock:
