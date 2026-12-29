@@ -1,61 +1,52 @@
 # Computer use agents
 
-Agents that operate web applications through a real browser, for the back-office systems that
-enterprises still run without usable APIs. Each demo ships its own mock application, so it runs end
-to end on a laptop, with an offline mode that needs no API key.
+Agents that do back-office work in web applications and old terminals that have no usable API, the way a
+person would: through the screen. Each demo ships its own mock application, so it runs end to end on a
+laptop in about a minute, with no API key. A person approves anything that pays, sends or changes another
+system.
 
-## Start here
+## Start here: three demos
 
-Three demos show the whole pattern. Each runs in a minute on a laptop with no API key, and each has been run under ten
-injected failures (changed layout, expired session, a popup, a slow page, text planted to steer an AI agent).
+**1. [Invoice entry into an AP portal](invoice_entry_agent).** Reads vendor invoice PDFs, checks the
+arithmetic and the PO in code, keys the clean ones into a legacy accounts payable portal, and stops for a
+person's yes at every "Submit for payment". If the session dies at Submit, it checks the register before
+it would ever post twice. Recovered 10 of 11 injected failures ([report](invoice_entry_agent/docs/fault_report.md)).
 
-| Try first | Why it's worth a look | Under injected failures |
-|---|---|---|
-| [invoice_entry_agent](invoice_entry_agent) | The classic back-office job: PDF invoices keyed into an AP portal with no API, checked in code, every posting approved by a person. When a session dies at Submit, it checks the register instead of posting twice. | [Recovered 10 of 11](invoice_entry_agent/docs/fault_report.md) |
-| [access_provisioning_agent](access_provisioning_agent) | Joiners, movers and leavers carried out in two SaaS consoles from a role-based policy. A plan gate judges every submit by what the form would send, so planted instructions can't grant admin rights. | [Recovered 9 of 10](access_provisioning_agent/docs/fault_report.md) |
-| [supplier_price_monitor](supplier_price_monitor) | Read-only monitoring of two distributor catalogs against contract prices. Every value is checked against the page it came from before it can drive a finding. | [Recovered 9 of 10](supplier_price_monitor/docs/fault_report.md) |
+![Invoice entry agent keying an invoice](invoice_entry_agent/docs/run.gif)
 
-### Before the first live model run
+**2. [Joiners, movers and leavers in two SaaS admin consoles](access_provisioning_agent).** Turns today's HR
+events into an access plan from a role policy, carries it out in two admin consoles with no SCIM or API, and
+checks the end state. Anything outside the plan is refused at the click, so a note asking for admin rights
+goes nowhere. Recovered 9 of 10 injected failures ([report](access_provisioning_agent/docs/fault_report.md)).
 
-No demo has run on a real model yet: this workspace can't reach DeepSeek or OpenRouter. To keep that
-first run cheap and its results readable, the model client was tested and trimmed first, all offline.
+![Access provisioning agent working in two admin consoles](access_provisioning_agent/docs/run.gif)
 
-- **Tested through the real client.** A stand-in model on a local port answers in the OpenAI format, and
-  the DeepSeek planner reaches it through `LLM_BASE_URL`, as a live run would. Tests in
-  [invoice_entry_agent/tests/test_planner_over_http.py](invoice_entry_agent/tests/test_planner_over_http.py)
-  cover a full batch from the command line, four kinds of broken tool call (each gets an error and the
-  run recovers), the same action repeated (a warning at three, a stop at five, nothing submitted) and a
-  model that obeys text planted in the page (the URL policy refuses the link it was given, and the
-  portal's duplicate check refuses the second submission it was talked into).
-- **Fewer tokens per step.** Each model call re-sends the whole conversation. Cutting old page reads to
-  a line, keeping only a fresh screenshot and capping one result at 6,000 characters took a 22-call
-  invoice run from about 4,960 to about 3,130 input tokens a call (37% fewer), with the same result.
-  The numbers, call by call, are in [invoice_entry_agent/docs/token_budget.md](invoice_entry_agent/docs/token_budget.md).
-  `LLM_TRIM=0` turns the cuts off. Whether a real model reasons as well with the shorter history is what
-  the first run checks.
-- **A step cap.** `LLM_MAX_STEPS` caps every agent run, so a confused model costs a bounded amount.
+**3. [Insurance claims keyed into a green-screen terminal](legacy_desktop_agent).** Works from screenshots
+alone, with no page structure to read: fills a 5250-style claim screen field by field, compares it with the
+claim before pressing F10, and handles "system busy" and a dropped session. Recovered 5 of 6 injected
+failures ([report](legacy_desktop_agent/docs/fault_report.md)).
 
-The cheap first run: each featured demo once without faults and under two failures picked to test a
-model (planted text, a lost session around a submit, a changed page), nine runs in all.
-
-```bash
-python -m cua_kit.first_model_run --estimate            # about $0.53 to $1.26 at DeepSeek Flash list prices
-python -m cua_kit.first_model_run --planner deepseek    # needs DEEPSEEK_API_KEY; writes docs/fault_report_sample_model.md
-```
+![Claims terminal agent registering a claim](legacy_desktop_agent/docs/claim_registration.gif)
 
 ```bash
 cd computer_use_agents
 python -m pip install -r requirements.txt && python -m playwright install chromium
 python -m invoice_entry_agent.run                 # you approve each posting
-python -m invoice_entry_agent.fault_eval          # the failure-injection run
+python -m access_provisioning_agent.run
+python -m legacy_desktop_agent.run
 ```
 
-The recovery numbers are for the scripted planner and the shared harness; the model planners have not been measured
-under these faults yet. What failed is listed in each report: renamed fields are not guessed, so those runs stop safely.
+## What's been tested, and what hasn't
 
-Every demo has since been run under its own set of injected failures: 143 of 158 recovered across 15 demos, in the
-offline mode. [What broke when we broke the page](WHAT_BROKE.md) sums up the failure types, the duplicate-submission
-finding, the fixes and what still fails.
+- **Failures.** All 15 demos have been run under planted failures: changed layouts, sessions that end mid-task,
+  notices over the page, slow pages and text written to steer an AI agent. 143 of 158 recovered.
+  [What broke when we broke the page](WHAT_BROKE.md) covers what failed, the duplicate-submission finding and
+  the fixes.
+- **Hidden instructions.** Text a person can't see (tiny, off the page, white on white) is left out of what
+  the model reads, and lines that talk to an AI agent are flagged as page content. Before the fix, 6 of 7
+  hiding tricks reached the model ([report](cua_kit/docs/injection_report.md)).
+- **Not yet:** no demo has run on a real model. The numbers above are for the offline planner and the
+  shared harness. A cheap first live run is set up (below).
 
 ## All demos
 
@@ -81,6 +72,34 @@ Every web demo's README shows a GIF recorded from its scripted run. Set `CUA_REC
 
 Common pattern across all of them: the model does the browser work, plain code does anything that must be
 exact (maths, matching, totals), and a person approves anything that leaves the building.
+
+## Before the first live model run
+
+No demo has run on a real model yet: this workspace can't reach DeepSeek or OpenRouter. To keep that
+first run cheap and its results readable, the model client was tested and trimmed first, all offline.
+
+- **Tested through the real client.** A stand-in model on a local port answers in the OpenAI format, and
+  the DeepSeek planner reaches it through `LLM_BASE_URL`, as a live run would. Tests in
+  [invoice_entry_agent/tests/test_planner_over_http.py](invoice_entry_agent/tests/test_planner_over_http.py)
+  cover a full batch from the command line, four kinds of broken tool call (each gets an error and the
+  run recovers), the same action repeated (a warning at three, a stop at five, nothing submitted) and a
+  model that obeys text planted in the page (the URL policy refuses the link it was given, and the
+  portal's duplicate check refuses the second submission it was talked into).
+- **Fewer tokens per step.** Each model call re-sends the whole conversation. Cutting old page reads to
+  a line, keeping only a fresh screenshot and capping one result at 6,000 characters took a 22-call
+  invoice run from about 4,960 to about 3,130 input tokens a call (37% fewer), with the same result.
+  The numbers, call by call, are in [invoice_entry_agent/docs/token_budget.md](invoice_entry_agent/docs/token_budget.md).
+  `LLM_TRIM=0` turns the cuts off. Whether a real model reasons as well with the shorter history is what
+  the first run checks.
+- **A step cap.** `LLM_MAX_STEPS` caps every agent run, so a confused model costs a bounded amount.
+
+The cheap first run: invoice entry, access provisioning and the supplier price monitor, each once without faults and under two failures picked to test a
+model (planted text, a lost session around a submit, a changed page), nine runs in all.
+
+```bash
+python -m cua_kit.first_model_run --estimate            # about $0.53 to $1.26 at DeepSeek Flash list prices
+python -m cua_kit.first_model_run --planner deepseek    # needs DEEPSEEK_API_KEY; writes docs/fault_report_sample_model.md
+```
 
 ## Shared harness: `cua_kit/`
 
