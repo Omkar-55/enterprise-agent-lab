@@ -276,7 +276,7 @@ def meta(title: str, description: str) -> str:
 
 def demo_count() -> int:
     """Every demo folder in the theme (a folder with requirements.txt), not counting this site."""
-    return sum(1 for r in ROOT.glob("*/requirements.txt") if r.parent.name != HERE.name)
+    return sum(1 for r in ROOT.glob("*/requirements.txt") if r.parent.name not in (HERE.name, "hostile_model_checks"))
 
 
 def theme_section() -> str:
