@@ -1,0 +1,3 @@
+control_id,period,collected_date,owner,approver,approved,file
+CC6.2-AR,2026-Q3,2026-10-08,Priya Nair,Daniel Okafor,Y,ar_q3.xlsx
+CC6.2-AR,2026-Q4,2027-01-09,Priya Nair,Daniel Okafor,TRUE,ar_q4.xlsx

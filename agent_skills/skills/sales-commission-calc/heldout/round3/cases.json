@@ -41,5 +41,6 @@
    ]
   }
  ],
- "first_run": "0 of 2"
+ "first_run": "0 of 2",
+ "notes": "2 of 2 after the fixes from round 2 (0 of 2 before): rep names match ignoring case, and a deal type the plan does not name is reported and not credited until someone says which it is. The fixes used word lists (leaver words, deploy words) that the same person also drew on to write round 3, so treat this as new files, not a blind test."
 }

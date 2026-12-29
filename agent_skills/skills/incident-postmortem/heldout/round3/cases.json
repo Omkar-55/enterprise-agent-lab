@@ -43,5 +43,6 @@
    ]
   }
  ],
- "first_run": "1 of 2"
+ "first_run": "1 of 2",
+ "notes": "2 of 2 after the fixes from round 2 (1 of 2 before): deployment, release and rollout count as deploys, and a timestamp with no zone in any format stops the run saying the zone is missing. The fixes used word lists (leaver words, deploy words) that the same person also drew on to write round 3, so treat this as new files, not a blind test."
 }

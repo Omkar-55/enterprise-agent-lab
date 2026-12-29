@@ -91,9 +91,14 @@ class CleanDictReader(csv.DictReader):
 DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "assets" / "health_model.json"
 
 
-def f(v, default=None):
+def f(v, default=None, what="value"):
     v = (v or "").strip()
-    return float(v) if v else default
+    if not v:
+        return default
+    try:
+        return float(v)
+    except ValueError:
+        raise ValueError(f"{what} {v!r} is not a number; write it in full, for example 4800000 rather than 48 lakh") from None
 
 
 def clamp(x):
@@ -144,8 +149,14 @@ def components(a):
 
 def score(accounts, model, as_of):
     w = model["weights"]
-    out = []
+    out, warnings = [], []
     for a in accounts:
+        seats_ = f(a.get("seats_purchased"))
+        for col, label in (("seats_active_30d", "last 30 days"), ("seats_active_prev_30d", "the 30 days before")):
+            n = f(a.get(col))
+            if seats_ and n is not None and n > seats_:
+                warnings.append(f"{a['account_id']}: more active seats ({n:,.0f}) than purchased ({seats_:,.0f}) in {label}; "
+                                "check the usage export or a seat count that changed, before trusting the usage score")
         comp, why = components(a)
         tw = sum(w[k] for k in comp)
         total = round(sum(comp[k] * w[k] for k in comp) / tw, 1) if tw else None
@@ -155,7 +166,7 @@ def score(accounts, model, as_of):
         days = (renewal - as_of).days if renewal else None
         seats, active = f(a.get("seats_purchased")), f(a.get("seats_active_30d"))
         out.append({
-            "account_id": a["account_id"], "name": a.get("name", ""), "arr": f(a.get("arr"), 0), "score": total, "tier": tier,
+            "account_id": a["account_id"], "name": a.get("name", ""), "arr": f(a.get("arr"), 0, f"{a['account_id']} arr"), "score": total, "tier": tier,
             "renewal_date": renewal.isoformat() if renewal else None, "days_to_renewal": days,
             "components": {k: round(v) for k, v in comp.items()},
             "top_drags": [f"{k}: {why[k]}" for k in drags if comp[k] < 70],
@@ -174,7 +185,7 @@ def score(accounts, model, as_of):
             "arr_at_risk_in_window": sum(x["arr"] for x in risk),
             "renewal_risk": [x["account_id"] for x in risk],
             "expansion_candidates": [x["account_id"] for x in out if x["expansion_signal"]],
-            "accounts": out}
+            "accounts": out, **({"data_warnings": warnings} if warnings else {})}
 
 
 def to_markdown(res):

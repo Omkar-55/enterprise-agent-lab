@@ -51,5 +51,6 @@
    ]
   }
  ],
- "first_run": "0 of 2"
+ "first_run": "0 of 2",
+ "notes": "2 of 2 after the fixes from round 2 (0 of 2 before): more active seats than purchased, in either month, is reported; an ARR like 3.6 Cr stops the run with a clear error. The fixes used word lists (leaver words, deploy words) that the same person also drew on to write round 3, so treat this as new files, not a blind test."
 }

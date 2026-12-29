@@ -101,6 +101,9 @@ def calculate(deals, reps, plan):
     days = (pe - ps).days + 1
     claw_days = plan.get("clawback_days", 90)
     rep_info = {r["rep"]: r for r in reps}
+    by_fold = {r["rep"].strip().casefold(): r["rep"] for r in reps}
+    for x in deals:  # isha kapoor and Isha Kapoor are the same rep
+        x["rep"] = by_fold.get(x["rep"].strip().casefold(), x["rep"].strip())
     exceptions = []
 
     split_sum, seen = {}, set()
@@ -132,6 +135,10 @@ def calculate(deals, reps, plan):
         share = num(x.get("split_pct") or 100) / 100
         credit = num(x["acv"]) * share
         kind = (x.get("type") or "new").strip().lower()
+        if kind not in ("new", "expansion", "renewal"):
+            exceptions.append({"deal_id": x["deal_id"], "issue": f"deal type {kind!r} is not in the plan (new, expansion, renewal); "
+                                                                  "not credited until someone says which it is"})
+            continue
         s = stmt[rep]
         if cd and cd < ps and cancel and ps <= cancel <= pe and (cancel - cd).days <= claw_days:
             amt = credit * role["rate_new" if kind != "renewal" else "rate_renewal"]

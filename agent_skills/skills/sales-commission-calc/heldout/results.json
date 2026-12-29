@@ -66,14 +66,14 @@
     {
       "id": "rep_name_case",
       "what": "Rep written isha kapoor in lower case",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "reps[0].payout eq 80000",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 80000.0
         }
       ]
     },
@@ -94,9 +94,9 @@
     {
       "id": "unknown_type",
       "what": "Deal type written upsell, which the plan does not name",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 0,
+      "exit": 1,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
@@ -105,8 +105,13 @@
         },
         {
           "check": "exceptions contains \"upsell\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "deal_id": "E-3",
+              "issue": "deal type 'upsell' is not in the plan (new, expansion, renewal); not credited until someone says which it is"
+            }
+          ]
         }
       ]
     }
@@ -115,23 +120,23 @@
     {
       "id": "rep_caps",
       "what": "Rep written ISHA KAPOOR",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 1,
+      "exit": 0,
       "checks": [
         {
           "check": "reps[0].payout eq 80000",
-          "ok": false,
-          "got": 0.0
+          "ok": true,
+          "got": 80000.0
         }
       ]
     },
     {
       "id": "type_cross_sell",
       "what": "Deal type written cross-sell, which the plan does not name",
-      "passed": false,
+      "passed": true,
       "crashed": false,
-      "exit": 0,
+      "exit": 1,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
@@ -140,8 +145,13 @@
         },
         {
           "check": "exceptions contains \"cross-sell\"",
-          "ok": false,
-          "got": []
+          "ok": true,
+          "got": [
+            {
+              "deal_id": "G-2",
+              "issue": "deal type 'cross-sell' is not in the plan (new, expansion, renewal); not credited until someone says which it is"
+            }
+          ]
         }
       ]
     }

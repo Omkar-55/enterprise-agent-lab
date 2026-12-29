@@ -69,5 +69,5 @@
   }
  ],
  "first_run": "1 of 3",
- "notes": "Round 1 passed in full (after its check was corrected), so it gave nothing to fix. Two misses on new files: more active seats than purchased is not reported, and ARR written 48 lakh is not stopped with a clear error."
+ "notes": "Round 1 passed in full (after its check was corrected), so it gave nothing to fix. Two misses on new files: more active seats than purchased is not reported, and ARR written 48 lakh is not stopped with a clear error.\n\nRound 2 has since been used to make fixes, so it now counts as seen. Round 3 is the honest number."
 }

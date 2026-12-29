@@ -32,6 +32,8 @@ SEV = {"high": 0, "medium": 1, "low": 2}
 
 
 ID_COLUMNS = ("user_id", "approved_by", "manager_id")
+LEAVER_WORDS = {"terminated", "left", "leaver", "exited", "resigned", "separated", "relieved", "inactive"}
+NEVER_WORDS = {"never", "n/a", "na", "-", "--", "none", "null"}
 
 
 def read(path):
@@ -50,9 +52,9 @@ _DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d-%b-%Y", "%d
 
 
 def d(s):
-    """ISO dates (with or without a time) or day first (20/12/2026, 20-Dec-2026). Month-first dates are not guessed."""
+    """ISO dates (or Never, N/A, a dash: no date) (with or without a time) or day first (20/12/2026, 20-Dec-2026). Month-first dates are not guessed."""
     s = (s or "").strip()
-    if not s:
+    if not s or s.lower() in NEVER_WORDS:
         return None
     if len(s) > 10 and s[4:5] == "-":
         s = s[:10]
@@ -88,8 +90,8 @@ def review(ents, hr, pol, as_of):
             else:
                 add("high", "ORPHAN_ACCOUNT", u, "no HR record for this account", role)
             continue
-        status = (h.get("status") or "").lower()
-        if status == "terminated":
+        status = (h.get("status") or "").strip().lower()
+        if status in LEAVER_WORDS:
             td = d(h.get("termination_date"))
             used = (f"; last login {last}, after leaving: treat as a possible security incident"
                     if last and td and last > td else "")
@@ -110,7 +112,7 @@ def review(ents, hr, pol, as_of):
         a, b = (r.lower() for r in rule["roles"])
         for u, roles in roles_by_user.items():
             h = people.get(u)
-            if a in roles and b in roles and h and (h.get("status") or "").lower() != "terminated":
+            if a in roles and b in roles and h and (h.get("status") or "").strip().lower() not in LEAVER_WORDS:
                 add(rule.get("severity", "high"), "SOD_CONFLICT", u, f"holds {a} and {b}: {rule['risk']}",
                     f"{a} + {b}", "decide")
 

@@ -82,7 +82,7 @@
     {
       "id": "active_over_purchased",
       "what": "More active seats (230) than purchased (200)",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -93,7 +93,7 @@
         },
         {
           "check": "$stdout contains \"more active seats\"",
-          "ok": false,
+          "ok": true,
           "got": "{\n  \"as_of\": \"2026-12-29\",\n  \"tiers\": {\n    \"green\": {\n      \"accounts\": 1,\n      \"arr\": 4800000.0\n    },\n    \"amber\": {\n      \"accounts\": 0,\n      \"arr\": 0\n   ..."
         }
       ]
@@ -101,14 +101,14 @@
     {
       "id": "arr_lakh",
       "what": "ARR written 48 lakh",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 2,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: could not convert string to float: '48 lakh'\n"
+          "got": "error: A-1 arr '48 lakh' is not a number; write it in full, for example 4800000 rather than 48 lakh\n"
         },
         {
           "check": "$exit eq 2",
@@ -117,8 +117,8 @@
         },
         {
           "check": "$stderr contains \"arr\"",
-          "ok": false,
-          "got": "error: could not convert string to float: '48 lakh'\n"
+          "ok": true,
+          "got": "error: A-1 arr '48 lakh' is not a number; write it in full, for example 4800000 rather than 48 lakh\n"
         }
       ]
     }
@@ -127,7 +127,7 @@
     {
       "id": "prev_over_purchased",
       "what": "Previous month's active seats (130) above the 100 purchased",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -138,7 +138,7 @@
         },
         {
           "check": "$stdout contains \"more active seats\"",
-          "ok": false,
+          "ok": true,
           "got": "{\n  \"as_of\": \"2026-12-29\",\n  \"tiers\": {\n    \"green\": {\n      \"accounts\": 1,\n      \"arr\": 3600000.0\n    },\n    \"amber\": {\n      \"accounts\": 0,\n      \"arr\": 0\n   ..."
         }
       ]
@@ -146,14 +146,14 @@
     {
       "id": "arr_crore",
       "what": "ARR written 3.6 Cr",
-      "passed": false,
+      "passed": true,
       "crashed": false,
       "exit": 2,
       "checks": [
         {
           "check": "$stderr not_contains \"Traceback\"",
           "ok": true,
-          "got": "error: could not convert string to float: '3.6 Cr'\n"
+          "got": "error: A-9 arr '3.6 Cr' is not a number; write it in full, for example 4800000 rather than 48 lakh\n"
         },
         {
           "check": "$exit eq 2",
@@ -162,8 +162,8 @@
         },
         {
           "check": "$stderr contains \"arr\"",
-          "ok": false,
-          "got": "error: could not convert string to float: '3.6 Cr'\n"
+          "ok": true,
+          "got": "error: A-9 arr '3.6 Cr' is not a number; write it in full, for example 4800000 rather than 48 lakh\n"
         }
       ]
     }

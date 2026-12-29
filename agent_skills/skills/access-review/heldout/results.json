@@ -144,7 +144,35 @@
     {
       "id": "status_word_left",
       "what": "HR status written Left",
-      "passed": false,
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "findings contains \"TERMINATED_ACTIVE\"",
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "code": "TERMINATED_ACTIVE",
+              "user_id": "u2",
+              "role": "erp:viewer",
+              "detail": "Daniel Roy left on 2026-11-30; last login 2026-12-20, after leaving: treat as a possible security incident",
+              "recommended": "revoke"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "never_logged_in",
+      "what": "Last login written Never",
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -154,28 +182,18 @@
           "got": ""
         },
         {
-          "check": "findings contains \"TERMINATED_ACTIVE\"",
-          "ok": false,
-          "got": []
-        }
-      ]
-    },
-    {
-      "id": "never_logged_in",
-      "what": "Last login written Never",
-      "passed": false,
-      "crashed": false,
-      "exit": 2,
-      "checks": [
-        {
-          "check": "$stderr not_contains \"Traceback\"",
-          "ok": true,
-          "got": "error: date 'Never' is not one this script reads; use YYYY-MM-DD or DD/MM/YYYY\n"
-        },
-        {
           "check": "findings contains \"DORMANT\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": [
+            {
+              "severity": "medium",
+              "code": "DORMANT",
+              "user_id": "u1",
+              "role": "erp:viewer",
+              "detail": "never logged in",
+              "recommended": "revoke"
+            }
+          ]
         }
       ]
     }
@@ -184,7 +202,35 @@
     {
       "id": "status_resigned",
       "what": "HR status written Resigned",
-      "passed": false,
+      "passed": true,
+      "crashed": false,
+      "exit": 1,
+      "checks": [
+        {
+          "check": "$stderr not_contains \"Traceback\"",
+          "ok": true,
+          "got": ""
+        },
+        {
+          "check": "findings contains \"TERMINATED_ACTIVE\"",
+          "ok": true,
+          "got": [
+            {
+              "severity": "high",
+              "code": "TERMINATED_ACTIVE",
+              "user_id": "u5",
+              "role": "crm:viewer",
+              "detail": "Tara Iyer left on 2026-12-05; last login 2026-12-21, after leaving: treat as a possible security incident",
+              "recommended": "revoke"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "login_na",
+      "what": "Last login written N/A",
+      "passed": true,
       "crashed": false,
       "exit": 0,
       "checks": [
@@ -194,28 +240,18 @@
           "got": ""
         },
         {
-          "check": "findings contains \"TERMINATED_ACTIVE\"",
-          "ok": false,
-          "got": []
-        }
-      ]
-    },
-    {
-      "id": "login_na",
-      "what": "Last login written N/A",
-      "passed": false,
-      "crashed": false,
-      "exit": 2,
-      "checks": [
-        {
-          "check": "$stderr not_contains \"Traceback\"",
-          "ok": true,
-          "got": "error: date 'N/A' is not one this script reads; use YYYY-MM-DD or DD/MM/YYYY\n"
-        },
-        {
           "check": "findings contains \"DORMANT\"",
-          "ok": false,
-          "got": null
+          "ok": true,
+          "got": [
+            {
+              "severity": "medium",
+              "code": "DORMANT",
+              "user_id": "u6",
+              "role": "crm:viewer",
+              "detail": "never logged in",
+              "recommended": "revoke"
+            }
+          ]
         }
       ]
     }

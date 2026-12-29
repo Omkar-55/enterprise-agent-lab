@@ -59,5 +59,5 @@
   }
  ],
  "first_run": "1 of 3",
- "notes": "Round 1 was used for fixes (rupee signs, grouping and 50% read as numbers), so it now counts as seen. Two misses on new files: a rep name in another case is not matched to the rep file, and a deal type the plan does not name is not reported."
+ "notes": "Round 1 was used for fixes (rupee signs, grouping and 50% read as numbers), so it now counts as seen. Two misses on new files: a rep name in another case is not matched to the rep file, and a deal type the plan does not name is not reported.\n\nRound 2 has since been used to make fixes, so it now counts as seen. Round 3 is the honest number."
 }

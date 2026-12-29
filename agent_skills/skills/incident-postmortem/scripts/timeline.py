@@ -87,10 +87,25 @@ def tz(offset):
 
 
 def parse(ts):
-    dt = datetime.fromisoformat(ts.strip().replace("Z", "+00:00"))
+    t = ts.strip().replace("Z", "+00:00")
+    try:
+        dt = datetime.fromisoformat(t)
+    except ValueError:
+        dt = None
+        for fmt in ("%d/%m/%Y %H:%M", "%d/%m/%Y %H:%M:%S", "%d-%m-%Y %H:%M", "%d-%b-%Y %H:%M"):
+            try:
+                dt = datetime.strptime(t, fmt)
+                break
+            except ValueError:
+                pass
+        if dt is None:
+            raise ValueError(f"timestamp {ts!r} is not one this script reads; use ISO with an offset, e.g. 2026-12-18T14:06:00+05:30")
     if dt.tzinfo is None:
         raise ValueError(f"timestamp without a time zone: {ts!r}; add Z or an offset")
     return dt.astimezone(timezone.utc)
+
+
+TYPE_WORDS = {"deployment": "deploy", "release": "deploy", "rollout": "deploy", "config_change": "config", "flag": "feature_flag"}
 
 
 def read(path):
@@ -98,7 +113,7 @@ def read(path):
         rows = [{k: (v or "").strip() for k, v in r.items()} for r in CleanDictReader(f)]
     for r in rows:
         if "type" in r:
-            r["type"] = r["type"].lower()  # DEPLOY and deploy are one event type
+            r["type"] = TYPE_WORDS.get(r["type"].lower(), r["type"].lower())  # DEPLOY, deployment and release are one type
     return rows
 
 

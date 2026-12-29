@@ -1,0 +1,75 @@
+{
+ "about": "Round 2: three new logs, written and pushed with round 1, before any fix.",
+ "cases": [
+  {
+   "id": "control_id_lower",
+   "what": "Control id written cc6.2-ar",
+   "args": [
+    "scripts/evidence_check.py",
+    "heldout/round2/control_id_lower/evidence.csv",
+    "--start",
+    "2026-07-01",
+    "--end",
+    "2026-12-31",
+    "--as-of",
+    "2027-01-15",
+    "--controls",
+    "heldout/round2/control_id_lower/controls.json"
+   ],
+   "checks": [
+    [
+     "summary.readiness_pct",
+     "eq",
+     100.0
+    ]
+   ]
+  },
+  {
+   "id": "approver_spaces",
+   "what": "Approver is the owner with an extra space",
+   "args": [
+    "scripts/evidence_check.py",
+    "heldout/round2/approver_spaces/evidence.csv",
+    "--start",
+    "2026-07-01",
+    "--end",
+    "2026-12-31",
+    "--as-of",
+    "2027-01-15",
+    "--controls",
+    "heldout/round2/approver_spaces/controls.json"
+   ],
+   "checks": [
+    [
+     "findings",
+     "contains",
+     "segregation"
+    ]
+   ]
+  },
+  {
+   "id": "approved_word_approved",
+   "what": "Approved written Approved",
+   "args": [
+    "scripts/evidence_check.py",
+    "heldout/round2/approved_word_approved/evidence.csv",
+    "--start",
+    "2026-07-01",
+    "--end",
+    "2026-12-31",
+    "--as-of",
+    "2027-01-15",
+    "--controls",
+    "heldout/round2/approved_word_approved/controls.json"
+   ],
+   "checks": [
+    [
+     "summary.readiness_pct",
+     "eq",
+     100.0
+    ]
+   ]
+  }
+ ],
+ "first_run": "0 of 3"
+}

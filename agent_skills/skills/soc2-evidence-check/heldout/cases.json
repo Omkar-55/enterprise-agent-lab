@@ -1,0 +1,108 @@
+{
+ "about": "Four evidence logs with the slips real audit trackers have, written and pushed before any fix.",
+ "cases": [
+  {
+   "id": "approved_Y",
+   "what": "Approved written Y and TRUE",
+   "args": [
+    "scripts/evidence_check.py",
+    "heldout/approved_Y/evidence.csv",
+    "--start",
+    "2026-07-01",
+    "--end",
+    "2026-12-31",
+    "--as-of",
+    "2027-01-15",
+    "--controls",
+    "heldout/approved_Y/controls.json"
+   ],
+   "checks": [
+    [
+     "summary.readiness_pct",
+     "eq",
+     100.0
+    ]
+   ]
+  },
+  {
+   "id": "period_words",
+   "what": "Quarter written Q3 2026 and Q4-2026",
+   "args": [
+    "scripts/evidence_check.py",
+    "heldout/period_words/evidence.csv",
+    "--start",
+    "2026-07-01",
+    "--end",
+    "2026-12-31",
+    "--as-of",
+    "2027-01-15",
+    "--controls",
+    "heldout/period_words/controls.json"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "summary.readiness_pct",
+     "eq",
+     100.0
+    ]
+   ]
+  },
+  {
+   "id": "collected_day_first",
+   "what": "Collected dates written 08/10/2026 and 09/01/2027",
+   "args": [
+    "scripts/evidence_check.py",
+    "heldout/collected_day_first/evidence.csv",
+    "--start",
+    "2026-07-01",
+    "--end",
+    "2026-12-31",
+    "--as-of",
+    "2027-01-15",
+    "--controls",
+    "heldout/collected_day_first/controls.json"
+   ],
+   "checks": [
+    [
+     "$stderr",
+     "not_contains",
+     "Traceback"
+    ],
+    [
+     "summary.readiness_pct",
+     "eq",
+     100.0
+    ]
+   ]
+  },
+  {
+   "id": "owner_approver_case",
+   "what": "Approver is the owner, written in a different case",
+   "args": [
+    "scripts/evidence_check.py",
+    "heldout/owner_approver_case/evidence.csv",
+    "--start",
+    "2026-07-01",
+    "--end",
+    "2026-12-31",
+    "--as-of",
+    "2027-01-15",
+    "--controls",
+    "heldout/owner_approver_case/controls.json"
+   ],
+   "checks": [
+    [
+     "findings",
+     "contains",
+     "segregation"
+    ]
+   ]
+  }
+ ],
+ "first_run": "2 of 4"
+}
