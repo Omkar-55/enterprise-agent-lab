@@ -239,6 +239,10 @@ class MockClient:
                 for e in ex:
                     e["file"] = Path(e["file"]).name
                 return self._call("write_file", {"path": "extractions.json", "content": json.dumps(ex)}), {}
+            if c["skill"] == "data-quality-contract":
+                return self._call("run_skill_script", {"skill": c["skill"], "script": "dq.py", "args": [
+                    "check", "input/loan_disbursals.csv", "--contract", "input/loan_disbursals.contract.json",
+                    "--previous", "input/previous_run.json", "--as-of", "2026-12-29T09:00:00+05:30", "--format", "json"]}), {}
             if c["skill"] == "incident-postmortem":
                 return self._call("run_skill_script", {"skill": c["skill"], "script": "timeline.py", "args": [
                     "timeline", "input/events.csv", "--metric", "input/error_rate.csv", "--format", "md"]}), {}
@@ -277,6 +281,8 @@ class MockClient:
         if c["skill"] == "support-ticket-triage":
             ref = list(csv.DictReader(open(SKILLS / c["skill"] / "examples/tickets_labelled.csv")))
             text += "\n```csv\nticket_id,category,priority\n" + "\n".join(f"{r['ticket_id']},{r['category']},{r['priority']}" for r in ref) + "\n```\nT-1007 is at risk."
+        if c["id"] == "dq_should_we_load":
+            text += "\nBlock the load: duplicate loan id L50009, a 240% rate, a trailing space in 'DISBURSED ', and customer C9999 missing."
         if c["id"] == "ap_match_batch":
             text += "\nAIS-2026-1187 is a duplicate of AIS/2026/1187. NIT-0093 needs a second approver above the limit."
         if c["id"] == "bank_stressed_memo":

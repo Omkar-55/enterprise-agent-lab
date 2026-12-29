@@ -599,5 +599,61 @@
         "regex_a": true
       }
     ]
+  },
+  {
+    "id": "dq_should_we_load",
+    "skill": "data-quality-contract",
+    "input_file": "examples/loan_disbursals.csv",
+    "extra_files": [
+      "examples/loan_disbursals.contract.json",
+      "examples/customers.csv",
+      "examples/previous_run.json"
+    ],
+    "task": "Today's loan disbursal extract is ready to load into the risk dashboard. Check it against the data contract (the customer list and yesterday's run summary are attached; it is now 09:00 IST on 29 Dec 2026) and tell me whether we can load it, and if not, exactly which rows are wrong.",
+    "graders": [
+      {
+        "type": "contains_any",
+        "label": "blocks the load",
+        "patterns": [
+          "\\bblock",
+          "do not load",
+          "don't load",
+          "should not be loaded",
+          "not safe to load"
+        ]
+      },
+      {
+        "type": "near",
+        "label": "duplicate loan id",
+        "a": "(?i)duplicate",
+        "b": "(L50009|loan)",
+        "window": 200,
+        "regex_a": true
+      },
+      {
+        "type": "contains_any",
+        "label": "240% interest rate",
+        "patterns": [
+          "240"
+        ]
+      },
+      {
+        "type": "contains_any",
+        "label": "trailing-space status",
+        "patterns": [
+          "trailing",
+          "whitespace",
+          "'DISBURSED '",
+          "\"DISBURSED \""
+        ]
+      },
+      {
+        "type": "contains_any",
+        "label": "orphan customer C9999",
+        "patterns": [
+          "C9999"
+        ]
+      }
+    ]
   }
 ]

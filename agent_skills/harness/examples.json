@@ -318,5 +318,31 @@
       "examples/postmortem_weak.md"
     ],
     "exit": 1
+  },
+  {
+    "id": "dq_loans_check",
+    "skill": "data-quality-contract",
+    "args": [
+      "scripts/dq.py",
+      "check",
+      "examples/loan_disbursals.csv",
+      "--contract",
+      "examples/loan_disbursals.contract.json",
+      "--previous",
+      "examples/previous_run.json",
+      "--as-of",
+      "2026-12-29T09:00:00+05:30"
+    ],
+    "exit": 1
+  },
+  {
+    "id": "dq_loans_profile",
+    "skill": "data-quality-contract",
+    "args": [
+      "scripts/dq.py",
+      "profile",
+      "examples/loan_disbursals.csv"
+    ],
+    "exit": 0
   }
 ]

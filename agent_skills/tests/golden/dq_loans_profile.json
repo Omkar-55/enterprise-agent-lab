@@ -1,0 +1,69 @@
+{
+  "dataset": "<name>",
+  "primary_key": [
+    "disbursed_at"
+  ],
+  "columns": {
+    "loan_id": {
+      "type": "string",
+      "required": true,
+      "null_pct": 0.0
+    },
+    "customer_id": {
+      "type": "string",
+      "required": false,
+      "null_pct": 0.6
+    },
+    "amount_inr": {
+      "type": "integer",
+      "required": true,
+      "observed_min": -50000.0,
+      "observed_max": 500000.0,
+      "null_pct": 0.0
+    },
+    "tenure_months": {
+      "type": "integer",
+      "required": true,
+      "observed_min": 6.0,
+      "observed_max": 36.0,
+      "null_pct": 0.0
+    },
+    "interest_rate_pct": {
+      "type": "number",
+      "required": true,
+      "observed_min": 11.1,
+      "observed_max": 240.0,
+      "null_pct": 0.0
+    },
+    "status": {
+      "type": "string",
+      "required": true,
+      "allowed": [
+        "CANCELLED",
+        "DISBURSED",
+        "DISBURSED ",
+        "PENDING"
+      ],
+      "null_pct": 0.0
+    },
+    "ifsc": {
+      "type": "string",
+      "required": true,
+      "allowed": [
+        "HDFC0001234",
+        "HDFC001234",
+        "ICIC0006789",
+        "SBIN0004567",
+        "UTIB0000999"
+      ],
+      "null_pct": 0.0
+    },
+    "disbursed_at": {
+      "type": "datetime",
+      "required": true,
+      "unique_in_sample": true,
+      "null_pct": 0.0
+    }
+  },
+  "_note": "Draft only: observed ranges are from one sample; replace them with business limits."
+}

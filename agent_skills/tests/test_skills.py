@@ -655,3 +655,44 @@ def test_ip_lint():
     assert good["ready"] and good["score"] == 100
     joined = " ".join(i["issue"] for i in weak["issues"])
     assert not weak["ready"] and "human error" in joined and "owner" in joined and "due date" in joined
+
+
+# ---------- data quality contract ----------
+dq = load("data-quality-contract", "dq.py")
+DQ = SKILLS / "data-quality-contract/examples"
+
+
+def _dq(rows, contract, previous=None, as_of=None):
+    return dq.check(rows, contract, DQ, previous, as_of)
+
+
+def test_dq_example_blocks_with_seven_failures():
+    from datetime import datetime
+    res = _dq(dq.read(DQ / "loan_disbursals.csv"), json.loads((DQ / "loan_disbursals.contract.json").read_text()),
+              {"row_count": 186}, datetime.fromisoformat("2026-12-29T09:00:00+05:30"))
+    assert res["decision"] == "block" and len(res["failed"]) == 7
+    assert {f["check"] for f in res["failed"]} >= {"primary_key_unique", "references", "allowed_values", "range"}
+
+
+def test_dq_warning_only_publishes_with_warnings():
+    c = {"columns": {"x": {"type": "string", "pattern": "^[a-z]+$", "severity": "warning"}}}
+    assert _dq([{"x": "ok"}, {"x": "NO"}], c)["decision"] == "publish_with_warnings"
+
+
+def test_dq_freshness_and_row_count():
+    from datetime import datetime
+    c = {"freshness": {"column": "t", "max_age_hours": 24}, "row_count": {"min": 1, "max_change_vs_previous_pct": 30}}
+    rows = [{"t": "2026-12-27T10:00:00+05:30"}]
+    res = _dq(rows, c, {"row_count": 10}, datetime.fromisoformat("2026-12-29T09:00:00+05:30"))
+    assert {f["check"] for f in res["failed"]} == {"freshness", "row_count"}
+
+
+def test_dq_integer_allowed_values_numeric_compare():
+    c = {"columns": {"n": {"type": "integer", "allowed": [6, 12]}}}
+    assert _dq([{"n": "12"}, {"n": "12.0"}], c)["decision"] == "publish"
+    assert _dq([{"n": "7"}], c)["decision"] == "block"
+
+
+def test_dq_profile_drafts_contract():
+    prof = dq.profile([{"a": "1", "b": "x"}, {"a": "2", "b": "y"}, {"a": "3", "b": ""}])
+    assert prof["columns"]["a"]["type"] == "integer" and prof["columns"]["b"]["required"] is False

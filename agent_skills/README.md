@@ -25,6 +25,7 @@ below can be reproduced on a laptop with no API key.
 | [pipeline-review](skills/pipeline-review) | Prep for the weekly sales forecast call | Deal hygiene flags (past close dates, early commits, stale, stuck, slipped), per-rep call vs quota, coverage, risk-adjusted call | Mapping CRM stages, the one deal per rep that decides the quarter, questions to ask |
 | [cloud-cost-review](skills/cloud-cost-review) | Weekly FinOps review: what changed and what to switch off | Robust per-series anomaly detection grouped into events, idle and orphaned resources, untagged share, month-end projection vs budget | Linking anomalies to causes and owners, the action list |
 | [incident-postmortem](skills/incident-postmortem) | Timeline, measures and a blameless postmortem after an outage | Merges events across sources and time zones, impact start and recovery from the SLO metric, time to detect/ack/mitigate, error-budget burn, suspected change; lints drafts for blame and ownerless actions | Root-cause narrative and actions, written blamelessly |
+| [data-quality-contract](skills/data-quality-contract) | Can this extract be loaded? Checks against a data contract | Keys, required fields, types, exact allowed values, ranges, patterns, references, freshness, row-count change; publish / warn / block with example rows; drafts a contract from a sample | Turning a profile into business rules, explaining causes to the producer |
 
 More are planned in this folder through early January 2027 (see the roadmap at
 the end).
@@ -36,7 +37,7 @@ cd agent_skills
 python3 -m pip install -r requirements-dev.txt   # pyyaml + pytest, for the harness only
 python3 harness/validate_skills.py               # checks every SKILL.md against the format
 python3 harness/run_examples.py                  # runs each script on its examples, compares with saved output
-python3 -m pytest -q tests                       # 100 tests: goldens, statistics and formulas, anomaly detection, checksums, time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, lint rules, eval harness
+python3 -m pytest -q tests                       # 107 tests: goldens, statistics and formulas, anomaly detection, checksums, data contracts, time-zone, date and SLA clock edge cases, matching and quote checks, metric bug detection, forecast rollups, eval-set rules, lint rules, eval harness
 ```
 
 Run one skill by hand:
@@ -252,6 +253,20 @@ payment terms fails because the contract's text says sixty days.
 
 The lint passes a blameless draft (100) and fails one that says "human error" with actions owned by "Team", due "soon" (0).
 
+### data-quality-contract
+
+**Before:** a day of 180 synthetic loan disbursals, its contract, the customer table and yesterday's row count.
+**After: block.** Seven failed checks, each with the line to look at:
+
+| Check | Example |
+|---|---|
+| Duplicate loan id | line 12 |
+| Customer id empty / not in customer table | lines 24, 62 |
+| Amount below 10,000 (negative) | line 37 |
+| Interest rate 240% (slipped decimal) | line 85 |
+| Status `'DISBURSED '` with a trailing space | line 50 |
+| IFSC format (warning only) | line 73 |
+
 ## Measure the lift: with skill vs without
 
 `harness/skill_eval.py` runs each case in [harness/eval_cases.json](harness/eval_cases.json)
@@ -335,6 +350,7 @@ agent_skills/
 │   ├── pipeline-review/              SKILL.md, scripts/pipeline.py, references/forecast_hygiene.md, assets/stages.json, examples/
 │   ├── cloud-cost-review/            SKILL.md, scripts/cost_review.py, references/finops_playbook.md, assets/thresholds.json, examples/
 │   ├── incident-postmortem/          SKILL.md, scripts/timeline.py, references/blameless_guide.md, assets/ (SLO, template), examples/
+│   ├── data-quality-contract/        SKILL.md, scripts/dq.py, references/contract_guide.md, examples/ (data, contract, customer table)
 ├── harness/   validate_skills.py, run_examples.py, skill_eval.py, eval_cases.json, examples.json, make_fixtures.py
 ├── tests/     test_skills.py, golden/
 ├── install.sh

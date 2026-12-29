@@ -1,0 +1,107 @@
+{
+  "dataset": "loan_disbursals",
+  "rows": 180,
+  "decision": "block",
+  "checks_run": 27,
+  "failed": [
+    {
+      "check": "primary_key_unique",
+      "column": "loan_id",
+      "passed": false,
+      "failed_rows": 1,
+      "sample_rows": [
+        12
+      ],
+      "detail": "1 duplicate key(s)",
+      "severity": "blocking"
+    },
+    {
+      "check": "required",
+      "column": "customer_id",
+      "passed": false,
+      "failed_rows": 1,
+      "sample_rows": [
+        24
+      ],
+      "detail": "1 empty value(s)",
+      "severity": "blocking"
+    },
+    {
+      "check": "references",
+      "column": "customer_id",
+      "passed": false,
+      "failed_rows": 1,
+      "sample_rows": [
+        62
+      ],
+      "detail": "1 value(s) not found in customers.csv.customer_id",
+      "severity": "blocking"
+    },
+    {
+      "check": "range",
+      "column": "amount_inr",
+      "passed": false,
+      "failed_rows": 1,
+      "sample_rows": [
+        37
+      ],
+      "detail": "1 value(s) outside [10000, 5000000]",
+      "severity": "blocking"
+    },
+    {
+      "check": "range",
+      "column": "interest_rate_pct",
+      "passed": false,
+      "failed_rows": 1,
+      "sample_rows": [
+        85
+      ],
+      "detail": "1 value(s) outside [8, 36]",
+      "severity": "blocking"
+    },
+    {
+      "check": "allowed_values",
+      "column": "status",
+      "passed": false,
+      "failed_rows": 1,
+      "sample_rows": [
+        50
+      ],
+      "detail": "values not allowed: 'DISBURSED '",
+      "severity": "blocking"
+    },
+    {
+      "check": "pattern",
+      "column": "ifsc",
+      "passed": false,
+      "failed_rows": 1,
+      "sample_rows": [
+        73
+      ],
+      "detail": "1 value(s) not matching ^[A-Z]{4}0[A-Z0-9]{6}$",
+      "severity": "warning"
+    }
+  ],
+  "passed": [
+    "primary_key_present:loan_id",
+    "required:loan_id",
+    "type:loan_id",
+    "pattern:loan_id",
+    "type:customer_id",
+    "required:amount_inr",
+    "type:amount_inr",
+    "required:tenure_months",
+    "type:tenure_months",
+    "allowed_values:tenure_months",
+    "required:interest_rate_pct",
+    "type:interest_rate_pct",
+    "required:status",
+    "type:status",
+    "required:ifsc",
+    "type:ifsc",
+    "required:disbursed_at",
+    "type:disbursed_at",
+    "freshness:disbursed_at",
+    "row_count:"
+  ]
+}
