@@ -39,21 +39,21 @@ result and "no model mode".
 
 ## Cost
 
-The estimate is printed before anything runs, per theme and in total, and the runner asks before starting (or pass `--yes`).
+The estimate is printed before anything runs, per theme and in total, and the runner asks before starting (or pass `--yes`). It counts the scenarios as they are on the day, so it grows as demos are added; the table below is from Dec 29, 2026.
 
 | Theme | Model calls | How the calls are counted | Tokens per call (in / out) | Cost at DeepSeek Flash prices |
 |---|---|---|---|---|
-| Voice | 2,045 to 4,096 | about 1,365 caller turns (1,305 in the scenario files, plus 30 assumed for each of the two demos that replay transcripts), 1.5 to 3 model calls per turn (tool calls, then the reply) | 3,000 / 150 | $2.21 to $4.42 |
+| Voice | 2,137 to 4,279 | about 1,425 caller turns in the scenario files (30 assumed for each of the two demos that replay transcripts), 1.5 to 3 model calls per turn (tool calls, then the reply) | 3,000 / 150 | $2.31 to $4.62 |
 | Generative UI | 171 to 685 | eval cases in the model-mode evals, from half of them (some cases are code-only) to two calls each | 900 / 150 | $0.08 to $0.31 |
 | Agent skills | 259 to 608 | 30 skill-eval cases at 5 to 13 calls (baseline, then the tool loop), plus 109 triggering requests at 1 to 2 | 4,000 / 500 and 3,500 / 40 | $0.39 to $0.94 |
 | Computer use | 1,241 to 3,721 | 31 injected-failure scenarios across the three featured demos, 40 to 120 browser steps each | 5,000 / 200 | $2.16 to $6.47 |
 | Image and video | 1 | smoke call only | small | under $0.01 |
-| **All** | | | | **$4.83 to $12.14** |
+| **All** | | | | **$4.93 to $12.34** |
 
 Prices: $0.30 per 1M input tokens on a cache miss and $1.20 per 1M output (DeepSeek's price list, Dec 2026, as the image
 and video READMEs quote it). With an OpenRouter key the runner reads the model's live price from OpenRouter instead.
 Prompt caching and DeepSeek's off-peak discount would lower the real figure. Without computer use
-(`--themes voice generative_ui skills image_video`) the range is $2.67 to $5.67.
+(`--themes voice generative_ui skills image_video`) the range is $2.77 to $5.87.
 
 A calibration point: against the stand-in below, the real generative UI and skills prompts came to $0.30 at these prices,
 inside the estimate for those two themes ($0.47 to $1.25), on the low side because the stand-in's empty answers end the
