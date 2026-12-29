@@ -50,7 +50,8 @@
     if (tag === "img") return "img";
     return null;
   };
-  const clean = (s) => (s || "").replace(/\s+/g, " ").trim().slice(0, 120);
+  // typeof check: on a <form>, el.title or el.id can be a field named "title" or "id" (DOM clobbering)
+  const clean = (s) => (typeof s === "string" ? s : "").replace(/\s+/g, " ").trim().slice(0, 120);
   const nameOf = (el) => {
     const aria = el.getAttribute("aria-label");
     if (aria) return clean(aria);
@@ -59,18 +60,19 @@
       const l = document.getElementById(labelledby);
       if (l) return clean(l.innerText);
     }
-    if (el.id) {
-      const lab = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+    const id = el.getAttribute("id");
+    if (id) {
+      const lab = document.querySelector(`label[for="${CSS.escape(id)}"]`);
       if (lab) return clean(lab.innerText);
     }
     const parentLabel = el.closest("label");
     if (parentLabel && parentLabel !== el) return clean(parentLabel.innerText);
-    if (el.placeholder) return clean(el.placeholder);
-    if (el.alt) return clean(el.alt);
+    if (typeof el.placeholder === "string" && el.placeholder) return clean(el.placeholder);
+    if (typeof el.alt === "string" && el.alt) return clean(el.alt);
     const tag = el.tagName.toLowerCase();
     if (tag === "input" && ["submit", "button"].includes(el.type)) return clean(el.value);
     if (["a", "button", "summary", "td", "th", "li", "label"].includes(tag) || HEADINGS.has(tag)) return clean(el.innerText);
-    if (el.title) return clean(el.title);
+    if (typeof el.title === "string" && el.title) return clean(el.title);
     return "";
   };
   const refOf = (el) => {

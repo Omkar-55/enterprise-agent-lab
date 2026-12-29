@@ -26,3 +26,29 @@ def test_key_chords_map_to_playwright_names():
     assert _playwright_key("ctrl+a") == "Control+a"
     assert _playwright_key("Enter") == "Enter"
     assert _playwright_key("cmd+shift+k") == "Meta+Shift+k"
+
+
+def test_read_page_survives_dom_clobbering(chromium_path):
+    """A form with fields named "title" and "id" makes form.title / form.id return elements, not strings."""
+    from conftest import _REASON
+
+    if _REASON:
+        import pytest
+
+        pytest.skip(_REASON)
+    from fastapi import FastAPI
+    from fastapi.responses import HTMLResponse, PlainTextResponse
+
+    from cua_kit.driver import PlaywrightBrowser
+    from cua_kit.scripted import ScriptedPlanner
+    from cua_kit.server import serve
+
+    app = FastAPI()
+    app.get("/healthz", response_class=PlainTextResponse)(lambda: "ok")
+    app.get("/", response_class=HTMLResponse)(lambda: '<form method="post"><label for="t">Job title</label><input id="t" name="title">'
+                                                     '<input name="id" value="7"><button>Save</button></form>')
+    with serve(app) as base, PlaywrightBrowser(allowed_origins=[base], executable_path=chromium_path) as b:
+        bot = ScriptedPlanner(b)
+        bot.must("navigate", url=base + "/")
+        page = bot.must("read_page", filter="all")
+        assert 'textbox "Job title"' in page and 'button "Save"' in page

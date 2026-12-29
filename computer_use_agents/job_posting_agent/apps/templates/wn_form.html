@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Post a job - WorkNest</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#f5f7f4;color:#1a2e1a}header{background:#166534;color:#fff;padding:12px 24px;font-weight:600}main{max-width:880px;margin:18px auto;background:#fff;border-radius:10px;padding:18px 24px}label{display:block;margin-top:10px;font-size:14px}input[type=text],input:not([type]),select,textarea{padding:6px;width:420px}textarea{height:150px;width:640px}.err{background:#fef2f2;padding:8px}button{margin-top:14px;padding:8px 14px;background:#166534;color:#fff;border:0;border-radius:6px}dl{display:grid;grid-template-columns:170px 1fr;gap:8px}dt{font-weight:600}dd{margin:0;white-space:pre-wrap}</style></head>
+<body><header>WorkNest &middot; Employer</header><main><h1 style="font-size:20px">Post a job</h1>{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form method="post" action="/jobs/draft"><input type="hidden" name="job_id" value="{{ j.job_id or '' }}">
+<label for="title">Job title</label><input id="title" name="title" value="{{ j.title or '' }}">
+<label for="city">Location</label><select id="city" name="city"><option value="">Choose a city</option>{% for c in cities %}<option{% if c == j.city %} selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+<fieldset style="margin-top:10px"><legend>Work mode</legend>{% for m in modes %}<label style="display:inline;margin-right:14px"><input type="radio" name="work_mode" value="{{ m }}"{% if m == j.work_mode %} checked{% endif %}> {{ m }}</label>{% endfor %}</fieldset>
+<label for="type">Employment type</label><select id="type" name="employment_type">{% for t in types %}<option{% if t == j.employment_type %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+<label for="exp_min">Experience from (years)</label><input id="exp_min" name="exp_min" value="{{ j.exp_min or '' }}">
+<label for="exp_max">Experience to (years)</label><input id="exp_max" name="exp_max" value="{{ j.exp_max or '' }}">
+<label for="salary_min">Salary from (lakh per annum)</label><input id="salary_min" name="salary_min" value="{{ j.salary_min or '' }}">
+<label for="salary_max">Salary to (lakh per annum)</label><input id="salary_max" name="salary_max" value="{{ j.salary_max or '' }}">
+<label for="skills">Skills (comma separated)</label><input id="skills" name="skills" value="{{ j.skills or '' }}">
+<label for="description">Job description (up to 2000 characters)</label><textarea id="description" name="description">{{ j.description or '' }}</textarea>
+<label for="apply_email">Applications go to (email)</label><input id="apply_email" name="apply_email" value="{{ j.apply_email or '' }}">
+<br><button type="submit" data-action="save-draft">Save draft</button></form></main></body></html>

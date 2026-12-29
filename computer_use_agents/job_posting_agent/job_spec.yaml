@@ -1,0 +1,40 @@
+# Approved job spec from the hiring manager and HR (fictional company: Lattice Freightworks).
+requisition: REQ-2026-118
+title: Senior Product Manager, Fleet Platform
+category: Product Management
+city: Bengaluru
+work_mode: Hybrid
+employment_type: Full-time
+experience_years: {min: 5, max: 8}
+salary_lpa: {min: 30, max: 40}      # INR lakh per annum
+show_salary: true                   # company policy: every posting shows its pay range
+skills:                             # most important first
+  - Product discovery
+  - B2B SaaS
+  - Telematics
+  - SQL
+  - Experimentation
+  - Stakeholder management
+  - Roadmapping
+apply_email: careers@latticefreight.example
+description: |
+  Lattice Freightworks builds software that helps mid-size trucking fleets plan routes, track vehicles and settle
+  trips with shippers. As Senior Product Manager for the Fleet Platform, you will own the roadmap for vehicle
+  tracking and trip settlement, which over 400 fleets use every day.
+
+  You will spend time with dispatchers and fleet owners, turn what you learn into clear problem statements, and
+  work with an engineering team of nine to ship and measure improvements. You will set goals with the head of
+  product, run experiments on the dispatcher app, and report on adoption and revenue impact.
+
+  You have five to eight years of product management experience, at least three in B2B software, and you are
+  comfortable reading data with SQL. Experience with telematics, logistics or marketplace products is a plus.
+  This is a hybrid role in Bengaluru, three days a week in the office near Indiranagar.
+
+  We offer a pay range of 30 to 40 lakh per annum, a yearly learning budget, health cover for your family and
+  two weeks of paid leave in your first year on top of public holidays. We welcome applicants of every
+  background and will make adjustments in the hiring process for anyone who asks.
+description_short: |
+  Own the roadmap for vehicle tracking and trip settlement used by 400+ trucking fleets. Work with dispatchers,
+  fleet owners and a team of nine engineers; run experiments and report on adoption and revenue. 5-8 years in
+  product management, 3+ in B2B software, comfortable with SQL; telematics or logistics experience is a plus.
+  Hybrid, Bengaluru (3 days in office). Pay: 30-40 lakh per annum, learning budget, family health cover.

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ v.title }} - WorkNest</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#f5f7f4;color:#1a2e1a}header{background:#166534;color:#fff;padding:12px 24px;font-weight:600}main{max-width:880px;margin:18px auto;background:#fff;border-radius:10px;padding:18px 24px}label{display:block;margin-top:10px;font-size:14px}input[type=text],input:not([type]),select,textarea{padding:6px;width:420px}textarea{height:150px;width:640px}.err{background:#fef2f2;padding:8px}button{margin-top:14px;padding:8px 14px;background:#166534;color:#fff;border:0;border-radius:6px}dl{display:grid;grid-template-columns:170px 1fr;gap:8px}dt{font-weight:600}dd{margin:0;white-space:pre-wrap}</style></head>
+<body><header>WorkNest &middot; {% if public %}Jobs{% else %}Employer &middot; Preview{% endif %}</header><main>
+{% if not public %}<p>This is how candidates will see your job. <a href="/jobs/{{ jid }}/edit">Edit draft</a></p>{% endif %}
+<h1 style="font-size:20px" data-field="title">{{ v.title }}</h1>
+<dl id="job"><dt>Location</dt><dd data-field="city">{{ v.city }}</dd><dt>Work mode</dt><dd data-field="work_mode">{{ v.work_mode }}</dd>
+<dt>Employment type</dt><dd data-field="employment_type">{{ v.employment_type }}</dd><dt>Experience</dt><dd data-field="experience">{{ v.experience }}</dd>
+<dt>Salary</dt><dd data-field="salary">{{ v.salary }}</dd><dt>Skills</dt><dd data-field="skills">{{ v.skills }}</dd>
+<dt>Apply</dt><dd data-field="apply_email">{{ v.apply_email }}</dd></dl>
+<h2 style="font-size:16px">About the role</h2><div data-field="description" style="white-space:pre-wrap">{{ v.description }}</div>
+{% if not public %}<form method="post" action="/jobs/{{ jid }}/publish"><button type="submit" data-action="publish-job">Publish job</button></form>{% endif %}
+</main></body></html>
