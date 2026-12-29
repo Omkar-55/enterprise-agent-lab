@@ -7,7 +7,8 @@ The model's reading of each proof is simulated from what was drawn (text, bold w
 digits, symbols, where each field sits), with deliberate slips where a case says so.
 
     python evals/run_evals.py            # both sets; writes evals/results.md
-Exit code 1 if either set drops below the floor in this file.
+    python evals/run_evals.py --model    # 3 proofs per set with DeepSeek Flash (see evals/live.py)
+Exit code 1 if either set drops below the floor in this file (default run only).
 """
 from __future__ import annotations
 
@@ -20,13 +21,16 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_artwork as gen  # noqa: E402
 from proof_agent.proof import APPROVE, RETURN, load_json, proof  # noqa: E402
 from proof_agent.schemas import ArtworkReading, NutritionRow, TextField  # noqa: E402
+from proof_agent.vision import ChatVision  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = {"dev": 0.70, "held_out": 0.50}
+EVAL_MODEL_CALLS = (6, 6)   # model mode, default sample
 DECK = load_json(ROOT / "samples" / "copy_deck.json")
 RULES = load_json(ROOT / "rules" / "proof_rules.json")
 FD = DECK["fields"]
@@ -125,14 +129,24 @@ def main(sets=("dev", "held_out")) -> int:
     prev = work / "v1_approved.png"
     prev_img.save(prev)
     table, fails = {}, False
+    meter = None
+    if live.MODEL:
+        live.load_env(ROOT)
+        meter = live.Meter(ChatVision(live.provider(), live.model_name()), {"assess": 1})
     for s in sets:
         rows = []
-        for name, (why, val, expect) in CASES[s].items():
+        for name, (why, val, expect) in live.sample({k: v for k, v in CASES[s].items() if not (live.MODEL and ('slip' in v[2]))}, 3).items():
             img, boxes = gen.artwork(val)
             img = edit(img, expect.get("edit"))
             png = work / f"{name}.png"
             img.save(png)
-            res = proof(png, prev, DECK, RULES, reading(val, boxes, expect.get("slip")))
+            try:
+                rd = meter.assess(png, f"Artwork proof for SKU {DECK['sku']}.").assessment if meter else reading(val, boxes, expect.get("slip"))
+            except live.ModelFailed as e:
+                rows.append((name, why, "-", f"model answer unusable ({e})", False))
+                print(f"FAIL  {s:<8} {name}  {why}  model answer unusable ({e})")
+                continue
+            res = proof(png, prev, DECK, RULES, rd)
             problems = judge(res, expect)
             got = f"{res.decision}: " + (", ".join(sorted({f.code for f in res.findings})) or "no findings")
             rows.append((name, why, got, "; ".join(problems), not problems))
@@ -151,10 +165,16 @@ def main(sets=("dev", "held_out")) -> int:
         lines += [f"## {s.replace('_', '-')}", "", "| Case | Scenario | Result | Problems | |", "|---|---|---|---|---|"]
         lines += [f"| {a} | {b} | {c} | {d or '-'} | {'✅' if ok else '❌'} |" for a, b, c, d, ok in rows]
         lines.append("")
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines))
+    if meter:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(meter)}  ")
+    (ROOT / "evals" / ("results_model.md" if meter else "results.md")).write_text("\n".join(lines))
     for s, rows in table.items():
         p = sum(r[4] for r in rows)
-        print(f"{s}: {p}/{len(rows)} ({p / len(rows):.0%})")
+        print(f"{'model ' if meter else ''}{s}: {p}/{len(rows)} scenarios pass ({p / len(rows):.0%})")
+    if meter:
+        print(live.line(meter))
+        return 0
     return 1 if fails else 0
 
 

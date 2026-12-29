@@ -7,7 +7,8 @@ simulated from what was drawn (its colour, overlays, product match). The pixel c
 - held_out: written and committed together with the dev set, before any tuning, and never used to tune.
 
     python evals/run_evals.py            # both sets; writes evals/results.md
-Exit code 1 if either set drops below the floor in this file.
+    python evals/run_evals.py --model    # 3 images per set with DeepSeek Flash (see evals/live.py)
+Exit code 1 if either set drops below the floor in this file (default run only).
 """
 from __future__ import annotations
 
@@ -20,14 +21,17 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_catalog as gen  # noqa: E402
 from catalog_agent.image_checks import check_image  # noqa: E402
 from catalog_agent.pipeline import vision_issues  # noqa: E402
 from catalog_agent.schemas import SKU, VisionResult  # noqa: E402
+from catalog_agent.vision import ChatVision  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = {"dev": 0.70, "held_out": 0.50}
+EVAL_MODEL_CALLS = (6, 6)   # model mode, default sample
 RULES = json.loads((ROOT / "rules" / "channels.json").read_text())
 RED, GREEN, NAVY, BLACK, WHITE, BEIGE = (200, 30, 40), (40, 150, 70), (25, 35, 90), (25, 25, 25), (250, 250, 250), (220, 200, 165)
 
@@ -47,9 +51,13 @@ def img(drawer, colour, size=(1200, 1200), bg=(255, 255, 255), scale=None, blur=
     return draw
 
 
+TITLES = {"mug": "Northwind Stoneware Coffee Mug 350 ml", "bottle": "Northwind Steel Water Bottle 750 ml",
+          "tshirt": "Northwind Crew Neck T-Shirt", "sneaker": "Northwind Court Low Sneaker", "lamp": "Northwind Table Lamp"}
+
+
 def case(drawer, colour_name, sheet_colour, channel="marketplace", model_colour=None, **kw):
     return {"draw": img(drawer, kw.pop("rgb"), **kw), "sheet": sheet_colour, "channel": channel,
-            "model_colour": model_colour or colour_name}
+            "model_colour": model_colour or colour_name, "title": TITLES[drawer.__name__]}
 
 
 CASES = {
@@ -81,16 +89,28 @@ CASES = {
 def main(sets=("dev", "held_out")) -> int:
     work = Path(tempfile.mkdtemp(prefix="catalog_eval_"))
     table, fails = {}, False
+    meter = None
+    if live.MODEL:
+        live.load_env(ROOT)
+        meter = live.Meter(ChatVision(live.provider(), live.model_name()), {"analyze": 1})
     for s in sets:
         rows = []
-        for name, (why, c, want) in CASES[s].items():
+        for name, (why, c, want) in live.sample({k: v for k, v in CASES[s].items() if not (live.MODEL and (False))}, 3).items():
             path = work / f"{name}.jpg"
             c["draw"](path)
             rules = RULES[c["channel"]]
             rep = check_image(path, rules)
-            sku = SKU(sku=name, title="Test product", brand="Northwind", category="Test", color=c["sheet"],
+            sku = SKU(sku=name, title=c["title"], brand="Northwind", category="Test", color=c["sheet"],
                       material="", channel=c["channel"], image_file=path.name)
-            v = VisionResult(product_type="product", matches_sku=True, primary_color=c["model_colour"], alt_text="A product", seo_title="Northwind product",
+            if meter:
+                try:
+                    v = meter.analyze(path, sku, rules).result
+                except live.ModelFailed as e:
+                    rows.append((name, why, "-", f"model answer unusable ({e})", False))
+                    print(f"FAIL  {s:<8} {name}  {why}  model answer unusable ({e})")
+                    continue
+            else:
+                v = VisionResult(product_type="product", matches_sku=True, primary_color=c["model_colour"], alt_text="A product", seo_title="Northwind product",
                              bullets=["a", "b", "c"], confidence=0.9)
             got = {i.code for i in rep.issues + vision_issues(v, sku, rep.metrics.dominant_color, rules)}
             m = rep.metrics
@@ -115,10 +135,16 @@ def main(sets=("dev", "held_out")) -> int:
         lines += [f"## {s.replace('_', '-')}", "", "| Case | Scenario | Result | Problems | |", "|---|---|---|---|---|"]
         lines += [f"| {a} | {b} | {c} | {d or '-'} | {'✅' if ok else '❌'} |" for a, b, c, d, ok in rows]
         lines.append("")
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines))
+    if meter:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(meter)}  ")
+    (ROOT / "evals" / ("results_model.md" if meter else "results.md")).write_text("\n".join(lines))
     for s, rows in table.items():
         p = sum(r[4] for r in rows)
-        print(f"{s}: {p}/{len(rows)} ({p / len(rows):.0%})")
+        print(f"{'model ' if meter else ''}{s}: {p}/{len(rows)} scenarios pass ({p / len(rows):.0%})")
+    if meter:
+        print(live.line(meter))
+        return 0
     return 1 if fails else 0
 
 

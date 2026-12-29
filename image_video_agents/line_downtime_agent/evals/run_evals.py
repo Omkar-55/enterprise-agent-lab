@@ -5,7 +5,8 @@ slow belt, long and short jams, stops back to back). The model's stop readings a
 drawn, with deliberate slips (a wrong cause, an invented fault code) that the pipeline must mark for review.
 
     python evals/run_evals.py            # prints the table, writes evals/results.md
-Exit code 1 if the pass rate drops below the floor in this file.
+    python evals/run_evals.py --model    # 4 clips with DeepSeek Flash reading the stop frames (see evals/live.py)
+Exit code 1 if the pass rate drops below the floor in this file (default run only).
 """
 from __future__ import annotations
 
@@ -16,14 +17,16 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_clips as gen  # noqa: E402
 from line_agent.analysis import check_clip, load_rules  # noqa: E402
 from line_agent.schemas import StopReading  # noqa: E402
-from line_agent.vision import VisionCall  # noqa: E402
+from line_agent.vision import ChatVision, VisionCall  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = 0.80
+EVAL_MODEL_CALLS = (4, 10)   # model mode: 4 clips, one call (two frames) per stop
 RULES = load_rules(ROOT / "rules" / "line_rules.json")
 HMI = {"breakdown": "FAULT {code}  {text}", "planned_stop": "CHANGEOVER  SKU 4471 > 4480"}
 
@@ -110,10 +113,20 @@ def judge(res, truth, override, slip):
 def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="line_eval_"))
     rows = []
-    for name, (why, kw, override, slip) in CASES.items():
+    cases, meter = CASES, None
+    if live.MODEL:
+        live.load_env(ROOT)
+        # a model can't be told to slip, so the slip cases are left out
+        cases = live.sample({k: v for k, v in CASES.items() if not v[3]}, 4)
+        meter = live.Meter(ChatVision(live.provider(), live.model_name()), {"read_stop": 2})
+    for name, (why, kw, override, slip) in cases.items():
         sc = gen.Scenario(name, **kw)
         truth = gen.render(sc, work / f"{name}.mp4")
-        res = check_clip(name, work / f"{name}.mp4", SimVision(truth, slip), RULES, work)
+        try:
+            res = check_clip(name, work / f"{name}.mp4", meter or SimVision(truth, slip), RULES, work)
+        except live.ModelFailed as e:
+            rows.append((name, why, "-", f"model answer unusable ({e})", False))
+            continue
         problems = judge(res, truth, override, slip)
         if res.warnings:
             problems.append("warned: no cartons recognised")
@@ -129,10 +142,16 @@ def main() -> int:
     misses = [r for r in rows if not r[4]]
     if misses:
         lines += ["", "## Known misses", ""] + [f"- {a} ({b}): {d}" for a, b, c, d, _ in misses]
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines) + "\n")
+    if meter:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(meter)}")
+    (ROOT / "evals" / ("results_model.md" if meter else "results.md")).write_text("\n".join(lines) + "\n")
     for a, b, c, d, ok in rows:
         print(f"{'PASS' if ok else 'FAIL'}  {a}  {b}  [{c}]  {d}")
-    print(f"\n{passed}/{n} pass ({passed / n:.0%})")
+    print(f"\n{'model: ' if meter else ''}{passed}/{n} scenarios pass ({passed / n:.0%})")
+    if meter:
+        print(live.line(meter))
+        return 0
     return 0 if passed / n >= PASS_FLOOR else 1
 
 

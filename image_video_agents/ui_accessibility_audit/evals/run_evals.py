@@ -8,7 +8,8 @@ measurements then decide. The colours are computed to hit an exact contrast rati
 - held_out: written and committed together with the dev set, before any tuning, and never used to tune.
 
     python evals/run_evals.py            # both sets; writes evals/results.md
-Exit code 1 if either set drops below the floor in this file.
+    python evals/run_evals.py --model    # 3 screens per set with DeepSeek Flash (see evals/live.py)
+Exit code 1 if either set drops below the floor in this file (default run only).
 """
 from __future__ import annotations
 
@@ -21,13 +22,16 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "evals")]
 
 from a11y_agent.audit import audit  # noqa: E402
 from a11y_agent.pixels import luminance  # noqa: E402
 from a11y_agent.schemas import Element, ScreenReading  # noqa: E402
+from a11y_agent.vision import ChatVision  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = {"dev": 0.70, "held_out": 0.50}
+EVAL_MODEL_CALLS = (6, 6)   # model mode, default sample
 W, H = 780, 600
 
 
@@ -148,12 +152,22 @@ CASES = {
 def main(sets=("dev", "held_out")) -> int:
     work = Path(tempfile.mkdtemp(prefix="a11y_eval_"))
     table, fails = {}, False
+    meter = None
+    if live.MODEL:
+        live.load_env(ROOT)
+        meter = live.Meter(ChatVision(live.provider(), live.model_name()), {"read": 1})
     for s in sets:
         rows = []
-        for name, (why, draw, want) in CASES[s].items():
+        for name, (why, draw, want) in live.sample({k: v for k, v in CASES[s].items() if not (live.MODEL and (False))}, 3).items():
             png = work / f"{name}.png"
             els = draw(png)
-            res = audit(png, ScreenReading(screen=name, elements=els))
+            try:
+                rd = meter.read(png).reading if meter else ScreenReading(screen=name, elements=els)
+            except live.ModelFailed as e:
+                rows.append((name, why, "-", f"model answer unusable ({e})", False))
+                print(f"FAIL  {s:<8} {name}  {why}  model answer unusable ({e})")
+                continue
+            res = audit(png, rd)
             got = {i.code for i in res.issues}
             m = res.measured.get(1, {})
             shown = (", ".join(sorted(got)) or "no issues") + (f" (measured {m['ratio']}:1)" if "ratio" in m else "")
@@ -177,10 +191,16 @@ def main(sets=("dev", "held_out")) -> int:
         lines += [f"## {s.replace('_', '-')}", "", "| Case | Scenario | Result | Problems | |", "|---|---|---|---|---|"]
         lines += [f"| {a} | {b} | {c} | {d or '-'} | {'✅' if ok else '❌'} |" for a, b, c, d, ok in rows]
         lines.append("")
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines))
+    if meter:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(meter)}  ")
+    (ROOT / "evals" / ("results_model.md" if meter else "results.md")).write_text("\n".join(lines))
     for s, rows in table.items():
         p = sum(r[4] for r in rows)
-        print(f"{s}: {p}/{len(rows)} ({p / len(rows):.0%})")
+        print(f"{'model ' if meter else ''}{s}: {p}/{len(rows)} scenarios pass ({p / len(rows):.0%})")
+    if meter:
+        print(live.line(meter))
+        return 0
     return 1 if fails else 0
 
 

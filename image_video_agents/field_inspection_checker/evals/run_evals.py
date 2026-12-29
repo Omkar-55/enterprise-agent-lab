@@ -8,7 +8,8 @@ case says so. EXIF, the geofence, the time window, reuse hashing and sharpness r
 - held_out: written and committed together with the dev set, before any tuning, and never used to tune.
 
     python evals/run_evals.py            # both sets; writes evals/results.md
-Exit code 1 if either set drops below the floor in this file.
+    python evals/run_evals.py --model    # 2 jobs per set (8 photos each, with the reference job) with DeepSeek Flash (see evals/live.py)
+Exit code 1 if either set drops below the floor in this file (default run only).
 """
 from __future__ import annotations
 
@@ -21,14 +22,17 @@ from pathlib import Path
 from PIL import Image, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_jobs as gen  # noqa: E402
 from inspect_agent.check import ACCEPT, AUDIT, RETURN, Job, check_jobs, load_rules  # noqa: E402
 from inspect_agent.schemas import PhotoReading  # noqa: E402
 from inspect_agent.vision import VisionCall  # noqa: E402
+from inspect_agent.vision import ChatVision  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = {"dev": 0.70, "held_out": 0.50}
+EVAL_MODEL_CALLS = (32, 34)   # model mode, default sample
 RULES = load_rules(ROOT / "rules" / "checklists.json")
 SITE = ("BLR-0412", 12.9716, 77.5946)
 REF = ("BLR-0518", 12.9352, 77.6245)
@@ -148,12 +152,22 @@ class SimVision:
 
 def main(sets=("dev", "held_out")) -> int:
     table, fails = {}, False
+    meter = None
+    if live.MODEL:
+        live.load_env(ROOT)
+        meter = live.Meter(ChatVision(live.provider(), live.model_name()), {"read": 1})
     for s in sets:
         rows = []
-        for name, (why, sp, verdict, codes) in CASES[s].items():
+        for name, (why, sp, verdict, codes) in live.sample({k: v for k, v in CASES[s].items() if not (live.MODEL and (v[1].get('model_reading') is not None))}, 2).items():
             work = Path(tempfile.mkdtemp(prefix="field_eval_"))
             jobs, readings = build(work, sp)
-            res = check_jobs(jobs, work, SimVision(readings), RULES)[-1]
+            try:
+                res = check_jobs(jobs, work, meter or SimVision(readings), RULES)[-1]
+            except live.ModelFailed as e:
+                shutil.rmtree(work, ignore_errors=True)
+                rows.append((name, why, "-", f"model answer unusable ({e})", False))
+                print(f"FAIL  {s:<8} {name}  {why}  model answer unusable ({e})")
+                continue
             shutil.rmtree(work, ignore_errors=True)
             got = {f.code for f in res.findings}
             problems = []
@@ -178,10 +192,16 @@ def main(sets=("dev", "held_out")) -> int:
         lines += [f"## {s.replace('_', '-')}", "", "| Case | Scenario | Result | Problems | |", "|---|---|---|---|---|"]
         lines += [f"| {a} | {b} | {c} | {d or '-'} | {'✅' if ok else '❌'} |" for a, b, c, d, ok in rows]
         lines.append("")
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines))
+    if meter:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(meter)}  ")
+    (ROOT / "evals" / ("results_model.md" if meter else "results.md")).write_text("\n".join(lines))
     for s, rows in table.items():
         p = sum(r[4] for r in rows)
-        print(f"{s}: {p}/{len(rows)} ({p / len(rows):.0%})")
+        print(f"{'model ' if meter else ''}{s}: {p}/{len(rows)} scenarios pass ({p / len(rows):.0%})")
+    if meter:
+        print(live.line(meter))
+        return 0
     return 1 if fails else 0
 
 

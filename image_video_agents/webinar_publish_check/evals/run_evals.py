@@ -7,7 +7,8 @@ The model's readings are simulated from what was drawn (each slide's title, mark
 text), with deliberate slips where a case says so.
 
     python evals/run_evals.py            # both sets; writes evals/results.md
-Exit code 1 if either set drops below the floor in this file.
+    python evals/run_evals.py --model    # 2 recordings per set, one call per slide and pop-up with DeepSeek Flash (see evals/live.py)
+Exit code 1 if either set drops below the floor in this file (default run only).
 """
 from __future__ import annotations
 
@@ -20,15 +21,18 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "evals")]
 
 import make_sample_webinars as gen  # noqa: E402
 from make_sample_webinars import Slide, Webinar  # noqa: E402
 from webinar_agent.publish import check_recording, load_rules  # noqa: E402
 from webinar_agent.schemas import OverlayReading, SlideReading  # noqa: E402
 from webinar_agent.vision import Call  # noqa: E402
+from webinar_agent.vision import ChatVision  # noqa: E402
+import live  # noqa: E402
 
 PASS_FLOOR = {"dev": 0.75, "held_out": 0.50}
+EVAL_MODEL_CALLS = (14, 30)   # model mode, default sample
 RULES = load_rules(ROOT / "rules" / "publish_rules.json")
 
 T = Slide("Northwind Live: spring update", section=True)
@@ -126,11 +130,20 @@ def judge(res, truth, expect):
 def main(sets=("dev", "held_out")) -> int:
     work = Path(tempfile.mkdtemp(prefix="webinar_eval_"))
     table, fails = {}, False
+    meter = None
+    if live.MODEL:
+        live.load_env(ROOT)
+        meter = live.Meter(ChatVision(live.provider(), live.model_name()), {"read_slide": 1, "read_overlay": 1})
     for s in sets:
         rows = []
-        for name, (why, wb, expect) in CASES[s].items():
+        for name, (why, wb, expect) in live.sample({k: v for k, v in CASES[s].items() if not (live.MODEL and ('slip' in v[2]))}, 2).items():
             truth = gen.render(wb, work / f"{name}.mp4")
-            res = check_recording(name, work / f"{name}.mp4", SimVision(wb, expect.get("slip")), RULES, work)
+            try:
+                res = check_recording(name, work / f"{name}.mp4", meter or SimVision(wb, expect.get("slip")), RULES, work)
+            except live.ModelFailed as e:
+                rows.append((name, why, "-", f"model answer unusable ({e})", False))
+                print(f"FAIL  {s:<8} {name}  {why}  model answer unusable ({e})")
+                continue
             problems = judge(res, truth, expect)
             got = f"{res.verdict}; " + (", ".join(f"{c.start:g}-{c.end:g}s" for c in res.cuts) or "no cuts")
             rows.append((name, why, got, "; ".join(problems), not problems))
@@ -150,10 +163,16 @@ def main(sets=("dev", "held_out")) -> int:
         lines += [f"## {s.replace('_', '-')}", "", "| Case | Scenario | Result | Problems | |", "|---|---|---|---|---|"]
         lines += [f"| {a} | {b} | {c} | {d or '-'} | {'✅' if ok else '❌'} |" for a, b, c, d, ok in rows]
         lines.append("")
-    (ROOT / "evals" / "results.md").write_text("\n".join(lines))
+    if meter:
+        lines[0] += " (model mode)"
+        lines.insert(2, f"Model: {live.model_name() or 'default'} via {live.provider()} · {live.line(meter)}  ")
+    (ROOT / "evals" / ("results_model.md" if meter else "results.md")).write_text("\n".join(lines))
     for s, rows in table.items():
         p = sum(r[4] for r in rows)
-        print(f"{s}: {p}/{len(rows)} ({p / len(rows):.0%})")
+        print(f"{'model ' if meter else ''}{s}: {p}/{len(rows)} scenarios pass ({p / len(rows):.0%})")
+    if meter:
+        print(live.line(meter))
+        return 0
     return 1 if fails else 0
 
 

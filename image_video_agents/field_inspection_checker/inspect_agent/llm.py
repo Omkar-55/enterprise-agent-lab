@@ -26,6 +26,14 @@ PROVIDERS = {
         "default_model": "deepseek/deepseek-v4.1-flash",  # pinned: the "-latest" alias may resolve to text-only
         "extra_body": {"usage": {"include": True}},  # OpenRouter returns the real cost
     },
+    # Any other OpenAI-compatible endpoint, e.g. a local stand-in used to test the live evals:
+    # LLM_PROVIDER=custom LLM_BASE_URL=http://127.0.0.1:8790 LLM_API_KEY=anything
+    "custom": {
+        "base_url": "",
+        "key_env": "LLM_API_KEY",
+        "default_model": "deepseek-flash",
+        "extra_body": {},
+    },
 }
 
 # USD per 1M tokens: (input cache miss, input cache hit, output). Used when the API does not return a cost.
@@ -88,9 +96,13 @@ class ChatClient:
         key = api_key or os.getenv(cfg["key_env"])
         if not key:
             raise RuntimeError(f"{cfg['key_env']} is not set. Copy .env.example to .env, or run with --mock.")
+        base_url = os.getenv("LLM_BASE_URL") or cfg["base_url"]   # the live-run tool can point every demo elsewhere
+        if not base_url:
+            raise RuntimeError("LLM_PROVIDER=custom needs LLM_BASE_URL.")
         self.provider = provider
         self.cfg = cfg
-        self.client = OpenAI(base_url=cfg["base_url"], api_key=key, timeout=300)
+        self.client = OpenAI(base_url=base_url, api_key=key, timeout=float(os.getenv("LLM_TIMEOUT", "300")),
+                             max_retries=int(os.getenv("LLM_MAX_RETRIES", "2")))
 
     def json_call(self, model: str, system: str, content: list[dict], schema: dict, name: str,
                   max_tokens: int = 4000, retries: int = 1) -> LLMResponse:
@@ -136,6 +148,8 @@ def pick_provider(explicit: str | None = None) -> str | None:
     """deepseek if DEEPSEEK_API_KEY is set, else openrouter, else gemini; None if no key at all."""
     if explicit:
         return explicit
+    if os.getenv("LLM_PROVIDER") in PROVIDERS:
+        return os.getenv("LLM_PROVIDER")
     if os.getenv("DEEPSEEK_API_KEY"):
         return "deepseek"
     if os.getenv("OPENROUTER_API_KEY"):
