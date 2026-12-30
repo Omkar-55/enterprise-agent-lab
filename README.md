@@ -4,7 +4,7 @@ Working AI agents for everyday enterprise jobs: planning a roadmap, entering inv
 
 It's for product managers, engineers and business teams deciding where agents are worth using. Each demo starts from a business problem, keeps a person in charge of what matters, and says what it still gets wrong. All of them run on your laptop **without an API key**.
 
-**[Start here](#start-here)** · **[Pick your path](#pick-your-path)** · **[Run one](#quick-start)** · **[All 114 demos and skills](CATALOG.md)**
+**[Start here](#start-here)** · **[Pick your path](#pick-your-path)** · **[Run one](#quick-start)** · **[All 115 demos and skills](CATALOG.md)**
 
 ## Start here
 
@@ -37,7 +37,7 @@ Or browse a theme: [voice](voice_agents) · [computer use](computer_use_agents) 
 
 <a name="gallery"></a>
 
-**Everything:** the [catalogue](CATALOG.md) lists all 114 demos and skills, with the business problem each one solves.
+**Everything:** the [catalogue](CATALOG.md) lists all 115 demos and skills, with the business problem each one solves.
 
 ## What the demos have in common
 
@@ -49,7 +49,7 @@ Or browse a theme: [voice](voice_agents) · [computer use](computer_use_agents) 
 ## What testing taught us
 
 - **An agent can say it did something it never did.** Before any real model was tried, a fake one said "I've refunded you" without doing anything. Those words reached the caller in all 15 voice demos that had a model mode. Code now replaces such claims, though it can't catch every wording. [What was tested](voice_agents#model-mode-tested-with-a-model-that-misbehaves)
-- **A lost session can hide a finished payment.** When the login expired just as Submit was pressed, the first invoice agent keyed the invoice again, and only the portal's duplicate check stopped a second payment. Agents now look the result up before any redo. Across 15 demos they recovered from 143 of 158 planted failures. [What broke when we broke the page](computer_use_agents/WHAT_BROKE.md)
+- **A lost session can hide a finished payment.** When the login expired just as Submit was pressed, the first invoice agent keyed the invoice again, and only the portal's duplicate check stopped a second payment. Agents now look the result up before any redo. Across 16 demos they recovered from 151 of 167 planted failures. [What broke when we broke the page](computer_use_agents/WHAT_BROKE.md)
 
 [More lessons, and how the demos are tested](TESTING.md)
 

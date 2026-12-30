@@ -1,6 +1,6 @@
 # All demos and skills
 
-114 demos and skills: 22 voice, 15 computer use, 34 agent skills, 26 generative UI and 17 image and video.
+115 demos and skills: 22 voice, 16 computer use, 34 agent skills, 26 generative UI and 17 image and video.
 
 New here? The [front page](README.md) has five to start with. This page is the full list.
 
@@ -58,6 +58,7 @@ Agents that work through real screens. Each is also tested with [things going wr
 | [Marketplace sync agent](computer_use_agents/marketplace_sync_agent) | Re-keying prices into seller portals invites costly slips. Keeps two marketplaces in step with the master list and holds suspicious prices. |
 | [Payer claims agent](computer_use_agents/payer_claims_agent) | Unread insurance claims run past filing limits. Checks each claim on two insurer portals, works out the next step and sends the records they ask for. |
 | [Utility bill agent](computer_use_agents/utility_bill_agent) | Chains download each store's bills by hand every month. Fetches them from two provider portals, flags spikes and late fees, and never pays. |
+| [Vendor screening agent](computer_use_agents/vendor_screening_agent) | New suppliers get paid before anyone checks they exist. Looks each one up on a company registry, a tax portal and a sanctions list, then clears, holds or rejects it, or asks a person. |
 
 <a name="agent-skills"></a>
 
