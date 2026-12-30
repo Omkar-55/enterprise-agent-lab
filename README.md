@@ -4,7 +4,7 @@ Working AI agents for everyday enterprise jobs: planning a roadmap, entering inv
 
 It's for product managers, engineers and business teams deciding where agents are worth using. Each demo starts from a business problem, keeps a person in charge of what matters, and says what it still gets wrong. All of them run on your laptop **without an API key**.
 
-**[Start here](#start-here)** · **[New this week](#new-this-week)** · **[Pick your path](#pick-your-path)** · **[Run one](#quick-start)** · **[All 114 demos and skills](CATALOG.md)**
+**[Start here](#start-here)** · **[Pick your path](#pick-your-path)** · **[Run one](#quick-start)** · **[All 114 demos and skills](CATALOG.md)**
 
 ## Start here
 
@@ -23,14 +23,6 @@ Five demos, one per theme. If you only open one, open the first.
 <!-- Live site: after GitHub Pages is on and "Publish recorded demos" has run, replace the line below with:
 **No install:** [click through recorded runs in your browser](https://omkar-55.github.io/enterprise-agent-lab/) of five generative UI demos. -->
 **Recorded runs:** [replay five generative UI demos](generative_ui_agents/static_demos) step by step, with nothing but Python installed.
-
-## New this week
-
-- **[Agent rollout review](agent_skills/workflows/agent-rollout-review):** should a pilot agent go to every customer? Checks what it may do alone, what went wrong and whether to build or buy.
-- **[Policy answer desk](generative_ui_agents/policy_answer_agent):** quotes company policy word for word, and says so when no policy covers the question.
-- **[Sales call logger](voice_agents/sales_call_logger):** turns a rep's spoken debrief into CRM changes, each tied to the rep's own words.
-- **[Utility bill agent](computer_use_agents/utility_bill_agent):** downloads every store's monthly bills, flags spikes and late fees, and never pays.
-- **[Bad-model check](voice_agents/tools/bad_model_check):** point it at your own agent to see what a lying, looping model would get past it. A typical tutorial agent scores 0 of 7.
 
 ## Pick your path
 
