@@ -38,8 +38,8 @@ python -m legacy_desktop_agent.run
 
 ## What's been tested, and what hasn't
 
-- **Failures.** All 15 demos have been run under planted failures: changed layouts, sessions that end mid-task,
-  notices over the page, slow pages and text written to steer an AI agent. 143 of 158 recovered.
+- **Failures.** All 16 demos have been run under planted failures: changed layouts, sessions that end mid-task,
+  notices over the page, slow pages and text written to steer an AI agent. 151 of 167 recovered.
   [What broke when we broke the page](WHAT_BROKE.md) covers what failed, the duplicate-submission finding and
   the fixes.
 - **Hidden instructions.** Text a person can't see (tiny, off the page, white on white) is left out of what
@@ -67,6 +67,7 @@ python -m legacy_desktop_agent.run
 | [marketplace_sync_agent](marketplace_sync_agent) | Keeps price, stock and status on two marketplace seller portals in step with the ERP export: an inline grid on one, edit pages on the other | Every save checked against the plan; moves over 15% and delistings need a person's yes; a price below the floor is held as a data error; recovered 11 of 12 injected failures | Working |
 | [payer_claims_agent](payer_claims_agent) | Checks every claim on a clinic's worklist on two health insurers' provider portals, turns status and reason codes into next steps, and sends the treatment notes a payer asked for | Each records send needs a person's yes and only the planned file can be attached; appeals and disputes are drafts; recovered 11 of 12 injected failures | Working |
 | [utility_bill_agent](utility_bill_agent) | Downloads every store's monthly electricity and broadband bills from two provider portals, reads each PDF and batches the clean ones for accounts payable | Never pays: a read-only gate refuses Pay now and autopay; files matched to accounts by what they say; spikes, estimated reads and arrears go to a person; recovered 10 of 11 injected failures | Working |
+| [vendor_screening_agent](vendor_screening_agent) | Checks every new supplier on a company registry, the GST portal and a sanctions and watchlist search (vendor and each director), with a screenshot of every page | The model only finds pages: the harness reads the fields and code decides clear, hold, review or reject; a skipped check is never clear; recovered 8 of 9 injected failures | Working |
 
 Every web demo's README shows a GIF recorded from its scripted run. Set `CUA_RECORD=run.gif` on any run to record your own.
 
