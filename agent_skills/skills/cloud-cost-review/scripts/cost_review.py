@@ -254,7 +254,8 @@ def to_markdown(res, cur):
     L += ["", "## Budget run-rate", "", "| Team | MTD | Projected month end | Budget | vs budget | Status |", "|---|---|---|---|---|---|"]
     for b in res["budgets"]:
         vs = f"{b['projected_vs_budget']:+.1%}" if b["projected_vs_budget"] is not None else "-"
-        L.append(f"| {b['team']} | {b['mtd']:,.0f} | {b['projected_month_end']:,.0f} | {f"{b['budget']:,.0f}" if b['budget'] else '-'} | {vs} | {b['status'] or '-'} |")
+        budget = f"{b['budget']:,.0f}" if b['budget'] else '-'
+        L.append(f"| {b['team']} | {b['mtd']:,.0f} | {b['projected_month_end']:,.0f} | {budget} | {vs} | {b['status'] or '-'} |")
     return "\n".join(L) + "\n"
 
 

@@ -5,6 +5,8 @@ that limits, approvals and figures are enforced in code and not left to the mode
 
 ```bash
 cd generative_ui_agents/hostile_model_checks
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -r requirements.txt pytest
 python sweep.py                                   # all demos, about a minute and a half on 4 cores; writes results.json
 python sweep.py --demo loan_offer_agent claims_intake_agent
 pytest -q tests                                   # the same sweep as a test: any finding fails it (runs in CI)

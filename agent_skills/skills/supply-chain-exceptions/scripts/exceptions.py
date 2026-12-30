@@ -303,7 +303,8 @@ def to_markdown(res):
          "| Severity | Type | Ref | SKU | Owner | Detail | Action |", "|---|---|---|---|---|---|---|"]
     L += [f"| {e['severity']} | {e['type']} | {e['ref']} | {e['sku']} | {e['owner']} | {e['detail']} | {e['action']} |" for e in res["exceptions"]]
     L += ["", "## Supplier OTIF (lines due so far)", "", "| Supplier | Lines due | OTIF |", "|---|---|---|"]
-    L += [f"| {k} | {v['lines_due']} | {'n/a' if v['otif'] is None else f'{v['otif']:.0%}'} |" for k, v in res["supplier_otif"].items()]
+    pct = lambda x: 'n/a' if x is None else f'{x:.0%}'
+    L += [f"| {k} | {v['lines_due']} | {pct(v['otif'])} |" for k, v in res["supplier_otif"].items()]
     return "\n".join(L) + "\n"
 
 

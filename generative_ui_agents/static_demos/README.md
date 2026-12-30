@@ -28,6 +28,9 @@ The folder is self-contained, so GitHub Pages can serve it as is. If Pages serve
 ## Keep it current
 
 ```bash
+cd generative_ui_agents/static_demos
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -r requirements.txt    # viewing the recordings needs none of this; rebuilding them runs the demos
 python build.py            # re-record every session and refresh the kit copy and screenshots
 python build.py --check    # what CI runs: fails if any recording or copy is out of date
 ```
